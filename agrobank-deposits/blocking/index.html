@@ -90,7 +90,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <button id="nextKey">Key ▶</button>
       <button id="absBtn" title="Absolute mode (A): moving an object shifts its whole animation instead of creating a key">Absolute</button><button id="loopBtn" title="Loop (O). Shift+drag on the ruler sets a range, double-click clears">Loop</button><label for="spd">Speed</label><select id="spd" style="width:auto"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><label for="fpsSel">FPS</label><select id="fpsSel" style="width:auto"><option>12</option><option>24</option><option selected>25</option><option>30</option><option>50</option></select><span class="tnum" id="fLabel" style="color:var(--muted)">f 0</span>
       <label for="dur" style="margin-left:auto">Duration</label>
-      <select id="dur" style="width:auto"><option value="10">10 s</option><option value="15">15 s</option></select>
+      <input type="number" id="dur" min="3" max="120" step="1" value="10" title="Scene duration, seconds (min 3)" style="width:64px;font:inherit;border:1px solid var(--line);border-radius:4px;padding:5px 6px;background:var(--panel2);color:var(--ink)"><span style="color:var(--muted);font-size:12px">s</span>
     </div>
     <div class="tl" id="tl"></div>
   </div>
@@ -106,14 +106,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <label for="sz" id="szL"><span>Height</span> <input type="range" id="sz" min="0.3" max="2.5" step="0.01" value="1"><input type="text" id="szVi" class="tnum" style="width:64px;text-align:right"></label><span id="szV" style="display:none"></span>
       <div id="carryCtl"><label for="carrier">Carried by <select id="carrier" style="width:auto"></select></label></div>
       
-      <div id="actCtl"><label for="actSel">Action at playhead <select id="actSel" style="width:auto"><option value="idle">Idle</option><option value="give">Hands money over</option><option value="hold">Holds money</option><option value="cup">Holds a cup</option></select></label>
+      <div id="actCtl"><label for="actSel">Action at playhead <select id="actSel" style="width:auto"><option value="idle">Idle</option><option value="give2">Hands money over, both hands</option><option value="give">Hands money over, one hand</option><option value="hold">Holds money</option><option value="cup">Holds a cup</option></select></label>
       <label for="lookSel">Look at, at playhead <select id="lookSel" style="width:auto"></select></label></div>
       <div id="hairCtl"><label for="hair">Hair <select id="hair" style="width:auto"><option value="short">Short</option><option value="bun">Bun</option><option value="long">Long</option><option value="ponytail">Ponytail</option><option value="scarf">Headscarf</option><option value="none">None</option></select></label></div>
       <div id="fruitCtl" style="display:none"><label for="fruitKind">Fruit <select id="fruitKind" style="width:auto"></select></label></div>
       <div id="fillCtl" class="row" style="display:none;margin:4px 0 6px;flex-wrap:wrap"><span style="font-size:12px;color:var(--muted);min-width:92px">Fill at playhead</span><div class="btns" id="fillBtns" style="gap:0"></div><button id="delFillKey" style="margin-left:6px">Remove change</button></div>
       <div id="textCtl"><label for="btext" style="margin-top:6px">Text at playhead</label><textarea id="btext" rows="2" style="min-height:48px"></textarea>
       <div class="btns" style="margin-top:4px"><button id="addTextKey">Change text here</button><button id="delTextKey">Remove change</button></div><div class="btns" style="margin-top:4px"><button id="dropIn">Drop in here</button><button id="liftOut">Fly out here</button></div></div>
-      <label for="rot">Rotation <input type="range" id="rot" min="-180" max="180" step="1" value="0" list="rotTicks"><input type="text" id="rotV" aria-label="Rotation, degrees" style="width:64px;text-align:right" value="0°"></label><datalist id="rotTicks"><option value="-90"></option><option value="0"></option><option value="90"></option></datalist>
+      <label for="rot">Rotation <input type="range" id="rot" min="-180" max="180" step="1" value="0" list="rotTicks"><input type="text" id="rotV" aria-label="Rotation, degrees" style="width:64px;text-align:right" value="0°"></label><div id="leanCtl" style="display:none"><label for="lean">Lean (fall) <input type="range" id="lean" min="-90" max="90" step="1" value="0"><span id="leanV" class="tnum" style="min-width:36px;text-align:right">0°</span></label></div><datalist id="rotTicks"><option value="-90"></option><option value="0"></option><option value="90"></option></datalist>
       <div id="camCtl"><label for="lens">Lens <input type="range" id="lens" min="14" max="135" step="1" value="35"><span id="lensV" class="tnum">35 mm</span></label><label for="ch">Height <input type="range" id="ch" min="20" max="220" step="1" value="120"><span id="chV" class="tnum">120 cm</span></label><label for="tilt">Tilt <input type="range" id="tilt" min="-45" max="45" step="1" value="0"><span id="tiltV" class="tnum">0°</span></label></div>
       <div id="zCtl"><label for="zz">Elevation <input type="range" id="zz" min="0" max="340" step="1" value="110"><span id="zV" class="tnum">76 cm</span></label></div>
       <div class="row" style="margin-top:6px"><label><input type="checkbox" id="selOn"> In scene</label><label><input type="checkbox" id="selLock"> Locked</label></div>
@@ -200,15 +200,15 @@ function defaults(){return[
   O('pack','pack','Пачка (кочует)',330,400,0,{z:76}),O('rails','rails','Рельсы',470,480,0,{sx:0.44}),O('cam','cam','Камера',300,480,-90,{lens:35,ch:120,mount:'rails'})
 ]}
 
-function P(id,label,x,y,r,c,extra){return O(id,'person',label,x,y,r,Object.assign({c,short:label[0],hair:'short',sit:0,sitKeys:[],act:'idle',actKeys:[],lookTarget:null,look:null,lookKeys:[]},extra||{}))}
-function coupleSet(x,y,r,hAct){return[O('sofa','sofa','Диван',x,y,r),P('husb','Муж',x-42,y,r,8,{sit:1,act:hAct||'give',sz:1.05}),P('wife','Жена',x+42,y,r,7,{sit:1,hair:'scarf',look:'husb',sz:0.98})]}
+function P(id,label,x,y,r,c,extra){return O(id,'person',label,x,y,r,Object.assign({c,short:label[0],hair:'short',lean:0,sit:0,sitKeys:[],act:'idle',actKeys:[],lookTarget:null,look:null,lookKeys:[]},extra||{}))}
+function coupleSet(x,y,r,hAct,fall){const hk=fall?[{t:0,p:{x:x-42,y,r,lean:0}},{t:3,p:{x:x-42,y,r,lean:(r===180?-1:1)*78}}]:[];return[O('sofa','sofa','Диван',x,y,r),P('husb','Муж',x-42,y,r,8,{sit:1,act:hAct||'give2',sz:1.05,lean:0,keys:hk}),P('wife','Жена',x+42,y,r,7,{sit:1,hair:'scarf',look:'husb',sz:0.98})]}
 function camSet(x,y,lens,ch,tilt){return[O('tripod','tripod','Штатив',x,y,0),O('cam','cam','Камера',x,y,-90,{lens:lens||35,ch:ch||120,tilt:tilt||0})]}
 function defaultScenes(){
   const s1=[O('house','house','Дом',560,-420,0,{locked:true}),O('duval','wall','Дувал',-560,-130,0,{sx:3.4,sz:0.8,locked:true}),O('tree','tree','Дерево',740,60,0),
     O('table','table','Стол Рахматбоя',450,220,0,{sx:0.93}),O('plate1','nameplate','RAHMATBOY',450,264,0,{z:76}),
     O('pyrL','pyramid','Пирамида левая (без верхушки)',365,218,0,{z:76,notop:true}),O('pyrR','pyramid','Пирамида правая',535,218,0,{z:76}),O('topPack','money','Пачка-верхушка',365,218,0,{z:128}),
     O('chairR','chair','Стул Рахматбоя',450,150,180),P('rahmat','Рахматбой',450,150,180,4,{sit:1,sz:1.04}),
-    ...coupleSet(450,480,0,'give'),...camSet(520,1020,28,170,-7)];
+    ...coupleSet(450,480,0,'give2',true),...camSet(520,1020,28,170,-7)];
   const q=[[1,'short'],[2,'short'],[7,'scarf'],[6,'short'],[3,'scarf'],[9,'short'],[0,'short'],[5,'scarf']];
   q.forEach(([c,h],i)=>s1.push(P('q'+(i+1),'Очередь '+(i+1),185-i*92,214+i*10,90,c,{hair:h,act:i?'hold':'give',short:String(i+1),sz:[1,0.97,0.93,1.03,0.92,0.99,1.02,0.94][i]})));
   const s2=[O('wA','wall','Стена за трейдером',450,-90,0,{sx:2.2,locked:true}),O('wB','wall','Стена за диваном',450,690,0,{sx:2.2,locked:true}),O('wL','wall','Стена левая',10,300,90,{sx:1.95,locked:true}),O('wR','wall','Стена правая',890,300,90,{sx:1.95,locked:true}),
@@ -216,8 +216,8 @@ function defaultScenes(){
     O('door','door','Вход трейдера',16,20,0),
     O('td1','tdesk','Стол трейдера 1',70,170,90),O('td2','tdesk','Стол трейдера 2',70,450,90),O('td3','tdesk','Стол трейдера 3',830,170,-90),O('td4','tdesk','Стол трейдера 4',830,450,-90),
     O('ch1','chair','Кресло 1',150,170,-90),O('ch2','chair','Кресло 2',150,450,-90),O('ch3','chair','Кресло 3',750,170,90),O('ch4','chair','Кресло 4',750,450,90),
-    P('trader','Трейдер',450,50,180,5,{act:'cup',sz:1.06}),...coupleSet(450,390,0,'give'),...camSet(450,645,24,160,-6)];
-  const s3=[...coupleSet(450,300,180,'give'),O('heroCar','car','Машина (герой)',840,520,-55,{c:0}),P('seller','Продавец',670,440,-110,6,{sz:1.03,act:'give'})];
+    P('trader','Трейдер',450,50,180,5,{act:'cup',sz:1.06}),...coupleSet(450,390,0,'give2',true),...camSet(450,645,24,160,-6)];
+  const s3=[...coupleSet(450,300,180,'give2',true),O('heroCar','car','Машина (герой)',840,520,-55,{c:0}),P('seller','Продавец',670,440,-110,6,{sz:1.03,act:'give'})];
   [[1,'short'],[9,'short'],[2,'short'],[0,'short'],[6,'short'],[3,'short'],[5,'short'],[8,'short'],[1,'short']].forEach(([c,h],i)=>{const row=i%2,x=250+Math.floor(i/2)*95+row*48;s3.push(P('cr'+(i+1),'Толпа '+(i+1),x,215-row*70,180+(x-450)/14,c,{hair:h,short:String(i+1),look:'heroCar',sz:[1,0.96,1.03,0.98,1.05,0.95,1,0.97,1.02][i]}))});
   for(let i=0;i<7;i++){s3.push(O('rowA'+i,'car','Ряд A '+(i+1),-300+i*250,-250,180,{c:[0,1,2,0,3,0,4][i]}));s3.push(O('rowB'+i,'car','Ряд B '+(i+1),-300+i*250,-850,180,{c:[1,0,4,1,0,2,0][i]}))}
   for(let i=0;i<3;i++)s3.push(O('rowS'+i,'car','Ряд сбоку '+(i+1),-420,150+i*250,90,{c:[2,0,1][i]}));
@@ -232,7 +232,7 @@ function defaultScenes(){
     {id:'sc-trader',name:'Сон 2 · Трейдер',duration:10,objects:s2,marks:[],sceneNote:'Кадры 11–15. Две стены мониторов: за трейдером и за диваном. Трейдер входит слева и встаёт в центр.',env:{floor:[15,-85,870,770,'#3a3d44'],ground:'#2a2c30',sky:'#1c1e22',wall:'#2b2e35'}},
     {id:'sc-cars',name:'Сон 3 · Авторынок',duration:10,objects:s3,marks:[],sceneNote:'Кадры 16–23. Толпа за спинкой дивана, машина и продавец перед героями.',env:{ground:'#a3a3a5',sky:'#bfe0f5',wall:'#e4dac6'}}]}
 const LAYER={pack:5,kitchen:0,rails:0,door:1,table:1,chair:1,juice:2,plate:3,board:3,note:3,person:4,foamax:5,tripod:5,cam:6,cutboard:3,fruit:3,bowl:3,glass:3,house:0,rug:0,tree:0,wall:1,sofa:1,ctable:1,car:1,tdesk:1,monwall:2,kstack:2,pyramid:3,nameplate:3,kurpacha:3,money:5};
-const POSE=['x','y','r','sx','sy','sz','lens','ch','z','tilt'];
+const POSE=['x','y','r','sx','sy','sz','lens','ch','z','tilt','lean'];
 let objs=defaults(),marks=[],t=0,dur=10,sel=null,playing=false;
 let scenes=defaultScenes(),active=0;
 function blankScene(){return[O('tripod','tripod','Штатив',450,520,0),O('cam','cam','Камера',450,520,-90,{lens:35,ch:120})]}
@@ -376,12 +376,12 @@ function render(){
   const so=sel&&s.find(o=>o.id===sel);
   if(so){const rr={kitchen:40,table:60,rails:30}[so.type]||36;document.querySelector('label[for=sx]').firstChild.textContent=so.type==='rails'?'Length ':'Width ';nodes.selRing.setAttribute('cx',so.x);nodes.selRing.setAttribute('cy',so.y);nodes.selRing.setAttribute('r',rr);const fa=(so.r+(so.type==='cam'?0:-90))*Math.PI/180,hx=so.x+Math.cos(fa)*(rr+22),hy=so.y+Math.sin(fa)*(rr+22);nodes.rotH.setAttribute('cx',hx);nodes.rotH.setAttribute('cy',hy);nodes.rotH.setAttribute('r',8);nodes.rotLine.setAttribute('x1',so.x);nodes.rotLine.setAttribute('y1',so.y);nodes.rotLine.setAttribute('x2',hx);nodes.rotLine.setAttribute('y2',hy);nodes.rotLine.style.display='';
     const dr=Math.round(norm(so.r+rOff(so)));document.getElementById('rot').value=dr;if(document.activeElement.id!=='rotV')document.getElementById('rotV').value=dr+'°';document.getElementById('sx').value=so.sx||1;document.getElementById('sy').value=so.sy||1;sizeUI(so);document.getElementById('sz').value=so.sz||1;document.getElementById('szV').textContent=so.type==='person'?Math.round(165*(so.sz||1))+' cm':(so.type==='board'?Math.round(50*(so.sz||1))+' cm':Math.round((so.sz||1)*100)+'%');
-    document.getElementById('hairCtl').style.display=so.type==='person'?'':'none';document.getElementById('fruitCtl').style.display=so.type==='fruit'?'':'none';if(so.type==='fruit')document.getElementById('fruitKind').value=so.kind||'apple';document.getElementById('fillCtl').style.display=(so.type==='bowl'||so.type==='glass')?'':'none';if(so.type==='bowl'||so.type==='glass'){const fv=fillAt(byId(so.id),t);[...document.getElementById('fillBtns').children].forEach((b,i)=>b.style.cssText=(i?'margin-left:-1px;':'')+'border-radius:'+(i===0?'4px 0 0 4px':i===3?'0 4px 4px 0':'0')+';'+(i===fv?'background:#2f6fe0;border-color:#2f6fe0;color:#fff':''))}document.getElementById('actCtl').style.display=so.type==='person'?'':'none';
+    document.getElementById('hairCtl').style.display=so.type==='person'?'':'none';document.getElementById('leanCtl').style.display=so.type==='person'?'':'none';if(so.type==='person'){document.getElementById('lean').value=Math.round(so.lean||0);document.getElementById('leanV').textContent=Math.round(so.lean||0)+'°'}document.getElementById('fruitCtl').style.display=so.type==='fruit'?'':'none';if(so.type==='fruit')document.getElementById('fruitKind').value=so.kind||'apple';document.getElementById('fillCtl').style.display=(so.type==='bowl'||so.type==='glass')?'':'none';if(so.type==='bowl'||so.type==='glass'){const fv=fillAt(byId(so.id),t);[...document.getElementById('fillBtns').children].forEach((b,i)=>b.style.cssText=(i?'margin-left:-1px;':'')+'border-radius:'+(i===0?'4px 0 0 4px':i===3?'0 4px 4px 0':'0')+';'+(i===fv?'background:#2f6fe0;border-color:#2f6fe0;color:#fff':''))}document.getElementById('actCtl').style.display=so.type==='person'?'':'none';
     if(so.type==='person'){const po=byId(so.id),cv=actValAt(po,t);document.getElementById('actSel').value=cv.a;const ls=document.getElementById('lookSel');ls.innerHTML='<option value="">Straight ahead</option>'+objs.filter(x=>x.id!==so.id&&['board','person','pack','plate','cam','fruit','bowl','cutboard','glass','money','pyramid','car','monwall','kurpacha','nameplate'].includes(x.type)).map(x=>`<option value="${x.id}">${x.label.replace(/</g,'&lt;')}</option>`).join('');ls.value=lookAt_(po,t).cur||''}document.getElementById('sitCtl').style.display=so.type==='person'?'':'none';const cc=['plate','pack','note','fruit','bowl','cutboard','glass','money'].includes(so.type);document.getElementById('carryCtl').style.display=cc?'':'none';if(cc){const cs=document.getElementById('carrier');cs.innerHTML='<option value="">Nobody</option>'+objs.filter(x=>x.type==='person').map(x=>`<option value="${x.id}">${x.label.replace(/</g,'&lt;')}</option>`).join('');cs.value=so.carrier||''}if(so.type==='person'){const sv=sitValAt(byId(so.id),t)>0.5;document.getElementById('sitChk').checked=sv;const on='background:#2f6fe0;border-color:#2f6fe0;color:#fff',off='';document.getElementById('poseSit').style.cssText='border-radius:0 4px 4px 0;margin-left:-1px;'+(sv?on:off);document.getElementById('poseStand').style.cssText='border-radius:4px 0 0 4px;'+(sv?off:on)}if(so.type==='person')document.getElementById('hair').value=so.hair||'short';
     document.getElementById('textCtl').style.display=so.type==='board'?'':'none';if(so.type==='board'&&document.activeElement.id!=='btext')document.getElementById('btext').value=textAt(byId(so.id),t);document.getElementById('selOn').checked=so.on;document.getElementById('selLock').checked=!!so.locked;for(const id of ['sx','sy','rot','rotV','vin','vout','zz','lens','ch'])document.getElementById(id).disabled=!!so.locked;nodes.rotH.style.display=so.locked?'none':'';nodes.rotLine.style.display=so.locked?'none':'';
     if(document.activeElement.id!=='vin')document.getElementById('vin').value=String(so.vin||0).replace('.',',');
     if(document.activeElement.id!=='vout')document.getElementById('vout').value=so.vout==null?'':String(so.vout).replace('.',',');
-  }else{for(const id of ['hairCtl','actCtl','sitCtl','textCtl','carryCtl','zCtl'])document.getElementById(id).style.display='none';nodes.selRing.setAttribute('r',0);nodes.rotH.setAttribute('r',0);nodes.rotLine.style.display='none'}
+  }else{for(const id of ['hairCtl','actCtl','sitCtl','textCtl','carryCtl','zCtl','leanCtl'])document.getElementById(id).style.display='none';nodes.selRing.setAttribute('r',0);nodes.rotH.setAttribute('r',0);nodes.rotLine.style.display='none'}
   const zc=so&&['pack','board','fruit','bowl','cutboard','glass','money','pyramid','nameplate','kurpacha'].includes(so.type);document.getElementById('zCtl').style.display=zc?'':'none';if(zc){const zv=Math.round(so.z!=null?so.z:(so.type==='board'?130:76));document.getElementById('zz').value=zv;document.getElementById('zV').textContent=zv+' cm'}
   document.getElementById('camCtl').style.display=so&&so.type==='cam'?'':'none';
   if(so&&so.type==='cam'){document.getElementById('lens').value=Math.round(so.lens);document.getElementById('lensV').textContent=Math.round(so.lens)+' mm';document.getElementById('ch').value=Math.round(so.ch||120);document.getElementById('chV').textContent=Math.round(so.ch||120)+' cm';document.getElementById('tilt').value=Math.round(so.tilt||0);document.getElementById('tiltV').textContent=Math.round(so.tilt||0)+'°'}
@@ -477,6 +477,7 @@ function poseActor(g,sit,carry,act){const u=g.userData;act=act||{raise:0,prop:nu
   if(act.raise>0){const a=u.arms[1],k=act.raise;a.sh.rotation.x=a.sh.rotation.x*(1-k)+1.4*k;a.sh.rotation.y=a.sh.rotation.y*(1-k)+0.7*k;a.el.rotation.x=a.el.rotation.x*(1-k)+2.1*k}
   if(act.give>0){const a=u.arms[1],k=act.give;a.sh.rotation.x=a.sh.rotation.x*(1-k)+1.25*k;a.sh.rotation.y=a.sh.rotation.y*(1-k);a.el.rotation.x=a.el.rotation.x*(1-k)+0.25*k}
   if(act.hold>0){const k=act.hold;u.arms.forEach((a,i)=>{const sx=i?1:-1;a.sh.rotation.x=a.sh.rotation.x*(1-k)+0.3*k;a.sh.rotation.y=a.sh.rotation.y*(1-k)+0.3*sx*k;a.el.rotation.x=a.el.rotation.x*(1-k)+1.45*k})}
+  if(act.give2>0){const k=act.give2;u.arms.forEach((a,i)=>{const sx=i?1:-1;a.sh.rotation.x=a.sh.rotation.x*(1-k)+1.2*k;a.sh.rotation.y=a.sh.rotation.y*(1-k)+0.28*sx*k;a.el.rotation.x=a.el.rotation.x*(1-k)+0.3*k});u.mn.position.x=-14*k}else u.mn.position.x=0;
   u.mn.visible=act.prop==='money';u.cp.visible=act.prop==='cup';
   u.bs.visible=act.prop==='baursak';u.gl.visible=act.prop==='glass';
   if(u.gl.visible){const q=new THREE.Quaternion().copy(u.arms[1].sh.quaternion).multiply(u.arms[1].el.quaternion).invert();const tl=0.25+0.9*act.sip*act.raise;const d=new THREE.Vector3(0,Math.cos(tl),Math.sin(tl)).applyQuaternion(q);u.gl.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());u.juice.scale.y=Math.max(0.15,1-act.sip*0.85)}
@@ -569,7 +570,7 @@ function buildBowl(p){const prof=[[0,0.01],[6,0],[9,0.8],[11.4,3.6],[12.7,7],[13
       const kind=j%4;let m;if(kind===0){m=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,0.4,12),cuc)}else if(kind===1){m=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.2,1.6),tom)}else if(kind===2){m=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.2,0.9),dill)}else{m=new THREE.Mesh(new THREE.SphereGeometry(0.55,8,6),corn)}
       m.position.set(x,yy,z);m.rotation.set(j*0.7,j*1.3,j*0.4);m.castShadow=true;gr.add(m)}}
   return phases}
-const ACTS={idle:'Idle',give:'Hands money over',hold:'Holds money',cup:'Holds a cup',eat:'Eat',drink:'Drink'};
+const ACTS={idle:'Idle',give:'Hands money over',give2:'Hands money over, both hands',hold:'Holds money',cup:'Holds a cup',eat:'Eat',drink:'Drink'};
 function lookAt_(o,time){let cur=o.look||null,prev=cur,u=1;for(const k of (o.lookKeys||[])){if(k.t<=time+1e-6){prev=cur;cur=k.target||null;u=1}else{if(time>k.t-SIT_T){prev=cur;cur=k.target||null;u=(time-(k.t-SIT_T))/SIT_T}break}}return{cur,prev,u:Math.min(1,Math.max(0,u))}}
 function setLook(o,target){o.lookKeys=o.lookKeys||[];const anim=o.keys.length||o.lookKeys.length||(o.actKeys||[]).length||(o.sitKeys||[]).length;if(!anim&&t<0.03){o.look=target;return}const i=o.lookKeys.findIndex(k=>Math.abs(k.t-t)<0.03);const k={t:+t.toFixed(2),target};if(i>=0)o.lookKeys[i]=k;else{o.lookKeys.push(k);o.lookKeys.sort((a,b)=>a.t-b.t)}}
 function actAt(o,time){let cur={a:o.act||'idle',target:o.lookTarget||null},prev=cur,u=1,kt=-1e9;for(const k of (o.actKeys||[])){const nk={a:k.a,target:k.target||o.lookTarget||null};if(k.t<=time+1e-6){prev=cur;cur=nk;u=1;kt=k.t}else{if(time>k.t-SIT_T){prev=cur;cur=nk;u=(time-(k.t-SIT_T))/SIT_T;kt=k.t}break}}return{cur,prev,u:Math.min(1,Math.max(0,u)),kt}}
@@ -582,8 +583,8 @@ function actPose(st,s){const o=byId(st.id),A=actAt(o,t),f=x=>x.a==='eat'||x.a===
   const raise=f(A.prev)*(1-e)+f(A.cur)*e;const prop=(e>0.5?A.cur.a:A.prev.a);const propN=prop==='eat'?'baursak':prop==='drink'?'glass':null;
   const L=lookAt_(o,t),le=L.u<.5?2*L.u*L.u:1-Math.pow(-2*L.u+2,2)/2;const lg=id=>id?lookAngles(st,id,s):[0,0];const g0=lg(L.prev),g1=lg(L.cur);const gz=[g0[0]*(1-le)+g1[0]*le,g0[1]*(1-le)+g1[1]*le];const tip=x=>x.a==='drink'?0.25:(x.a==='eat'?0.08:0);const p0=[0,tip(A.prev)],p1=[0,tip(A.cur)];
   const sip=A.cur.a==='drink'?Math.min(1,Math.max(0,(t-A.kt)/2)):0;
-  const gv=x=>x.a==='give'?1:0,hd=x=>(x.a==='hold'||x.a==='cup')?1:0;const give=gv(A.prev)*(1-e)+gv(A.cur)*e,hold=hd(A.prev)*(1-e)+hd(A.cur)*e;const prop2=(prop==='give'||prop==='hold')?'money':(prop==='cup'?'cup':null);
-  return{raise,give,hold,prop:raise>0.15?propN:((give>0.15||hold>0.15)?prop2:null),yaw:gz[0],pitch:gz[1]+(p0[1]*(1-e)+p1[1]*e),sip}}
+  const gv=x=>x.a==='give'?1:0,g2=x=>x.a==='give2'?1:0,hd=x=>(x.a==='hold'||x.a==='cup')?1:0;const give=gv(A.prev)*(1-e)+gv(A.cur)*e,hold=hd(A.prev)*(1-e)+hd(A.cur)*e,give2=g2(A.prev)*(1-e)+g2(A.cur)*e;const prop2=(prop==='give'||prop==='hold'||prop==='give2')?'money':(prop==='cup'?'cup':null);
+  return{raise,give,hold,give2,prop:raise>0.15?propN:((give>0.15||hold>0.15||give2>0.15)?prop2:null),yaw:gz[0],pitch:gz[1]+(p0[1]*(1-e)+p1[1]*e),sip}}
 function sitAt(o,time){let v=o.sit?1:0;for(const k of (o.sitKeys||[])){if(k.t<=time+1e-6)v=k.v;else{if(time>k.t-SIT_T){const u=(time-(k.t-SIT_T))/SIT_T;return v+(k.v-v)*Math.min(1,Math.max(0,u))}break}}return v}
 function sitValAt(o,time){let v=o.sit?1:0;for(const k of (o.sitKeys||[]))if(k.t<=time+1e-6)v=k.v;return v}
 function setSit(o,v){o.sitKeys=o.sitKeys||[];const anim=o.keys.length||o.sitKeys.length;if(!anim&&t<0.03){o.sit=v;return}const i=o.sitKeys.findIndex(k=>Math.abs(k.t-t)<0.03);if(i>=0)o.sitKeys[i].v=v;else{o.sitKeys.push({t:+t.toFixed(2),v});o.sitKeys.sort((a,b)=>a.t-b.t)}}
@@ -605,7 +606,8 @@ function renderView(s,c){
     else if(o.type==='pack'){inr.position.y=(o.z!=null?o.z:76);inr.scale.set(o.sx||1,o.sz||1,o.sx||1)}
     else if(o.type==='juice'||o.type==='rails'||o.type==='foamax'){inr.scale.set(o.sx||1,o.sz||1,o.sy||1)}
     else if(['money','pyramid','nameplate','kurpacha'].includes(o.type)||o.type==='cutboard'||o.type==='fruit'||o.type==='bowl'||o.type==='glass'){inr.position.y=(o.z!=null?o.z:76);inr.scale.set(o.sx||1,o.sz||1,o.sy||1);if(o.type==='glass'&&o.carrier){const c=byId(o.carrier);if(c&&c.type==='person'&&actValAt(c,t).a==='drink'&&o.on)g.visible=false}if((o.type==='bowl'||o.type==='glass')&&g.userData.ph){const fv=fillAt(o,t);g.userData.ph.forEach((pg,i)=>pg.visible=i===fv)}}
-    else inr.scale.set(o.sx||1,o.sz||1,o.sy||1)}
+    else inr.scale.set(o.sx||1,o.sz||1,o.sy||1);
+    if(o.type==='person'){const ln=(o.lean||0)*Math.PI/180,pv=45*(o.sz||1);inr.rotation.z=ln;inr.position.x=pv*Math.sin(ln);inr.position.y=pv*(1-Math.cos(ln))}}
   if(!c){V3.renderer.clear();ovText(ov,'No camera in scene',V3.w/2,V3.h/2,'middle');return}
   const W=V3.w,H=V3.h,hf=fovDeg(c.lens)*Math.PI/180,vf=2*Math.atan(Math.tan(hf/2)*9/16);
   V3.cam.fov=vf*180/Math.PI;V3.cam.aspect=16/9;V3.cam.updateProjectionMatrix();
@@ -763,7 +765,7 @@ document.addEventListener('keydown',ev=>{
   if(c==='KeyA'&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();document.getElementById('absBtn').click();return}
   if(c==='KeyK'){ev.preventDefault();if(ev.altKey)document.getElementById('delKey').click();else if(ev.shiftKey)document.getElementById('addKeyAll').click();else document.getElementById('addKey').click();return}
   if(!o)return;
-  if(o.type==='person'&&['Digit1','Digit2','Digit3'].includes(c)){const a=['idle','give','hold'][+c.slice(5)-1];setAct(o,a);render();status(ACTS[a]+': '+o.label+' at '+t.toFixed(2)+' s');return}
+  if(o.type==='person'&&['Digit1','Digit2','Digit3'].includes(c)){const a=['idle','give2','hold'][+c.slice(5)-1];setAct(o,a);render();status(ACTS[a]+': '+o.label+' at '+t.toFixed(2)+' s');return}
   if(o.type==='person'&&c==='Digit4'){const cur=lookAt_(o,t).cur;const tg=cur?null:(o.lookTarget||null);if(!cur&&!tg){status('Pick a look target first');return}setLook(o,tg);render();status((tg?'Looks at '+byId(tg).label:'Looks straight')+' at '+t.toFixed(2)+' s');return}
   if(c==='KeyS'&&o.type==='person'){setSit(o,sitValAt(o,t)>0.5?0:1);render();status((sitValAt(o,t)>0.5?'Sits: ':'Stands: ')+o.label);return}
   if(c==='KeyL'){o.locked=!o.locked;render();status((o.locked?'Locked: ':'Unlocked: ')+o.label);return}
@@ -899,6 +901,7 @@ const RDEF={sx:1,sy:1,sz:1,lens:35,ch:120,tilt:0,ovx:0,zz:()=>{const o=sel&&byId
 for(const id in RDEF){const el_=document.getElementById(id);if(!el_)continue;el_.addEventListener('dblclick',()=>{const v=typeof RDEF[id]==='function'?RDEF[id]():RDEF[id];el_.value=v;el_.dispatchEvent(new Event('input'));status('Reset to default')});el_.title='Double-click to reset'}
 document.getElementById('rot').title='Double-click to reset';
 document.getElementById('tilt').oninput=e=>{const o=sel&&byId(sel);if(o&&o.type==='cam'){let v=+e.target.value;if(Math.abs(v)<2)v=0;setPose(o,{tilt:v});render()}};
+document.getElementById('lean').oninput=e=>{const o=sel&&byId(sel);if(o&&o.type==='person'){let v=+e.target.value;if(Math.abs(v)<3)v=0;setPose(o,{lean:v});render()}};
 document.getElementById('zz').oninput=e=>{const o=sel&&byId(sel);if(o){setPose(o,{z:+e.target.value});render()}};
 document.getElementById('ch').oninput=e=>{const o=sel&&byId(sel);if(o&&o.type==='cam'){setPose(o,{ch:+e.target.value});render()}};
 for(const k of ['ov','ovx'])document.getElementById(k).oninput=()=>render();
@@ -929,7 +932,7 @@ document.getElementById('prevKey').onclick=()=>{const k=allKeyTimes().reverse().
 document.getElementById('nextKey').onclick=()=>{const k=allKeyTimes().find(x=>x>t+0.03);if(k!=null)go(k)};
 document.getElementById('addMark').onclick=()=>{const note=document.getElementById('keyNote').value.trim();if(!note){status('Type a marker note first');return}const m=marks.find(m=>Math.abs(m.t-t)<0.03);if(m)m.note=note;else{marks.push({t:+t.toFixed(2),note});marks.sort((a,b)=>a.t-b.t)}render()};
 document.getElementById('delMark').onclick=()=>{marks=marks.filter(m=>Math.abs(m.t-t)>=0.03);render()};
-document.getElementById('dur').onchange=e=>{dur=+e.target.value;scenes[active].duration=dur;go(Math.min(t,dur))};
+document.getElementById('dur').onchange=e=>{dur=Math.max(3,Math.min(120,Math.round(+e.target.value)||10));e.target.value=dur;scenes[active].duration=dur;go(Math.min(t,dur))};
 let last=null;
 let tRaw=0;function loop(ts){if(!playing){last=null;return}if(last!=null){tRaw+=(ts-last)/1000*speed;const A=loopOn&&loopA!=null?loopA:0,B=loopOn&&loopA!=null?loopB:dur;if(tRaw>B){if(loopOn||true)tRaw=A}if(tRaw<A)tRaw=A;const nt=snapF(tRaw);if(nt!==t){t=nt;render()}}last=ts;requestAnimationFrame(loop)}
 function togglePlay(){playing=!playing;document.getElementById('play').textContent=playing?'Pause':'Play';if(playing){tRaw=t;if(loopOn&&loopA!=null&&(t<loopA||t>=loopB))tRaw=loopA;requestAnimationFrame(loop)}}
