@@ -72,6 +72,9 @@ footer p{max-width:70ch;margin:0 0 10px}
 .card.liked h3::after{content:" ♥";color:var(--accent)}
 .only{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;margin-left:auto}
 .only[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card.isnew h3::before{content:"новое";display:inline-block;vertical-align:middle;margin-right:8px;padding:2px 8px;border-radius:999px;background:var(--accent,#1f8a4c);color:#fff;font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.02em;line-height:1.5}
+body.onlynew .card:not(.isnew){display:none}
+body.onlynew section:not(:has(.card.isnew)){display:none}
 body.onlyliked .card:not(.liked){display:none}
 body.onlyliked section.empty{display:none}
 .fbnote{font-size:13.5px;color:var(--muted);margin:14px 0 0;max-width:60ch}
@@ -102,12 +105,16 @@ body.onlyliked section.empty{display:none}
     <a href="#fall">Падение и поворот</a>
     <a href="#wide">Широкий угол</a>
     <a href="#surreal">Сюрреализм</a>
+    <a href="#wall-wide">Стена: широкий угол</a>
+    <a href="#wall-murky">Стена: муть</a>
+    <a href="#dolly">Тележка</a>
     <a href="#jumps">Логика сна</a>
     <a href="#exit">Выход из сна</a>
     <a href="#scam">Мошенники</a>
     <a href="#crash">Развал</a>
     <a href="#film">Кино и клипы</a>
     <a href="#craft">Крафт</a>
+    <button class="only" id="onlynew" type="button" aria-pressed="false">Только новые <span>55</span></button>
     <button class="only" id="only" type="button" aria-pressed="false">Только отмеченные <span id="likecount"></span></button>
   </div>
 </nav>
@@ -136,7 +143,7 @@ body.onlyliked section.empty{display:none}
       </div>
     </article>
 
-    <article class="card" data-id="sherlock-pillow">
+    <article class="card isnew" data-id="sherlock-pillow">
       <img src="gif/sherlock_pillow.gif" alt="Шерлок стоит в поле, за спиной поднимается изголовье кровати и подушка" loading="lazy">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/rvPagHJWbXs?rel=0&start=68" title="«Шерлок», момент с подушкой" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>«Шерлок», момент с подушкой</h3>
@@ -146,7 +153,7 @@ body.onlyliked section.empty{display:none}
       <div class="links"><a href="https://www.youtube.com/watch?v=rvPagHJWbXs&amp;t=68s" target="_blank" rel="noopener">Этот момент на YouTube</a></div>
     </article>
 
-    <article class="card" data-id="sherlock-floor">
+    <article class="card isnew" data-id="sherlock-floor">
       <img src="gif/sherlock_floor.gif" alt="Шерлок лежит на полу, камера сверху поворачивается вокруг него" loading="lazy">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/rvPagHJWbXs?rel=0" title="«Шерлок», пол и поворот камеры" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>«Шерлок», пол и поворот камеры</h3>
@@ -333,7 +340,7 @@ body.onlyliked section.empty{display:none}
   <h2>Широкий угол и карикатура</h2>
   <p class="why">Сверхширокий объектив вплотную к лицу: нос и лоб лезут в камеру, фон убегает. Лицо становится шаржем без грима и графики.</p>
   <div class="grid">
-    <article class="card" data-id="framethrower-ai-commercials-spot-AD-47540">
+    <article class="card isnew" data-id="framethrower-ai-commercials-spot-AD-47540">
       <img src="gif/toyota.gif" alt="Мужчина вплотную к объективу, нос на полкадра" loading="lazy">
       <h3>Toyota New Zealand, D-RAVS RAViews</h3>
       <p class="meta">2026 · моменты на 1:15, 1:18 и 1:34</p>
@@ -341,7 +348,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Самый близкий к задаче вариант. Так можно снимать мошенника, когда он наклоняется к мужу: лицо становится шаржем одной оптикой.</p>
       <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-47540&t=75" target="_blank" rel="noopener">FrameThrower</a></div>
     </article>
-    <article class="card" data-id="framethrower-ai-commercials-spot-AD-9971">
+    <article class="card isnew" data-id="framethrower-ai-commercials-spot-AD-9971">
       <img src="gif/tortoise.gif" alt="Лицо снизу на широком угле, оскал во весь кадр" loading="lazy">
       <h3>Chinese88.com, Tortoise</h3>
       <p class="meta">2001 · моменты на 0:03, 0:28 и 0:42</p>
@@ -349,7 +356,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Точка зрения лежащего мужа: над ним склоняются жена и мошенник. Тот же ракурс работает и на заваленный горизонт.</p>
       <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-9971&t=42.8" target="_blank" rel="noopener">FrameThrower</a></div>
     </article>
-    <article class="card" data-id="framethrower-ai-commercials-spot-AD-9171">
+    <article class="card isnew" data-id="framethrower-ai-commercials-spot-AD-9171">
       <img src="gif/tango.gif" alt="Мужчина кричит в объектив «рыбий глаз»" loading="lazy">
       <h3>Apple Tango, Caught Out</h3>
       <p class="meta">1997 · момент на 0:26</p>
@@ -357,7 +364,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Короткая вставка на пике сна, когда эмоция выкручена до предела. Дольше секунды такой кадр держать не стоит.</p>
       <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-9171&t=26.3" target="_blank" rel="noopener">FrameThrower</a></div>
     </article>
-    <article class="card" data-id="framethrower-ai-commercials-spot-AD-43791">
+    <article class="card isnew" data-id="framethrower-ai-commercials-spot-AD-43791">
       <img src="gif/quidco.gif" alt="Курьер тычет пальцем в камеру дверного звонка" loading="lazy">
       <h3>Quidco, Ding Dong</h3>
       <p class="meta">2023 · моменты на 0:06 и 0:24</p>
@@ -365,7 +372,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Именно то движение, о котором ты говоришь: человек идёт на камеру и «влипает» в неё. Круглую рамку звонка брать не нужно.</p>
       <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-43791&t=24.7" target="_blank" rel="noopener">FrameThrower</a></div>
     </article>
-    <article class="card" data-id="www-youtube-com-watch-v-a83zhSv52jU">
+    <article class="card isnew" data-id="www-youtube-com-watch-v-a83zhSv52jU">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/a83zhSv52jU?rel=0" title="«Убийство священного оленя», широкий угол в движении" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>«Убийство священного оленя», широкий угол в движении</h3>
       <p class="meta">2017 · реж. Йоргос Лантимос</p>
@@ -373,7 +380,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Способ показать, что мир сна «не такой», не трогая декорацию: меняется только оптика.</p>
       <div class="links"><a href="https://www.youtube.com/watch?v=a83zhSv52jU" target="_blank" rel="noopener">Видео на YouTube</a></div>
     </article>
-    <article class="card" data-id="www-youtube-com-watch-v-pVTr1-RdPz0">
+    <article class="card isnew" data-id="www-youtube-com-watch-v-pVTr1-RdPz0">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/pVTr1_RdPz0?rel=0" title="«Фаворитка», ролик об операторской работе" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>«Фаворитка», ролик об операторской работе</h3>
       <p class="meta">2018 · реж. Йоргос Лантимос · оператор Робби Райан</p>
@@ -381,7 +388,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Референс для общего тона сна: красиво и смешно одновременно, гротеск без дешевизны.</p>
       <div class="links"><a href="https://www.youtube.com/watch?v=pVTr1_RdPz0" target="_blank" rel="noopener">Видео на YouTube</a></div>
     </article>
-    <article class="card" data-id="www-youtube-com-watch-v-JPj-g7zU3e8">
+    <article class="card isnew" data-id="www-youtube-com-watch-v-JPj-g7zU3e8">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/JPj-g7zU3e8?rel=0" title="«Страх и ненависть в Лас-Вегасе», стойка регистрации" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>«Страх и ненависть в Лас-Вегасе», стойка регистрации</h3>
       <p class="meta">1998 · реж. Терри Гиллиам</p>
@@ -389,7 +396,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Мошенник глазами мужа. Широкий угол плюс заваленный горизонт у тебя уже есть в заметках, здесь они работают вместе.</p>
       <div class="links"><a href="https://www.youtube.com/watch?v=JPj-g7zU3e8" target="_blank" rel="noopener">Сцена на YouTube</a></div>
     </article>
-    <article class="card" data-id="www-youtube-com-watch-v-5UE3jz-O-EM">
+    <article class="card isnew" data-id="www-youtube-com-watch-v-5UE3jz-O-EM">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/5UE3jz_O_EM?rel=0" title="Коэны, «Восьмёрка» (Every Frame a Painting)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>Коэны, «Восьмёрка» (Every Frame a Painting)</h3>
       <p class="meta">видеоэссе Тони Чжоу, 2016</p>
@@ -397,7 +404,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Как снимать разговор мошенника с парой, чтобы он был смешным уже на уровне оптики, без кривляния.</p>
       <div class="links"><a href="https://www.youtube.com/watch?v=5UE3jz_O_EM" target="_blank" rel="noopener">Эссе на YouTube</a></div>
     </article>
-    <article class="card" data-id="www-youtube-com-watch-v-1L7ST09563c">
+    <article class="card isnew" data-id="www-youtube-com-watch-v-1L7ST09563c">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/1L7ST09563c?rel=0" title="«Деликатесы», трейлер" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>«Деликатесы», трейлер</h3>
       <p class="meta">1991 · реж. Жан-Пьер Жёне и Марк Каро</p>
@@ -412,7 +419,7 @@ body.onlyliked section.empty{display:none}
   <h2>Сюрреализм и размазанное состояние</h2>
   <p class="why">Сон как состояние: всё плывёт, резкости мало, предметы теряют опору и масштаб. И сон как жанр, где невозможное подаётся всерьёз.</p>
   <div class="grid">
-    <article class="card" data-id="framethrower-ai-commercials-spot-AD-3073">
+    <article class="card isnew" data-id="framethrower-ai-commercials-spot-AD-3073">
       <img src="gif/ikeabeds.gif" alt="Кровати плывут над облаками, в них спят люди" loading="lazy">
       <div class="player"><iframe src="https://player.vimeo.com/video/291676721?dnt=1" title="IKEA, Beds" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>IKEA, Beds</h3>
@@ -421,7 +428,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Тон сна: мягкий, светлый, чуть смешной. Спящий остаётся в своей позе, а мир вокруг него уже другой.</p>
       <div class="links"><a href="https://vimeo.com/291676721" target="_blank" rel="noopener">Ролик на Vimeo</a><a href="https://framethrower.ai/commercials?spot=AD-3073" target="_blank" rel="noopener">FrameThrower</a></div>
     </article>
-    <article class="card" data-id="framethrower-ai-commercials-spot-AD-25387">
+    <article class="card isnew" data-id="framethrower-ai-commercials-spot-AD-25387">
       <img src="gif/adidas.gif" alt="Парень бежит в тёмной пустоте, перрон висит вверх ногами" loading="lazy">
       <h3>adidas, Hello Tomorrow</h3>
       <p class="meta">2006 · реж. Спайк Джонз · TBWA\Chiat\Day · MJZ · 90 сек</p>
@@ -429,7 +436,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Логика сна в чистом виде: существует только то, на что герой смотрит. Подходит для павильона, темнота прячет края декорации.</p>
       <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-25387&t=54.8" target="_blank" rel="noopener">FrameThrower</a></div>
     </article>
-    <article class="card" data-id="framethrower-ai-commercials-spot-AD-55077">
+    <article class="card isnew" data-id="framethrower-ai-commercials-spot-AD-55077">
       <img src="gif/madecom.gif" alt="Кресло на морском дне, мимо плывёт розовая рыба" loading="lazy">
       <h3>made.com, Never Ordinary</h3>
       <p class="meta">2024 · реж. Фабрис Ле Незе · Optical Arts · 30 сек</p>
@@ -437,7 +444,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Сюрреализм через один невозможный предмет в кадре. Пирамиду денег можно ставить так же: одиноко, в луче, в чужой среде.</p>
       <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-55077&t=20.3" target="_blank" rel="noopener">FrameThrower</a></div>
     </article>
-    <article class="card" data-id="framethrower-ai-commercials-spot-AD-66932">
+    <article class="card isnew" data-id="framethrower-ai-commercials-spot-AD-66932">
       <img src="gif/brokenpeople.gif" alt="Кровати висят в тёмной пустоте в тёплом пятне света" loading="lazy">
       <h3>The Broken People, We’re All Losing Sleep</h3>
       <p class="meta">2024 · моменты на 0:16, 0:41 и 0:48</p>
@@ -445,7 +452,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Ближе всего к «размазанному состоянию»: мало резкости, один источник света, предметы без опоры.</p>
       <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-66932&t=41.2" target="_blank" rel="noopener">FrameThrower</a></div>
     </article>
-    <article class="card" data-id="framethrower-ai-commercials-spot-AD-31137">
+    <article class="card isnew" data-id="framethrower-ai-commercials-spot-AD-31137">
       <img src="gif/junksleep.gif" alt="Мужчина в трусах и шлеме едет на велосипеде по ночной улице" loading="lazy">
       <h3>Mattress Firm, Junk Sleep</h3>
       <p class="meta">2022 · реж. Стив Эйсон · Droga5 · MJZ · Effie 2022, золото · 90 сек</p>
@@ -453,7 +460,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Комедия сна без кривляния. Странное происходит на заднем плане, и никто в кадре этому не удивляется.</p>
       <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-31137&t=63.1" target="_blank" rel="noopener">FrameThrower</a></div>
     </article>
-    <article class="card" data-id="www-youtube-com-watch-v-BpEeMa76TLo">
+    <article class="card isnew" data-id="www-youtube-com-watch-v-BpEeMa76TLo">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/BpEeMa76TLo?rel=0" title="Вонг Карвай, step printing" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>Вонг Карвай, step printing</h3>
       <p class="meta">видеоэссе · «Чунгкингский экспресс», «Падшие ангелы», «Прах времён»</p>
@@ -461,7 +468,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Прямой ответ на «размазанное состояние». Делается камерой на площадке, без поста, и хорошо ложится на момент засыпания.</p>
       <div class="links"><a href="https://www.youtube.com/watch?v=BpEeMa76TLo" target="_blank" rel="noopener">Эссе на YouTube</a></div>
     </article>
-    <article class="card" data-id="www-youtube-com-watch-v-eBG7P-K-r1Y">
+    <article class="card isnew" data-id="www-youtube-com-watch-v-eBG7P-K-r1Y">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/eBG7P-K-r1Y?rel=0" title="Foo Fighters, Everlong" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>Foo Fighters, Everlong</h3>
       <p class="meta">1997 · реж. Мишель Гондри</p>
@@ -469,7 +476,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Самый близкий по жанру: смешной сон пары. Смотреть, как Гондри входит в сон и выходит из него.</p>
       <div class="links"><a href="https://www.youtube.com/watch?v=eBG7P-K-r1Y" target="_blank" rel="noopener">Клип на YouTube</a></div>
     </article>
-    <article class="card" data-id="www-youtube-com-watch-v-6TsElhgMeXE">
+    <article class="card isnew" data-id="www-youtube-com-watch-v-6TsElhgMeXE">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/6TsElhgMeXE?rel=0" title="«8½», первые три минуты" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>«8½», первые три минуты</h3>
       <p class="meta">1963 · реж. Федерико Феллини</p>
@@ -477,7 +484,7 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Как сделать сон одной режиссурой: убрать звук, остановить массовку, оставить двигаться только героя.</p>
       <div class="links"><a href="https://www.youtube.com/watch?v=6TsElhgMeXE" target="_blank" rel="noopener">Сцена на YouTube</a></div>
     </article>
-    <article class="card" data-id="www-youtube-com-watch-v-O-QpfLV8dQw">
+    <article class="card isnew" data-id="www-youtube-com-watch-v-O-QpfLV8dQw">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/O-QpfLV8dQw?rel=0" title="«Паприка», парад" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>«Паприка», парад</h3>
       <p class="meta">2006 · реж. Сатоси Кон</p>
@@ -485,13 +492,242 @@ body.onlyliked section.empty{display:none}
       <p class="use"><span class="label">Куда в ролике.</span> Референс для «парада» денег и вещей вокруг мужа. Берём принцип, а не анимацию.</p>
       <div class="links"><a href="https://www.youtube.com/watch?v=O-QpfLV8dQw" target="_blank" rel="noopener">Сцена на YouTube</a></div>
     </article>
-    <article class="card" data-id="www-youtube-com-watch-v-LuCgUjmjkcY">
+    <article class="card isnew" data-id="www-youtube-com-watch-v-LuCgUjmjkcY">
       <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/LuCgUjmjkcY?rel=0" title="Apple HomePod, Welcome Home" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>Apple HomePod, Welcome Home</h3>
       <p class="meta">2018 · реж. Спайк Джонз</p>
       <p><span class="label">Что смотреть.</span> Квартира растягивается вокруг героини: стены, стол и диван раздвигаются, как резиновые. Снято в декорации с подвижными частями.</p>
       <p class="use"><span class="label">Куда в ролике.</span> Мир, который меняется вокруг героя, сделанный на площадке. Пример того, что растяжение комнаты можно построить, а не рисовать.</p>
       <div class="links"><a href="https://www.youtube.com/watch?v=LuCgUjmjkcY" target="_blank" rel="noopener">Ролик на YouTube</a></div>
+    </article>
+  </div>
+</section>
+
+<section id="wall-wide">
+  <h2>Стена: широкий угол</h2>
+  <p class="why">Гифки и кадры без разбора, чтобы листать и отмечать. Лицо в упор, «рыбий глаз», искажение.</p>
+  <div class="grid">
+    <article class="card isnew" data-id="wall-w_mini">
+      <img src="gif/w_mini.gif" alt="Девушка корчит рожи в «рыбий глаз»" loading="lazy">
+      <h3>Mini, The New MINI Family</h3>
+      <p class="meta">2023 · момент на 0:33 · «рыбий глаз» в упор</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-41936&t=33.4" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-w_snug">
+      <img src="gif/w_snug.gif" alt="Глаза мужчины на весь кадр, он таращится" loading="lazy">
+      <h3>Snug Sofas, Small Biggie</h3>
+      <p class="meta">2025 · момент на 0:05 · глаза на весь кадр</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-58040&t=5.5" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-w_whitecastle">
+      <img src="gif/w_whitecastle.gif" alt="Мужчина наклоняется к камере, улыбка растягивается" loading="lazy">
+      <h3>White Castle, What You Crave</h3>
+      <p class="meta">2004 · момент на 0:12 · улыбка растянута графикой</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-30769&t=12.2" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-w_virgin">
+      <img src="gif/w_virgin.gif" alt="Руки растягивают мужчине лицо" loading="lazy">
+      <h3>Virgin Atlantic, Grim Reaper</h3>
+      <p class="meta">1997 · момент на 0:44 · лицо мнут руками</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-5609&t=44.3" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-w_kensington">
+      <img src="gif/w_kensington.gif" alt="Кухня, вид изнутри рта, зубы по краям кадра" loading="lazy">
+      <h3>Sir Kensington’s, Tongue Grows Restless</h3>
+      <p class="meta">2024 · момент на 0:13 · камера во рту</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-50538&t=13.3" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-w_bt">
+      <img src="gif/w_bt.gif" alt="Кричащее лицо, вытянутое искажением" loading="lazy">
+      <h3>British Telecom, Bug</h3>
+      <p class="meta">1994 · момент на 0:13 · лицо вытянуто, фон закручен</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-10452&t=13.1" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-w_drench">
+      <img src="gif/w_drench.gif" alt="Лицо мужчины вверх ногами, его держат руками" loading="lazy">
+      <h3>Drench, Cube</h3>
+      <p class="meta">2010 · момент на 0:31 · лицо перевёрнуто</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-19510&t=31.8" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-w_itv">
+      <img src="gif/w_itv.gif" alt="Болельщик виден через открытый рот" loading="lazy">
+      <h3>ITV, Forget</h3>
+      <p class="meta">момент на 0:13 · кадр через чужой рот</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-21582&t=13" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_zazie">
+      <img src="img/st_zazie.jpg" alt="Мужчина в шляпе таращится в объектив вплотную" loading="lazy">
+      <h3>«Зази в метро»</h3>
+      <p class="meta">1960 · реж. Луи Маль</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/688d51bf-0245-9243-f639-7cc78acf49bf" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_lostchildren">
+      <img src="img/st_lostchildren.jpg" alt="Старик склонился к широкому объективу, лаборатория выгнута дугой" loading="lazy">
+      <h3>«Город потерянных детей»</h3>
+      <p class="meta">реж. Жан-Пьер Жёне и Марк Каро</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/722a56f7-2bee-27fd-26f2-899182104b5f" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_truestories">
+      <img src="img/st_truestories.jpg" alt="Лицо в «рыбьем глазе» под синим светом" loading="lazy">
+      <h3>«Правдивые истории»</h3>
+      <p class="meta">1986 · реж. Дэвид Бирн</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/1b784efc-5b44-52fa-0efb-373849d5e8ff" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_inland">
+      <img src="img/st_inland.jpg" alt="Лицо с растянутой улыбкой на весь кадр" loading="lazy">
+      <h3>«Внутренняя империя»</h3>
+      <p class="meta">2006 · реж. Дэвид Линч</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/6f037912-b19f-054d-fc9d-bff544f886f7" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_angst">
+      <img src="img/st_angst.jpg" alt="Мужчина скалится в объектив в упор" loading="lazy">
+      <h3>«Страх» (Angst)</h3>
+      <p class="meta">1983 · реж. Геральд Каргль</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/e8d34f13-1d9c-f213-090c-645be71d67e0" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_tenement">
+      <img src="img/st_tenement.jpg" alt="Мужчина смотрит сверху в камеру, высунув язык" loading="lazy">
+      <h3>Tenement</h3>
+      <p class="meta">1985 · реж. Роберта Финдлей</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/3f258675-8143-1163-8afd-4b9a4f7b74ff" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+  </div>
+</section>
+
+<section id="wall-murky">
+  <h2>Стена: мутное состояние</h2>
+  <p class="why">Глаза, которые закрываются, смаз, мягкий фокус, световые следы.</p>
+  <div class="grid">
+    <article class="card isnew" data-id="wall-m_whitbread">
+      <img src="gif/m_whitbread.gif" alt="Мужчина с закрытыми глазами резко их распахивает" loading="lazy">
+      <h3>Whitbread, Filling</h3>
+      <p class="meta">1993 · момент на 0:05 · глаза распахиваются</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-9208&t=5.6" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-m_mccoys">
+      <img src="gif/m_mccoys.gif" alt="Глаза мужчины закатываются и закрываются" loading="lazy">
+      <h3>McCoy’s, Don’t Deny The Beast</h3>
+      <p class="meta">2024 · момент на 0:12 · глаза закатываются</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-52658&t=12" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-m_anxiety">
+      <img src="gif/m_anxiety.gif" alt="Крупно глаза, веки медленно опускаются" loading="lazy">
+      <h3>Anxiety Awareness, I am Anxiety</h3>
+      <p class="meta">2013 · момент на 1:33 · веки опускаются</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-27014&t=93.6" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-m_vwsheep">
+      <img src="gif/m_vwsheep.gif" alt="Мужчина спит за рулём, в стекле блики" loading="lazy">
+      <h3>Volkswagen, No Sheep – No Sleep</h3>
+      <p class="meta">2012 · момент на 0:34 · уснул за рулём, блики</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-26976&t=34.5" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-m_vwnapp">
+      <img src="gif/m_vwnapp.gif" alt="Усталое лицо в тени, взгляд вниз" loading="lazy">
+      <h3>Volkswagen, Trucker Napp</h3>
+      <p class="meta">2024 · момент на 0:24 · клюёт носом</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-50558&t=24.4" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-m_swimblack">
+      <img src="gif/m_swimblack.gif" alt="Лицо в жёстком свете, глаза закрываются" loading="lazy">
+      <h3>Guinness, Swim Black</h3>
+      <p class="meta">2001 · момент на 0:15</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-6756&t=15.1" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-m_zeiss">
+      <img src="gif/m_zeiss.gif" alt="Спящее лицо очень крупно, в мягком фокусе" loading="lazy">
+      <h3>Zeiss, Mona</h3>
+      <p class="meta">2025 · момент на 1:02 · мягкий фокус</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-28067&t=62.8" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-m_binge">
+      <img src="gif/m_binge.gif" alt="Смазанная фигура, всё не в фокусе" loading="lazy">
+      <h3>Home Office, Binge</h3>
+      <p class="meta">2009 · момент на 0:25 · пьяная субъективка</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-5042&t=25.6" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-m_raye">
+      <img src="gif/m_raye.gif" alt="Лицо за руками, смазано движением" loading="lazy">
+      <h3>Audemars Piguet x RAYE</h3>
+      <p class="meta">2026 · момент на 0:26 · смаз в ч/б</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-53628&t=26.2" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_hereditary">
+      <img src="img/st_hereditary.jpg" alt="Комната в жёлтом смазе, фигуры неразличимы" loading="lazy">
+      <h3>«Реинкарнация»</h3>
+      <p class="meta">2018 · реж. Ари Астер</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/0b63ffe5-167d-5efb-f6d7-b16bd06ba6a9" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_darklight">
+      <img src="img/st_darklight.jpg" alt="Фигура из световых следов в темноте" loading="lazy">
+      <h3>Dark Light</h3>
+      <p class="meta">2009 · реж. Нил Лейфер</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/55332d4b-81aa-5748-ad05-960f22b9c1c6" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_freedom">
+      <img src="img/st_freedom.jpg" alt="Человек в темноте, лицо смазано движением" loading="lazy">
+      <h3>Freedom</h3>
+      <p class="meta">2024 · реж. Мелани Лоран</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/b15a8a9a-3bb4-ccbb-0abe-218cbc9dbc02" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_abduction">
+      <img src="img/st_abduction.jpg" alt="Человек в синем свете, от него расходятся световые полосы" loading="lazy">
+      <h3>Alien Abduction: Betty and Barney Hill</h3>
+      <p class="meta">2022</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/48fbc301-ab23-f1d1-79f4-35226cd8e628" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_chungking">
+      <img src="img/st_chungking.jpg" alt="Женщина лежит в темноте, рука на лбу" loading="lazy">
+      <h3>«Чунгкингский экспресс»</h3>
+      <p class="meta">1994 · реж. Вонг Карвай</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/27f40588-9129-a8c9-342e-c7b3c19b508f" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="still-st_kanyin">
+      <img src="img/st_kanyin.jpg" alt="Человек в дверях в контровом свете, комната в дымке" loading="lazy">
+      <h3>Ms. Kanyin</h3>
+      <p class="meta">2025 · реж. Джерри Оссай</p>
+      <div class="links"><a href="https://framethrower.ai/#frame/7c4156f7-cfe7-3675-67de-09b149ce15f9" target="_blank" rel="noopener">Кадр на FrameThrower</a></div>
+    </article>
+  </div>
+</section>
+
+<section id="dolly">
+  <h2>Герой на стуле, камера на рельсах</h2>
+  <p class="why">Герой неподвижен относительно кадра, а фон едет. Плюс фронтальные кадры человека на стуле.</p>
+  <div class="grid">
+    <article class="card isnew" data-id="www-youtube-com-watch-v-iXHX7ScIPkU">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/iXHX7ScIPkU?rel=0" title="Спайк Ли, двойная тележка" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Спайк Ли, двойная тележка</h3>
+      <p class="meta">видеоэссе с разбором кадров</p>
+      <p><span class="label">Что смотреть.</span> Актёр и камера стоят на одной тележке и едут вместе. Герой неподвижен, а мир за ним плывёт, будто его несёт.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Ровно то, что ты описал: муж сидит на стуле на тележке, камера на тех же рельсах. Подходит и на вход в сон, и на проезды между сценами.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=iXHX7ScIPkU" target="_blank" rel="noopener">Эссе на YouTube</a></div>
+    </article>
+    <article class="card isnew" data-id="www-youtube-com-watch-v-Cu9-UymSApM">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/Cu9-UymSApM?rel=0" title="Спайк Ли, нарезка тележечных кадров" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Спайк Ли, нарезка тележечных кадров</h3>
+      <p class="meta">подборка из разных фильмов</p>
+      <p><span class="label">Что смотреть.</span> Много вариантов одного приёма подряд: в фас, в профиль, двое в кадре, на улице и в интерьере.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Быстро выбрать крупность и скорость проезда для своего кадра.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=Cu9-UymSApM" target="_blank" rel="noopener">Нарезка на YouTube</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-d_dortmund">
+      <img src="gif/d_dortmund.gif" alt="Мужчина сидит в кресле по центру тёмной кирпичной комнаты" loading="lazy">
+      <h3>Konzerthaus Dortmund, The Resonator</h3>
+      <p class="meta">2009 · момент на 0:08 · фронтально, по оси</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-29920&t=8" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-d_jcpenney">
+      <img src="gif/d_jcpenney.gif" alt="Мужчина на стуле в длинном туннеле, свет по стенам" loading="lazy">
+      <h3>J. C. Penney, Return to the Doghouse</h3>
+      <p class="meta">2010 · момент на 0:24 · стул в туннеле</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-11497&t=24.3" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+    <article class="card isnew" data-id="wall-d_jordanian">
+      <img src="gif/d_jordanian.gif" alt="Пожилой мужчина в кресле, крупно, смотрит в камеру" loading="lazy">
+      <h3>Royal Jordanian, Fear of Flying</h3>
+      <p class="meta">2018 · момент на 0:08 · крупный, в кресле</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-28193&t=9" target="_blank" rel="noopener">FrameThrower</a></div>
     </article>
   </div>
 </section>
@@ -761,6 +997,8 @@ body.onlyliked section.empty{display:none}
   [].forEach.call(document.querySelectorAll('video[data-gif]'),function(v){v.addEventListener('error',function(){
     var i=document.createElement('img');i.src=v.getAttribute('data-gif');i.alt=v.getAttribute('aria-label')||'';if(v.getAttribute('style'))i.setAttribute('style',v.getAttribute('style'));v.parentNode.replaceChild(i,v);});});
   var only=document.getElementById('only');
+  var onew=document.getElementById('onlynew');
+  onew.addEventListener('click',function(){var on=onew.getAttribute('aria-pressed')!=='true';onew.setAttribute('aria-pressed',on?'true':'false');document.body.classList.toggle('onlynew',on);});
   only.addEventListener('click',function(){var on=only.getAttribute('aria-pressed')!=='true';only.setAttribute('aria-pressed',on?'true':'false');document.body.classList.toggle('onlyliked',on);});
   function useLocal(msg){state=lsGet();Object.keys(ui).forEach(paint);note.textContent=msg;}
   function wait(){return new Promise(function(res){var n=0;(function t(){if(window.claude&&typeof window.claude.use==='function')return res(true);if(++n>2)return res(false);setTimeout(t,250)})()})}
