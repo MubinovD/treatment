@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <span class="tnum" id="tlabel">0.00 s</span>
       <button id="addKey" class="primary">Key selected</button>
       <button id="addKeyAll">Key all</button>
-      <button id="delKey">Delete key</button>
+      <button id="delKey">Delete key</button><button id="resetAnim" title="Remove every keyframe in this scene and return objects to their start pose (Undo brings them back)">Reset animation</button>
       <button id="prevKey">◀ Key</button>
       <button id="nextKey">Key ▶</button>
       <button id="absBtn" title="Absolute mode (A): moving an object shifts its whole animation instead of creating a key">Absolute</button><button id="loopBtn" title="Loop (O). Shift+drag on the ruler sets a range, double-click clears">Loop</button><label for="spd">Speed</label><select id="spd" style="width:auto"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><label for="fpsSel">FPS</label><select id="fpsSel" style="width:auto"><option>12</option><option>24</option><option selected>25</option><option>30</option><option>50</option></select><span class="tnum" id="fLabel" style="color:var(--muted)">f 0</span>
@@ -947,6 +947,7 @@ function apply(d){
   if(d.v===3)scenes=clone(d.scenes);else if(d.v===2)scenes=[{id:'sc-kitchen',name:'Кухня',duration:d.duration||10,objects:clone(d.objects),marks:clone(d.marks||[]),sceneNote:d.sceneNote||''}];else return;
   document.getElementById('name').value=d.name||'';loadScene(Math.min(d.active||0,scenes.length-1))}
 document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(payload(),null,1));status('JSON copied')}catch(e){status('Copy failed: clipboard not available')}};
+document.getElementById('resetAnim').onclick=()=>{let n=0;for(const o of objs){n+=o.keys.length;if(o.keys.length){Object.assign(o,o.keys[0].p);o.keys=[]}for(const k of ['sitKeys','actKeys','lookKeys','textKeys','fillKeys'])if(o[k]&&o[k].length){n+=o[k].length;o[k]=[]}}selKeys=new Set();playing=false;document.getElementById('play').textContent='Play';go(0);render();status(n?'Animation reset: '+n+' keys removed. Undo restores them':'No keys in this scene')};
 document.getElementById('clearKeys').onclick=()=>{for(const o of objs){if(o.keys.length){Object.assign(o,poseAt(o,t));o.keys=[]}o.vin=0;o.vout=null}marks=[];render();status('All keys, in/out and markers cleared')};
 document.getElementById('reset').onclick=()=>{objs=(()=>{const d=defaultScenes().find(x=>x.id===scenes[active].id);return d?d.objects:blankScene()})();marks=[];document.getElementById('sceneNote').value='';sel=null;build();go(0);status('Scene reset')};
 let db=null;window._docs=[];
