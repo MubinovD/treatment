@@ -119,7 +119,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="row" style="margin-top:6px"><label><input type="checkbox" id="selOn"> In scene</label><label><input type="checkbox" id="selLock"> Locked</label></div>
       <div class="row" style="margin-top:6px"><label for="vin">In, s</label><input type="text" id="vin" style="width:70px"><label for="vout">Out, s</label><input type="text" id="vout" style="width:70px"></div>
     </div>
-    <div class="panel" id="shotPanel"><h2>Screenshots <span id="shotN"></span></h2><div id="shotList" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:300px;overflow:auto"></div><p class="status" id="shotHint" style="margin:6px 0">Press Screenshot: frames collect here. Click a frame to save it.</p><div class="btns"><button id="shotSaveAll" class="primary">Save all</button><button id="shotClear">Clear</button></div></div>
+    <div class="panel" id="shotPanel"><h2>Screenshots <span id="shotN"></span></h2><div id="shotList" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:300px;overflow:auto"></div><p class="status" id="shotHint" style="margin:6px 0">Press Screenshot: frames collect here. Click a frame to save it.</p><div class="btns"><button id="shotSaveAll" class="primary">Save all (ZIP)</button><button id="shotClear">Clear</button></div></div>
     <div class="panel" id="histPanel" style="display:none"><h2>History</h2><div id="histList" style="display:flex;flex-direction:column;gap:3px;max-height:320px;overflow:auto"></div><p class="status" style="margin-top:6px">Click a step to go back to it. A new edit after going back drops the later steps.</p></div>
     <div class="panel" id="info" style="display:none">
       <h2>Reference heights</h2>
@@ -172,7 +172,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="btns" style="margin-top:6px"><button id="delVer">Delete version</button><button id="setStart">Use as start</button><button id="factory">Factory reset</button></div>
       <h2 style="margin-top:12px">Files</h2>
       <div class="btns"><button id="expJson">Save scene file</button><button id="impJson">Open scene file</button><input type="file" id="impFile" accept=".json,application/json" style="display:none"></div>
-      <div class="row" style="margin-top:6px"><button id="expMp4">Export MP4</button><select id="expFmt" style="width:auto"><option value="16:9">16:9</option><option value="ov">Current overlay crop</option></select><button id="expPdf">Export PDF</button><button id="expAll" class="primary" title="Scene file + MP4 + PDF of the current scene, one click">Export all</button></div>
+      <div class="row" style="margin-top:6px"><button id="expMp4">Export MP4</button><select id="expFmt" style="width:auto"><option value="16:9">16:9</option><option value="ov">Current overlay crop</option></select><button id="expPdf">Export PDF</button><button id="expAll" class="primary" title="Scene file + MP4 + PDF of the current scene, in one ZIP">Export all (ZIP)</button></div>
       <label for="load" style="margin-top:10px">Open</label>
       <select id="load"><option value="">Saved versions…</option></select>
       <p class="status" id="status"></p>
@@ -804,7 +804,18 @@ function toggleHist(){const h=document.getElementById('histPanel');h.style.displ
 document.getElementById('histBtn').onclick=()=>toggleHist();
 // ---------- export ----------
 let dlcap=null;(async()=>{try{if(window.claude&&claude.use)dlcap=await claude.use('downloads')}catch(e){}})();
-async function saveFile(name,data){try{if(dlcap){await dlcap.save({filename:name,data});status('Saved '+name);return}
+let zipSink=null;
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function makeZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;const d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  for(const f of files){const data=new Uint8Array(await new Blob([f.data]).arrayBuffer()),nm=enc.encode(f.name),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cd.push(c.buffer,nm);off+=30+nm.length+data.length}
+  let cs=0;for(const x of cd)cs+=x.byteLength;const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,e.buffer],{type:'application/zip'})}
+async function saveFile(name,data){if(zipSink){zipSink.push({name,data});return}try{if(dlcap){await dlcap.save({filename:name,data});status('Saved '+name);return}
   const blob=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);status('Saved '+name)}catch(e){status(e&&e.code==='declined'?'Save cancelled':'Save failed: '+(e&&e.message||e))}}
 function sceneSlug(){const sc=scenes[active]||{},nm=String(sc.name||'scene').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'scene';const dup=scenes.filter(x=>x.name===sc.name).length>1;return slug()+' — '+nm+(dup?' #'+(active+1):'')}
 function slug(){return (document.getElementById('name').value||'blocking').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,80)||'blocking'}
@@ -812,10 +823,10 @@ const SHOTS=[];
 function renderShots(){const L=document.getElementById('shotList');L.innerHTML='';document.getElementById('shotN').textContent=SHOTS.length?'· '+SHOTS.length:'';document.getElementById('shotHint').style.display=SHOTS.length?'none':'';SHOTS.forEach((s,i)=>{const d=document.createElement('div');d.style.cssText='position:relative;min-width:0';const im=document.createElement('img');im.src=s.url;im.title='Save '+s.name;im.style.cssText='width:100%;display:block;border-radius:4px;cursor:pointer;border:1px solid var(--line)';im.onclick=()=>saveFile(s.name,s.blob);const x=document.createElement('button');x.textContent='×';x.title='Remove from gallery';x.style.cssText='position:absolute;top:3px;right:3px;padding:0 6px;font-size:12px';x.onclick=()=>{URL.revokeObjectURL(s.url);SHOTS.splice(i,1);renderShots()};const c=document.createElement('div');c.textContent=s.label;c.style.cssText='font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px';d.append(im,x,c);L.appendChild(d)})}
 let shotSeq=0;function takeShot(){if(!V3.renderer){status('3D view is not available');return}render();const sc=scenes[active].name,tt=t,base=sceneSlug(),sq=++shotSeq;V3.renderer.domElement.toBlob(b=>{if(!b){status('Screenshot failed');return}const label=sc+' · '+tt.toFixed(2)+' s';SHOTS.push({blob:b,url:URL.createObjectURL(b),label,name:base+' — кадр '+String(sq).padStart(2,'0')+' ('+tt.toFixed(2).replace('.',',')+' s).png'});renderShots();status('Screenshot '+SHOTS.length+' in the gallery: '+label)},'image/png')}
 document.getElementById('shotBtn').onclick=takeShot;
-document.getElementById('shotSaveAll').onclick=async()=>{if(!SHOTS.length){status('The gallery is empty');return}for(const s of [...SHOTS]){await saveFile(s.name,s.blob);await new Promise(r=>setTimeout(r,400))}status('Saved '+SHOTS.length+' screenshots')};
+document.getElementById('shotSaveAll').onclick=async()=>{if(!SHOTS.length){status('The gallery is empty');return}const z=await makeZip(SHOTS.map(s=>({name:s.name,data:s.blob})));const nm=slug()+' — скриншоты ('+SHOTS.length+').zip';await saveFile(nm,z);status('Saved '+nm)};
 document.getElementById('shotClear').onclick=()=>{for(const s of SHOTS)URL.revokeObjectURL(s.url);SHOTS.length=0;renderShots();status('Gallery cleared')};
-document.getElementById('expAll').onclick=async()=>{if(exporting)return;const p=payload();await saveFile(slug()+'.json',JSON.stringify(p,null,1));await document.getElementById('expMp4').onclick();await document.getElementById('expPdf').onclick();status('Export all done: scene file, MP4 and PDF of «'+scenes[active].name+'»')};
-document.getElementById('expJson').onclick=()=>{const p=payload();saveFile(slug()+'.json',JSON.stringify(p,null,1))};
+document.getElementById('expAll').onclick=async()=>{if(exporting||zipSink)return;const base=sceneSlug(),p=payload();zipSink=[{name:base+'.json',data:JSON.stringify(p,null,1)}];try{await document.getElementById('expMp4').onclick();await document.getElementById('expPdf').onclick()}catch(e){}const files=zipSink;zipSink=null;const z=await makeZip(files);await saveFile(base+'.zip',z);status('Export all: '+base+'.zip ('+files.length+' files)')};
+document.getElementById('expJson').onclick=()=>{const p=payload();saveFile(sceneSlug()+'.json',JSON.stringify(p,null,1))};
 document.getElementById('impJson').onclick=()=>document.getElementById('impFile').click();
 document.getElementById('impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!(d.v>=2)){status('This file is not a blocking scene');return}apply(d);status('Opened '+f.name)}catch(err){status('Could not read the file')}e.target.value=''};
 function loadScript(src,test){return new Promise((res,rej)=>{if(test())return res();const sc=document.createElement('script');sc.src=src;sc.onload=()=>test()?res():rej(new Error('not loaded'));sc.onerror=()=>rej(new Error('blocked: '+src));document.head.appendChild(sc)})}
