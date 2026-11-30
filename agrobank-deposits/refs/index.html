@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agrobank Deposits: референсы сна</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Onest:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Белая страница, один зелёный акцент из брифа, сетка карточек 2 колонки, текст не шире 60 знаков */
+  --bg:#ffffff;
+  --ink:#141615;
+  --muted:#6b726e;
+  --line:#e4e8e5;
+  --accent:#00b85c;
+  --accent-soft:#e9f8ef;
+  --display:"Onest","Helvetica Neue",Arial,sans-serif;
+  --body:"Golos Text","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 20px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(36px,6vw,64px);line-height:1.05;margin:0 0 20px;text-wrap:balance;letter-spacing:-.02em}
+.lead{max-width:60ch;color:var(--muted);margin:0}
+nav{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:8px 22px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+nav a{font-size:14px;text-decoration:none;color:var(--muted);font-weight:500}
+nav a:hover,nav a:focus-visible{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+section{padding:72px 0 24px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+.why{max-width:60ch;color:var(--muted);margin:0 0 36px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 40px}
+.card{display:flex;flex-direction:column;gap:14px;min-width:0}
+.player{position:relative;width:100%;aspect-ratio:16/9;margin-top:10px;border-radius:10px;overflow:hidden;background:#0e0f0f}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;background:#f1f3f2}
+.card video{width:100%;aspect-ratio:16/9;border-radius:10px;display:block;background:#0e0f0f}
+.card h3{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.2;margin:0}
+.meta{font-size:14px;color:var(--muted);margin:-8px 0 0}
+.card p{margin:0;max-width:56ch}
+.label{font-weight:600}
+.use{background:var(--accent-soft);border-radius:8px;padding:12px 14px;font-size:15.5px}
+.links{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14.5px}
+.links a{color:var(--accent);font-weight:600;text-decoration:none;border-bottom:1px solid transparent}
+.links a:hover{border-bottom-color:var(--accent)}
+.textcard{border:1px solid var(--line);border-radius:10px;padding:24px}
+.main{grid-column:1/-1;border:2px solid var(--accent);border-radius:12px;padding:32px}
+.main h3{font-size:28px}
+.main .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px;margin-top:6px}
+.tc{font-variant-numeric:tabular-nums;font-weight:600}
+footer{padding:56px 0 80px;color:var(--muted);font-size:14.5px;border-top:1px solid var(--line);margin-top:72px}
+footer p{max-width:70ch;margin:0 0 10px}
+
+.fb{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:2px}
+.fb-row{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.like{font:inherit;font-size:14.5px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.like:hover{border-color:var(--accent)}
+.like[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.like:focus-visible,.fb input:focus-visible,.fb textarea:focus-visible,.only:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fb label{font-size:13.5px;color:var(--muted);display:inline-flex;gap:8px;align-items:center}
+.fb input{font:inherit;font-size:14.5px;width:9.5em;border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink);background:var(--bg)}
+.fb textarea{font:inherit;font-size:14.5px;line-height:1.45;width:100%;max-width:56ch;min-height:44px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--ink);background:var(--bg)}
+.fb .st{font-size:12.5px;color:var(--muted);min-height:1em}
+.card.liked h3::after{content:" ♥";color:var(--accent)}
+.only{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;margin-left:auto}
+.only[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+body.onlyliked .card:not(.liked){display:none}
+body.onlyliked section.empty{display:none}
+.fbnote{font-size:13.5px;color:var(--muted);margin:14px 0 0;max-width:60ch}
+@media (max-width:760px){
+  .grid,.main .cols{grid-template-columns:minmax(0,1fr)}
+  header{padding-top:48px}
+  section{padding-top:52px}
+  .main{padding:22px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Agrobank Deposits · Uxlatmaydigan omonatlar</p>
+    <h1>Референсы: сон, засыпание и развал</h1>
+    <p class="lead">Первая подборка под режиссёрские заметки от 27.11. У каждого референса подписано, что в нём смотреть и куда это ложится в ролике. Гифки показывают ключевой момент, под ней плеер с полным роликом.</p>
+    <p class="fbnote" id="fbnote">Под каждым референсом можно поставить отметку, записать момент и заметку.</p>
+  </div>
+</header>
+
+<nav aria-label="Разделы">
+  <div class="wrap">
+    <a href="#sleep">Засыпание</a>
+    <a href="#tilt">Заваленный горизонт</a>
+    <a href="#fall">Падение и поворот</a>
+    <a href="#jumps">Логика сна</a>
+    <a href="#exit">Выход из сна</a>
+    <a href="#scam">Мошенники</a>
+    <a href="#crash">Развал</a>
+    <a href="#film">Кино и клипы</a>
+    <a href="#craft">Крафт</a>
+    <button class="only" id="only" type="button" aria-pressed="false">Только отмеченные <span id="likecount"></span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="sleep">
+  <h2>Засыпание</h2>
+  <p class="why">Герой засыпает три раза. Нужен приём, который смешной сам по себе и который можно повторять с ускорением.</p>
+  <div class="grid">
+
+    <article class="card main" data-id="www-youtube-com-watch-v-rvPagHJWbXs">
+      <img src="gif/sherlock.gif" alt="Шерлок стоит в поле, за его спиной поднимается кровать, и он оказывается в постели" loading="lazy">
+      <h3>«Шерлок», «Скандал в Белгравии»</h3>
+      <p class="meta">2 сезон, 1 серия · реж. Пол Макгиган · оператор Фабиан Вагнер · BBC, 2012</p>
+      <div class="cols">
+        <p><span class="label">Что смотреть.</span> Около <span class="tc">33:33</span> Шерлока усыпляют: он падает, и камера ложится на пол вместе с ним, горизонт завален на бок. Около <span class="tc">34:38</span> камера делает оборот на 360°, когда он пытается встать. Дальше он говорит с Ирэн в поле. На гифке сам переход: за его спиной поднимается кровать с подушками, кадр ложится на бок, и он уже лежит в постели под простынёй.</p>
+        <p><span class="label">Как снято.</span> Кровать в поле настоящая. Её привезли на натуру и поднимали ригом, чтобы казалось, что Шерлок на неё падает. Это практический эффект, графики в нём нет.</p>
+      </div>
+      <p class="use"><span class="label">Куда в ролике.</span> Засыпание мужа при передаче денег. После него разоблачения идут с заваленным горизонтом, от лица героя, лежащего на боку. Кровать на риге в павильоне за одну смену реальна.</p>
+      <div class="links">
+        <a href="https://www.youtube.com/watch?v=rvPagHJWbXs" target="_blank" rel="noopener">Сцена на YouTube</a>
+        <a href="https://nerveproductions.blogs.lincoln.ac.uk/research-sherlock-camera-and-technique/" target="_blank" rel="noopener">Разбор камеры с таймкодами</a>
+        <a href="https://sherlockshome.net/2015/08/11/sherlock-series-two-10-fascinating-behind-the-scenes-facts/2" target="_blank" rel="noopener">Как поднимали кровать</a>
+      </div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-14937">
+      <img src="gif/sleepbound.gif" alt="Мужчина в костюме лежит на полу офиса, чёрно-белый кадр" loading="lazy">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/k64M4irVclw?rel=0" title="Heysong Wincafe, Sleepbound" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Heysong Wincafe, Sleepbound</h3>
+      <p class="meta">2025 · Dentsu Creative Taiwan · Spikes Asia 2025, серебро за кастинг · 77 сек</p>
+      <p><span class="label">Что смотреть.</span> Человека вырубает где попало: на лестнице, на переходе, в лифте. Смешно за счёт пластики актёра и равнодушия людей вокруг.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Физика засыпания мужа. Он валится всем телом, а жена и мошенник продолжают как ни в чём не бывало.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=k64M4irVclw" target="_blank" rel="noopener">Ролик на YouTube</a><a href="https://framethrower.ai/commercials?spot=AD-14937" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-27590">
+      <img src="gif/snake.gif" alt="Мужчина в клетчатой рубашке под дождём" loading="lazy">
+      <div class="player"><iframe src="https://player.vimeo.com/video/451072291?dnt=1" title="Setapp, Snake" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Setapp, Snake</h3>
+      <p class="meta">2020 · реж. Джефф Лоу · Droga5 · Biscuit Filmworks · LIA 2021, бронза · 62 сек</p>
+      <p><span class="label">Что смотреть.</span> Героя загипнотизировали, и он раз за разом валится на пол в самых неподходящих местах. Один и тот же гэг в разных локациях, сыгранный с каменным лицом.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Повтор одного гэга три раза. Каждое следующее засыпание короче и смешнее предыдущего.</p>
+      <div class="links"><a href="https://vimeo.com/451072291" target="_blank" rel="noopener">Ролик на Vimeo</a><a href="https://framethrower.ai/commercials?spot=AD-27590" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-41300">
+      <img src="gif/nod.gif" alt="Офисный работник клюёт носом посреди офиса" loading="lazy">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/2HdloiYyelE?rel=0" title="Pepsi, Nod" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Pepsi, Nod</h3>
+      <p class="meta">2023 · реж. Пол Миддлдич · BBDO · 60 сек, 41 кадр</p>
+      <p><span class="label">Что смотреть.</span> Серия людей, которые клюют носом. Ритм строится на повторе одного движения головы.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Версия на 30 секунд: одно засыпание должно считываться за секунду, по одному движению.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=2HdloiYyelE" target="_blank" rel="noopener">Ролик на YouTube (Super Bowl 2008, проверь, тот ли)</a><a href="https://framethrower.ai/commercials?spot=AD-41300" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card textcard" data-id="www-youtube-com-watch-v-ehkKKPTZhAA">
+      <h3>Референсы агентства из брифа</h3>
+      <p class="meta">Стр. 42 продакшн-брифа Synthesis</p>
+      <p><span class="label">Что смотреть.</span> Imperial Blue, The Dream: герой засыпает «словно младенец», с улыбкой. Ролик про матрас: атмосфера сладкого сна и резкое её нарушение склейкой и звуком.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Это ожидание агентства по эмоции. Свои решения стоит показывать рядом с этими двумя.</p>
+      <div class="links">
+        <a href="http://www.youtube.com/watch?v=ehkKKPTZhAA" target="_blank" rel="noopener">Первый референс</a>
+        <a href="http://www.youtube.com/watch?v=5B-h_1oczOQ" target="_blank" rel="noopener">Второй референс</a>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section id="tilt">
+  <h2>Заваленный горизонт</h2>
+  <p class="why">Мир глазами человека, который лежит на боку. В рекламе приём редкий, поэтому главный референс здесь тот же «Шерлок».</p>
+  <div class="grid">
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-61806-t-9-6">
+      <img src="gif/patta.gif" alt="Человек висит горизонтально вдоль голубой стены" loading="lazy">
+      <div class="player"><iframe src="https://player.vimeo.com/video/183496741?dnt=1" title="Patta x Carhartt" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Patta x Carhartt</h3>
+      <p class="meta">2024 · момент на 0:09</p>
+      <p><span class="label">Что смотреть.</span> Человек стоит, прислонившись к стене. Камера поворачивается, и он уже висит горизонтально. Никакой графики, только поворот камеры.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Момент, когда муж «ложится». Его можно не ронять, достаточно повернуть камеру.</p>
+      <div class="links"><a href="https://vimeo.com/183496741" target="_blank" rel="noopener">Фильм на Vimeo, реж. Мес Пейненбург</a><a href="https://framethrower.ai/commercials?spot=AD-61806&amp;t=9.6" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="www-youtube-com-watch-v-3SN1Ugc6W6Q">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/3SN1Ugc6W6Q?rel=0" title="«На игле», сцена с ковром" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>«На игле», сцена с ковром</h3>
+      <p class="meta">1996 · реж. Дэнни Бойл</p>
+      <p><span class="label">Что смотреть.</span> Герой проваливается в ковёр и дальше видит всё из этой ямы. Кадр сужен её краями, люди наклоняются над ним сверху.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Субъективная точка заснувшего. Кадр ограничен тем, как он лежит, и из этого положения он видит побег, падение графика и развал машины.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=3SN1Ugc6W6Q" target="_blank" rel="noopener">Сцена на YouTube</a><a href="https://www.youtube.com/watch?v=_IDJpB9de3E" target="_blank" rel="noopener">Другая версия</a></div>
+    </article>
+
+  </div>
+</section>
+
+
+<section id="fall">
+  <h2>Потеря сознания и поворот мира</h2>
+  <p class="why">Камера падает вместе с героем, комната переворачивается, декорация меняется вокруг него. Момент, когда что-то вокруг становится другим.</p>
+  <div class="grid">
+
+    <article class="card" data-id="www-youtube-com-watch-v-gOhGafdUAQ">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/_gOhGafdUAQ?rel=0" title="«Злые улицы», пьяная сцена" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>«Злые улицы», пьяная сцена</h3>
+      <p class="meta">1973 · реж. Мартин Скорсезе</p>
+      <p><span class="label">Что смотреть.</span> Камера закреплена на актёре. Лицо Харви Кейтеля стоит в кадре неподвижно, а бар качается вокруг него. Когда он валится на пол, горизонт ложится вместе с ним.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Тот самый приём: камера на муже, он заваливается, и мир заваливается с ним. Первоисточник, от него идут все остальные.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=_gOhGafdUAQ" target="_blank" rel="noopener">Сцена на YouTube</a><a href="https://www.youtube.com/watch?v=FQz32DByt5U" target="_blank" rel="noopener">Сцена целиком</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-9484-t-27-3">
+      <img src="gif/knowlimits.gif" alt="Парень падает спиной, комната вращается" loading="lazy">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/LNIQ79mkG_A?rel=0" title="Know Your Limits, Binge Drinking" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Know Your Limits, Binge Drinking</h3>
+      <p class="meta">2009 · реж. Мэтт Джерретт, Винс Сквибб · VCCP · Gorgeous · D&amp;AD Wood Pencil · 39 сек</p>
+      <p><span class="label">Что смотреть.</span> Парень падает спиной, и камера летит вместе с ним: лицо держится в кадре, комната крутится. По картинке похоже на камеру, жёстко связанную с актёром. Кадр длится меньше секунды.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> То же в рекламном темпе. Показывает, что на падение с камерой хватает половины секунды, это важно для 15 секунд.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=LNIQ79mkG_A" target="_blank" rel="noopener">Ролик на YouTube</a><a href="https://framethrower.ai/commercials?spot=AD-9484&t=27.3" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="www-youtube-com-watch-v-JlETkY6ogRg">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/JlETkY6ogRg?rel=0" title="«Реквием по мечте», сноррикам" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>«Реквием по мечте», сноррикам</h3>
+      <p class="meta">2000 · реж. Даррен Аронофски</p>
+      <p><span class="label">Что смотреть.</span> Риг на теле актёра, камера смотрит ему в лицо. Герой идёт и шатается, а зритель привязан к нему: неподвижное лицо на плывущем фоне.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Как выглядит и как работает сам риг. Для разговора с оператором о том, чем снимать засыпание.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=JlETkY6ogRg" target="_blank" rel="noopener">Сцены со сноррикамом</a><a href="https://www.youtube.com/watch?v=ofHpjrhRdaE" target="_blank" rel="noopener">Сцена в лифте</a><a href="https://www.youtube.com/watch?v=oEX20YeNdO0" target="_blank" rel="noopener">Как устроен риг, по-русски</a></div>
+    </article>
+
+    <article class="card" data-id="www-youtube-com-watch-v-kBwVWrBk-uo">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/kBwVWrBk_uo?rel=0" title="«Прочь», провал в гипноз" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>«Прочь», провал в гипноз</h3>
+      <p class="meta">2017 · реж. Джордан Пил</p>
+      <p><span class="label">Что смотреть.</span> Героя гипнотизируют звуком ложечки в чашке. Он остаётся в кресле, но проваливается сквозь него в пустоту и видит комнату далеко наверху, как маленький экран.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Засыпание по звуковому триггеру. Колыбельная может работать как эта ложечка: зритель слышит её и уже знает, что герой сейчас провалится.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=kBwVWrBk_uo" target="_blank" rel="noopener">Сцена на YouTube</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-15519">
+      <img src="gif/dfs.gif" alt="Комната перевёрнута, человек падает с потолка" loading="lazy">
+      <h3>DFS, Thingception</h3>
+      <p class="meta">2026 · Prettybird · Creative Circle 2026, бронза за режиссуру · 60 сек, 35 кадров</p>
+      <p><span class="label">Что смотреть.</span> Женщина не может выбрать диван, и мир вокруг неё буквально разваливается. Комната переворачивается, человек падает с потолка. Библиотека встаёт на бок и рушится, а мужчина спокойно читает на диване.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Диван как неподвижная точка в мире, который переворачивается. Прямо под наш зелёный диван во дворе, в офисе и на авторынке.</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-15519" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-33781-t-42-6">
+      <img src="gif/motorola.gif" alt="Человек на наклонной лестнице в голубой комнате" loading="lazy">
+      <h3>Motorola, Eagle</h3>
+      <p class="meta">2018 · реж. Колин Лафлин · 69 сек</p>
+      <p><span class="label">Что смотреть.</span> Голубая комната с лестницей построена под углом. Человек спускается по ступеням, заваленным набок, и опрокидывается назад.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Заваленный горизонт декорацией: наклонена сама комната, камера стоит ровно. Вариант для павильона.</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-33781&t=42.6" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-49643-t-28-4">
+      <img src="gif/mercedes.gif" alt="Комната переворачивается, на потолке машина" loading="lazy">
+      <h3>Mercedes-Benz, More Than A Car</h3>
+      <p class="meta">2026 · момент на 0:28</p>
+      <p><span class="label">Что смотреть.</span> Мужчина идёт от камеры по пустой комнате. Кадр переворачивается, и оказывается, что на потолке стоит машина.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Переворот кадра как монтажный удар. Один поворот меняет смысл комнаты.</p>
+      <div class="links"><a href="https://visie.io/media/anorak-549180" target="_blank" rel="noopener">Страница проекта, Anorak</a><a href="https://framethrower.ai/commercials?spot=AD-49643&t=28.4" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-15813-t-9-1">
+      <img src="gif/glenlivet.gif" alt="Декорация дома на платформе в тёмном павильоне" loading="lazy">
+      <div class="player"><iframe src="https://player.vimeo.com/video/510022478?dnt=1" title="The Glenlivet, Against the Tide" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>The Glenlivet, Against the Tide</h3>
+      <p class="meta">2021 · 45 кадров</p>
+      <p><span class="label">Что смотреть.</span> Кусок дома стоит на платформе посреди тёмного павильона. Герой выходит из него, и постройка за его спиной рассыпается.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Мир как фрагмент декорации в пустоте. Двор Рахматбоя может быть таким островом, который разбирают у героя за спиной.</p>
+      <div class="links"><a href="https://vimeo.com/510022478" target="_blank" rel="noopener">Ролик на Vimeo</a><a href="https://framethrower.ai/commercials?spot=AD-15813&t=9.1" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-51720">
+      <img src="gif/pandora.gif" alt="Фасад отеля оказывается декорацией в павильоне" loading="lazy">
+      <h3>Pandora, Playlist</h3>
+      <p class="meta">2019 · первый кадр, 6 секунд</p>
+      <p><span class="label">Что смотреть.</span> Мужчина выходит из дверей отеля. Камера отъезжает, и фасад оказывается декорацией посреди съёмочного павильона.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Отъезд, который разоблачает мир. Подходит на выход из сна: камера отходит, и видно, что всё это стояло в гостиной.</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-51720" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-45838-t-30-6">
+      <img src="gif/ikea.gif" alt="Комната свёрнута в трубу вокруг девушки" loading="lazy">
+      <div class="player"><iframe src="https://player.vimeo.com/video/711440707?dnt=1" title="IKEA, Let Play Unwind Your Mind" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>IKEA, Let Play Unwind Your Mind</h3>
+      <p class="meta">2022 · момент на 0:30</p>
+      <p><span class="label">Что смотреть.</span> Комната свёрнута в трубу вокруг прыгающей девушки. Пол, стены и полки закручены по кругу.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Запасной путь через пост: мир сворачивается вокруг героя в момент засыпания.</p>
+      <div class="links"><a href="https://vimeo.com/711440707" target="_blank" rel="noopener">Ролик на Vimeo</a><a href="https://framethrower.ai/commercials?spot=AD-45838&t=30.6" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+  </div>
+</section>
+
+<section id="jumps">
+  <h2>Логика сна</h2>
+  <p class="why">Как герой попадает из гостиной во двор, в офис и на авторынок. Два пути: громкая склейка без объяснений или переход, сделанный на площадке.</p>
+  <div class="grid">
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-40591">
+      <img src="gif/dreamer.gif" alt="Мужчина за рулём, на заднем сиденье трое полицейских" loading="lazy">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/xrZoCTLMKfM?rel=0" title="Citroën, The Dreamer" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Citroën, The Dreamer</h3>
+      <p class="meta">2025 · реж. Фредрик Бонд · BETC · Stink · 91 сек, 34 кадра</p>
+      <p><span class="label">Что смотреть.</span> Сон во сне во сне. Герой просыпается в одной и той же постели, и каждый раз за окном что-то всё более дикое. Абсурд нарастает по ступеням, актёр играет крупно.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Три мира как три ступени, каждая страннее предыдущей. Плюс тон игры: вычурные эмоции в бытовой обстановке.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=xrZoCTLMKfM" target="_blank" rel="noopener">Ролик на YouTube</a><a href="https://framethrower.ai/commercials?spot=AD-40591" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-46236">
+      <img src="gif/thomascook.gif" alt="Кадр из ролика Thomas Cook" loading="lazy">
+      <div class="player"><iframe src="https://player.vimeo.com/video/391992711?dnt=1" title="Thomas Cook, The man who always wakes up in a different bed" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Thomas Cook, The man who always wakes up in a different bed</h3>
+      <p class="meta">2022 · реж. Бен Уитли · Albion · Moxie Pictures · 56 сек, 27 кадров</p>
+      <p><span class="label">Что смотреть.</span> Герой каждый раз просыпается в новом странном месте. Как он туда попал, никто не объясняет: новая локация заявляется склейкой.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Вариант с громкой склейкой. Заснул у Рахматбоя, в следующем кадре уже бодрый сидит у трейдера.</p>
+      <div class="links"><a href="https://vimeo.com/391992711" target="_blank" rel="noopener">Ролик на Vimeo</a><a href="https://framethrower.ai/commercials?spot=AD-46236" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="www-youtube-com-watch-v-idezBPUPi74">
+      <img src="img/oldspice.jpg" alt="Мужчина с флаконом на пляже, сидит на лошади" loading="lazy">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/idezBPUPi74?rel=0" title="Old Spice, The Man Your Man Could Smell Like" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Old Spice, The Man Your Man Could Smell Like</h3>
+      <p class="meta">2010 · реж. Том Кунц · Wieden+Kennedy · MJZ · D&amp;AD Black Pencil · 30 сек, один кадр</p>
+      <p><span class="label">Что смотреть.</span> Один дубль. Ванная превращается в яхту, яхта в пляж, а герой всё это время говорит в камеру. Декорации меняются вокруг него прямо в кадре.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Вариант с переходом. Диван с супругами стоит на месте, меняется мир вокруг. Подходит под павильон и поворот камеры вокруг героя.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=idezBPUPi74" target="_blank" rel="noopener">Ролик на YouTube</a><a href="https://www.youtube.com/watch?v=ux4C-uC4mEg" target="_blank" rel="noopener">Бэкстейдж одного из дублей</a><a href="https://www.youtube.com/watch?v=VDk9jjdiXJQ" target="_blank" rel="noopener">Как снимали, интервью с авторами</a><a href="https://framethrower.ai/commercials/old-spice-the-man-your-man-could-smell-like-2010" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-56925">
+      <img src="gif/filthyrich.gif" alt="Мужчина смеётся под дождём из купюр" loading="lazy">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/gumCqckJapg?rel=0" title="Harry's, Filthy Rich" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Harry's, Filthy Rich</h3>
+      <p class="meta">2026 · реж. Саман Кеш · 44 сек, 42 кадра</p>
+      <p><span class="label">Что смотреть.</span> Мужчина в душе за 40 секунд проживает в голове сагу о богатстве: нефть, власть, тёмные сделки, предательство. Потом снова стоит в душе. Склейка почти каждую секунду.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Плотность фантазии о лёгких деньгах и возврат в ту же точку, откуда она началась. Темп для 15 и 30 секунд.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=gumCqckJapg" target="_blank" rel="noopener">Ролик на YouTube</a><a href="https://framethrower.ai/commercials?spot=AD-56925" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+  </div>
+</section>
+
+<section id="exit">
+  <h2>Выход из сна</h2>
+  <p class="why">Как иллюзия ломается и герой возвращается на диван к жене.</p>
+  <div class="grid">
+
+    <article class="card" data-id="framethrower-ai-commercials-audible-soaking-detective-2025">
+      <img src="gif/audible.gif" alt="Волна воды заливает помещение" loading="lazy">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/P5ljIVKE6JY?rel=0" title="Audible, Soaking Detective" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Audible, Soaking Detective</h3>
+      <p class="meta">2025 · реж. Антуан Барду-Жаке · Fold7 · Partizan · shots Awards 2024, золото · 46 сек</p>
+      <p><span class="label">Что смотреть.</span> Кабинет детектива заливает водой и пеной. Оказывается, это женщина слушает аудиокнигу в ванне. Реальность просачивается в вымысел через один физический элемент.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Последнее засыпание. Что-то из гостиной проникает в сон раньше, чем герой проснётся: рука жены на плече или её голос.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=P5ljIVKE6JY" target="_blank" rel="noopener">Ролик на YouTube</a><a href="https://framethrower.ai/commercials/audible-soaking-detective-2025" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-17046">
+      <img src="gif/vinedos.gif" alt="Рабочие разбирают декорацию с нарисованным виноградником" loading="lazy">
+      <div class="player"><iframe src="https://player.vimeo.com/video/53846304?dnt=1" title="Lotería Primitiva, Viñedos" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Lotería Primitiva, Viñedos</h3>
+      <p class="meta">2013 · реж. Габе Ибаньес · McCann · El Ojo 2013, бронза · 75 сек</p>
+      <p><span class="label">Что смотреть.</span> Двое уверены, что владеют поместьем и виноградниками. Появляется человек, и выясняется, что весь их роскошный мир построен как декорация.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Разоблачение Рахматбоя. Подставная очередь уносит двор как реквизит, и этот же приём показывает, что всё вокруг было ненастоящим.</p>
+      <div class="links"><a href="https://vimeo.com/53846304" target="_blank" rel="noopener">Ролик на Vimeo</a><a href="https://framethrower.ai/commercials?spot=AD-17046" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+  </div>
+</section>
+
+<section id="scam">
+  <h2>Мошенники</h2>
+  <p class="why">Как в финансовой рекламе играют сомнительных советчиков, чтобы было смешно и не страшно.</p>
+  <div class="grid">
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-33958">
+      <img src="gif/coinsquare.gif" alt="Человек в капюшоне в тёмном баре" loading="lazy">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/3iipb_DvFv4?rel=0" title="Coinsquare, Invest with Pros. Not Cons." loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Coinsquare, Invest with Pros. Not Cons.</h3>
+      <p class="meta">2018 · реж. The Perlorian Brothers · The Garden · 30 сек, 6 кадров</p>
+      <p><span class="label">Что смотреть.</span> Череда мутных типов даёт инвестиционные советы, в конце появляется надёжная альтернатива. Шесть кадров на тридцать секунд: каждый типаж читается с первого взгляда.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Самый близкий аналог по структуре. Версии на 15 секунд: один мошенник, один кадр-заявление.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=3iipb_DvFv4" target="_blank" rel="noopener">Ролик на YouTube</a><a href="https://framethrower.ai/commercials?spot=AD-33958" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-33275">
+      <img src="gif/bookie.gif" alt="Молодой человек в баре со ставками" loading="lazy">
+      <h3>H&amp;R Block, Bookie</h3>
+      <p class="meta">2018 · реж. The Bobbsey Twins from Homicide · Ruffian · 30 сек</p>
+      <p><span class="label">Что смотреть.</span> Парень идёт за налоговым советом к букмекеру. Он наивно серьёзен, и на этом держится вся комедия.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Игра мужа. Он простодушный и искренне верит, глупым его делать не нужно.</p>
+      <div class="links"><a href="https://framethrower.ai/commercials?spot=AD-33275" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+  </div>
+</section>
+
+<section id="crash">
+  <h2>Развал</h2>
+  <p class="why">Машина разваливается, не тронувшись с места. По брифу это разоблачение на авторынке.</p>
+  <div class="grid">
+
+    <article class="card" data-id="framethrower-ai-commercials-spot-AD-49193">
+      <img src="gif/pinocchio.gif" alt="Мужчина танцует у чёрной машины в подземном паркинге" loading="lazy">
+      <h3>Emil Frey Carmarket, Pinocchio</h3>
+      <p class="meta">2023 · реж. Чарли Штадлер · Shining Film · 30 сек, 18 кадров</p>
+      <p><span class="label">Что смотреть.</span> Счастливый покупатель подержанной машины танцует вокруг неё, и на 0:16 она разлетается на части. В салоне сидит Пиноккио. Средняя длина кадра 1,7 секунды, развал держат дольше всех остальных.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Почти та же сцена, что в брифе. Смотреть, как радость героя подводит к развалу и сколько секунд он длится.</p>
+      <div class="links"><a href="https://lbbonline.com/work/99824" target="_blank" rel="noopener">Ролик на LBB</a><a href="https://framethrower.ai/commercials?spot=AD-49193" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+    <article class="card" data-id="framethrower-ai-commercials-audi-clowns-2017">
+      <img src="gif/clowns.gif" alt="Клоун под потолком среди воздушных шаров" loading="lazy">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/psOEIKJ4ehM?rel=0" title="Audi, Clowns" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Audi, Clowns</h3>
+      <p class="meta">2017 · реж. Ринган Ледвидж · BBH · Rattling Stick · British Arrows 2018, золото · 90 сек</p>
+      <p><span class="label">Что смотреть.</span> Клоуны мучаются с нелепыми, неисправными машинами. Цирковые гэги разыграны внутри серьёзной автомобильной рекламы.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Тон разрушения. Двери и колёса отваливаются весомо, с настоящим звуком металла.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=psOEIKJ4ehM" target="_blank" rel="noopener">Ролик на YouTube</a><a href="https://framethrower.ai/commercials/audi-clowns-2017" target="_blank" rel="noopener">FrameThrower</a></div>
+    </article>
+
+  </div>
+</section>
+
+
+<section id="film">
+  <h2>Кино и клипы</h2>
+  <p class="why">Как сон и смену реальности делали в кадре. Все ссылки ведут сразу на видео.</p>
+  <div class="grid">
+
+    <article class="card" data-id="www-youtube-com-watch-v-fMut5LTR8Hg">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/fMut5LTR8Hg?rel=0" title="Бастер Китон, «Шерлок-младший»" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Бастер Китон, «Шерлок-младший»</h3>
+      <p class="meta">1924 · реж. Бастер Китон</p>
+      <p><span class="label">Что смотреть.</span> Киномеханик засыпает и входит в экран. Дальше фильм режет локации вокруг него: сад, улица, скала, львы, море. Герой продолжает одно движение, а мир под ним меняется склейкой.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Чистый образец громкой склейки. Муж сидит на диване в одной позе, а вокруг уже двор, офис, авторынок.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=fMut5LTR8Hg" target="_blank" rel="noopener">Сцена с экраном</a><a href="https://www.youtube.com/watch?v=VSx6o8YLJJk" target="_blank" rel="noopener">Сон целиком</a></div>
+    </article>
+
+    <article class="card" data-id="www-youtube-com-watch-v-8CU0dlLfBtg">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/8CU0dlLfBtg?rel=0" title="«Большой Лебовски», сон про боулинг" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>«Большой Лебовски», сон про боулинг</h3>
+      <p class="meta">1998 · реж. Джоэл и Итан Коэны</p>
+      <p><span class="label">Что смотреть.</span> Чуваку подмешивают что-то в коктейль, он падает и проваливается в сон, поставленный как музыкальный номер. Сон здесь отдельный жанр со своей музыкой, светом и хореографией.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Вычурность сна. Миры мошенников могут быть сыграны и сняты как номер, заметно ярче и театральнее гостиной.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=8CU0dlLfBtg" target="_blank" rel="noopener">Сцена на YouTube</a></div>
+    </article>
+
+    <article class="card" data-id="www-youtube-com-watch-v-s5FyfQDO5g0">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/s5FyfQDO5g0?rel=0" title="The Chemical Brothers, Let Forever Be" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>The Chemical Brothers, Let Forever Be</h3>
+      <p class="meta">1999 · реж. Мишель Гондри</p>
+      <p><span class="label">Что смотреть.</span> День девушки раз за разом срывается в кошмар. Калейдоскопные видеоэффекты повторены вживую: танцовщицами, зеркалами и декорациями. Один и тот же кадр существует в «реальной» и в «поставленной» версии, и клип прыгает между ними.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Переход между реальностью и сном, сделанный руками на площадке. Ответ на вопрос, чем заменить голубовато-жёлтый оттенок.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=s5FyfQDO5g0" target="_blank" rel="noopener">Клип</a><a href="https://www.youtube.com/watch?v=3k_RGkxRNGg" target="_blank" rel="noopener">Как снимали</a></div>
+    </article>
+
+    <article class="card" data-id="www-youtube-com-watch-v-junBvKGZCDc">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/junBvKGZCDc?rel=0" title="«Начало», драка в коридоре" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>«Начало», драка в коридоре</h3>
+      <p class="meta">2010 · реж. Кристофер Нолан</p>
+      <p><span class="label">Что смотреть.</span> Коридор отеля вращается, потому что его построили и вращали по-настоящему. В ключевых кадрах камера закреплена на декорации, поэтому для зрителя крутятся люди.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Принцип для заваленного горизонта: камера жёстко связана с опорой героя. Масштаб другой, но диван на поворотной платформе работает так же.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=junBvKGZCDc" target="_blank" rel="noopener">Разбор сцены</a></div>
+    </article>
+
+    <article class="card" data-id="www-youtube-com-watch-v-auslPBcTEUA">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/auslPBcTEUA?rel=0" title="Эдгар Райт, склейки и переходы" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>Эдгар Райт, склейки и переходы</h3>
+      <p class="meta">«Зомби по имени Шон», «Типа крутые легавые», «Скотт Пилигрим»</p>
+      <p><span class="label">Что смотреть.</span> Смена сцены как шутка: резкий наезд, смазка панорамой, склейка под звук. Каждая новая локация заявляется ударом.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Громкая склейка со звуком между тремя мирами. Особенно для 15 и 30 секунд, где на переход есть полсекунды.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=auslPBcTEUA" target="_blank" rel="noopener">Фирменные приёмы</a><a href="https://www.youtube.com/watch?v=7_5ynqd45OA" target="_blank" rel="noopener">Быстрые склейки</a><a href="https://vimeo.com/96558506" target="_blank" rel="noopener">Tony Zhou: визуальная комедия</a></div>
+    </article>
+  </div>
+</section>
+
+<section id="craft">
+  <h2>Крафт вместо поста</h2>
+  <p class="why">Сон, собранный руками на площадке. Аргумент за практические эффекты рядом с ИИ-окружением.</p>
+  <div class="grid">
+
+    <article class="card" data-id="www-youtube-com-watch-v-p9wrgSkveUA">
+      <img src="img/eternal.jpg" alt="Кровать на заснеженном пляже у океана" loading="lazy">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/p9wrgSkveUA?rel=0" title="«Вечное сияние чистого разума»" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>«Вечное сияние чистого разума»</h3>
+      <p class="meta">2004 · реж. Мишель Гондри</p>
+      <p><span class="label">Что смотреть.</span> Кровать стоит на заснеженном пляже. Мебель из спальни в чужом пространстве сразу читается как сон.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Зелёный диван супругов во дворе, в офисе и на авторынке. Он уже есть в раскадровке брифа, это можно сделать главным знаком сна.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=p9wrgSkveUA" target="_blank" rel="noopener">Практические эффекты фильма</a><a href="https://www.youtube.com/watch?v=3ZwNXdfz4_I" target="_blank" rel="noopener">Дом на пляже рушится</a><a href="https://www.youtube.com/watch?v=IYNjnPWOKsk" target="_blank" rel="noopener">Вещи исчезают в кадре</a><a href="https://www.youtube.com/watch?v=OzNW3yqOwvM" target="_blank" rel="noopener">Разбор одного простого трюка</a></div>
+    </article>
+
+    <article class="card" data-id="www-youtube-com-watch-v-olgftAHFBb0">
+      <img src="img/scienceofsleep.jpg" alt="Телестудия из картона и коробок от яиц" loading="lazy">
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/olgftAHFBb0?rel=0" title="«Наука сна»" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h3>«Наука сна»</h3>
+      <p class="meta">2006 · реж. Мишель Гондри</p>
+      <p><span class="label">Что смотреть.</span> Сны героя построены из картона, ткани и коробок. Мир сна условный и рукотворный, и от этого обаятельный.</p>
+      <p class="use"><span class="label">Куда в ролике.</span> Запасной путь, если ИИ-окружение даст «иишную» картинку: миры мошенников как нарочито театральные декорации.</p>
+      <div class="links"><a href="https://www.youtube.com/watch?v=olgftAHFBb0" target="_blank" rel="noopener">Сцена в картонной студии</a><a href="https://www.youtube.com/watch?v=iPHYaCiTxVM" target="_blank" rel="noopener">Начало фильма: как готовят сны</a><a href="https://www.youtube.com/watch?v=Rux9jYGweMo" target="_blank" rel="noopener">Картонный город</a></div>
+    </article>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Кадры и данные о роликах взяты из библиотеки FrameThrower. Таймкоды «Шерлока» взяты из студенческого разбора серии, их стоит сверить по своей копии.</p>
+    <p>Сцены из фильмов и клипы даны ссылками на YouTube и Vimeo.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('article.card'));
+  var ui={},state={},chain={},timers={},db=null,loaded=false;
+  var note=document.getElementById('fbnote');
+  function keyOf(c){if(c.dataset.id)return c.dataset.id;var a=c.querySelector('.links a');var h=a?a.getAttribute('href'):c.querySelector('h3').textContent;
+    return h.replace(/^https?:\/\//,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(-70)||'card';}
+  var SEED={"www-youtube-com-watch-v-JlETkY6ogRg": {"like": true, "moment": "", "comment": "сноррикам"}, "www-youtube-com-watch-v-kBwVWrBk-uo": {"like": true, "moment": "", "comment": "не берем, но красиво."}, "www-youtube-com-watch-v-rvPagHJWbXs": {"like": true, "moment": "", "comment": ""}};
+  function lsGet(){try{var s=JSON.parse(localStorage.getItem('agro-refs-fb')||'null');return s||SEED}catch(e){return SEED}}
+  function lsSet(){try{localStorage.setItem('agro-refs-fb',JSON.stringify(state))}catch(e){}}
+  function paint(k){var u=ui[k],d=state[k]||{};
+    u.card.classList.toggle('liked',!!d.like);
+    u.like.setAttribute('aria-pressed',d.like?'true':'false');
+    u.like.lastChild.textContent=d.like?'Отмечено':'Нравится';
+    if(document.activeElement!==u.moment)u.moment.value=d.moment||'';
+    if(document.activeElement!==u.comment)u.comment.value=d.comment||'';
+    count();}
+  function count(){var n=cards.filter(function(c){return c.classList.contains('liked')}).length;
+    document.getElementById('likecount').textContent=n?'· '+n:'';
+    [].forEach.call(document.querySelectorAll('main section'),function(s){s.classList.toggle('empty',!s.querySelector('.card.liked'))});}
+  function save(k){var u=ui[k];
+    var d={like:!!(state[k]&&state[k].like),moment:u.moment.value.trim(),comment:u.comment.value.trim(),title:u.title,updatedAt:new Date().toISOString()};
+    state[k]=d;paint(k);
+    if(!db){lsSet();u.st.textContent='Сохранено в этом браузере';return;}
+    u.st.textContent='Сохраняю…';
+    chain[k]=(chain[k]||Promise.resolve()).then(function(){return db.doc('feedback/'+k).set(d)})
+      .then(function(){u.st.textContent='Сохранено'},function(){u.st.textContent='Не сохранилось. Измени заметку ещё раз, чтобы повторить.'});}
+  function later(k){clearTimeout(timers[k]);ui[k].st.textContent='';timers[k]=setTimeout(function(){save(k)},900);}
+  cards.forEach(function(c){var k=keyOf(c);while(ui[k])k+='-2';
+    var box=document.createElement('div');box.className='fb';
+    var row=document.createElement('div');row.className='fb-row';
+    var like=document.createElement('button');like.type='button';like.className='like';like.setAttribute('aria-pressed','false');
+    var h=document.createElement('span');h.textContent='♥';h.setAttribute('aria-hidden','true');like.appendChild(h);like.appendChild(document.createTextNode('Нравится'));
+    var lab=document.createElement('label');lab.textContent='Момент';
+    var mo=document.createElement('input');mo.type='text';mo.id='m-'+k;mo.placeholder='0:16 или 0:10–0:14';mo.autocomplete='off';lab.appendChild(mo);
+    var st=document.createElement('span');st.className='st';st.setAttribute('aria-live','polite');
+    row.appendChild(like);row.appendChild(lab);row.appendChild(st);
+    var ta=document.createElement('textarea');ta.id='c-'+k;ta.rows=1;ta.placeholder='Заметка: что берём отсюда';ta.setAttribute('aria-label','Заметка к референсу');
+    box.appendChild(row);box.appendChild(ta);c.appendChild(box);
+    ui[k]={card:c,like:like,moment:mo,comment:ta,st:st,title:c.querySelector('h3').textContent.trim()};
+    like.addEventListener('click',function(){state[k]=state[k]||{};state[k].like=!state[k].like;clearTimeout(timers[k]);save(k);});
+    mo.addEventListener('input',function(){later(k)});ta.addEventListener('input',function(){later(k)});
+    mo.addEventListener('blur',function(){if(timers[k]){clearTimeout(timers[k]);timers[k]=null;save(k)}});
+    ta.addEventListener('blur',function(){if(timers[k]){clearTimeout(timers[k]);timers[k]=null;save(k)}});
+  });
+  [].forEach.call(document.querySelectorAll('video[data-gif]'),function(v){v.addEventListener('error',function(){
+    var i=document.createElement('img');i.src=v.getAttribute('data-gif');i.alt=v.getAttribute('aria-label')||'';if(v.getAttribute('style'))i.setAttribute('style',v.getAttribute('style'));v.parentNode.replaceChild(i,v);});});
+  var only=document.getElementById('only');
+  only.addEventListener('click',function(){var on=only.getAttribute('aria-pressed')!=='true';only.setAttribute('aria-pressed',on?'true':'false');document.body.classList.toggle('onlyliked',on);});
+  function useLocal(msg){state=lsGet();Object.keys(ui).forEach(paint);note.textContent=msg;}
+  function wait(){return new Promise(function(res){var n=0;(function t(){if(window.claude&&typeof window.claude.use==='function')return res(true);if(++n>2)return res(false);setTimeout(t,250)})()})}
+  wait().then(function(ok){if(!ok)return null;return window.claude.use('db').catch(function(){return null})}).then(function(d){
+    if(!d){useLocal('Отметки и заметки сохраняются в этом браузере.');return;}
+    db=d;
+    var slow=setTimeout(function(){if(!loaded)note.textContent='Отметки пока не загрузились. Можно продолжать, они подтянутся сами.'},10000);
+    db.collection('feedback').onSnapshot(function(snap){
+      snap.docs.forEach(function(doc){if(ui[doc.id]&&!timers[doc.id]){var x=doc.data()||{};state[doc.id]={like:!!x.like,moment:String(x.moment||''),comment:String(x.comment||'')};paint(doc.id);}});
+      if(!snap.metadata.fromCache){loaded=true;clearTimeout(slow);note.textContent='Под каждым референсом можно поставить отметку, записать момент и заметку. Всё сохраняется между визитами.';}
+    },function(){loaded=true;clearTimeout(slow);db=null;useLocal('Отметки и заметки сохраняются в этом браузере.');});
+  });
+})();
+</script>
+
+</body>
+</html>
