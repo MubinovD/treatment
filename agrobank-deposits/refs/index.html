@@ -116,6 +116,7 @@ body.onlyliked section.empty{display:none}
     <a href="#crash">Развал</a>
     <a href="#film">Кино и клипы</a>
     <a href="#craft">Крафт</a>
+    <button class="only" id="copyliked" type="button">Скопировать отмеченные</button>
     <button class="only" id="onlynew" type="button" aria-pressed="false">Только новые <span>74</span></button>
     <button class="only" id="only" type="button" aria-pressed="false">Только отмеченные <span id="likecount"></span></button>
   </div>
@@ -1133,6 +1134,26 @@ body.onlyliked section.empty{display:none}
   [].forEach.call(document.querySelectorAll('video[data-gif]'),function(v){v.addEventListener('error',function(){
     var i=document.createElement('img');i.src=v.getAttribute('data-gif');i.alt=v.getAttribute('aria-label')||'';if(v.getAttribute('style'))i.setAttribute('style',v.getAttribute('style'));v.parentNode.replaceChild(i,v);});});
   var only=document.getElementById('only');
+  var cp=document.getElementById('copyliked');
+  cp.addEventListener('click',function(){
+    var lines=[],n=0,lastSec='';
+    [].forEach.call(document.querySelectorAll('article.card'),function(c){
+      var k=keyOf(c),s=state[k];if(!s||!(s.like||s.comment||s.moment))return;
+      var sec=c.closest('section'),st=sec?sec.querySelector('h2').textContent.trim():'';
+      if(st!==lastSec){lines.push('');lines.push('## '+st);lastSec=st;}
+      var a=c.querySelector('.links a'),row=(s.like?'♥ ':'· ')+c.querySelector('h3').textContent.trim();
+      if(s.moment)row+=' | момент: '+s.moment;
+      if(s.comment)row+=' | '+s.comment.replace(/\s+/g,' ').trim();
+      if(a)row+=' | '+a.href;
+      lines.push(row);n++;
+    });
+    var text=n?('Отмеченные референсы ('+n+')'+lines.join('\n')):'';
+    var label='Скопировать отмеченные';
+    function done(ok){cp.textContent=n?(ok?'Скопировано: '+n:'Не удалось скопировать'):'Пока ничего не отмечено';setTimeout(function(){cp.textContent=label},2500);}
+    if(!n){done(true);return;}
+    function fallback(){try{var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();var ok=document.execCommand('copy');document.body.removeChild(t);done(ok);}catch(e){done(false);}}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true)},fallback);}else fallback();
+  });
   var onew=document.getElementById('onlynew');
   onew.addEventListener('click',function(){var on=onew.getAttribute('aria-pressed')!=='true';onew.setAttribute('aria-pressed',on?'true':'false');document.body.classList.toggle('onlynew',on);});
   only.addEventListener('click',function(){var on=only.getAttribute('aria-pressed')!=='true';only.setAttribute('aria-pressed',on?'true':'false');document.body.classList.toggle('onlyliked',on);});
