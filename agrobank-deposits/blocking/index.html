@@ -114,7 +114,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div id="textCtl"><label for="btext" style="margin-top:6px">Text at playhead</label><textarea id="btext" rows="2" style="min-height:48px"></textarea>
       <div class="btns" style="margin-top:4px"><button id="addTextKey">Change text here</button><button id="delTextKey">Remove change</button></div><div class="btns" style="margin-top:4px"><button id="dropIn">Drop in here</button><button id="liftOut">Fly out here</button></div></div>
       <label for="rot">Rotation <input type="range" id="rot" min="-180" max="180" step="1" value="0" list="rotTicks"><input type="text" id="rotV" aria-label="Rotation, degrees" style="width:64px;text-align:right" value="0°"></label><div id="leanCtl" style="display:none"><label for="lean">Lean (fall) <input type="range" id="lean" min="-90" max="90" step="1" value="0"><span id="leanV" class="tnum" style="min-width:36px;text-align:right">0°</span></label></div><datalist id="rotTicks"><option value="-90"></option><option value="0"></option><option value="90"></option></datalist>
-      <div id="camCtl"><label for="lens">Lens <input type="range" id="lens" min="14" max="135" step="1" value="35"><span id="lensV" class="tnum">35 mm</span></label><label for="ch">Height <input type="range" id="ch" min="20" max="220" step="1" value="120"><span id="chV" class="tnum">120 cm</span></label><label for="tilt">Tilt <input type="range" id="tilt" min="-45" max="45" step="1" value="0"><span id="tiltV" class="tnum">0°</span></label></div>
+      <div id="camCtl"><label for="lens">Lens <input type="range" id="lens" min="14" max="135" step="1" value="35"><span id="lensV" class="tnum">35 mm</span></label><label for="ch">Height <input type="range" id="ch" min="20" max="220" step="1" value="120"><span id="chV" class="tnum">120 cm</span></label><label for="tilt">Tilt <input type="range" id="tilt" min="-45" max="45" step="1" value="0"><span id="tiltV" class="tnum">0°</span></label><label for="roll">Roll <input type="range" id="roll" min="-90" max="90" step="1" value="0"><span id="rollV" class="tnum">0°</span></label></div>
       <div id="zCtl"><label for="zz">Elevation <input type="range" id="zz" min="0" max="340" step="1" value="110"><span id="zV" class="tnum">76 cm</span></label></div>
       <div class="row" style="margin-top:6px"><label><input type="checkbox" id="selOn"> In scene</label><label><input type="checkbox" id="selLock"> Locked</label></div>
       <div class="row" style="margin-top:6px"><label for="vin">In, s</label><input type="text" id="vin" style="width:70px"><label for="vout">Out, s</label><input type="text" id="vout" style="width:70px"></div>
@@ -203,7 +203,7 @@ function defaults(){return[
 
 function P(id,label,x,y,r,c,extra){return O(id,'person',label,x,y,r,Object.assign({c,short:label[0],hair:'short',lean:0,sit:0,sitKeys:[],act:'idle',actKeys:[],lookTarget:null,look:null,lookKeys:[]},extra||{}))}
 function coupleSet(x,y,r,hAct,fall){const hk=fall?[{t:0,p:{x:x-42,y,r,lean:0}},{t:3,p:{x:x-42,y,r,lean:(r===180?-1:1)*78}}]:[];return[O('sofa','sofa','Диван',x,y,r),P('husb','Муж',x-42,y,r,8,{sit:1,act:hAct||'give2',sz:1.05,lean:0,keys:hk}),P('wife','Жена',x+42,y,r,7,{sit:1,hair:'scarf',look:'husb',sz:0.98})]}
-function camSet(x,y,lens,ch,tilt){return[O('tripod','tripod','Штатив',x,y,0),O('cam','cam','Камера',x,y,-90,{lens:lens||35,ch:ch||120,tilt:tilt||0})]}
+function camSet(x,y,lens,ch,tilt){return[O('tripod','tripod','Штатив',x,y,0),O('cam','cam','Камера',x,y,-90,{lens:lens||35,ch:ch||120,tilt:tilt||0,roll:0})]}
 function defaultScenes(){
   const s1=[O('house','house','Дом',560,-420,0,{locked:true}),O('duval','wall','Дувал',-560,-130,0,{sx:3.4,sz:0.8,locked:true}),O('tree','tree','Дерево',740,60,0),
     O('table','table','Стол Рахматбоя',450,220,0,{sx:0.93}),O('plate1','nameplate','RAHMATBOY',450,264,0,{z:76}),
@@ -233,7 +233,7 @@ function defaultScenes(){
     {id:'sc-trader',name:'Сон 2 · Трейдер',duration:10,objects:s2,marks:[],sceneNote:'Кадры 11–15. Две стены мониторов: за трейдером и за диваном. Трейдер входит слева и встаёт в центр.',env:{floor:[15,-85,870,770,'#3a3d44'],ground:'#2a2c30',sky:'#1c1e22',wall:'#2b2e35'}},
     {id:'sc-cars',name:'Сон 3 · Авторынок',duration:10,objects:s3,marks:[],sceneNote:'Кадры 16–23. Толпа за спинкой дивана, машина и продавец перед героями.',env:{ground:'#a3a3a5',sky:'#bfe0f5',wall:'#e4dac6'}}]}
 const LAYER={pack:5,kitchen:0,rails:0,door:1,table:1,chair:1,juice:2,plate:3,board:3,note:3,person:4,foamax:5,tripod:5,cam:6,cutboard:3,fruit:3,bowl:3,glass:3,house:0,rug:0,tree:0,wall:1,sofa:1,ctable:1,car:1,tdesk:1,monwall:2,kstack:2,pyramid:3,nameplate:3,kurpacha:3,money:5};
-const POSE=['x','y','r','sx','sy','sz','lens','ch','z','tilt','lean'];
+const POSE=['x','y','r','sx','sy','sz','lens','ch','z','tilt','lean','roll'];
 let objs=defaults(),marks=[],t=0,dur=10,sel=null,playing=false;
 let scenes=defaultScenes(),active=0;
 function blankScene(){return[O('tripod','tripod','Штатив',450,520,0),O('cam','cam','Камера',450,520,-90,{lens:35,ch:120})]}
@@ -385,7 +385,7 @@ function render(){
   }else{for(const id of ['hairCtl','actCtl','sitCtl','textCtl','carryCtl','zCtl','leanCtl'])document.getElementById(id).style.display='none';nodes.selRing.setAttribute('r',0);nodes.rotH.setAttribute('r',0);nodes.rotLine.style.display='none'}
   const zc=so&&['pack','board','fruit','bowl','cutboard','glass','money','pyramid','nameplate','kurpacha'].includes(so.type);document.getElementById('zCtl').style.display=zc?'':'none';if(zc){const zv=Math.round(so.z!=null?so.z:(so.type==='board'?130:76));document.getElementById('zz').value=zv;document.getElementById('zV').textContent=zv+' cm'}
   document.getElementById('camCtl').style.display=so&&so.type==='cam'?'':'none';
-  if(so&&so.type==='cam'){document.getElementById('lens').value=Math.round(so.lens);document.getElementById('lensV').textContent=Math.round(so.lens)+' mm';document.getElementById('ch').value=Math.round(so.ch||120);document.getElementById('chV').textContent=Math.round(so.ch||120)+' cm';document.getElementById('tilt').value=Math.round(so.tilt||0);document.getElementById('tiltV').textContent=Math.round(so.tilt||0)+'°'}
+  if(so&&so.type==='cam'){document.getElementById('lens').value=Math.round(so.lens);document.getElementById('lensV').textContent=Math.round(so.lens)+' mm';document.getElementById('ch').value=Math.round(so.ch||120);document.getElementById('chV').textContent=Math.round(so.ch||120)+' cm';document.getElementById('tilt').value=Math.round(so.tilt||0);document.getElementById('tiltV').textContent=Math.round(so.tilt||0)+'°';document.getElementById('roll').value=Math.round(so.roll||0);document.getElementById('rollV').textContent=Math.round(so.roll||0)+'°'}
   document.getElementById('tlabel').textContent=t.toFixed(2)+' s';const fl=document.getElementById('fLabel');if(fl)fl.textContent='f '+Math.round(t*fps);
   const vs=s.map(o=>Object.assign({},o,{on:o.vis}));
   renderView(vs,vs.find(o=>o.type==='cam'&&o.on));renderTL();
@@ -613,7 +613,7 @@ function renderView(s,c){
   const W=V3.w,H=V3.h,hf=fovDeg(c.lens)*Math.PI/180,vf=2*Math.atan(Math.tan(hf/2)*9/16);
   V3.cam.fov=vf*180/Math.PI;V3.cam.aspect=16/9;V3.cam.updateProjectionMatrix();
   const a=c.r*Math.PI/180,tl=(c.tilt||0)*Math.PI/180,ch=c.ch||120;
-  V3.cam.position.set(c.x,ch,c.y);V3.cam.lookAt(c.x+Math.cos(a)*Math.cos(tl)*100,ch+Math.sin(tl)*100,c.y+Math.sin(a)*Math.cos(tl)*100);
+  V3.cam.position.set(c.x,ch,c.y);V3.cam.lookAt(c.x+Math.cos(a)*Math.cos(tl)*100,ch+Math.sin(tl)*100,c.y+Math.sin(a)*Math.cos(tl)*100);if(c.roll)V3.cam.rotateZ(-c.roll*Math.PI/180);
   V3.renderer.render(V3.scene,V3.cam);
   const pip=document.getElementById('pip');if(pip.style.display!=='none'){const pc=document.getElementById('pipC'),pw=pc.clientWidth,ph=Math.round(pw*9/16);if(pc.width!==pw*2){pc.width=pw*2;pc.height=ph*2}const px=pc.getContext('2d');px.drawImage(V3.renderer.domElement,0,0,pc.width,pc.height);
     const o3=document.getElementById('ov').value;if(o3!=='none'){const [rw,rh]=o3.split(':').map(Number),H2=pc.height,W2=pc.width,cw=H2*rw/rh,cx=W2/2+(+document.getElementById('ovx').value)*(W2-cw)/2,lx=cx-cw/2;px.fillStyle='rgba(0,0,0,.55)';px.fillRect(0,0,lx,H2);px.fillRect(lx+cw,0,W2-lx-cw,H2);px.strokeStyle='#fff';px.setLineDash([6,4]);px.lineWidth=2;px.strokeRect(lx,1,cw,H2-2);px.setLineDash([])}}
@@ -624,7 +624,7 @@ function renderView(s,c){
     el('rect',{x:lx,y:0,width:cw,height:H,fill:'none',stroke:'#fff','stroke-width':1.5,'stroke-dasharray':'8 6'},svg);
     const sm=cw*0.1;el('rect',{x:lx+sm,y:H*0.1,width:cw-2*sm,height:H*0.8,fill:'none',stroke:'#fff','stroke-opacity':.45,'stroke-width':1},svg)}
   const tx=el('text',{x:12,y:20,'font-family':'Inter, sans-serif','font-size':12,fill:'#fff','paint-order':'stroke',stroke:'rgba(0,0,0,.55)','stroke-width':3},svg);
-  tx.textContent='16:9 · '+Math.round(c.lens)+' mm · height '+Math.round(ch)+' cm · tilt '+Math.round(c.tilt||0)+'°'+(o2!=='none'?' · '+o2:'');
+  tx.textContent='16:9 · '+Math.round(c.lens)+' mm · height '+Math.round(ch)+' cm · tilt '+Math.round(c.tilt||0)+'°'+(c.roll?' · roll '+Math.round(c.roll)+'°':'')+(o2!=='none'?' · '+o2:'');
 }
 function ovText(ov,s,x,y){const p=document.createElement('p');p.textContent=s;p.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ccc;margin:0';ov.appendChild(p)}
 
@@ -921,6 +921,7 @@ const RDEF={sx:1,sy:1,sz:1,lens:35,ch:120,tilt:0,ovx:0,zz:()=>{const o=sel&&byId
 for(const id in RDEF){const el_=document.getElementById(id);if(!el_)continue;el_.addEventListener('dblclick',()=>{const v=typeof RDEF[id]==='function'?RDEF[id]():RDEF[id];el_.value=v;el_.dispatchEvent(new Event('input'));status('Reset to default')});el_.title='Double-click to reset'}
 document.getElementById('rot').title='Double-click to reset';
 document.getElementById('tilt').oninput=e=>{const o=sel&&byId(sel);if(o&&o.type==='cam'){let v=+e.target.value;if(Math.abs(v)<2)v=0;setPose(o,{tilt:v});render()}};
+document.getElementById('roll').oninput=e=>{const o=sel&&byId(sel);if(o&&o.type==='cam'){let v=+e.target.value;if(Math.abs(v)<2)v=0;setPose(o,{roll:v});render()}};
 document.getElementById('lean').oninput=e=>{const o=sel&&byId(sel);if(o&&o.type==='person'){let v=+e.target.value;if(Math.abs(v)<3)v=0;setPose(o,{lean:v});render()}};
 document.getElementById('zz').oninput=e=>{const o=sel&&byId(sel);if(o){setPose(o,{z:+e.target.value});render()}};
 document.getElementById('ch').oninput=e=>{const o=sel&&byId(sel);if(o&&o.type==='cam'){setPose(o,{ch:+e.target.value});render()}};
@@ -962,7 +963,7 @@ document.getElementById('spd').onchange=e=>{speed=+e.target.value;status('Playba
 document.getElementById('fpsSel').onchange=e=>{fps=+e.target.value;scenes[active].fps=fps;SIT_T=6/fps;go(snapF(t));status(fps+' fps')};
 // ---------- save ----------
 function payload(){stash();return{v:3,name:document.getElementById('name').value||'Untitled',active,scenes:clone(scenes),overlay:document.getElementById('ov').value,overlayShift:+document.getElementById('ovx').value,
-  units:'вид сверху, 1 px = 1 см, y вниз; r в градусах (камера: 0 = смотрит вправо, -90 = вверх; герой: 0 = лицом вверх); lens — мм, full frame; ch — высота камеры, см; tilt — наклон камеры, градусы (+ вверх); z — высота предмета над полом, см (пачка, доска); vin/vout — когда объект в кадре, с (vout null = до конца); keys — ключи объекта {t, p}; scenes — отдельные сцены проекта, у каждой свои объекты, ключи, заметки и хрон',savedAt:new Date().toISOString()}}
+  units:'вид сверху, 1 px = 1 см, y вниз; r в градусах (камера: 0 = смотрит вправо, -90 = вверх; герой: 0 = лицом вверх); lens — мм, full frame; ch — высота камеры, см; tilt — наклон камеры, градусы (+ вверх); roll — завал горизонта камеры, градусы (+ по часовой); lean — завал героя набок, градусы; z — высота предмета над полом, см (пачка, доска); vin/vout — когда объект в кадре, с (vout null = до конца); keys — ключи объекта {t, p}; scenes — отдельные сцены проекта, у каждой свои объекты, ключи, заметки и хрон',savedAt:new Date().toISOString()}}
 function apply(d){
   if(d.v===3)scenes=clone(d.scenes);else if(d.v===2)scenes=[{id:'sc-kitchen',name:'Кухня',duration:d.duration||10,objects:clone(d.objects),marks:clone(d.marks||[]),sceneNote:d.sceneNote||''}];else return;
   document.getElementById('name').value=d.name||'';loadScene(Math.min(d.active||0,scenes.length-1))}
