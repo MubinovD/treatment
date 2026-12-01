@@ -628,3 +628,7 @@ html.pdf img.vposter{width:100%;height:100%;object-fit:cover;display:block;borde
   .prog3.three{grid-template-columns:repeat(3,1fr)}
   .chapter.kv h2{font-size:44px}
 }
+/* интро: фото правее, белая обводка */
+.intro .me{justify-self:end;margin-right:4%}
+.intro .me img{border:6px solid #fff;box-sizing:border-box}
+@media (max-width:900px){.intro .me{justify-self:start;margin-right:0}.intro .me img{border-width:4px}}
