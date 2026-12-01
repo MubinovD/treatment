@@ -628,3 +628,4 @@ html.pdf img.vposter{width:100%;height:100%;object-fit:cover;display:block;borde
   .prog3.three{grid-template-columns:repeat(3,1fr)}
   .chapter.kv h2{font-size:44px}
 }
+html.pdf .intro .bts,html.pdf .intro .bts-fx{display:none!important}html.pdf .intro{background:#0b1511}
