@@ -509,3 +509,4 @@ mark{background:linear-gradient(transparent 58%,rgba(0,205,105,.35) 58%);color:i
 .astack{height:clamp(300px,52vh,480px)}
 .ac{top:45%}
 .astack:hover .ac,.astack:focus .ac,.astack.open .ac{width:clamp(140px,11.5vw,200px);transform:translate(-50%,-50%) translate(calc(var(--fx)*110%),calc((var(--fy) - .5)*200%)) rotate(0)}
+.prog3 .gif video{border-radius:12px}
