@@ -109,6 +109,8 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end}
 .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tab b{font-family:var(--mono);margin-left:4px}
 .vars .grp{flex:0 0 auto;align-self:stretch;display:flex;align-items:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;border-right:1px solid var(--line);padding:0 2px}
+.var.liked{box-shadow:0 0 0 2px #ff5a7a}.var .hrt{position:absolute;top:5px;right:28px;background:#ff5a7a;color:#fff;font-size:11px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;display:grid;place-items:center}
+.rowbtns button.like[aria-pressed="true"]{background:#ff5a7a;border-color:#ff5a7a;color:#fff}
 .var.vid::before{content:"▶";position:absolute;bottom:26px;right:6px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
 .wrap video{display:block;max-width:100%;max-height:100%;border-radius:6px;background:#000}
 .view figure.sk video{display:block;max-width:100%;border-radius:6px;background:#000}
@@ -174,7 +176,7 @@ dialog label{font-size:12px;color:var(--mute)}
         <button class="b-redo" id="bRedo" aria-pressed="false">Перегенерировать</button>
       </div>
     </div>
-    <div class="rowbtns"><button class="pick" id="bPick" aria-pressed="false">Взять этот вариант в монтаж</button><button class="pick" id="bProm">Сделать вариант отдельным кадром</button><button class="pick" id="bDel" hidden>Убрать этот добавленный кадр</button></div>
+    <div class="rowbtns"><button class="pick like" id="bLike" aria-pressed="false">♥ Лайк дубля</button><button class="pick" id="bPick" aria-pressed="false">Взять этот вариант в монтаж</button><button class="pick" id="bProm">Сделать вариант отдельным кадром</button><button class="pick" id="bDel" hidden>Убрать этот добавленный кадр</button></div>
     <div class="prevnote" id="prevnote" hidden></div>
     <div>
       <label class="label" for="note">Комментарий для перегенерации</label>
@@ -198,7 +200,7 @@ dialog label{font-size:12px;color:var(--mute)}
   <div class="vlist" id="vlist"></div>
   <video id="animv" controls playsinline></video>
   <div class="hint" id="animcap"></div>
-  <div class="row"><button class="ghost" id="animClose">Закрыть</button></div>
+  <div class="row"><button class="ghost" id="animLike" aria-pressed="false">▶ Видеолайк</button><button class="ghost" id="animClose">Закрыть</button></div>
 </dialog>
 <dialog id="dlg">
   <h3>Правки на перегенерацию</h3>
@@ -249,12 +251,15 @@ let FRAMES=BASE_FRAMES.slice(), NEW={}, OLD={}, VIDEOS=[], CUSTOM=[], state={}, 
 const LS="agro-dep-review-v2", BASEIDS=new Set(BASE_FRAMES.map(f=>f.id));
 function baseOf(code){if(BASEIDS.has(code))return code;const n=code.slice(0,2);if(n==="02")return "02A";return BASEIDS.has(n)?n:null}
 function frameBase(f){return f.base||f.id}
-function st(id){const s=state[id];return s?s:{status:"",picks:[],note:"",seen:"",draw:{}}}
+function st(id){const s=state[id];return s?s:{status:"",picks:[],likes:[],vok:[],note:"",seen:"",draw:{}}}
 function strokes(fid,vid){const d=st(fid).draw;return (d&&Array.isArray(d[vid]))?d[vid]:[]}
 function vlist(f,t){const b=frameBase(f);return (t==="old"?OLD[b]:NEW[b])||[]}
 function allv(f){return vlist(f,"new").concat(vlist(f,"old"))}
 function findv(f,vid){return allv(f).find(x=>x.id===vid)}
-function picks(f){const s=st(f.id);return (s.picks||[]).filter(v=>findv(f,v))}
+function picks(f){const s=st(f.id);return (s.picks||[]).filter(v=>{const x=findv(f,v);return x&&!x.video})}
+function likes(f){return (st(f.id).likes||[]).filter(v=>{const x=findv(f,v);return x&&!x.video})}
+function voks(f){return (st(f.id).vok||[]).filter(v=>{const x=findv(f,v);return x&&x.video})}
+function animLiked(src){return (st("_video").vok||[]).indexOf(src)>=0}
 function shownVar(f){const p=picks(f);if(p.length)return p[0];if(f.vid&&findv(f,f.vid))return f.vid;const a=allv(f).filter(x=>!x.video);return a[0]?a[0].id:(allv(f)[0]?allv(f)[0].id:null)}
 function rebuildFrames(){
   FRAMES=[];
@@ -281,7 +286,7 @@ function paintFilm(){
     const f=FRAMES[i];if(!f)return;const s=st(f.id),v=shownVar(f);
     const im=b.querySelector("img");const src=v?th(v):"";if(src&&im.getAttribute("src")!==src)im.src=src;
     b.querySelector(".dot").className="dot"+(s.status?" "+s.status:"");
-    const p=picks(f).length;b.querySelector(".cap span:last-child").textContent=f.custom?"доп.":(p>1?p+" в монтаже":vlist(f,"new").length+" нов.");
+    const p=picks(f).length,lk=likes(f).length,vk=voks(f).length;b.querySelector(".cap span:last-child").textContent=(f.custom?"доп.":(p>1?p+" в монтаже":vlist(f,"new").length+" нов."))+(lk?" ♥"+lk:"")+(vk?" ▶✓":"");
     b.setAttribute("aria-current",i===cur?"true":"false");
     const key=s.status||"none";c[key]++;
     b.classList.toggle("hide",filter!=="all"&&filter!==key);
@@ -299,7 +304,7 @@ function paintFrame(){
   if(v&&v.video){big.hidden=true;bv.hidden=false;if(bv.getAttribute("src")!==v.video){bv.src=v.video;bv.muted=true;bv.play().catch(()=>{})}}
   else{bv.hidden=true;try{bv.pause()}catch(e){}big.hidden=false;big.src=curVar?"img/"+curVar+".jpg":"";big.alt="Кадр "+f.id+(v?", "+v.label:"")}
   const n=pk.indexOf(curVar);
-  $("bigcap").textContent=v?v.label+(n>=0?" · в монтаже"+(pk.length>1?" ("+(n+1)+" из "+pk.length+")":""):""):"Вариантов пока нет";
+  $("bigcap").textContent=v?v.label+(v.video?" · видео, в сториборд не идёт":"")+(n>=0?" · в монтаже"+(pk.length>1?" ("+(n+1)+" из "+pk.length+")":""):""):"Вариантов пока нет";
   /* side column: previs clip on top, the director's sketch under it */
   const b=frameBase(f),pv=PV[f.id]||PV[b],hasSk=b!=="02C"&&b!=="20W";
   $("skfig").hidden=!(showSk&&(hasSk||pv));
@@ -308,7 +313,7 @@ function paintFrame(){
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.t===tab));
   $("t-new").textContent=vlist(f,"new").length;$("t-old").textContent=vlist(f,"old").length;
   $("tabhint").textContent=tab==="old"?"Прошлая волна, по которой были правки":"Новая волна: Higgsfield, Seedream и Codex";
-  const box=$("vars");box.textContent="";let lastSrc="";
+  const box=$("vars");box.textContent="";let lastSrc="";const lks=likes(f),vks=voks(f);
   vs.forEach(x=>{
     if(tab==="new"&&x.src!==lastSrc){lastSrc=x.src;const g=document.createElement("span");g.className="grp";g.textContent=SRCNAME[x.src]||x.src;box.append(g)}
     const b=document.createElement("button");const pi=pk.indexOf(x.id);b.className="var"+(pi>=0?" picked":"")+(x.video?" vid":"");b.setAttribute("role","option");
@@ -316,13 +321,15 @@ function paintFrame(){
     b.setAttribute("aria-selected",x.id===curVar?"true":"false");
     const im=document.createElement("img");im.loading="lazy";im.src=th(x.id);im.alt=x.label;const sp=document.createElement("span");sp.textContent=x.short||x.label;sp.title=x.label;
     if(strokes(f.id,x.id).length)b.classList.add("drawn");
-    b.append(im,sp);b.onclick=()=>{curVar=x.id;paintFrame()};box.append(b);
+    b.append(im,sp);if(lks.indexOf(x.id)>=0||vks.indexOf(x.id)>=0){b.classList.add("liked");const h=document.createElement("i");h.className="hrt";h.textContent=x.video?"▶✓":"♥";b.append(h)}b.onclick=()=>{curVar=x.id;paintFrame()};box.append(b);
   });
   if(!vs.length){const e=document.createElement("span");e.className="hint";e.textContent=tab==="old"?"В прошлой волне этого кадра не было.":"Новых вариантов для этого кадра нет, смотри вкладку Old.";box.append(e)}
   $("bOk").setAttribute("aria-pressed",s.status==="ok");$("bRedo").setAttribute("aria-pressed",s.status==="redo");
-  $("bPick").setAttribute("aria-pressed",n>=0);$("bPick").disabled=!curVar;
+  const isV=!!(v&&v.video),lkd=isV?voks(f).indexOf(curVar)>=0:likes(f).indexOf(curVar)>=0;
+  $("bLike").disabled=!curVar;$("bLike").setAttribute("aria-pressed",lkd);$("bLike").textContent=isV?(lkd?"▶ Видео ок. Убрать":"▶ Видеолайк: видео ок"):(lkd?"♥ Лайк стоит. Убрать":"♥ Лайк дубля");
+  $("bPick").setAttribute("aria-pressed",n>=0);$("bPick").disabled=!curVar||isV;
   $("bPick").textContent=n>=0?"В монтаже. Убрать":(pk.length?"Добавить и этот вариант в монтаж":"Взять этот вариант в монтаж");
-  $("bProm").disabled=!curVar;$("bDel").hidden=!f.custom;
+  $("bProm").disabled=!curVar||isV;$("bDel").hidden=!f.custom;
   const pn=$("prevnote"),p=prev[f.id];if(p&&(p.note||p.status)){pn.hidden=false;pn.textContent="Прошлая волна: "+(p.status==="ok"?"утверждён":p.status==="redo"?"на перегенерацию":"без решения")+(p.note?". "+p.note:"")}else pn.hidden=true;
   if(document.activeElement!==$("note"))$("note").value=s.note||"";
   fitCanvas();
@@ -375,8 +382,9 @@ async function saveCustom(){
   if(!db)return;
   try{await db.doc("review/meta_frames").set({list:CUSTOM,at:new Date().toISOString()});$("sync").textContent="Сохранено, Claude видит выбор"}catch(e){$("sync").textContent="Лента не сохранилась на сервере, осталась в этом браузере"}
 }
-$("bOk").onclick=()=>{const f=FRAMES[cur],s=st(f.id),p=picks(f);save(f.id,{status:s.status==="ok"?"":"ok",seen:curVar||"",picks:(s.status==="ok"||p.length||!curVar)?p:[curVar]})};
+$("bOk").onclick=()=>{const f=FRAMES[cur],s=st(f.id),p=picks(f),x=curVar&&findv(f,curVar);save(f.id,{status:s.status==="ok"?"":"ok",seen:curVar||"",picks:(s.status==="ok"||p.length||!curVar||(x&&x.video))?p:[curVar]})};
 $("bRedo").onclick=()=>{const f=FRAMES[cur],s=st(f.id);save(f.id,{status:s.status==="redo"?"":"redo",seen:curVar||""})};
+$("bLike").onclick=()=>{const f=FRAMES[cur];if(!curVar)return;const x=findv(f,curVar);if(!x)return;const k=x.video?"vok":"likes",a=(x.video?voks(f):likes(f)).slice(),i=a.indexOf(curVar);if(i>=0)a.splice(i,1);else a.push(curVar);save(f.id,{[k]:a,seen:curVar})};
 $("bPick").onclick=()=>{const f=FRAMES[cur];if(!curVar)return;const p=picks(f),i=p.indexOf(curVar);if(i>=0)p.splice(i,1);else p.push(curVar);save(f.id,{picks:p})};
 $("note").oninput=e=>{const f=FRAMES[cur];clearTimeout($("note")._t);const val=e.target.value;$("note")._t=setTimeout(()=>save(f.id,{note:val,seen:curVar||""}),600)};
 $("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
@@ -406,6 +414,9 @@ function report(){
   ok.forEach(f=>{const s=st(f.id),p=picks(f);t+="• Кадр "+f.id+(f.custom?" (добавлен к "+f.base+")":"")+": "+(p.length?p.map(v=>label(f,v)).join(" + "):"вариант не выбран")+(s.note?" · "+s.note:"")+"\n"});
   const inm=FRAMES.filter(f=>!st(f.id).status&&picks(f).length);
   if(inm.length){t+="\nВ МОНТАЖЕ БЕЗ РЕШЕНИЯ ("+inm.length+")\n";inm.forEach(f=>{t+="• Кадр "+f.id+": "+picks(f).map(v=>label(f,v)).join(" + ")+"\n"})}
+  const lf=FRAMES.filter(f=>likes(f).length);if(lf.length){t+="\nЛАЙКИ ДУБЛЕЙ ("+lf.reduce((a,f)=>a+likes(f).length,0)+")\n";lf.forEach(f=>{t+="• Кадр "+f.id+": "+likes(f).map(v=>label(f,v)).join(" + ")+"\n"})}
+  const vf=FRAMES.filter(f=>voks(f).length),av=(st("_video").vok||[]).map(src=>(VIDEOS.find(v=>v.src===src)||{}).title).filter(Boolean);
+  if(vf.length||av.length){t+="\nВИДЕО ОК ("+(vf.reduce((a,f)=>a+voks(f).length,0)+av.length)+")\n";vf.forEach(f=>{t+="• Кадр "+f.id+": "+voks(f).map(v=>(findv(f,v).video||"").replace("vid/","")).join(", ")+"\n"});av.forEach(x=>{t+="• "+x+"\n"})}
   const rest=FRAMES.filter(f=>!st(f.id).status&&!picks(f).length).map(f=>f.id);
   t+="\nБЕЗ РЕШЕНИЯ ("+rest.length+"): "+rest.join(", ");
   return t;
@@ -413,12 +424,14 @@ function report(){
 $("listBtn").onclick=()=>{$("dlgText").textContent=report();$("dlg").showModal()};
 $("dlgClose").onclick=()=>$("dlg").close();
 $("dlgCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("dlgText").textContent);$("dlgCopy").textContent="Скопировано"}catch(e){$("dlgCopy").textContent="Выдели текст и скопируй вручную"}setTimeout(()=>$("dlgCopy").textContent="Скопировать",1800)};
-function playAnim(v,btn){$("animv").src=v.src;$("animcap").textContent=v.note||"";document.querySelectorAll("#vlist .tab").forEach(b=>b.setAttribute("aria-selected",b===btn));$("animv").play().catch(()=>{})}
+let animCur=null;function paintAnimLike(){const on=animCur&&animLiked(animCur.src);$("animLike").disabled=!animCur;$("animLike").setAttribute("aria-pressed",!!on);$("animLike").textContent=on?"▶ Видео ок. Убрать":"▶ Видеолайк: видео ок";document.querySelectorAll("#vlist .tab").forEach((b,i)=>{const v=VIDEOS[i];if(v)b.textContent=(animLiked(v.src)?"✓ ":"")+v.title})}
+function playAnim(v,btn){animCur=v;$("animv").src=v.src;$("animcap").textContent=v.note||"";document.querySelectorAll("#vlist .tab").forEach(b=>b.setAttribute("aria-selected",b===btn));$("animv").play().catch(()=>{});paintAnimLike()}
+$("animLike").onclick=()=>{if(!animCur)return;const a=(st("_video").vok||[]).slice(),i=a.indexOf(animCur.src);if(i>=0)a.splice(i,1);else a.push(animCur.src);save("_video",{vok:a});paintAnimLike()};
 $("animBtn").onclick=()=>{const l=$("vlist");l.textContent="";VIDEOS.forEach((v,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=v.title;b.onclick=()=>playAnim(v,b);l.append(b);if(i===0)setTimeout(()=>playAnim(v,b),0)});if(!VIDEOS.length)$("animcap").textContent="Видео пока нет.";$("anim").showModal()};
 $("animClose").onclick=()=>{try{$("animv").pause()}catch(e){}$("anim").close()};
 $("anim").addEventListener("close",()=>{try{$("animv").pause()}catch(e){}});
 
-function norm(x){return {status:String(x.status||""),picks:Array.isArray(x.picks)?x.picks.map(String):[],note:String(x.note||""),seen:String(x.seen||""),draw:(x.draw&&typeof x.draw==="object")?JSON.parse(JSON.stringify(x.draw)):{},at:String(x.at||"")}}
+function norm(x){return {status:String(x.status||""),picks:Array.isArray(x.picks)?x.picks.map(String):[],likes:Array.isArray(x.likes)?x.likes.map(String):[],vok:Array.isArray(x.vok)?x.vok.map(String):[],note:String(x.note||""),seen:String(x.seen||""),draw:(x.draw&&typeof x.draw==="object")?JSON.parse(JSON.stringify(x.draw)):{},at:String(x.at||"")}}
 (async function init(){
   try{const l=JSON.parse(localStorage.getItem(LS)||"{}")||{};state=l.state||{};CUSTOM=Array.isArray(l.custom)?l.custom:[]}catch(e){state={};CUSTOM=[]}
   try{
