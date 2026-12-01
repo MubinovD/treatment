@@ -256,7 +256,7 @@ const SRCNAME={c3:"Seedream, единый стиль",re:"Реализм",vd:"В
 
 const $=id=>document.getElementById(id);
 function th(v){return "img/"+v+(/^vd_/.test(v)?"_t.jpg":".jpg")}
-let FRAMES=BASE_FRAMES.slice(), SEL={}, MAPV={}, PREVN={}, NEW={}, OLD={}, VIDEOS=[], CUSTOM=[], ORDER=[], state={}, prev={}, cur=0, curVar=null, tab="sel", filter="all", db=null, showSk=true;
+let FRAMES=BASE_FRAMES.slice(), SEL={}, MAPV={}, PREVN={}, NEW={}, OLD={}, VIDEOS=[], CUSTOM=[], ORDER=[], state={}, prev={}, cur=0, curVar=null, tab="sel", tabLock="sel", filter="all", db=null, showSk=true;
 const LS="agro-dep-review-v3", LS_OLD="agro-dep-review-v2", BASEIDS=new Set(BASE_FRAMES.map(f=>f.id));
 function baseOf(code){if(BASEIDS.has(code))return code;const n=code.slice(0,2);if(n==="02")return "02A";return BASEIDS.has(n)?n:null}
 function frameBase(f){return f.base||f.id}
@@ -286,6 +286,7 @@ function rebuildFrames(){
 }
 function moveFrame(from,to){if(from===to||from<0||to<0||from>=FRAMES.length||to>=FRAMES.length)return;const ids=FRAMES.map(f=>f.id),id=ids.splice(from,1)[0];ids.splice(to,0,id);ORDER=ids;rebuildFrames();buildFilm();saveCustom();go(idx(id))}
 let dragFrom=-1;
+function hid(f){return tabLock==="sel"&&!vlist(f,"sel").length}
 function idx(id){return FRAMES.findIndex(f=>f.id===id)}
 
 function buildFilm(){
@@ -313,13 +314,14 @@ function paintFilm(){
     const p=picks(f).length,lk=likes(f).length,vk=voks(f).length,so=SH[f.id],pn=so?LET.filter(k=>pts(f)[k]).join(""):"";b.classList.toggle("shot",!!so);b.classList.toggle("alt",!!so&&so%2===0);b.querySelector(".cap span:last-child").textContent=(f.custom?"доп.":(p>1?p+" в монтаже":vlist(f,"sel").length+" в подб."))+(lk?" ♥"+lk:"")+(vk?" ▶✓":"")+(so?" · пл."+so+" "+pn:"");
     b.setAttribute("aria-current",i===cur?"true":"false");
     const key=s.status||"none";c[key]++;
-    b.classList.toggle("hide",filter!=="all"&&filter!==key);
+    b.classList.toggle("hide",(filter!=="all"&&filter!==key)||hid(f));
   });
   for(const k in c)$("c-"+k).textContent=c[k];
 }
 function paintFrame(){
   const f=FRAMES[cur];if(!f)return;const s=st(f.id),pk=picks(f);
-  if(!curVar||!findv(f,curVar)){curVar=shownVar(f);if(curVar)tab=vlist(f,"sel").find(x=>x.id===curVar)?"sel":vlist(f,"new").find(x=>x.id===curVar)?"new":"old"}
+  if(!curVar||!findv(f,curVar)){curVar=shownVar(f);const L=vlist(f,tabLock);if(L.length&&!L.find(x=>x.id===curVar)){const pk0=pk.find(v=>L.find(x=>x.id===v));curVar=pk0||(L.find(x=>!x.video)||L[0]).id}
+    if(curVar)tab=vlist(f,"sel").find(x=>x.id===curVar)?"sel":vlist(f,"new").find(x=>x.id===curVar)?"new":"old"}
   const vs=vlist(f,tab);
   $("num").textContent=f.id;$("scene").textContent=f.scene+(f.custom?" · добавленный кадр":"");$("title").textContent=f.title;$("desc").textContent=f.desc;
   const ln=$("line");
@@ -387,7 +389,7 @@ function setStrokes(arr){const f=FRAMES[cur],d=Object.assign({},st(f.id).draw||{
 })();
 function go(i){cur=(i+FRAMES.length)%FRAMES.length;curVar=null;paintFrame();paintFilm();
   const b=$("film").children[cur];if(b&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"center"})}
-function step(d){let i=cur;for(let k=0;k<FRAMES.length;k++){i=(i+d+FRAMES.length)%FRAMES.length;const key=st(FRAMES[i].id).status||"none";if(filter==="all"||filter===key)break}go(i)}
+function step(d){let i=cur;for(let k=0;k<FRAMES.length;k++){i=(i+d+FRAMES.length)%FRAMES.length;const key=st(FRAMES[i].id).status||"none";if((filter==="all"||filter===key)&&!hid(FRAMES[i]))break}go(i)}
 
 /* saving: shared database when the page has it, this browser otherwise */
 const pending={};
@@ -417,7 +419,7 @@ $("memo").oninput=e=>{const f=FRAMES[cur];clearTimeout($("memo")._t);const val=e
 $("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
 document.addEventListener("keydown",e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName)||document.querySelector("dialog[open]"))return;if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
 document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{filter=c.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c));paintFilm()});
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{tab=t.dataset.t;paintFrame()});
+document.querySelectorAll(".tab[data-t]").forEach(t=>t.onclick=()=>{tab=tabLock=t.dataset.t;curVar=null;if(hid(FRAMES[cur])){step(1);return}paintFrame();paintFilm()});
 $("skBtn").onclick=()=>{showSk=!showSk;$("skBtn").setAttribute("aria-pressed",showSk);paintFrame()};
 
 /* a variant becomes its own frame in the strip: 20A, 20B… */
