@@ -493,3 +493,4 @@ mark{background:linear-gradient(transparent 58%,rgba(0,205,105,.35) 58%);color:i
 .subs{height:3.4em}
 .subs .l2{display:block;font-size:.8em;color:var(--blue);opacity:0;transform:translateY(6px);transition:opacity .5s .9s,transform .5s .9s}
 .subs p.cur .l2{opacity:1;transform:none}
+#st-color .refs .bb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;max-height:22vh}
