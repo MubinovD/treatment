@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Agrobank · Uxlatmaydigan omonatlar. Режиссёрский тритмент Дамира Мубинова</title>
+<link rel="preload" href="assets/font/ALSAgrofont-BoldExpanded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="locked">
+
+<!-- ПРОВЕРКА ЗВУКА -->
+<div id="gate">
+  <img class="logo" src="assets/brand/logo_white.png" alt="Agrobank">
+  <div class="gate-in">
+    <p class="hello">Assalomu alaykum!</p>
+    <h1>Проверим звук</h1>
+    <button id="snd" aria-label="Проиграть проверку звука">
+      <span class="ring"></span><span class="ring r2"></span>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 24h10l14-11v38L20 40H10z" fill="currentColor"/><path class="w1" d="M42 24c3 4 3 12 0 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path class="w2" d="M48 17c7 8 7 22 0 30" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+    </button>
+    <p class="hint" id="sndHint">Нажмите на динамик: 10 секунд, тиканье, пара нот и шёпот</p>
+    <div class="gate-btns">
+      <button id="go" class="pill">Слышно, начинаем</button>
+      <button id="goMute" class="pill ghost">Без звука</button>
+    </div>
+  </div>
+</div>
+
+<nav id="nav" aria-label="Разделы"></nav>
+<button id="mute" class="chip" aria-pressed="false" hidden>Звук: вкл</button>
+
+<main>
+
+<!-- ОБЛОЖКА -->
+<section class="cover" id="cover" data-nav="Обложка">
+  <video id="coverV" src="assets/vid/cover.mp4" poster="assets/vid/cover.jpg" muted loop playsinline preload="auto"></video>
+  <div class="cover-shade"></div>
+  <img class="logo" src="assets/brand/logo_white.png" alt="Agrobank">
+  <div class="cover-t">
+    <p class="kick" data-r>Режиссёрский тритмент</p>
+    <h1 data-r>Uxlatmaydigan<br>omonatlar</h1>
+    <p class="sub" data-r>Вклады без фокусов</p>
+    <p class="by" data-r>Дамир Мубинов · Vertigo Production · Synthesis</p>
+  </div>
+  <a class="down" href="#intro" aria-label="Дальше">↓</a>
+</section>
+
+<!-- ИНТРО -->
+<section class="page" id="intro" data-nav="Интро">
+  <div class="cols">
+    <div class="txt">
+      <p class="crumb" data-r>Интро</p>
+      <h2 data-r>Ассалому алейкум!</h2>
+      <p data-r>Меня зовут Дамир, я режиссёр-постановщик и работаю в жанре комедийной рекламы.</p>
+      <p data-r>Мне нравятся ролики Агробанка, потому что это всегда аттракцион: вместо того чтобы продавать с первых секунд, Агробанк превращает рекламу в развлекательный контент. Это именно то, что люди любят смотреть.</p>
+      <p data-r>Так и тут: мы погружаем зрителя в быстрый тур по снам, одновременно фантастическим и реалистичным.</p>
+    </div>
+    <div class="ph tall" data-r><b>Плейсхолдер</b>Фото Дамира поверх ч/б нарезки бэкстейджа с прошлого проекта Агробанка<small>assets/intro.jpg и assets/vid/intro_bts.mp4</small></div>
+  </div>
+</section>
+
+<!-- ПОДХОД -->
+<section class="page" id="approach" data-nav="Подход">
+  <p class="crumb" data-r>Подход</p>
+  <h2 class="wide" data-r>Знаете, что объединяет зрителя и концепт ролика Uxlatmaydigan omonatlar?</h2>
+  <div class="trio">
+    <div class="ph sq" data-r><b>Плейсхолдер</b>Комикс 1: портрет зрителя</div>
+    <div class="ph sq" data-r><b>Плейсхолдер</b>Комикс 2: телефон с надписью «Реклама»</div>
+    <div class="ph sq" data-r><b>Плейсхолдер</b>Комикс 3: зритель с телефоном в руке сладко спит, запрокинув голову</div>
+  </div>
+  <p class="punch" data-r>Зрители тоже иногда спят, когда смотрят рекламу.</p>
+  <div class="cols even">
+    <p data-r>Поэтому главная для меня цель — разделить Агробанк с его классными и надёжными вкладами и комедийных негодяев.</p>
+    <p data-r>Чтобы даже самый невнимательный зритель разделил их в голове и правильно понял смысл: вот так не надо, а вот так надо. Для этого зритель должен чётко понимать, где сон, а где реальность.</p>
+  </div>
+</section>
+
+<!-- ЛОГИКА -->
+<section class="page" id="logic" data-nav="Логика">
+  <p class="crumb" data-r>Логика снов и реальности</p>
+  <h2 data-r>Структура ролика</h2>
+  <div class="map" data-r>
+    <div class="node real"><span class="tag">Реальность</span><b>Дом</b><i>Как приумножить деньги?</i></div>
+    <div class="arrow a1"><span>вход в сон: взгляд в сторону, облёт камеры</span></div>
+    <div class="mdream">
+      <span class="tag">Воображение</span>
+      <div class="node"><b>Рахматбой</b><i>финансовая пирамида</i></div>
+      <div class="dot"><span>открыл глаза в новом месте</span></div>
+      <div class="node"><b>Трейдер</b><i>трейдинг, в котором нужно разбираться</i></div>
+      <div class="dot"><span>открыл глаза в новом месте</span></div>
+      <div class="node"><b>Перекуп</b><i>авто в аренду</i></div>
+    </div>
+    <div class="arrow a2"><span>выход из сна: колесо, матч-кат, жена будит</span></div>
+    <div class="node real new"><span class="tag">Новая реальность</span><b>Дом</b><i>Герои знают, как поступать</i></div>
+  </div>
+  <div class="cols three">
+    <p data-r><b>Дом — это всегда реальность.</b> Пока герои дома и думают, как приумножить деньги, зритель узнаёт ситуацию: она ему знакома и волнует его. Магии здесь нет, есть вопрос: как они решат проблему?</p>
+    <p data-r><b>Три ситуации — топ-3 худших способа вложить деньги:</b> финансовая пирамида, трейдинг, в котором нужно разбираться, и сдача авто в аренду, пассивный доход, который требует времени и удачи. В каждой сцене очевидно плохой способ → последствия.</p>
+    <p data-r><b>Навигация.</b> Я обозначил моменты перехода в сон и обратно, а между ситуациями добавил реакцию героев на смену обстановки. Во сне мы тоже не знаем, как оказались в каком-то месте, и не помним, как туда пришли.</p>
+  </div>
+</section>
+
+<!-- АНИМАТИК -->
+<section class="chapter" id="animatic" data-nav="Аниматик"><div class="tri"></div><h2 data-r>Аниматик</h2></section>
+<section class="page">
+  <div class="cols even">
+    <div class="ph vid" data-r><b>Плейсхолдер</b>Аниматик из сториборда<small>assets/vid/animatic.mp4</small></div>
+    <div class="ph vid" data-r><b>Плейсхолдер</b>Прешут: ритм, камера, игра<small>assets/vid/preshoot.mp4</small></div>
+  </div>
+</section>
+
+<!-- СТОРИБОРД -->
+<section class="chapter" id="sb" data-nav="Сториборд"><div class="tri"></div><h2 data-r>Сториборд</h2><p data-r>Листайте вниз: точки A, B, C внутри сцены — это один кадр, начало и конец движения камеры.</p></section>
+<div id="board"></div>
+
+<!-- СТИЛИСТИКА -->
+<section class="chapter" id="style" data-nav="Стилистика"><div class="tri"></div><h2 data-r>Стилистика снов</h2><p data-r>Сон и реальность отличаются и структурой, и визуально.</p></section>
+
+<section class="page">
+  <p class="crumb" data-r>Стилистика снов</p>
+  <div class="cols">
+    <div class="txt">
+      <h2 data-r>Цвета</h2>
+      <p data-r>Сны насыщеннее и ярче, чем реальный мир. Дом героев состоит из стройных, ровных цветов, а сны выглядят гротескно: жёлтый мексиканский двор Рахматбоя, нео-технологичный офис трейдера, солнечный сергелийский базар.</p>
+    </div>
+    <div class="grid2">
+      <figure data-r><img src="assets/sb/01R__x3.jpg" alt="" loading="lazy"><figcaption>Дом: ровные, спокойные цвета</figcaption></figure>
+      <figure data-r><img src="assets/sb/06__hp.jpg" alt="" loading="lazy"><figcaption>Двор Рахматбоя</figcaption></figure>
+      <figure data-r><img src="assets/sb/13__x4.jpg" alt="" loading="lazy"><figcaption>Офис трейдера</figcaption></figure>
+      <figure data-r><img src="assets/sb/17B__x4.jpg" alt="" loading="lazy"><figcaption>Авторынок</figcaption></figure>
+    </div>
+  </div>
+  <div class="cols three refs">
+    <div class="ph vid" data-r><b>Плейсхолдер рефа</b>«Во все тяжкие»: жёлтая Мексика</div>
+    <div class="ph vid" data-r><b>Плейсхолдер рефа</b>Неон и холодный свет экранов для офиса трейдера</div>
+    <figure data-r><video src="assets/ref/brokenpeople.mp4" muted loop playsinline preload="metadata" data-auto></video><figcaption>The Broken People, We’re All Losing Sleep. Смотреть: луч на герое, контраст на фоне падает, оранжевый играет с холодным</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <p class="crumb" data-r>Стилистика снов</p>
+  <div class="cols">
+    <div class="txt">
+      <h2 data-r>Оптика</h2>
+      <p data-r>В реальности оптика ровная, без сильных искажений. В воображении мы используем широкие углы и гротескную мимику.</p>
+      <p data-r>Мы не боимся искажений, когда показываем антигероев: широкий угол превращает их в карикатурных персонажей и заодно подчёркивает их отрицательный образ.</p>
+    </div>
+    <div class="grid3">
+      <figure data-r><img src="assets/sb/07W__new_teeth_wide.jpg" alt="" loading="lazy"><figcaption>Рахматбой</figcaption></figure>
+      <figure data-r><img src="assets/sb/13W__new_teeth_wide.jpg" alt="" loading="lazy"><figcaption>Трейдер</figcaption></figure>
+      <figure data-r><img src="assets/sb/19W__new_teeth_wide.jpg" alt="" loading="lazy"><figcaption>Перекуп</figcaption></figure>
+    </div>
+  </div>
+  <div class="cols four refs">
+    <figure data-r><video src="assets/ref/mini.mp4" muted loop playsinline preload="metadata" data-auto></video><figcaption>MINI, The New MINI Family. Смотреть: широкий угол вплотную к лицу</figcaption></figure>
+    <figure data-r><video src="assets/ref/substance.mp4" muted loop playsinline preload="metadata" data-auto></video><figcaption>«Субстанция». Смотреть: лицо на широком, гротеск</figcaption></figure>
+    <figure data-r><img src="assets/ref/lostchildren.jpg" alt="" loading="lazy"><figcaption>«Город потерянных детей». Смотреть: оптика и мимика</figcaption></figure>
+    <figure data-r><video src="assets/ref/volvo.mp4" muted loop playsinline preload="metadata" data-auto></video><figcaption>Volvo, The Cash Machine. Смотреть: блик на зубах</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <p class="crumb" data-r>Стилистика снов</p>
+  <div class="cols">
+    <div class="txt">
+      <h2 data-r>Засыпание</h2>
+      <p data-r>Момент засыпания предлагаю снимать на сноррикам: герой с улыбкой заваливается на бок и в последнее мгновение перед сном видит последствия.</p>
+      <p data-r>Цветокор становится приглушённым, мутным. Новую локацию мы заявляем уже с открытия глаз.</p>
+    </div>
+    <div class="grid2">
+      <figure data-r><video src="assets/ref/requiem.mp4" muted loop playsinline preload="metadata" data-auto></video><figcaption>«Реквием по мечте». Берём технику сноррикама, настроение не берём</figcaption></figure>
+      <div class="ph vid" data-r><b>Плейсхолдер рефа</b>Фото и гиф сноррикама: как риг крепится на актёра</div>
+      <figure data-r><video src="assets/vid/gen_14.mp4" muted loop playsinline preload="metadata" data-auto></video><figcaption>Наш тест: камера заваливается вместе с героем</figcaption></figure>
+      <figure data-r><video src="assets/ref/thomascook.mp4" muted loop playsinline preload="metadata" data-auto></video><figcaption>Thomas Cook. Смотреть: открыл глаза и огляделся в новом месте</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <p class="crumb" data-r>Стилистика снов</p>
+  <div class="cols">
+    <div class="txt">
+      <h2 data-r>Прогрессия засыпания</h2>
+      <p data-r>Чтобы ролик было интересно смотреть драматургически, каждое засыпание разное: сначала просто засыпание, потом с подушкой, потом с подушкой и одеялом.</p>
+      <figure class="inl" data-r><video src="assets/ref/sherlock_pillow.mp4" muted loop playsinline preload="metadata" data-auto></video><figcaption>«Шерлок», «Скандал в Белгравии». Смотреть: горизонт заваливается вместе с героем, появляется подушка</figcaption></figure>
+    </div>
+    <div class="prog">
+      <figure data-r><img src="assets/sb/09__x3.jpg" alt="" loading="lazy"><figcaption><b>1</b> Рахматбой: просто засыпает</figcaption></figure>
+      <figure data-r><img src="assets/sb/14B__x4.jpg" alt="" loading="lazy"><figcaption><b>2</b> Трейдер: подушка</figcaption></figure>
+      <figure data-r><img src="assets/sb/23B__new_fix_nowheel.jpg" alt="" loading="lazy"><figcaption><b>3</b> Авторынок: подушка и одеяло</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- РЕАЛИЗАЦИЯ -->
+<section class="chapter" id="prod" data-nav="Реализация"><div class="tri"></div><h2 data-r>Реализация</h2></section>
+<section class="page">
+  <div class="cols">
+    <div class="txt">
+      <p class="crumb" data-r>Реализация</p>
+      <h2 data-r>Съёмка на фонах</h2>
+      <p data-r>В 2026 году при большом количестве локаций способ реализации становится очевидным: съёмка на фонах с последующей их заменой.</p>
+      <ul data-r>
+        <li>Одна смена в павильоне, герои на одном и том же диване во всех локациях.</li>
+        <li>Стены с мониторами настоящие, графики заводим по HDMI. Контент готовим заранее.</li>
+        <li>Сноррикам на трёх засыпаниях. Фон за героем в двух версиях: обычный и затуманенный.</li>
+        <li>Падение мониторов, поломка машины и колесо — CG.</li>
+      </ul>
+    </div>
+    <div class="grid2">
+      <figure data-r><video src="assets/vid/pv_16.mp4" muted loop playsinline preload="metadata" data-auto></video><figcaption>3D-превиз: мизансцена и движение камеры</figcaption></figure>
+      <figure data-r><video src="assets/vid/gen_16.mp4" muted loop playsinline preload="metadata" data-auto></video><figcaption>Тот же кадр с окружением</figcaption></figure>
+      <div class="ph vid" data-r><b>Плейсхолдер рефа</b>Бэкстейдж съёмки на фонах с заменой окружения</div>
+      <div class="ph vid" data-r><b>Плейсхолдер</b>Схема павильона: диван, фоны, свет</div>
+    </div>
+  </div>
+</section>
+
+<!-- КАСТИНГ -->
+<section class="chapter" id="cast" data-nav="Герои"><div class="tri"></div><h2 data-r>Герои</h2></section>
+<section class="page">
+  <p class="crumb" data-r>Кастинг</p>
+  <div class="cols">
+    <div class="txt">
+      <h2 data-r>Муж</h2>
+      <p data-r>На роль мужа предлагаю Анвара Салимова.</p>
+      <div class="ph note" data-r><b>Плейсхолдер текста</b>Почему Анвар: дописать</div>
+    </div>
+    <div class="grid2 one">
+      <div class="ph vid" data-r><b>Плейсхолдер</b>Фото Анвара Салимова<small>лежат в Refs/Casting</small></div>
+      <figure data-r><img src="assets/cast/husband.jpg" alt="" loading="lazy"><figcaption>Образ мужа в раскадровке</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="page">
+  <p class="crumb" data-r>Кастинг</p>
+  <h2 data-r>Жена и антагонисты</h2>
+  <div class="castrow">
+    <figure data-r><img src="assets/cast/wife.jpg" alt="" loading="lazy"><figcaption><b>Жена</b></figcaption></figure>
+    <figure data-r><img src="assets/cast/rahmatboy.jpg" alt="" loading="lazy"><figcaption><b>Рахматбой</b></figcaption></figure>
+    <figure data-r><img src="assets/cast/trader.jpg" alt="" loading="lazy"><figcaption><b>Трейдер</b></figcaption></figure>
+    <figure data-r><img src="assets/cast/car_dealer.jpg" alt="" loading="lazy"><figcaption><b>Перекуп</b></figcaption></figure>
+  </div>
+  <div class="ph note" data-r><b>Плейсхолдер текста</b>Про образы антагонистов: дописать</div>
+</section>
+
+<!-- РАХМАТ -->
+<section class="cover end" id="end" data-nav="Рахмат">
+  <video src="assets/vid/eights.mp4" poster="assets/vid/eights.jpg" muted loop playsinline preload="metadata" data-auto></video>
+  <div class="cover-shade"></div>
+  <div class="cover-t">
+    <h1 data-r>Rahmat!</h1>
+    <p class="sub" data-r>Shirin tushlar</p>
+    <p class="by" data-r>Буду рад вопросам и любой обратной связи</p>
+  </div>
+</section>
+
+</main>
+<audio id="aTest" src="assets/audio/soundtest.mp3" preload="auto"></audio>
+<audio id="aLull" src="assets/audio/lullaby_temp.mp3" preload="none" loop></audio>
+<script src="board.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
