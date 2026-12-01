@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Agrobank · Uxlatmaydigan omonatlar. Режиссёрский тритмент Дамира Мубинова</title>
 <link rel="preload" href="assets/font/ALSAgrofont-BoldExpanded.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body class="locked">
 
@@ -51,7 +51,7 @@
 
 <!-- ИНТРО -->
 <section class="intro" id="intro" data-nav="Интро">
-  <video class="bts" src="assets/vid/intro_bts.mp4" muted loop playsinline preload="metadata" data-auto></video>
+  <video class="bts" src="assets/vid/intro_bts.mp4" muted loop playsinline autoplay preload="auto"></video>
   <div class="bts-fx"></div>
   <div class="page"><div class="cols">
     <div class="txt">
@@ -67,20 +67,27 @@
 </section>
 
 <!-- ПОДХОД -->
-<section class="page" id="approach" data-nav="Подход">
-  <p class="crumb" data-r>Подход</p>
-  <h2 class="wide" data-r>Знаете, что объединяет зрителя и концепт ролика Uxlatmaydigan omonatlar?</h2>
-  <div class="trio">
-    <div class="ph sq" data-r><b>Плейсхолдер</b>Комикс 1: портрет зрителя</div>
-    <div class="ph sq" data-r><b>Плейсхолдер</b>Комикс 2: телефон с надписью «Реклама»</div>
-    <div class="ph sq" data-r><b>Плейсхолдер</b>Комикс 3: зритель с телефоном в руке сладко спит, запрокинув голову</div>
+<section class="shot static" id="approach" data-nav="Подход" style="--n:2">
+  <div class="pin ap">
+    <div class="stxt">
+      <span class="num">Подход</span>
+      <h2>Знаете, что объединяет зрителя и концепт ролика Uxlatmaydigan omonatlar?</h2>
+      <p class="punch" data-step="2">Зрители тоже иногда спят, когда смотрят рекламу.</p>
+    </div>
+    <div class="frame sq">
+      <img class="st" src="assets/comic/c1.jpg?v=2" alt="Зритель">
+      <img class="st" src="assets/comic/c2.jpg?v=2" alt="Телефон с надписью «Реклама»">
+      <img class="st" src="assets/comic/c3.jpg?v=2" alt="Зритель спит с телефоном в руке">
+    </div>
   </div>
-  <p class="punch" data-r>Зрители тоже иногда спят, когда смотрят рекламу.</p>
+</section>
+<section class="page short">
   <div class="cols even">
     <p data-r>Поэтому главная для меня цель — разделить Агробанк с его классными и надёжными вкладами и комедийных негодяев.</p>
     <p data-r>Чтобы даже самый невнимательный зритель разделил их в голове и правильно понял смысл: вот так не надо, а вот так надо. Для этого зритель должен чётко понимать, где сон, а где реальность.</p>
   </div>
 </section>
+
 
 <!-- ЛОГИКА -->
 <section class="page" id="logic" data-nav="Логика">
@@ -267,7 +274,7 @@
 </main>
 <audio id="aTest" src="assets/audio/soundtest.mp3" preload="auto"></audio>
 <audio id="aLull" src="assets/audio/lullaby_temp.mp3" preload="none" loop></audio>
-<script src="board.js"></script>
-<script src="app.js"></script>
+<script src="board.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

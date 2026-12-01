@@ -30,11 +30,13 @@ BOARD.forEach(b=>{
   });
   board.append(blk);
 });
+$$('.shot.static').forEach(sh=>{sh._steps=[...sh.querySelectorAll('.st')];sh._pts=[];sh._i=-1});
 const shots=$$('.shot');
 function setStep(sh,i){
   if(sh._i===i)return;sh._i=i;
   sh._steps.forEach((n,k)=>n.classList.toggle('cur',k===i));
   sh._pts.forEach((p,k)=>p.classList.toggle('cur',k===i));
+  sh.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('cur',i>=+e.dataset.step));
 }
 function onScroll(){
   const vh=innerHeight;
@@ -54,6 +56,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.targe
 $$('main>section').forEach(s=>io.observe(s));
 const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.intersectionRatio>=.8)v.play().catch(()=>{});else if(e.intersectionRatio<.15){v.pause();try{v.currentTime=0}catch(_){}}}),{threshold:[0,.15,.8]});
 $$('video[data-auto]').forEach(v=>vo.observe(v));
+const bts=$('.bts');if(bts)new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bts.play().catch(()=>{});else bts.pause()}),{threshold:.05}).observe(bts);
 
 /* ---------- навигатор ---------- */
 const nav=$('#nav');const navs=$$('[data-nav]').map(s=>{const a=el('a','','<span>'+s.dataset.nav+'</span>');a.href='#'+s.id;a._t=s;nav.append(a);return a});
