@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Cache-Control" content="no-cache">
+<title>Заметки · Agrobank Deposits</title>
+<style>
+@font-face{font-family:'Agrofont';src:url(assets/font/ALSAgrofont-Regular.woff2) format('woff2')}
+@font-face{font-family:'Agrofont';font-weight:700;src:url(assets/font/ALSAgrofont-Bold.woff2) format('woff2')}
+body{margin:0;background:#fff;color:#12211a;font:18px/1.5 'Agrofont',Verdana,sans-serif;display:flex;flex-direction:column;height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#0b1511}
+header b{flex:1;font-size:13px;color:#00cd69;letter-spacing:.06em;text-transform:uppercase}
+button{font:inherit;font-size:15px;border:0;border-radius:999px;padding:10px 18px;background:#00cd69;color:#0b1511;font-weight:700;cursor:pointer}
+button.g{background:#22332a;color:#fff}
+main{flex:1;overflow:auto;padding:20px 22px 30px}
+h1{font-size:24px;line-height:1.15;margin:0 0 14px;color:#12211a}
+ul{margin:0;padding-left:1.1em;display:grid;gap:12px}
+.empty{color:#6b766f}
+li.key{color:#0b1511;background:#00cd69;border-radius:10px;padding:10px 12px;list-style:none;margin-left:-1.1em;font-weight:700}
+small{display:block;color:#9aa59f;font-size:12px;margin-top:20px}
+#scr{margin:0 0 22px;padding:14px 16px;background:#f2f4f1;border-radius:12px;display:none}
+#scr b{display:block;font-size:12px;color:#6b766f;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+#scr ol{margin:0;padding-left:1.4em;display:grid;gap:8px;font-size:14px}
+#scr li{color:#9aa59f}
+#scr li.now{color:#55665c}
+#scr li.cur{color:#12211a;font-size:18px;font-weight:700}
+#scr li.next{color:#00a050;font-size:22px;line-height:1.3;font-weight:700}
+#nv{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:#0b1511}
+#nv button{font-size:12px;padding:6px 10px;background:#16241d;color:#fff;font-weight:400}
+#nv button.on{background:#00cd69;color:#0b1511;font-weight:700}
+main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.pane{flex:1 1 50%;min-height:0;overflow:auto;padding:18px 22px}
+.pane.bot{border-top:2px solid #e3e8e4;background:#fff}
+.pane.top{background:#f7f8f6}
+.in{max-width:38rem;margin:0 auto}
+#scr{background:transparent;padding:0;margin:0}
+html{background:#e9ece8}
+body{width:50vw;min-width:440px;box-shadow:1px 0 0 #cfd6d1}
+.in{max-width:none;margin:0}
+.pane.bot{border-top:3px solid #0b1511}
+.pane .lbl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b766f;margin-bottom:6px}
+#stk{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#stk .s{background:#fff4b8;color:#3a3410;border-radius:4px 4px 4px 14px;padding:10px 12px;font-size:15px;line-height:1.35;max-width:15rem;box-shadow:0 2px 0 #e8d77a,0 6px 14px rgba(0,0,0,.08);transform:rotate(-.6deg)}
+#stk .s:nth-child(2n){transform:rotate(.7deg);background:#ffe9c2}
+#stk .h{width:100%;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b766f}
+</style></head><body>
+<header><b>Пульт · Agrobank Deposits</b><button class="g" id="prev">↑ Назад</button><button id="next">Дальше ↓</button></header>
+<main><section class="pane top"><div class="in"><div id="scr"><b>На экране по шагам</b><ol id="sl"></ol></div><p class="empty" id="hint">Откройте в этом же браузере сайт с ?p: treatment.mubinov.uz/agrobank-deposits/?p</p></div></section>
+<section class="pane bot"><div class="in"><span class="lbl">Заметки</span><h1 id="t">Ждём сайт…</h1><ul id="b"></ul><div id="stk"></div><small id="k"></small></div></section></main><nav id="nv"></nav>
+<script src="notes.js?v=6"></script>
+<script>
+const bc=new BroadcastChannel('agro-notes');
+function stk(k){const s=(window.STICKERS||{})[k],box=document.getElementById('stk');box.textContent='';if(!s)return;const hd=document.createElement('div');hd.className='h';hd.textContent='Можно ещё сказать';box.append(hd);s.forEach(x=>{const d=document.createElement('div');d.className='s';d.textContent=x;box.append(d)})}
+function show(k){stk(k);const hi=document.getElementById('hint');if(hi)hi.remove();const n=NOTES[k];document.getElementById('k').textContent=k;
+  const t=document.getElementById('t'),b=document.getElementById('b');b.textContent='';
+  if(!n){t.textContent='Без заметок';t.className='empty';return}
+  t.className='';t.textContent=n.t;n.b.forEach(x=>{const li=document.createElement('li');li.textContent=x;if(x.startsWith('ГЛАВНОЕ'))li.className='key';b.append(li)})}
+function scr(sc){const box=document.getElementById('scr'),ol=document.getElementById('sl');ol.textContent='';
+  if(!sc){box.style.display='none';return}box.style.display='block';
+  sc.items.forEach(([q,t])=>{const li=document.createElement('li');li.textContent=(q===sc.step+1?'Дальше: ':'')+t;li.className=q===sc.step?'cur':q<sc.step?'now':(q===sc.step+1?'next':'');ol.append(li)})}
+let lastK='',navs=[];function hl(k){document.querySelectorAll('#nv button').forEach(b=>b.classList.toggle('on',b.dataset.id===k||(k.startsWith('shot:')&&b.dataset.id==='sb')))}
+let lastK2='';bc.onmessage=e=>{const d=e.data||{};
+  if(d.nav){const nv=document.getElementById('nv');nv.textContent='';d.nav.forEach(x=>{const b=document.createElement('button');b.textContent=x.label;b.dataset.id=x.id;b.onclick=()=>bc.postMessage({cmd:'goto',id:x.id});nv.append(b)});hl(lastK)}
+  if(d.key){hl(d.key);if(d.key!==lastK){lastK=d.key;show(d.key)}scr(d.screen)}};
+document.getElementById('next').onclick=()=>bc.postMessage({cmd:'next'});
+document.getElementById('prev').onclick=()=>bc.postMessage({cmd:'prev'});
+addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key===' '){e.preventDefault();bc.postMessage({cmd:'next'})}if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();bc.postMessage({cmd:'prev'})}});
+bc.postMessage({cmd:'hello'});
+</script></body></html>

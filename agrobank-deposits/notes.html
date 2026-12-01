@@ -36,14 +36,19 @@ body{width:50vw;min-width:440px;box-shadow:1px 0 0 #cfd6d1}
 .in{max-width:none;margin:0}
 .pane.bot{border-top:3px solid #0b1511}
 .pane .lbl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b766f;margin-bottom:6px}
-</style></head><body>
+#stk{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#stk .s{background:#fff4b8;color:#3a3410;border-radius:4px 4px 4px 14px;padding:10px 12px;font-size:15px;line-height:1.35;max-width:15rem;box-shadow:0 2px 0 #e8d77a,0 6px 14px rgba(0,0,0,.08);transform:rotate(-.6deg)}
+#stk .s:nth-child(2n){transform:rotate(.7deg);background:#ffe9c2}
+#stk .h{width:100%;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b766f}
+</style><script>if(location.pathname.endsWith("notes.html"))location.replace("pult.html")</script></head><body>
 <header><b>Пульт · Agrobank Deposits</b><button class="g" id="prev">↑ Назад</button><button id="next">Дальше ↓</button></header>
 <main><section class="pane top"><div class="in"><div id="scr"><b>На экране по шагам</b><ol id="sl"></ol></div><p class="empty" id="hint">Откройте в этом же браузере сайт с ?p: treatment.mubinov.uz/agrobank-deposits/?p</p></div></section>
-<section class="pane bot"><div class="in"><span class="lbl">Заметки</span><h1 id="t">Ждём сайт…</h1><ul id="b"></ul><small id="k"></small></div></section></main><nav id="nv"></nav>
-<script src="notes.js?v=5"></script>
+<section class="pane bot"><div class="in"><span class="lbl">Заметки</span><h1 id="t">Ждём сайт…</h1><ul id="b"></ul><div id="stk"></div><small id="k"></small></div></section></main><nav id="nv"></nav>
+<script src="notes.js?v=6"></script>
 <script>
 const bc=new BroadcastChannel('agro-notes');
-function show(k){const hi=document.getElementById('hint');if(hi)hi.remove();const n=NOTES[k];document.getElementById('k').textContent=k;
+function stk(k){const s=(window.STICKERS||{})[k],box=document.getElementById('stk');box.textContent='';if(!s)return;const hd=document.createElement('div');hd.className='h';hd.textContent='Можно ещё сказать';box.append(hd);s.forEach(x=>{const d=document.createElement('div');d.className='s';d.textContent=x;box.append(d)})}
+function show(k){stk(k);const hi=document.getElementById('hint');if(hi)hi.remove();const n=NOTES[k];document.getElementById('k').textContent=k;
   const t=document.getElementById('t'),b=document.getElementById('b');b.textContent='';
   if(!n){t.textContent='Без заметок';t.className='empty';return}
   t.className='';t.textContent=n.t;n.b.forEach(x=>{const li=document.createElement('li');li.textContent=x;if(x.startsWith('ГЛАВНОЕ'))li.className='key';b.append(li)})}

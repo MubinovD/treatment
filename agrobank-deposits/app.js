@@ -146,7 +146,7 @@ function screenOf(k){const s=document.getElementById(k);if(!s||!s.classList.cont
 function sendNote(force){if(!PRESENT||!bc)return;const k=noteKey();const sc=screenOf(k);const sig=k+'|'+(sc?sc.step:'');if(sig!==curNote){curNote=sig;bc.postMessage({key:k,screen:sc})}}
 if(PRESENT){
   const b=el('button','chip notesbtn','Заметки ↗');document.body.append(b);
-  b.onclick=()=>{window.open('notes.html','agroNotes','width=520,height=760');setTimeout(()=>{curNote='';sendNote()},800)};
+  b.onclick=()=>{window.open('pult.html','agroNotes','width=520,height=760');setTimeout(()=>{curNote='';sendNote()},800)};
   if(bc)bc.onmessage=e=>{const d=e.data||{};if(d.cmd==='hello'){curNote='';bc.postMessage({nav:$$('[data-nav]').map(s=>({id:s.id,label:s.dataset.nav}))});sendNote()}
     if(d.cmd==='goto'){const t=document.getElementById(d.id);if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY,behavior:'smooth'})}
     if(d.cmd==='next'||d.cmd==='prev')dispatchEvent(new KeyboardEvent('keydown',{key:d.cmd==='next'?'ArrowDown':'ArrowUp'}))};
