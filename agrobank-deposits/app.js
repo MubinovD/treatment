@@ -141,16 +141,18 @@ function noteKey(){const y=innerHeight*.5;let k='cover';
   $$('main>section[id],.shot[data-note]').forEach(s=>{const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y)k=s.dataset.note||s.id});return k}
 function screenOf(k){const s=document.getElementById(k);if(!s||!s.classList.contains('seq'))return null;
   const items=[...s.querySelectorAll('[data-q],[data-st]')].map(e=>{const q=+(e.dataset.q??e.dataset.st.split('-')[0]);
-    let t=e.matches('h2,h3,p,li,.g1,.g2,.g3')?e.textContent.trim():'';if(!t){const c=e.querySelector('figcaption,b');t='▣ '+(c?c.textContent.trim():(e.querySelector('video')?'видео':'картинка'))}
+    let t=e.dataset.say||(e.matches('h2,h3,p,li,.g1,.g2,.g3')?e.textContent.trim():'');if(!t){const c=e.querySelector('figcaption,b');t='▣ '+(c?c.textContent.trim():(e.querySelector('video')?'видео':'картинка'))}
     return[q,t.replace(/\s+/g,' ')]}).sort((a,b)=>a[0]-b[0]);return{items,step:s._s}}
 function sendNote(force){if(!PRESENT||!bc)return;const k=noteKey();const sc=screenOf(k);const sig=k+'|'+(sc?sc.step:'');if(sig!==curNote){curNote=sig;bc.postMessage({key:k,screen:sc})}}
 if(PRESENT){
   const b=el('button','chip notesbtn','Заметки ↗');document.body.append(b);
   b.onclick=()=>{window.open('notes.html','agroNotes','width=520,height=760');setTimeout(()=>{curNote='';sendNote()},800)};
-  if(bc)bc.onmessage=e=>{const d=e.data||{};if(d.cmd==='hello'){curNote='';sendNote()}
+  if(bc)bc.onmessage=e=>{const d=e.data||{};if(d.cmd==='hello'){curNote='';bc.postMessage({nav:$$('[data-nav]').map(s=>({id:s.id,label:s.dataset.nav}))});sendNote()}
+    if(d.cmd==='goto'){const t=document.getElementById(d.id);if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY,behavior:'smooth'})}
     if(d.cmd==='next'||d.cmd==='prev')dispatchEvent(new KeyboardEvent('keydown',{key:d.cmd==='next'?'ArrowDown':'ArrowUp'}))};
   addEventListener('scroll',sendNote,{passive:true});
 }
+document.querySelectorAll('.astack').forEach(s=>s.addEventListener('click',()=>s.classList.toggle('open')));
 /* ---------- навигатор ---------- */
 const nav=$('#nav');const navs=$$('[data-nav]').map(s=>{const a=el('a','','<span>'+s.dataset.nav+'</span>');a.href='#'+s.id;a._t=s;nav.append(a);return a});
 
