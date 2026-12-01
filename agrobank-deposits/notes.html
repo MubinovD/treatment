@@ -31,10 +31,15 @@ main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0}
 .pane.top{background:#f7f8f6}
 .in{max-width:38rem;margin:0 auto}
 #scr{background:transparent;padding:0;margin:0}
+html{background:#e9ece8}
+body{width:50vw;min-width:440px;box-shadow:1px 0 0 #cfd6d1}
+.in{max-width:none;margin:0}
+.pane.bot{border-top:3px solid #0b1511}
+.pane .lbl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b766f;margin-bottom:6px}
 </style></head><body>
 <header><b>Пульт · Agrobank Deposits</b><button class="g" id="prev">↑ Назад</button><button id="next">Дальше ↓</button></header>
 <main><section class="pane top"><div class="in"><div id="scr"><b>На экране по шагам</b><ol id="sl"></ol></div><p class="empty" id="hint">Откройте в этом же браузере сайт с ?p: treatment.mubinov.uz/agrobank-deposits/?p</p></div></section>
-<section class="pane bot"><div class="in"><h1 id="t">Ждём сайт…</h1><ul id="b"></ul><small id="k"></small></div></section></main><nav id="nv"></nav>
+<section class="pane bot"><div class="in"><span class="lbl">Заметки</span><h1 id="t">Ждём сайт…</h1><ul id="b"></ul><small id="k"></small></div></section></main><nav id="nv"></nav>
 <script src="notes.js?v=5"></script>
 <script>
 const bc=new BroadcastChannel('agro-notes');
