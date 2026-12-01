@@ -59,6 +59,29 @@ const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.inter
 $$('video[data-auto]').forEach(v=>vo.observe(v));
 const bts=$('.bts');if(bts)new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bts.play().catch(()=>{});else bts.pause()}),{threshold:.05}).observe(bts);
 
+/* ---------- структура ролика по скроллу ---------- */
+const mapx=$('.mapx');let mxDo=()=>{};
+if(mapx){
+  const mx=mapx.querySelector('.mx'),draw=mx.querySelector('.draw'),L=draw.getTotalLength();
+  draw.style.strokeDasharray=L;draw.style.strokeDashoffset=L;
+  const at=(f)=>draw.getPointAtLength(L*f),place=(e,f)=>{const p=at(f);e.style.left=p.x/10+'%';e.style.top=p.y/5.6+'%'};
+  const fracX=(x,first)=>{let best=0;for(let k=0;k<=400;k++){const p=at(k/400);if(first?p.x>=x:p.x>=x){best=k/400;break}}return best};
+  // positions of things along the path
+  let fIn=0;for(let k=0;k<=400;k++){if(at(k/400).y>=330){fIn=k/400;break}}const fOut=1-fIn;
+  const f1=fracX(300),f2=fracX(500),f3=fracX(700),fd1=fracX(400),fd2=fracX(600);
+  place(mx.querySelector('.gate.in'),fIn);place(mx.querySelector('.gate.out'),fOut);
+  const dias=mx.querySelectorAll('.dia');place(dias[0],fd1);place(dias[1],fd2);
+  const ev=[[mx.querySelector('.nd.h1'),-1],[mx.querySelector('.cap.cr'),-.5],[mx.querySelector('.gate.in'),fIn],[mx.querySelector('.nd.d1'),f1-.04],[dias[0],fd1],[mx.querySelector('.nd.d2'),f2-.04],[dias[1],fd2],[mx.querySelector('.nd.d3'),f3-.04],[mx.querySelector('.cap.ci'),f3],[mx.querySelector('.gate.out'),fOut],[mx.querySelector('.nd.h2'),.97]];
+  mxDo=()=>{const r=mapx.getBoundingClientRect(),span=mapx.offsetHeight-innerHeight;
+    const p=Math.min(1,Math.max(0,-r.top/Math.max(1,span)));
+    const d=r.top>innerHeight*.5?-2:Math.min(1,Math.max(0,(p-.12)/.72));
+    const shown=r.top<=innerHeight*.5;
+    draw.style.strokeDashoffset=L*(1-Math.max(0,d));
+    mx.classList.toggle('s-i',d>=fIn*.6);
+    ev.forEach(([e,f])=>e.classList.toggle('on',shown&&(f<0?(f===-1?true:p>.04):d>=f)));
+  };
+  addEventListener('scroll',mxDo,{passive:true});addEventListener('resize',mxDo);mxDo();
+}
 /* ---------- навигатор ---------- */
 const nav=$('#nav');const navs=$$('[data-nav]').map(s=>{const a=el('a','','<span>'+s.dataset.nav+'</span>');a.href='#'+s.id;a._t=s;nav.append(a);return a});
 
@@ -66,6 +89,7 @@ const nav=$('#nav');const navs=$$('[data-nav]').map(s=>{const a=el('a','','<span
 function stops(){const out=[];
   $$('main>section,.blk-h').forEach(s=>{if(!s.classList.contains('shot')){const r=s.getBoundingClientRect();out.push(r.top+scrollY-Math.max(0,(innerHeight-r.height)/2))}});
   shots.forEach(sh=>{const t=sh.getBoundingClientRect().top+scrollY,n=sh._steps.length,span=sh.offsetHeight-innerHeight;for(let i=0;i<n;i++)out.push(t+span*(i+.5)/n)});
+  if(mapx){const t=mapx.getBoundingClientRect().top+scrollY,span=mapx.offsetHeight-innerHeight;[.06,.2,.36,.52,.66,.8,.97].forEach(f=>out.push(t+span*f))}
   return out.sort((a,b)=>a-b)}
 addEventListener('keydown',e=>{
   if(document.body.classList.contains('locked'))return;
