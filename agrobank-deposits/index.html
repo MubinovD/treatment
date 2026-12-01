@@ -36,7 +36,7 @@
 <!-- ОБЛОЖКА -->
 <section class="cover" id="cover" data-nav="Обложка">
   <div class="cvb">
-    <video id="coverV" src="assets/vid/cover_start.mp4" poster="assets/vid/cover_start.jpg" muted loop playsinline preload="auto"></video>
+    <video id="coverV" src="assets/vid/cover_start.mp4" poster="assets/vid/cover_start.jpg" data-v="cover_start_v" muted loop playsinline preload="auto"></video>
     <div class="cover-shade"></div>
     <img class="logo" src="assets/brand/logo_white.png" alt="Agrobank">
     <div class="cover-t">
@@ -311,6 +311,7 @@
 </main>
 <audio id="aTest" src="assets/audio/soundtest.mp3" preload="auto"></audio>
 <audio id="aLull" src="assets/audio/lullaby_temp.mp3" preload="none" loop></audio>
+<script>if(innerWidth/innerHeight<.8)document.querySelectorAll("video[data-v]").forEach(v=>{const n=v.dataset.v;v.poster="assets/vid/"+n+".jpg";v.src="assets/vid/"+n+".mp4"})</script>
 <script src="board.js?v=29"></script>
 <script src="app.js?v=29"></script>
 </body>
