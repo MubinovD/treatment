@@ -135,7 +135,7 @@ const NOTES={"MG HS|MOTHER":"Слишком молодая: 33–39 при сы�
 const ST={pro:"Профи",exp:"Есть опыт",none:"Редко снимается"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nice=n=>n.charAt(0)+n.slice(1).toLowerCase();
-const rkey=k=>k.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
+const rkey=k=>k.replace(/Жасур/g,"Jasur").replace(/Акмаль/g,"Akmal").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
 const okImg=u=>/^data:image\/jpeg;base64,/.test(u||"");
 const $=id=>document.getElementById(id);
 const saveEl=$("save");
