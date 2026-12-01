@@ -25,9 +25,16 @@ small{display:block;color:#9aa59f;font-size:12px;margin-top:20px}
 #nv{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:#0b1511}
 #nv button{font-size:12px;padding:6px 10px;background:#16241d;color:#fff;font-weight:400}
 #nv button.on{background:#00cd69;color:#0b1511;font-weight:700}
+main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.pane{flex:1 1 50%;min-height:0;overflow:auto;padding:18px 22px}
+.pane.bot{border-top:2px solid #e3e8e4;background:#fff}
+.pane.top{background:#f7f8f6}
+.in{max-width:38rem;margin:0 auto}
+#scr{background:transparent;padding:0;margin:0}
 </style></head><body>
 <header><b>Пульт · Agrobank Deposits</b><button class="g" id="prev">↑ Назад</button><button id="next">Дальше ↓</button></header>
-<main><div id="scr"><b>На экране по шагам</b><ol id="sl"></ol></div><h1 id="t">Ждём сайт…</h1><p class="empty" id="hint">Откройте в этом же браузере сайт с ?p: treatment.mubinov.uz/agrobank-deposits/?p</p><ul id="b"></ul><small id="k"></small></main><nav id="nv"></nav>
+<main><section class="pane top"><div class="in"><div id="scr"><b>На экране по шагам</b><ol id="sl"></ol></div><p class="empty" id="hint">Откройте в этом же браузере сайт с ?p: treatment.mubinov.uz/agrobank-deposits/?p</p></div></section>
+<section class="pane bot"><div class="in"><h1 id="t">Ждём сайт…</h1><ul id="b"></ul><small id="k"></small></div></section></main><nav id="nv"></nav>
 <script src="notes.js?v=5"></script>
 <script>
 const bc=new BroadcastChannel('agro-notes');
