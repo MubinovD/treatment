@@ -57,9 +57,18 @@ button{font:inherit;cursor:pointer}
 .cover .by{margin-top:clamp(24px,5vh,56px);font-size:clamp(13px,1vw,16px);color:#d5ddd8}
 .down{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:#fff;text-decoration:none;font-size:26px;animation:bob 1.8s infinite}
 @keyframes bob{50%{transform:translate(-50%,7px)}}
-.cover.end .cover-shade{background:rgba(11,21,17,.45)}
-.cover.end .cover-t{left:0;right:0;width:auto;text-align:center}
-.cover.end h1{font-size:clamp(54px,10vw,170px)}
+.cover{background:#000}
+.cvb{position:absolute;inset:0;margin:auto;width:min(100%,calc(100svh*16/9));aspect-ratio:16/9;max-height:100%;overflow:hidden;container-type:inline-size}
+#cover .cover-shade{background:linear-gradient(0deg,rgba(11,21,17,.72) 0%,rgba(11,21,17,.15) 48%,transparent 70%)}
+#cover .cover-t{left:var(--pad);right:auto;top:auto;bottom:clamp(40px,9vh,96px);transform:none;width:min(60vw,900px)}
+.cover.end h1{font-size:clamp(48px,7.5vw,130px)}
+/* интро: бэкстейдж подложкой, фото поверх */
+.intro{position:relative;background:var(--night);color:#fff;overflow:hidden}
+.intro .bts{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85;filter:contrast(1.1)}
+.bts-fx{position:absolute;inset:0;background:radial-gradient(circle,transparent 1.1px,rgba(11,21,17,.5) 1.6px) 0 0/5px 5px,linear-gradient(90deg,rgba(11,21,17,.94) 0%,rgba(11,21,17,.8) 36%,rgba(11,21,17,.12) 72%,rgba(0,205,105,.14) 100%)}
+.intro .page{position:relative}
+.intro .crumb,.intro figcaption{color:#a9b8ae}
+.me img{box-shadow:0 30px 80px rgba(0,0,0,.55)}
 
 /* страницы */
 .page{padding:clamp(70px,13vh,150px) var(--pad);max-width:1720px;margin:0 auto;min-height:92svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(22px,4vh,44px)}
@@ -179,7 +188,8 @@ dialog.pop::backdrop{background:rgba(11,21,17,.6);backdrop-filter:blur(3px)}
   .cols,.cols.even,.cols.three{grid-template-columns:1fr}
   .cols.four,.grid3{grid-template-columns:1fr 1fr}
   .castrow{grid-template-columns:1fr}
-  .cover-t{left:var(--pad);right:var(--pad);width:auto;top:auto;bottom:90px;transform:none}
+  .cvb{width:100%;height:100%;aspect-ratio:auto}
+  .cover-t,#cover .cover-t{left:var(--pad);right:var(--pad);width:auto;top:auto;bottom:90px;transform:none}
   .cover-shade{background:linear-gradient(0deg,rgba(11,21,17,.8),transparent 70%)}
   .map{grid-template-columns:1fr;justify-items:stretch;gap:0}
   .arrow{height:54px;width:2px;justify-self:center;background:var(--ink)}
