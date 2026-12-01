@@ -13,22 +13,24 @@ main{flex:1;overflow:auto;padding:22px 22px 40px}
 h1{font-size:26px;line-height:1.15;margin:0 0 16px}
 ul{margin:0;padding-left:1.1em;display:grid;gap:12px}
 .empty{color:#7f8f86}
+li.key{color:#0b1511;background:#00cd69;border-radius:10px;padding:10px 12px;list-style:none;margin-left:-1.1em;font-weight:700}
 small{display:block;color:#7f8f86;font-size:13px;margin-top:22px}
 #scr{margin:0 0 22px;padding:14px 16px;border:1px solid #22332a;border-radius:12px;display:none}
 #scr b{display:block;font-size:12px;color:#7f8f86;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
 #scr ol{margin:0;padding-left:1.4em;display:grid;gap:6px;font-size:15px}
 #nv{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;border-bottom:1px solid #22332a}#nv button{font-size:12px;padding:6px 10px;background:#16241d;color:#a9b8ae;font-weight:400}#nv button.on{background:#00cd69;color:#0b1511;font-weight:700}
+ul li:first-child:is([data-k]){}
 #scr li{color:#55665c}#scr li.now{color:#e9efe9}#scr li.next{color:#00cd69}
 </style></head><body>
 <header><b>Пульт · Agrobank Deposits</b><button class="g" id="prev">↑ Назад</button><button id="next">Дальше ↓</button></header>
 <nav id="nv"></nav><main><div id="scr"><b>На экране по шагам</b><ol id="sl"></ol></div><h1 id="t">Ждём сайт…</h1><p class="empty" id="hint">Откройте в этом же браузере сайт с ?p: treatment.mubinov.uz/agrobank-deposits/?p</p><ul id="b"></ul><small id="k"></small></main>
-<script src="notes.js?v=3"></script>
+<script src="notes.js?v=4"></script>
 <script>
 const bc=new BroadcastChannel('agro-notes');
 function show(k){const hi=document.getElementById('hint');if(hi)hi.remove();const n=NOTES[k];document.getElementById('k').textContent=k;
   const t=document.getElementById('t'),b=document.getElementById('b');b.textContent='';
   if(!n){t.textContent='Без заметок';t.className='empty';return}
-  t.className='';t.textContent=n.t;n.b.forEach(x=>{const li=document.createElement('li');li.textContent=x;b.append(li)})}
+  t.className='';t.textContent=n.t;n.b.forEach(x=>{const li=document.createElement('li');li.textContent=x;if(x.startsWith('ГЛАВНОЕ'))li.className='key';b.append(li)})}
 function scr(sc){const box=document.getElementById('scr'),ol=document.getElementById('sl');ol.textContent='';
   if(!sc){box.style.display='none';return}box.style.display='block';
   sc.items.forEach(([q,t])=>{const li=document.createElement('li');li.textContent=(q>sc.step?'→ ':'')+t;li.className=q<=sc.step?'now':(q===sc.step+1?'next':'');ol.append(li)})}
