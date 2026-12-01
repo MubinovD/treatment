@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Заметки · Agrobank Deposits</title>
+<style>
+@font-face{font-family:'Agrofont';src:url(assets/font/ALSAgrofont-Regular.woff2) format('woff2')}
+@font-face{font-family:'Agrofont';font-weight:700;src:url(assets/font/ALSAgrofont-Bold.woff2) format('woff2')}
+body{margin:0;background:#0b1511;color:#e9efe9;font:18px/1.5 'Agrofont',Verdana,sans-serif;display:flex;flex-direction:column;height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #22332a}
+header b{flex:1;font-size:14px;color:#00cd69;letter-spacing:.06em;text-transform:uppercase}
+button{font:inherit;font-size:15px;border:0;border-radius:999px;padding:10px 18px;background:#00cd69;color:#0b1511;font-weight:700;cursor:pointer}
+button.g{background:#22332a;color:#e9efe9}
+main{flex:1;overflow:auto;padding:22px 22px 40px}
+h1{font-size:26px;line-height:1.15;margin:0 0 16px}
+ul{margin:0;padding-left:1.1em;display:grid;gap:12px}
+.empty{color:#7f8f86}
+small{display:block;color:#7f8f86;font-size:13px;margin-top:22px}
+</style></head><body>
+<header><b>Заметки</b><button class="g" id="prev">↑ Назад</button><button id="next">Дальше ↓</button></header>
+<main><h1 id="t">Ждём сайт…</h1><ul id="b"></ul><small id="k"></small></main>
+<script src="notes.js?v=1"></script>
+<script>
+const bc=new BroadcastChannel('agro-notes');
+function show(k){const n=NOTES[k];document.getElementById('k').textContent=k;
+  const t=document.getElementById('t'),b=document.getElementById('b');b.textContent='';
+  if(!n){t.textContent='Без заметок';t.className='empty';return}
+  t.className='';t.textContent=n.t;n.b.forEach(x=>{const li=document.createElement('li');li.textContent=x;b.append(li)})}
+bc.onmessage=e=>{if(e.data&&e.data.key)show(e.data.key)};
+document.getElementById('next').onclick=()=>bc.postMessage({cmd:'next'});
+document.getElementById('prev').onclick=()=>bc.postMessage({cmd:'prev'});
+addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key===' '){e.preventDefault();bc.postMessage({cmd:'next'})}if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();bc.postMessage({cmd:'prev'})}});
+bc.postMessage({cmd:'hello'});
+</script></body></html>
