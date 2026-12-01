@@ -62,6 +62,10 @@ BOARD.forEach(b=>{
   });
   board.append(blk);
 });
+/* аниматик после первой сцены: ?anim1 или <main data-anim="after1"> */
+if(/[?&]anim1/.test(location.search)||($('main')&&$('main').dataset.anim==='after1')){
+  const an=$('#animatic'),sbc=$('#sb'),first=board.querySelector('.blk');
+  if(an&&sbc&&first){const w=el('div','board1');w.append(first);an.before(sbc,w)}}
 $$('.shot.static').forEach(sh=>{sh._steps=[...sh.querySelectorAll('.st')];sh._pts=[];sh._i=-1});
 const shots=$$('.shot');
 function setStep(sh,i){
@@ -141,7 +145,7 @@ function noteKey(){const y=innerHeight*.5;let k='cover';
   $$('main>section[id],.shot[data-note]').forEach(s=>{const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y)k=s.dataset.note||s.id});return k}
 function screenOf(k){const s=document.getElementById(k);if(!s||!s.classList.contains('seq'))return null;
   const items=[...s.querySelectorAll('[data-q],[data-st]')].map(e=>{const q=+(e.dataset.q??e.dataset.st.split('-')[0]);
-    let t=e.dataset.say||(e.matches('h2,h3,p,li,.g1,.g2,.g3')?e.textContent.trim():'');if(!t){const c=e.querySelector('figcaption,b');t='▣ '+(c?c.textContent.trim():(e.querySelector('video')?'видео':'картинка'))}
+    let t=e.dataset.say||(e.matches('h2,h3,p,li,.g1,.g2,.g3')?(e.innerText||e.textContent).trim():'');if(!t){const c=e.querySelector('figcaption,b');t='▣ '+(c?c.textContent.trim():(e.querySelector('video')?'видео':'картинка'))}
     return[q,t.replace(/\s+/g,' ')]}).sort((a,b)=>a[0]-b[0]);return{items,step:s._s}}
 function sendNote(force){if(!PRESENT||!bc)return;const k=noteKey();const sc=screenOf(k);const sig=k+'|'+(sc?sc.step:'');if(sig!==curNote){curNote=sig;bc.postMessage({key:k,screen:sc})}}
 if(PRESENT){
