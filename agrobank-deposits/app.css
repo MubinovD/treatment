@@ -259,3 +259,7 @@ figcaption{font-size:13px;line-height:1.4;color:var(--mute);margin-top:8px}
   .lb.in1{order:1}.tile.real:first-of-type{order:0}.tile.dr{order:2}.lb.out1{order:3;text-align:left;width:auto}.lb.in1{width:auto}.tile.new{order:4}
   .tip{display:none}
 }
+
+.pin.ap .stp{opacity:0;transform:translateY(14px);transition:opacity .5s .35s,transform .6s .35s}
+.pin.ap .stp.cur{opacity:1;transform:none}
+.pin.ap .punch{margin-top:-6px}
