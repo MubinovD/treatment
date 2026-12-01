@@ -23,7 +23,7 @@ BOARD.forEach(b=>{
   const blk=el('div','blk '+b.kind);
   blk.append(el('div','blk-h','<span class="tagl">'+b.tag+'</span><h3>'+b.title+'</h3>'+(b.sub?'<p>'+b.sub+'</p>':'')));
   b.shots.forEach(s=>{
-    const steps=s.s.slice();if(s.pv&&!PRESENT)steps.push('pv:'+s.pv);
+    const steps=s.s.slice();if(s.pv&&!PRESENT)steps.push('pv:'+s.pv);if(s.ps&&!PRESENT)steps.push('ps:'+s.ps);
     const sh=el('section','shot'+(flip?' flip':'')+(s.dark?' todark':'')+(s.light?' tolight':''));flip=!flip;sh.style.setProperty('--n',steps.some(x=>x.startsWith('scrub:'))?4:steps.length-1);sh.dataset.note='shot:'+s.id;
     const pin=el('div','pin'),fr=el('div','frame'),pts=el('div','pts');
     steps.forEach((x,i)=>{
@@ -31,7 +31,9 @@ BOARD.forEach(b=>{
       if(x.startsWith('v:')){const k=x.slice(2);n=el('div','st vid','<img loading="lazy" src="assets/vid/'+k+'.jpg" alt="Кадр '+s.id+', видео"><video src="assets/vid/'+k+'.mp4" muted loop playsinline preload="metadata"></video>');
         if(PRESENT){const mk=el('button','mk');mk.setAttribute('aria-label','Play / Stop');n.append(mk);n.onclick=()=>{const on=n.classList.toggle('playing');playV(n.querySelector('video'),on)}}}
       else if(x.startsWith('scrub:')){const k=x.slice(6);n=el('div','st scrub','<video src="assets/vid/'+k+'.mp4" muted playsinline preload="auto"></video>');}
+      else if(x.startsWith('ps:')){const k=x.slice(3);n=el('div','st vid lab','<img loading="lazy" src="assets/vid/ps_'+k+'.jpg" alt="Прешут"><video src="assets/vid/ps_'+k+'.mp4" muted loop playsinline preload="none"></video><span class="vlab">Прешут</span>')}
       else if(x.startsWith('pv:')){const k=x.slice(3);n=el('div','st split on','<video src="assets/vid/pv_'+k+'.mp4" muted loop playsinline preload="none"></video><video src="assets/vid/gen_'+k+'.mp4" muted loop playsinline preload="none"></video>')}
+      else if(s.labels){n=el('div','st lab','<img loading="lazy" src="assets/sb/'+x+'.jpg" alt="Кадр '+s.id+', '+s.labels[i]+'"><span class="vlab">'+s.labels[i]+'</span>')}
       else{n=el('img','st');n.loading='lazy';n.src='assets/sb/'+x+'.jpg';n.alt='Кадр '+s.id+', '+s.t}
       fr.append(n);pts.append(el('i'));
     });
@@ -39,7 +41,14 @@ BOARD.forEach(b=>{
     if(s.pv&&PRESENT){const sp=el('div','split','<video src="assets/vid/pv_'+s.pv+'.mp4" muted loop playsinline preload="none"></video><video src="assets/vid/gen_'+s.pv+'.mp4" muted loop playsinline preload="none"></video>');
       const mk=el('button','mk cam');mk.setAttribute('aria-label','Движение камеры');mk.title='Движение камеры';
       const tog=on=>{fr.classList.toggle('camon',on);sp.querySelectorAll('video').forEach(v=>playV(v,on))};
-      mk.onclick=()=>tog(!fr.classList.contains('camon'));sp.onclick=()=>tog(false);sh._camOff=()=>tog(false);fr.append(sp,mk)}
+      mk.onclick=()=>tog(!fr.classList.contains('camon'));sp.onclick=()=>tog(false);sh._camOff=()=>tog(false);sh._camT=mk.onclick;fr.append(sp,mk)}
+    if(s.ps&&PRESENT){const pw=el('div','psv','<video src="assets/vid/ps_'+s.ps+'.mp4" muted loop playsinline preload="none"></video><span class="vlab">Прешут</span>');
+      const pb=el('button','mk pre');pb.setAttribute('aria-label','Прешут');pb.title='Прешут';
+      const ptog=on=>{fr.classList.toggle('pson',on);playV(pw.querySelector('video'),on);if(on&&sh._camOff)sh._camOff()};
+      pb.onclick=()=>ptog(!fr.classList.contains('pson'));pw.onclick=()=>ptog(false);sh._psOff=()=>ptog(false);sh._psT=pb.onclick;fr.append(pw,pb)}
+    fr.addEventListener('click',e=>{if(e.target.closest('.mk,.split,.psv'))return;const cur=fr.querySelector('.st.cur');
+      if(cur&&cur.classList.contains('vid')){if(!PRESENT){const v=cur.querySelector('video');if(v.paused)v.play().catch(()=>{});else v.pause()}return}
+      if(sh._psT)sh._psT();else if(sh._camT)sh._camT()});
     const paras=d=>(Array.isArray(d)?d:[[0,d]]).map(([f,t])=>'<p data-from="'+f+'">'+t+'</p>').join('');
     const txt=(id,t,d,line,lf)=>'<span class="num">Кадр '+id+'</span><h4>'+t+'</h4>'+paras(d)+(line?'<div class="ln" data-from="'+(lf||0)+'"><b>'+line[0]+'</b><span>'+line[1]+'</span></div>':'');
     const tx=el('div','stxt');const t1=el('div','tv cur',txt(s.id,s.t,s.d,s.line,s.lineFrom));tx.append(t1);
@@ -60,25 +69,36 @@ function setStep(sh,i){
   sh._steps.forEach((n,k)=>{const on=k===i;n.classList.toggle('cur',on);
     if(n.classList.contains('vid')){if(PRESENT){if(!on&&n.classList.contains('playing')){n.classList.remove('playing');playV(n.querySelector('video'),false)}}else playV(n.querySelector('video'),on)}
     if(n.classList.contains('split')&&n.classList.contains('on'))n.querySelectorAll('video').forEach(v=>playV(v,on))});
-  if(sh._camOff)sh._camOff();
+  if(sh._camOff)sh._camOff();if(sh._psOff)sh._psOff();
   sh._pts.forEach((p,k)=>p.classList.toggle('cur',k===i));
   if(sh._alt){const[f,a,b]=sh._alt;a.classList.toggle('cur',i<f);b.classList.toggle('cur',i>=f)}
   sh.querySelectorAll('[data-from]').forEach(e=>e.classList.toggle('show',i>=+e.dataset.from));
   sh.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('cur',i>=+e.dataset.step));
 }
+const seqs=$$('section.seq');seqs.forEach(sq=>{const k=Math.max(0,...[...sq.querySelectorAll('[data-q],[data-st],[data-qc]')].map(e=>+(e.dataset.q??e.dataset.qc??e.dataset.st.split('-').pop())));sq._k=k;sq._s=-2;sq.style.setProperty('--k',k)});
 function onScroll(){
   const vh=innerHeight;
   shots.forEach(sh=>{
     const r=sh.getBoundingClientRect();
     if(r.bottom<-vh||r.top>vh*2){if(sh._i>=0&&r.top>vh*2){sh.classList.remove('on');setStep(sh,-1)}return}
-    sh.classList.toggle('on',r.top<vh*.55&&r.bottom>vh*.3);
+    const th=sh.classList.contains('static')?vh*.92:vh*.55;
+    sh.classList.toggle('on',r.top<th&&r.bottom>vh*.3);
     const n=sh._steps.length,span=r.height-vh,p=Math.min(.9999,Math.max(0,-r.top/Math.max(1,span)));
     const si=sh._scrub?(p<.28?0:1):Math.min(n-1,Math.floor(p*n));
-    setStep(sh,r.top<vh*.55?si:(r.top<vh?0:-1));
-    if(sh.classList.contains('tolight')){const dk=1-Math.min(1,Math.max(0,(p-.42)/.4));sh.style.setProperty('--dk',dk.toFixed(3));sh.classList.toggle('dk',dk>.5)}
+    setStep(sh,r.top<th?si:(r.top<vh?0:-1));
+    if(sh.classList.contains('tolight')){const dk=1-Math.min(1,Math.max(0,(p-.42)/.4));sh.style.setProperty('--dk',dk.toFixed(3));sh.classList.toggle('dk',dk>.42)}
     if(sh._scrub){const lp=Math.min(1,Math.max(0,(p-.3)/.68)),v=sh._scrub;
       if(v.duration){const t=lp*(v.duration-.05);if(Math.abs(v.currentTime-t)>.03)v.currentTime=t}
-      const dk=Math.min(1,Math.max(0,(p-.16)/.3));sh.style.setProperty('--dk',dk.toFixed(3));sh.classList.toggle('dk',dk>.5)}
+      const dk=Math.min(1,Math.max(0,(p-.16)/.3));sh.style.setProperty('--dk',dk.toFixed(3));sh.classList.toggle('dk',dk>.6)}
+  });
+  seqs.forEach(sq=>{const r=sq.getBoundingClientRect(),k=sq._k,span=Math.max(1,r.height-vh);
+    let st;if(r.top>vh*.7)st=-1;else if(r.bottom<0)st=k;else{const p=Math.min(.9999,Math.max(0,-r.top/span));st=Math.min(k,Math.floor(p*(k+1)))}
+    if(st===sq._s)return;sq._s=st;
+    sq.querySelectorAll('[data-q]').forEach(e=>e.classList.toggle('show',st>=+e.dataset.q));
+    sq.querySelectorAll('[data-qc]').forEach(e=>e.classList.toggle('go',st>=+e.dataset.qc));
+    sq.querySelectorAll('[data-st]').forEach(e=>{const[a,b]=e.dataset.st.split('-').map(Number);const on=st>=a&&st<=(isNaN(b)?a:b);e.classList.toggle('cur',on);
+      e.querySelectorAll('video').forEach(v=>{if(on)v.play().catch(()=>{});else v.pause()})});
+    sendNote(true);
   });
   const y=scrollY+vh*.4;let cur=null;navs.forEach(a=>{if(a._t.offsetTop<=y)cur=a});navs.forEach(a=>a.classList.toggle('cur',a===cur));
 }
@@ -92,7 +112,7 @@ $$('video[data-auto]').forEach(v=>vo.observe(v));
 const bts=$('.bts');if(bts)new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bts.play().catch(()=>{});else bts.pause()}),{threshold:.05}).observe(bts);
 
 /* ---------- структура ролика по скроллу ---------- */
-const mapx=$('.mapx');let mxDo=()=>{};
+const mapx=$('.mapx-old');let mxDo=()=>{};
 if(mapx){
   const mx=mapx.querySelector('.mx'),draw=mx.querySelector('.draw'),L=draw.getTotalLength();
   draw.style.strokeDasharray=L;draw.style.strokeDashoffset=L;
@@ -119,7 +139,11 @@ let bc=null;try{bc=new BroadcastChannel('agro-notes')}catch(_){}
 let curNote='';
 function noteKey(){const y=innerHeight*.5;let k='cover';
   $$('main>section[id],.shot[data-note]').forEach(s=>{const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y)k=s.dataset.note||s.id});return k}
-function sendNote(){if(!PRESENT||!bc)return;const k=noteKey();if(k!==curNote){curNote=k;bc.postMessage({key:k})}}
+function screenOf(k){const s=document.getElementById(k);if(!s||!s.classList.contains('seq'))return null;
+  const items=[...s.querySelectorAll('[data-q],[data-st]')].map(e=>{const q=+(e.dataset.q??e.dataset.st.split('-')[0]);
+    let t=e.matches('h2,h3,p,li,.g1,.g2,.g3')?e.textContent.trim():'';if(!t){const c=e.querySelector('figcaption,b');t='▣ '+(c?c.textContent.trim():(e.querySelector('video')?'видео':'картинка'))}
+    return[q,t.replace(/\s+/g,' ')]}).sort((a,b)=>a[0]-b[0]);return{items,step:s._s}}
+function sendNote(force){if(!PRESENT||!bc)return;const k=noteKey();const sc=screenOf(k);const sig=k+'|'+(sc?sc.step:'');if(sig!==curNote){curNote=sig;bc.postMessage({key:k,screen:sc})}}
 if(PRESENT){
   const b=el('button','chip notesbtn','Заметки ↗');document.body.append(b);
   b.onclick=()=>{window.open('notes.html','agroNotes','width=520,height=760');setTimeout(()=>{curNote='';sendNote()},800)};
@@ -132,7 +156,8 @@ const nav=$('#nav');const navs=$$('[data-nav]').map(s=>{const a=el('a','','<span
 
 /* ---------- стрелки листают по фрагментам ---------- */
 function stops(){const out=[];
-  $$('main>section,.blk-h').forEach(s=>{if(!s.classList.contains('shot')){const r=s.getBoundingClientRect();out.push(r.top+scrollY-Math.max(0,(innerHeight-r.height)/2))}});
+  $$('main>section,.blk-h').forEach(s=>{if(!s.classList.contains('shot')&&!s.classList.contains('seq')){const r=s.getBoundingClientRect();out.push(r.top+scrollY-Math.max(0,(innerHeight-r.height)/2))}});
+  seqs.forEach(sq=>{const t=sq.getBoundingClientRect().top+scrollY,k=sq._k,span=sq.offsetHeight-innerHeight;for(let i=0;i<=k;i++)out.push(t+span*(i+.35)/(k+1))});
   shots.forEach(sh=>{const t=sh.getBoundingClientRect().top+scrollY,n=sh._steps.length,span=sh.offsetHeight-innerHeight;for(let i=0;i<n;i++)out.push(t+span*(i+.5)/n)});
   if(mapx){const t=mapx.getBoundingClientRect().top+scrollY,span=mapx.offsetHeight-innerHeight;[.06,.2,.36,.52,.66,.8,.97].forEach(f=>out.push(t+span*f))}
   return out.sort((a,b)=>a-b)}
