@@ -49,7 +49,7 @@ body{width:50vw;min-width:440px;box-shadow:1px 0 0 #cfd6d1}
 <header><b>Пульт · Agrobank Deposits</b><button class="g" id="prev">↑ Назад</button><button id="next">Дальше ↓</button></header>
 <main><section class="pane top"><div class="in"><div id="scr"><b>На экране по шагам</b><ol id="sl"></ol></div><p class="empty" id="hint">Откройте в этом же браузере сайт с ?p: treatment.mubinov.uz/agrobank-deposits/?p</p></div></section>
 <section class="pane bot"><div class="in"><span class="lbl">Заметки</span><h1 id="t">Ждём сайт…</h1><ul id="b"></ul><div id="stk"></div><small id="k"></small></div></section></main><nav id="nv"></nav>
-<script src="notes.js?v=6"></script>
+<script src="notes.js?v=7"></script>
 <script>
 const bc=new BroadcastChannel('agro-notes');
 function stk(k){const s=(window.STICKERS||{})[k],box=document.getElementById('stk');box.textContent='';if(!s)return;const hd=document.createElement('div');hd.className='h';hd.textContent='Можно ещё сказать';box.append(hd);s.forEach(x=>{const d=document.createElement('div');d.className='s';d.textContent=x;box.append(d)})}
