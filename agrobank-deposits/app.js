@@ -5,7 +5,17 @@ const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=nu
 /* ---------- режим: докладчик (?p) или клиент ---------- */
 const PRESENT=/[?&]p\b/.test(location.search)||/#p$/.test(location.hash)||sessionStorage.getItem('agroP')==='1';
 if(PRESENT){try{sessionStorage.setItem('agroP','1')}catch(_){}document.body.classList.add('presenter')}
+if(/[?&]notitles\b/.test(location.search))document.body.classList.add('notitles');
 
+/* ---------- поп-ап с референсом ---------- */
+const refDlg=el('dialog','pop');document.body.append(refDlg);
+function openRef(r){refDlg.innerHTML='<button class="x" aria-label="Закрыть">×</button><video src="assets/ref/'+r.v+'.mp4" muted loop playsinline autoplay></video><p>'+r.name+(r.what?'. '+r.what:'')+'</p>';refDlg.showModal();refDlg.querySelector('.x').onclick=()=>refDlg.close()}
+refDlg.addEventListener('click',e=>{if(e.target===refDlg)refDlg.close()});refDlg.addEventListener('close',()=>{refDlg.innerHTML=''});
+/* превиз и генерация идут синхронно: генерация подстраивается под длину превиза */
+function pairSync(box){const[a,b]=box.querySelectorAll('video');if(!a||!b)return;
+  const fit=()=>{if(a.duration&&b.duration)b.playbackRate=Math.min(4,Math.max(.25,b.duration/a.duration))};
+  a.addEventListener('loadedmetadata',fit);b.addEventListener('loadedmetadata',fit);
+  a.addEventListener('timeupdate',()=>{if(!a.duration||!b.duration||b.paused)return;const t=a.currentTime/a.duration*b.duration;if(Math.abs(b.currentTime-t)>.15)b.currentTime=t});}
 /* ---------- сториборд из данных ---------- */
 const board=$('#board');let flip=false;
 const playV=(v,on)=>{if(!v)return;if(on){try{v.currentTime=0}catch(_){}v.play().catch(()=>{})}else v.pause()};
@@ -14,7 +24,7 @@ BOARD.forEach(b=>{
   blk.append(el('div','blk-h','<span class="tagl">'+b.tag+'</span><h3>'+b.title+'</h3>'+(b.sub?'<p>'+b.sub+'</p>':'')));
   b.shots.forEach(s=>{
     const steps=s.s.slice();if(s.pv&&!PRESENT)steps.push('pv:'+s.pv);
-    const sh=el('section','shot'+(flip?' flip':'')+(s.dark?' todark':''));flip=!flip;sh.style.setProperty('--n',steps.some(x=>x.startsWith('scrub:'))?4:steps.length-1);sh.dataset.note='shot:'+s.id;
+    const sh=el('section','shot'+(flip?' flip':'')+(s.dark?' todark':'')+(s.light?' tolight':''));flip=!flip;sh.style.setProperty('--n',steps.some(x=>x.startsWith('scrub:'))?4:steps.length-1);sh.dataset.note='shot:'+s.id;
     const pin=el('div','pin'),fr=el('div','frame'),pts=el('div','pts');
     steps.forEach((x,i)=>{
       let n;
@@ -30,11 +40,14 @@ BOARD.forEach(b=>{
       const mk=el('button','mk cam');mk.setAttribute('aria-label','Движение камеры');mk.title='Движение камеры';
       const tog=on=>{fr.classList.toggle('camon',on);sp.querySelectorAll('video').forEach(v=>playV(v,on))};
       mk.onclick=()=>tog(!fr.classList.contains('camon'));sp.onclick=()=>tog(false);sh._camOff=()=>tog(false);fr.append(sp,mk)}
-    const txt=(id,t,d,line)=>'<span class="num">Кадр '+id+'</span><h4>'+t+'</h4><p>'+d+'</p>'+(line?'<div class="ln"><b>'+line[0]+'</b><span>'+line[1]+'</span></div>':'');
-    const tx=el('div','stxt');const t1=el('div','tv cur',txt(s.id,s.t,s.d,s.line));tx.append(t1);
+    const paras=d=>(Array.isArray(d)?d:[[0,d]]).map(([f,t])=>'<p data-from="'+f+'">'+t+'</p>').join('');
+    const txt=(id,t,d,line,lf)=>'<span class="num">Кадр '+id+'</span><h4>'+t+'</h4>'+paras(d)+(line?'<div class="ln" data-from="'+(lf||0)+'"><b>'+line[0]+'</b><span>'+line[1]+'</span></div>':'');
+    const tx=el('div','stxt');const t1=el('div','tv cur',txt(s.id,s.t,s.d,s.line,s.lineFrom));tx.append(t1);
+    if(s.ref){const rb=el('button','refbtn','▶ Референс: '+s.ref.name);rb.onclick=()=>openRef(s.ref);t1.append(rb)}
     if(s.alt){const t2=el('div','tv',txt(s.alt.id,s.alt.t,s.alt.d));tx.append(t2);sh._alt=[s.alt.from,t1,t2]}
     if(s.sk){const k=el('img','skbg');k.loading='lazy';k.src='assets/sk/s_'+s.sk+'.jpg';k.alt='';pin.append(k)}
     pin.append(fr,tx);sh.append(pin);blk.append(sh);
+    fr.querySelectorAll('.split').forEach(pairSync);
     sh._steps=[...fr.querySelectorAll('.st')];sh._pts=[...pts.children];sh._i=-1;sh._scrub=fr.querySelector('.st.scrub video');
     if(sh._scrub){const v=sh._scrub,src=v.getAttribute('src');fetch(src).then(r=>r.blob()).then(bl=>{v.src=URL.createObjectURL(bl);v.load()}).catch(()=>{})}
   });
@@ -50,6 +63,7 @@ function setStep(sh,i){
   if(sh._camOff)sh._camOff();
   sh._pts.forEach((p,k)=>p.classList.toggle('cur',k===i));
   if(sh._alt){const[f,a,b]=sh._alt;a.classList.toggle('cur',i<f);b.classList.toggle('cur',i>=f)}
+  sh.querySelectorAll('[data-from]').forEach(e=>e.classList.toggle('show',i>=+e.dataset.from));
   sh.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('cur',i>=+e.dataset.step));
 }
 function onScroll(){
@@ -61,6 +75,7 @@ function onScroll(){
     const n=sh._steps.length,span=r.height-vh,p=Math.min(.9999,Math.max(0,-r.top/Math.max(1,span)));
     const si=sh._scrub?(p<.28?0:1):Math.min(n-1,Math.floor(p*n));
     setStep(sh,r.top<vh*.55?si:(r.top<vh?0:-1));
+    if(sh.classList.contains('tolight')){const dk=1-Math.min(1,Math.max(0,(p-.42)/.4));sh.style.setProperty('--dk',dk.toFixed(3));sh.classList.toggle('dk',dk>.5)}
     if(sh._scrub){const lp=Math.min(1,Math.max(0,(p-.3)/.68)),v=sh._scrub;
       if(v.duration){const t=lp*(v.duration-.05);if(Math.abs(v.currentTime-t)>.03)v.currentTime=t}
       const dk=Math.min(1,Math.max(0,(p-.16)/.3));sh.style.setProperty('--dk',dk.toFixed(3));sh.classList.toggle('dk',dk>.5)}
@@ -122,7 +137,7 @@ function stops(){const out=[];
   if(mapx){const t=mapx.getBoundingClientRect().top+scrollY,span=mapx.offsetHeight-innerHeight;[.06,.2,.36,.52,.66,.8,.97].forEach(f=>out.push(t+span*f))}
   return out.sort((a,b)=>a-b)}
 addEventListener('keydown',e=>{
-  if(document.body.classList.contains('locked'))return;
+  if(document.body.classList.contains('locked')||refDlg.open)return;
   const d=(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')?1:(e.key==='ArrowUp'||e.key==='ArrowLeft'||e.key==='PageUp')?-1:0;if(!d)return;
   e.preventDefault();const st=stops(),y=scrollY;const t=d>0?st.find(v=>v>y+8):[...st].reverse().find(v=>v<y-8);
   if(t!=null)scrollTo({top:t,behavior:'smooth'});

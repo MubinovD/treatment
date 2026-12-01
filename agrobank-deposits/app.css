@@ -348,3 +348,22 @@ figcaption{font-size:13px;line-height:1.4;color:var(--mute);margin-top:8px}
 /* режим докладчика */
 .notesbtn{left:auto;right:14px}
 .shot.todark .skbg{display:none}
+
+/* описание: абзацы по точкам кадра, появляются после картинки */
+.stxt [data-from]{opacity:0;max-height:0;overflow:hidden;transform:translateY(8px);transition:opacity .5s .25s,transform .5s .25s,max-height .5s}
+.stxt [data-from].show{opacity:1;max-height:16em;transform:none}
+.shot.on .stxt{transition-delay:.35s}
+.refbtn{justify-self:start;margin-top:4px;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:600 13px/1 var(--body);cursor:pointer;opacity:.75}
+.refbtn:hover{opacity:1;background:#ffd23f;border-color:#ffd23f;color:#1d1203}
+dialog.pop>video{width:100%;max-width:760px;display:block;margin:0 auto;border-radius:10px;background:#000}
+dialog.pop>p{color:#cfd9d2;font-size:14px;margin:10px 4px 2px;text-align:center}
+/* выход из сна: фон из тёмного в белый */
+.shot.tolight{background:color-mix(in srgb,var(--night) calc(var(--dk,1)*100%),#fff)}
+.shot.tolight .stxt{color:var(--ink);transition:color .4s}.shot.tolight.dk .stxt{color:#fff}
+.shot.tolight .num,.shot.tolight .ln span{color:var(--mute)}.shot.tolight.dk .num,.shot.tolight.dk .ln span{color:#a9b8ae}
+.shot.tolight .skbg{display:none}
+/* версия без заголовков: ?notitles */
+body.notitles .stxt h4{display:none}
+dialog.pop{border:0;padding:14px;border-radius:16px;background:var(--night);width:min(820px,94vw);max-width:none;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+dialog.pop::backdrop{background:rgba(11,21,17,.6);backdrop-filter:blur(3px)}
+.pop .x{position:absolute;right:-6px;top:-6px;width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:var(--night);font-size:20px;line-height:1;z-index:2;cursor:pointer}
