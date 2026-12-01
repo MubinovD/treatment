@@ -2,10 +2,6 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 
-/* ---------- попап с видео ---------- */
-const dlg=el('dialog','pop');document.body.append(dlg);
-function pop(list){dlg.innerHTML='<button class="x" aria-label="Закрыть">×</button><div class="pv n'+list.length+'">'+list.map(v=>'<div><video src="'+v[0]+'" muted loop playsinline autoplay></video>'+(v[1]?'<span>'+v[1]+'</span>':'')+'</div>').join('')+'</div>';dlg.showModal();dlg.querySelector('.x').onclick=()=>dlg.close()}
-dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>{dlg.innerHTML=''});
 /* ---------- сториборд из данных ---------- */
 const board=$('#board');let flip=false;
 BOARD.forEach(b=>{
@@ -17,14 +13,18 @@ BOARD.forEach(b=>{
     const pin=el('div','pin'),fr=el('div','frame'),pts=el('div','pts');
     steps.forEach((x,i)=>{
       let n;
-      if(x.startsWith('p:')){const k=x.slice(2);n=el('button','st play','<img loading="lazy" src="assets/vid/'+k+'.jpg" alt="Кадр '+s.id+', видео"><span>▶ Смотреть видео</span>');n.onclick=()=>pop([['assets/vid/'+k+'.mp4','']])}
+      if(x.startsWith('p:')){const k=x.slice(2);n=el('div','st vid','<img loading="lazy" src="assets/vid/'+k+'.jpg" alt="Кадр '+s.id+', видео"><video src="assets/vid/'+k+'.mp4" muted loop playsinline preload="none"></video><i class="mk"></i>');
+        n.onclick=()=>{const v=n.querySelector('video');if(n.classList.toggle('playing')){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}}
       else{n=el('img','st');n.loading='lazy';n.src='assets/sb/'+x+'.jpg';n.alt='Кадр '+s.id+', '+s.t}
       fr.append(n);pts.append(el('i','',x.startsWith('p:')?'▶':'ABCDEF'[i]));
     });
     if(steps.length>1)fr.append(pts);
-    if(s.sk){const k=el('div','sk');const im=el('img');im.loading='lazy';im.src='assets/sk/s_'+s.sk+'.jpg';im.alt='Скетч режиссёра';k.append(im);fr.append(k)}
+    if(s.pv){const sp=el('div','split','<video src="assets/vid/pv_'+s.pv+'.mp4" muted loop playsinline preload="none"></video><video src="assets/vid/gen_'+s.pv+'.mp4" muted loop playsinline preload="none"></video>');
+      const mk=el('button','mk cam');mk.setAttribute('aria-label','Движение камеры');mk.title='Движение камеры';
+      const tog=on=>{fr.classList.toggle('camon',on);sp.querySelectorAll('video').forEach(v=>{if(on){v.currentTime=0;v.play().catch(()=>{})}else v.pause()})};
+      mk.onclick=()=>tog(!fr.classList.contains('camon'));sp.onclick=()=>tog(false);sh._camOff=()=>tog(false);fr.append(sp,mk)}
     const tx=el('div','stxt','<span class="num">Кадр '+s.id+'</span><h4>'+s.t+'</h4><p>'+s.d+'</p>'+(s.line?'<div class="ln"><b>'+s.line[0]+'</b><span>'+s.line[1]+'</span></div>':''));
-    if(s.pv){const bt=el('button','cam','▶ Движение камеры: превиз и генерация');bt.onclick=()=>pop([['assets/vid/pv_'+s.pv+'.mp4','Превиз'],['assets/vid/gen_'+s.pv+'.mp4','Генерация']]);tx.append(bt)}
+    if(s.sk){const k=el('img','skbg');k.loading='lazy';k.src='assets/sk/s_'+s.sk+'.jpg';k.alt='';pin.append(k)}
     pin.append(fr,tx);sh.append(pin);blk.append(sh);
     sh._steps=[...fr.querySelectorAll('.st')];sh._pts=[...pts.children];sh._i=-1;
   });
@@ -34,7 +34,8 @@ $$('.shot.static').forEach(sh=>{sh._steps=[...sh.querySelectorAll('.st')];sh._pt
 const shots=$$('.shot');
 function setStep(sh,i){
   if(sh._i===i)return;sh._i=i;
-  sh._steps.forEach((n,k)=>n.classList.toggle('cur',k===i));
+  sh._steps.forEach((n,k)=>{n.classList.toggle('cur',k===i);if(k!==i&&n.classList.contains('playing')){n.classList.remove('playing');n.querySelector('video').pause()}});
+  if(sh._camOff)sh._camOff();
   sh._pts.forEach((p,k)=>p.classList.toggle('cur',k===i));
   sh.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('cur',i>=+e.dataset.step));
 }
@@ -67,7 +68,7 @@ function stops(){const out=[];
   shots.forEach(sh=>{const t=sh.getBoundingClientRect().top+scrollY,n=sh._steps.length,span=sh.offsetHeight-innerHeight;for(let i=0;i<n;i++)out.push(t+span*(i+.5)/n)});
   return out.sort((a,b)=>a-b)}
 addEventListener('keydown',e=>{
-  if(document.body.classList.contains('locked')||dlg.open)return;
+  if(document.body.classList.contains('locked'))return;
   const d=(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')?1:(e.key==='ArrowUp'||e.key==='ArrowLeft'||e.key==='PageUp')?-1:0;if(!d)return;
   e.preventDefault();const st=stops(),y=scrollY;const t=d>0?st.find(v=>v>y+8):[...st].reverse().find(v=>v<y-8);
   if(t!=null)scrollTo({top:t,behavior:'smooth'});
