@@ -490,3 +490,6 @@ mark{background:linear-gradient(transparent 58%,rgba(0,205,105,.35) 58%);color:i
 .mk.pre{right:46px;border-color:rgba(0,205,105,.95)}
 .frame.pson .mk.pre::after{left:8px;top:8px;width:8px;height:8px;border:0;background:#fff}
 .st.vid.lab video{opacity:1}
+.subs{height:3.4em}
+.subs .l2{display:block;font-size:.8em;color:var(--blue);opacity:0;transform:translateY(6px);transition:opacity .5s .9s,transform .5s .9s}
+.subs p.cur .l2{opacity:1;transform:none}

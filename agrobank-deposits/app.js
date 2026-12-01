@@ -38,11 +38,11 @@ BOARD.forEach(b=>{
       fr.append(n);pts.append(el('i'));
     });
     if(steps.length>1)fr.append(pts);
-    if(s.pv&&PRESENT){const sp=el('div','split','<video src="assets/vid/pv_'+s.pv+'.mp4" muted loop playsinline preload="none"></video><video src="assets/vid/gen_'+s.pv+'.mp4" muted loop playsinline preload="none"></video>');
+    if(s.pv){const sp=el('div','split','<video src="assets/vid/pv_'+s.pv+'.mp4" muted loop playsinline preload="none"></video><video src="assets/vid/gen_'+s.pv+'.mp4" muted loop playsinline preload="none"></video>');
       const mk=el('button','mk cam');mk.setAttribute('aria-label','Движение камеры');mk.title='Движение камеры';
       const tog=on=>{fr.classList.toggle('camon',on);sp.querySelectorAll('video').forEach(v=>playV(v,on))};
       mk.onclick=()=>tog(!fr.classList.contains('camon'));sp.onclick=()=>tog(false);sh._camOff=()=>tog(false);sh._camT=mk.onclick;fr.append(sp,mk)}
-    if(s.ps&&PRESENT){const pw=el('div','psv','<video src="assets/vid/ps_'+s.ps+'.mp4" muted loop playsinline preload="none"></video><span class="vlab">Прешут</span>');
+    if(s.ps){const pw=el('div','psv','<video src="assets/vid/ps_'+s.ps+'.mp4" muted loop playsinline preload="none"></video><span class="vlab">Прешут</span>');
       const pb=el('button','mk pre');pb.setAttribute('aria-label','Прешут');pb.title='Прешут';
       const ptog=on=>{fr.classList.toggle('pson',on);playV(pw.querySelector('video'),on);if(on&&sh._camOff)sh._camOff()};
       pb.onclick=()=>ptog(!fr.classList.contains('pson'));pw.onclick=()=>ptog(false);sh._psOff=()=>ptog(false);sh._psT=pb.onclick;fr.append(pw,pb)}
