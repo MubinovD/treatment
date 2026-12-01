@@ -109,6 +109,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end}
 .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tab b{font-family:var(--mono);margin-left:4px}
 .vars .grp{flex:0 0 auto;align-self:stretch;display:flex;align-items:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;border-right:1px solid var(--line);padding:0 2px}
+.var[data-src="c3"]{border-top:4px solid #2fd4c4}.var[data-src="re"]{border-top:4px solid #ff9f43}.grp[data-src="c3"]{color:#2fd4c4;font-weight:700}.grp[data-src="re"]{color:#ff9f43;font-weight:700}
 .var[data-src="x4"]{border-top:4px solid #c77dff}.var[data-src="sd"]{border-top:4px solid #2fd4c4}.grp[data-src="x4"]{color:#c77dff;font-weight:700}.grp[data-src="sd"]{color:#2fd4c4;font-weight:700}
 .thumb.drag{opacity:.4}.thumb.over{outline:2px solid var(--brand);outline-offset:2px}
 .var .ptb{position:absolute;bottom:34px;left:6px;background:#ffd23f;color:#1d1203;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 4px;border-radius:9px;display:grid;place-items:center}
@@ -166,7 +167,7 @@ dialog label{font-size:12px;color:var(--mute)}
       <figure class="main"><div class="wrap" id="wrap"><img id="big" alt=""><video id="bigv" controls loop playsinline hidden></video><canvas id="cv"></canvas></div><figcaption id="bigcap"></figcaption></figure>
       <figure class="sk" id="skfig"><video id="pvv" muted loop autoplay playsinline hidden></video><figcaption id="pvcap" hidden>Превиз, ракурс и движение</figcaption><img id="sk" alt="Скетч режиссёра"><figcaption id="skcap">Скетч режиссёра</figcaption></figure>
     </div>
-    <div class="tabs" role="tablist" aria-label="Волна генераций"><button class="tab" role="tab" data-t="new" aria-selected="true">New<b id="t-new">0</b></button><button class="tab" role="tab" data-t="old" aria-selected="false">Old<b id="t-old">0</b></button><span class="hint" id="tabhint"></span></div>
+    <div class="tabs" role="tablist" aria-label="Волна генераций"><button class="tab" role="tab" data-t="sel" aria-selected="true">New Selection<b id="t-sel">0</b></button><button class="tab" role="tab" data-t="new" aria-selected="false">Old 2<b id="t-new">0</b></button><button class="tab" role="tab" data-t="old" aria-selected="false">Old<b id="t-old">0</b></button><span class="hint" id="tabhint"></span></div>
     <div class="vars" id="vars" role="listbox" aria-label="Варианты кадра"></div>
   </section>
   <aside>
@@ -250,19 +251,21 @@ const BASE_FRAMES=[
 ].map(a=>({id:a[0],scene:a[1],title:a[2],desc:a[3],line:a[4]}));
 /* frame -> previs clip: the camera angle and move the director blocked in 3D */
 const PV={"01":"00_home_A","03":"00_home_B","04":"04_rahmat_1","05":"04_rahmat_1","06":"05_rahmat_2","07":"05_rahmat_2","08":"06_rahmat_3_old","09":"06_rahmat_3_old","10":"06_rahmat_3","11":"11_trader_1","12":"12_trader_2","13":"14_trader_4","14":"13_trader_3","15":"15_trader_5","16":"16_cars_1","17":"16_cars_1","18":"18_cars_3","19":"18_cars_3","20":"19_cars_4","20W":"19_cars_4","21":"17_cars_2","22":"20_cars_5"};
-const SRC=["x4","vd","sd","sb","hp","h2","x3","x2"];
-const SRCNAME={vd:"Видео",sb:"GPT сториборд",sd:"Seedream",hp:"GPT живопись",h2:"GPT живопись в.2",x4:"Codex R4",x3:"Codex R3",x2:"Codex R2"};
+const SRC=["c3","re","x4","vd","sd","sb","hp","h2","x3","x2"];
+const SRCNAME={c3:"Seedream, единый стиль",re:"Реализм",vd:"Видео",sb:"GPT сториборд",sd:"Seedream",hp:"GPT живопись",h2:"GPT живопись в.2",x4:"Codex R4",x3:"Codex R3",x2:"Codex R2"};
 
 const $=id=>document.getElementById(id);
 function th(v){return "img/"+v+(/^vd_/.test(v)?"_t.jpg":".jpg")}
-let FRAMES=BASE_FRAMES.slice(), NEW={}, OLD={}, VIDEOS=[], CUSTOM=[], ORDER=[], state={}, prev={}, cur=0, curVar=null, tab="new", filter="all", db=null, showSk=true;
-const LS="agro-dep-review-v2", BASEIDS=new Set(BASE_FRAMES.map(f=>f.id));
+let FRAMES=BASE_FRAMES.slice(), SEL={}, MAPV={}, PREVN={}, NEW={}, OLD={}, VIDEOS=[], CUSTOM=[], ORDER=[], state={}, prev={}, cur=0, curVar=null, tab="sel", filter="all", db=null, showSk=true;
+const LS="agro-dep-review-v3", LS_OLD="agro-dep-review-v2", BASEIDS=new Set(BASE_FRAMES.map(f=>f.id));
 function baseOf(code){if(BASEIDS.has(code))return code;const n=code.slice(0,2);if(n==="02")return "02A";return BASEIDS.has(n)?n:null}
 function frameBase(f){return f.base||f.id}
 function st(id){const s=state[id];return s?s:{status:"",picks:[],likes:[],vok:[],pts:{},note:"",seen:"",draw:{}}}
 function strokes(fid,vid){const d=st(fid).draw;return (d&&Array.isArray(d[vid]))?d[vid]:[]}
-function vlist(f,t){const b=frameBase(f);return (t==="old"?OLD[b]:NEW[b])||[]}
-function allv(f){return vlist(f,"new").concat(vlist(f,"old"))}
+function vlist(f,t){const b=frameBase(f);return (t==="old"?OLD[b]:t==="sel"?SEL[b]:NEW[b])||[]}
+function allv(f){return vlist(f,"sel").concat(vlist(f,"new"),vlist(f,"old"))}
+function migrate(x){const m=a=>(Array.isArray(a)?a:[]).map(v=>MAPV[v]).filter(Boolean),p={};Object.keys(x.pts||{}).forEach(k=>{if(MAPV[x.pts[k]])p[k]=MAPV[x.pts[k]]});return {status:x.status==="ok"?"ok":"",picks:m(x.picks),likes:m(x.likes),vok:Array.isArray(x.vok)?x.vok.slice():[],pts:p,note:"",memo:String(x.memo||""),seen:"",draw:{},at:""}}
+function applyPrev(){let ch=false;Object.keys(PREVN).forEach(id=>{if(!state[id]){state[id]=migrate(PREVN[id]);ch=true}});return ch}
 function findv(f,vid){return allv(f).find(x=>x.id===vid)}
 function picks(f){const s=st(f.id);return (s.picks||[]).filter(v=>{const x=findv(f,v);return x&&!x.video})}
 function likes(f){return (st(f.id).likes||[]).filter(v=>{const x=findv(f,v);return x&&!x.video})}
@@ -273,7 +276,7 @@ function shotOf(fid){const g=shots();for(let i=0;i<g.length;i++)if(g[i].some(e=>
 function pts(f){const p=st(f.id).pts||{},o={};LET.forEach(k=>{const x=p[k]&&findv(f,p[k]);if(x&&!x.video)o[k]=p[k]});return o}
 function ptOf(f,vid){const p=pts(f);return LET.filter(k=>p[k]===vid).join("")}
 function animLiked(src){return (st("_video").vok||[]).indexOf(src)>=0}
-function shownVar(f){const p=picks(f);if(p.length)return p[0];if(f.vid&&findv(f,f.vid))return f.vid;const a=allv(f).filter(x=>!x.video);return a[0]?a[0].id:(allv(f)[0]?allv(f)[0].id:null)}
+function shownVar(f){const p=picks(f);if(p.length)return p[0];if(f.vid&&MAPV[f.vid]&&findv(f,MAPV[f.vid]))return MAPV[f.vid];if(f.vid&&findv(f,f.vid))return f.vid;const a=allv(f).filter(x=>!x.video);return a[0]?a[0].id:(allv(f)[0]?allv(f)[0].id:null)}
 function rebuildFrames(){
   FRAMES=[];
   BASE_FRAMES.forEach(f=>{FRAMES.push(f);CUSTOM.filter(c=>c.base===f.id).sort((a,b)=>a.id<b.id?-1:1).forEach(c=>{
@@ -307,7 +310,7 @@ function paintFilm(){
     const f=FRAMES[i];if(!f)return;const s=st(f.id),v=shownVar(f);
     const im=b.querySelector("img");const src=v?th(v):"";if(src&&im.getAttribute("src")!==src)im.src=src;
     b.querySelector(".dot").className="dot"+(s.status?" "+s.status:"");
-    const p=picks(f).length,lk=likes(f).length,vk=voks(f).length,so=SH[f.id],pn=so?LET.filter(k=>pts(f)[k]).join(""):"";b.classList.toggle("shot",!!so);b.classList.toggle("alt",!!so&&so%2===0);b.querySelector(".cap span:last-child").textContent=(f.custom?"доп.":(p>1?p+" в монтаже":vlist(f,"new").length+" нов."))+(lk?" ♥"+lk:"")+(vk?" ▶✓":"")+(so?" · пл."+so+" "+pn:"");
+    const p=picks(f).length,lk=likes(f).length,vk=voks(f).length,so=SH[f.id],pn=so?LET.filter(k=>pts(f)[k]).join(""):"";b.classList.toggle("shot",!!so);b.classList.toggle("alt",!!so&&so%2===0);b.querySelector(".cap span:last-child").textContent=(f.custom?"доп.":(p>1?p+" в монтаже":vlist(f,"sel").length+" в подб."))+(lk?" ♥"+lk:"")+(vk?" ▶✓":"")+(so?" · пл."+so+" "+pn:"");
     b.setAttribute("aria-current",i===cur?"true":"false");
     const key=s.status||"none";c[key]++;
     b.classList.toggle("hide",filter!=="all"&&filter!==key);
@@ -316,7 +319,7 @@ function paintFilm(){
 }
 function paintFrame(){
   const f=FRAMES[cur];if(!f)return;const s=st(f.id),pk=picks(f);
-  if(!curVar||!findv(f,curVar)){curVar=shownVar(f);if(curVar)tab=vlist(f,"old").find(x=>x.id===curVar)&&!vlist(f,"new").find(x=>x.id===curVar)?"old":"new"}
+  if(!curVar||!findv(f,curVar)){curVar=shownVar(f);if(curVar)tab=vlist(f,"sel").find(x=>x.id===curVar)?"sel":vlist(f,"new").find(x=>x.id===curVar)?"new":"old"}
   const vs=vlist(f,tab);
   $("num").textContent=f.id;$("scene").textContent=f.scene+(f.custom?" · добавленный кадр":"");$("title").textContent=f.title;$("desc").textContent=f.desc;
   const ln=$("line");
@@ -332,11 +335,11 @@ function paintFrame(){
   const pvv=$("pvv");if(pv){pvv.hidden=false;$("pvcap").hidden=false;const src="vid/pv_"+pv+".mp4";if(pvv.getAttribute("src")!==src)pvv.src=src}else{pvv.hidden=true;$("pvcap").hidden=true;pvv.removeAttribute("src")}
   $("sk").hidden=!hasSk;$("skcap").hidden=!hasSk;if(hasSk)$("sk").src="img/s_"+b+".jpg";
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.t===tab));
-  $("t-new").textContent=vlist(f,"new").length;$("t-old").textContent=vlist(f,"old").length;
-  $("tabhint").textContent=tab==="old"?"Прошлая волна, по которой были правки":"Новая волна: Higgsfield, Seedream и Codex";
+  $("t-sel").textContent=vlist(f,"sel").length;$("t-new").textContent=vlist(f,"new").length;$("t-old").textContent=vlist(f,"old").length;
+  $("tabhint").textContent=tab==="old"?"Первая волна":tab==="new"?"Вторая волна: все варианты, из которых шёл отбор":"Подборка: выбранные дубли в едином стиле Seedream и их реализм";
   const box=$("vars");box.textContent="";let lastSrc="";const lks=likes(f),vks=voks(f);
   vs.forEach(x=>{
-    if(tab==="new"&&x.src!==lastSrc){lastSrc=x.src;const g=document.createElement("span");g.className="grp";g.dataset.src=x.src;g.textContent=(SRCNAME[x.src]||x.src)+(x.src==="x4"?" · последний":"");box.append(g)}
+    if(tab!=="old"&&x.src!==lastSrc){lastSrc=x.src;const g=document.createElement("span");g.className="grp";g.dataset.src=x.src;g.textContent=(SRCNAME[x.src]||x.src)+(x.src==="x4"?" · последний":"");box.append(g)}
     const b=document.createElement("button");const pi=pk.indexOf(x.id);b.className="var"+(pi>=0?" picked":"")+(x.video?" vid":"");b.setAttribute("role","option");b.dataset.src=x.src;
     if(pi>=0)b.dataset.pick=pk.length>1?"в монтаж "+(pi+1):"в монтаж";
     b.setAttribute("aria-selected",x.id===curVar?"true":"false");
@@ -344,7 +347,7 @@ function paintFrame(){
     if(strokes(f.id,x.id).length)b.classList.add("drawn");
     b.append(im,sp);{const pk2=ptOf(f,x.id);if(pk2){const q=document.createElement("i");q.className="ptb";q.textContent=pk2;b.append(q)}}if(lks.indexOf(x.id)>=0||vks.indexOf(x.id)>=0){b.classList.add("liked");const h=document.createElement("i");h.className="hrt";h.textContent=x.video?"▶✓":"♥";b.append(h)}b.onclick=()=>{curVar=x.id;paintFrame()};box.append(b);
   });
-  if(!vs.length){const e=document.createElement("span");e.className="hint";e.textContent=tab==="old"?"В прошлой волне этого кадра не было.":"Новых вариантов для этого кадра нет, смотри вкладку Old.";box.append(e)}
+  if(!vs.length){const e=document.createElement("span");e.className="hint";e.textContent=tab==="old"?"В первой волне этого кадра не было.":tab==="new"?"Во второй волне вариантов нет.":"В подборку из этого кадра ничего не вошло, смотри Old 2.";box.append(e)}
   $("bOk").setAttribute("aria-pressed",s.status==="ok");$("bRedo").setAttribute("aria-pressed",s.status==="redo");
   const isV=!!(v&&v.video),lkd=isV?voks(f).indexOf(curVar)>=0:likes(f).indexOf(curVar)>=0;
   $("bLike").disabled=!curVar;$("bLike").setAttribute("aria-pressed",lkd);$("bLike").textContent=isV?(lkd?"▶ Видео ок. Убрать":"▶ Видеолайк: видео ок"):(lkd?"♥ Лайк стоит. Убрать":"♥ Лайк дубля");
@@ -395,7 +398,7 @@ function save(id,patch){
   if(!db)return;
   clearTimeout(pending[id]);
   pending[id]=setTimeout(async()=>{
-    try{$("sync").textContent="Сохраняю…";await db.doc("review/n_"+id).set(state[id]);$("sync").textContent="Сохранено, Claude видит выбор"}
+    try{$("sync").textContent="Сохраняю…";await db.doc("review/s_"+id).set(state[id]);$("sync").textContent="Сохранено, Claude видит выбор"}
     catch(e){$("sync").textContent="Не сохранилось на сервере, выбор остался в этом браузере"}
   },500);
 }
@@ -467,8 +470,11 @@ function norm(x){return {status:String(x.status||""),picks:Array.isArray(x.picks
     (d.variants||[]).forEach(v=>{const b=baseOf(v[1]);if(!b)return;(NEW[b]=NEW[b]||[]).push({id:v[0],src:v[0].slice(0,2),code:v[1],label:v[2]+(v[1]!==b?" · "+v[1]:""),short:(SRCNAME[v[0].slice(0,2)]||"")+" "+v[1],video:v[3]||""})});
     for(const b in NEW)NEW[b].sort((a,c)=>(SRC.indexOf(a.src)-SRC.indexOf(c.src))||(a.code<c.code?-1:a.code>c.code?1:0));
     for(const b in (d.old||{}))OLD[b]=d.old[b].map(x=>({id:x[0],src:"old",label:x[1]}));
+    (d.sel||[]).forEach(v=>{const b=baseOf(v[1]);if(!b)return;(SEL[b]=SEL[b]||[]).push({id:v[0],src:v[0].slice(0,2),code:v[1],label:v[2]+" · "+v[1],short:(v[0].slice(0,2)==="re"?"Реализм ":"Seedream ")+v[1],video:""});if(v[3])MAPV[v[3]]=v[0]});
+    for(const b in SEL)SEL[b].sort((a,c)=>(SRC.indexOf(a.src)-SRC.indexOf(c.src))||(a.code<c.code?-1:a.code>c.code?1:0));
     VIDEOS=d.videos||[];
   }catch(e){}
+  if(!(window.claude&&claude.use)){try{const o=JSON.parse(localStorage.getItem(LS_OLD)||"{}")||{};PREVN=o.state||{};if(!CUSTOM.length&&Array.isArray(o.custom))CUSTOM=o.custom;if(!ORDER.length&&Array.isArray(o.order))ORDER=o.order.map(String);applyPrev()}catch(e){}}
   rebuildFrames();buildFilm();go(0);
   $("sync").textContent="Выбор хранится в этом браузере";
   try{
@@ -480,9 +486,11 @@ function norm(x){return {status:String(x.status||""),picks:Array.isArray(x.picks
           clearTimeout(timer);let frames=false;
           snap.docs.forEach(doc=>{const x=doc.data();if(!x)return;
             if(doc.id==="meta_frames"){if(Array.isArray(x.list)){CUSTOM=x.list.filter(c=>c&&c.id&&c.base).map(c=>({id:String(c.id),base:String(c.base),vid:String(c.vid||""),title:String(c.title||"")}));frames=true}if(Array.isArray(x.order)){ORDER=x.order.map(String);frames=true}return}
-            if(doc.id.indexOf("n_")===0){const id=doc.id.slice(2),mine=state[id];if(!mine||!mine.at||(x.at&&x.at>=mine.at))state[id]=norm(x);return}
+            if(doc.id.indexOf("s_")===0){const id=doc.id.slice(2),mine=state[id];if(!mine||!mine.at||(x.at&&x.at>=mine.at))state[id]=norm(x);return}
+            if(doc.id.indexOf("n_")===0){PREVN[doc.id.slice(2)]=x;return}
             if(doc.id.charAt(0)==="f"){prev[doc.id.slice(1)]={status:String(x.status||""),note:String(x.note||"")}}
           });
+          applyPrev();
           $("sync").textContent="Выбор сохраняется, Claude его видит";
           if(frames){const id=FRAMES[cur]?FRAMES[cur].id:null;rebuildFrames();buildFilm();const i=id?idx(id):0;cur=i<0?0:i}
           paintFrame();paintFilm();
