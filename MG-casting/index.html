@@ -114,7 +114,7 @@ footer{color:var(--mute);font-size:13px;padding:24px max(4vw,14px) 40px}
 <dialog id="dlg"><div class="dl"><h3>Выборка</h3><textarea id="out" readonly></textarea>
 <div class="row"><button class="chip" id="cl">Закрыть</button><button class="go" id="cp">Скопировать</button></div></div></dialog>
 <dialog id="ghd"><div class="dl"><h3>Сохранение в лог</h3>
-<p class="mt" style="font-size:14px">Отметки пишутся в зашифрованный файл <b>MG-casting/log.json</b> на ветке <b>casting-log</b> репозитория MubinovD/treatment. Для записи нужен GitHub-токен (fine-grained, только этот репозиторий, Contents: Read and write). Токен хранится только в этом браузере.</p>
+<p class="mt" style="font-size:14px">Отметки пишутся в зашифрованный файл <b>MG-casting/log.json</b> на ветке <b>casting-log</b> репозитория MubinovD/treatment. Для записи нужен GitHub-токен (fine-grained, только этот репозиторий, Contents: Read and write). Вставить его нужно один раз на любом устройстве: он сохранится в лог в зашифрованном виде, и все устройства, открывшие эту ссылку, начнут сохранять отметки сами.</p>
 <label for="tok" class="mt">Токен</label>
 <input id="tok" type="password" autocomplete="off" style="width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;margin-top:4px" placeholder="github_pat_…">
 <p class="mt" id="ghs" style="font-size:13px"></p>
@@ -152,7 +152,15 @@ async function getJSON(p){return JSON.parse(new TextDecoder().decode(await getBi
 /* local state */
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return{}}}
 function lsSet(){try{localStorage.setItem("mgc_p",JSON.stringify(P));localStorage.setItem("mgc_r",JSON.stringify(RN))}catch(e){}}
-function tok(){try{return localStorage.getItem("mgc_tok")||""}catch(e){return""}}
+let STOK="";
+function tok(){try{return localStorage.getItem("mgc_tok")||STOK}catch(e){return STOK}}
+const TAPI="https://api.github.com/repos/"+REPO+"/contents/MG-casting/t.bin";
+async function loadSharedTok(){try{const r=await fetch(TAPI+"?ref="+BR+"&_="+Date.now(),{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"});if(!r.ok)return;const j=await r.json();
+  const u=Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0));STOK=new TextDecoder().decode(await dec(u))}catch(e){}}
+async function saveSharedTok(t){const h={"Accept":"application/vnd.github+json","Authorization":"Bearer "+t,"Content-Type":"application/json"};let sha=null;
+  const g=await fetch(TAPI+"?ref="+BR+"&_="+Date.now(),{headers:h,cache:"no-store"});if(g.ok)sha=(await g.json()).sha;
+  const body={message:"casting log: shared access",content:toB64(await encB(new TextEncoder().encode(t))),branch:BR};if(sha)body.sha=sha;
+  const r=await fetch(TAPI,{method:"PUT",headers:h,body:JSON.stringify(body)});return r.ok}
 /* render */
 function chips(){
   $("fv").innerHTML=[["all","Все ролики"],["MG ZS","ZS"],["MG HS","HS"],["MG5","MG5"]].map(([k,t])=>`<button class="chip" data-v="${k}" aria-pressed="${F.v===k}">${t}</button>`).join("");
@@ -199,7 +207,7 @@ async function ghGet(){const h={"Accept":"application/vnd.github+json"};const t=
   const st=JSON.parse(new TextDecoder().decode(await dec(Uint8Array.from(atob(raw.data),c=>c.charCodeAt(0)))));return {sha:j.sha,state:st}}
 let pendingEv=[];
 function ev(x){pendingEv.push({...x,t:Date.now()})}
-function schedule(){dirty=true;lsSet();if(!tok()){saveEl.textContent="Сохранено в этом браузере · лог не подключён";return}saveEl.textContent="Изменения…";clearTimeout(syncT);syncT=setTimeout(sync,2500)}
+function schedule(){dirty=true;lsSet();try{localStorage.setItem("mgc_dirty","1")}catch(_){}if(!tok()){saveEl.textContent="Сохранено в этом браузере · лог не подключён";return}saveEl.textContent="Изменения…";clearTimeout(syncT);syncT=setTimeout(sync,2500)}
 async function sync(){
   if(syncing){clearTimeout(syncT);syncT=setTimeout(sync,1500);return}
   if(!tok()||!dirty)return;syncing=true;saveEl.textContent="Сохраняю в лог…";
@@ -214,7 +222,7 @@ async function sync(){
       const body={message:`casting log: ${nPick} в шорте, ${Object.values(P).filter(p=>p.stars).length} со звёздами`,content:toB64(new TextEncoder().encode(JSON.stringify({updated:st.updated,note:"encrypted, key = MG-casting link hash",data},null,1)+"\n")),branch:BR};
       if(sha)body.sha=sha;
       const r=await fetch(API,{method:"PUT",headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+tok(),"Content-Type":"application/json"},body:JSON.stringify(body)});
-      if(r.ok){dirty=false;pendingEv=[];lsSet();if(remoteChanged)render();saveEl.textContent="Сохранено в лог · "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});syncing=false;return}
+      if(r.ok){dirty=false;pendingEv=[];lsSet();try{localStorage.removeItem("mgc_dirty")}catch(_){}if(remoteChanged)render();saveEl.textContent="Сохранено в лог · "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});syncing=false;return}
       if(r.status===401||r.status===403){saveEl.textContent="Токен не подходит — отметки только в браузере";break}
       if(r.status!==409&&r.status!==422)throw new Error("put "+r.status);
     }
@@ -264,11 +272,11 @@ document.addEventListener("click",e=>{
   if(b.id==="ex"){$("out").value=exportText();$("dlg").showModal();return}
   if(b.id==="cl"){$("dlg").close();return}
   if(b.id==="gc"){closeGal();return}
-  if(b.id==="gh"){$("tok").value=tok();$("ghs").textContent=tok()?"Токен подключён.":"Токен не подключён: отметки хранятся только в этом браузере.";$("ghd").showModal();return}
+  if(b.id==="gh"){$("tok").value=tok();$("ghs").textContent=tok()?"Лог подключён.":"Лог не подключён: отметки хранятся только в этом браузере.";$("ghd").showModal();return}
   if(b.id==="ghc"){$("ghd").close();return}
-  if(b.id==="ghx"){try{localStorage.removeItem("mgc_tok")}catch(_){}$("tok").value="";$("ghs").textContent="Отключено.";saveEl.textContent="Сохранено в этом браузере · лог не подключён";return}
+  if(b.id==="ghx"){try{localStorage.removeItem("mgc_tok")}catch(_){}STOK="";$("tok").value="";$("ghs").textContent="Отключено.";saveEl.textContent="Сохранено в этом браузере · лог не подключён";return}
   if(b.id==="ghok"){const t=$("tok").value.trim();try{localStorage.setItem("mgc_tok",t)}catch(_){}$("ghs").textContent="Проверяю…";
-    fetch("https://api.github.com/repos/"+REPO,{headers:{"Authorization":"Bearer "+t,"Accept":"application/vnd.github+json"}}).then(r=>r.json()).then(j=>{if(j.permissions&&j.permissions.push){$("ghs").textContent="Готово: запись в лог работает.";dirty=true;sync()}else $("ghs").textContent="Токен не даёт записи в репозиторий. Нужен доступ Contents: Read and write."}).catch(()=>$("ghs").textContent="Не удалось проверить токен.");return}
+    fetch("https://api.github.com/repos/"+REPO,{headers:{"Authorization":"Bearer "+t,"Accept":"application/vnd.github+json"}}).then(r=>r.json()).then(j=>{if(j.permissions&&j.permissions.push){$("ghs").textContent="Подключаю для всех устройств…";saveSharedTok(t).then(ok=>{STOK=t;$("ghs").textContent=ok?"Готово: лог подключён для всех устройств с этой ссылкой.":"Запись работает на этом устройстве, но общий доступ сохранить не удалось.";dirty=true;sync()})}else $("ghs").textContent="Токен не даёт записи в репозиторий. Нужен доступ Contents: Read and write."}).catch(()=>$("ghs").textContent="Не удалось проверить токен.");return}
   if(b.id==="cp"){navigator.clipboard.writeText($("out").value).then(()=>b.textContent="Скопировано",()=>{$("out").select();b.textContent="Выделено — скопируйте"});return}
   if(b.dataset.nv){go(cur()+ +b.dataset.nv);return}
   if(b.dataset.th){go(+b.dataset.th);return}
@@ -303,7 +311,7 @@ function exportText(){
   try{const meta=await getJSON("d/meta.bin");A=meta.actors;M=meta.media;PR=meta.protos}catch(e){$("main").innerHTML='<p class="empty">Не удалось расшифровать: проверь, что ссылка скопирована целиком.</p>';return}
   P=lsGet("mgc_p");RN=lsGet("mgc_r");render();
   getJSON("d/cards.bin").then(c=>{CARDS=c;render()}).catch(()=>{});
-  pull();
+  await loadSharedTok();await pull();try{if(localStorage.getItem("mgc_dirty"))schedule()}catch(_){}
 })();
 }
 </script>
