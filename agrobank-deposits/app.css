@@ -206,16 +206,16 @@ figcaption{font-size:13px;line-height:1.4;color:var(--mute);margin-top:8px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}[data-r],.frame,.stxt{transition:none!important;opacity:1;transform:none}.down,#snd .ring{animation:none}}
 
-/* подход: одна картинка, меняется по скроллу */
-.pin.ap{grid-template-columns:minmax(0,34rem) minmax(0,1fr)}
-.pin.ap h2{font-size:clamp(24px,2.5vw,42px);max-width:20ch}
-.pin.ap .stxt{gap:22px}
-.frame.sq{aspect-ratio:1;width:min(100%,62svh)}
-.frame.sq .st{box-shadow:none;background:#fff;object-fit:contain}
-.punch{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .6s;font-size:clamp(20px,2vw,34px)!important}
-.punch.cur{opacity:1;transform:none}
+/* подход: картинка слева, текст справа, по шагам */
+.pin.ap{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(30px,5vw,96px);padding:0 calc(var(--pad) + 14px) 0 var(--pad)}
+.frame.sq{aspect-ratio:1;width:min(100%,78svh);justify-self:end;margin:0}
+.frame.sq .st{box-shadow:none;background:transparent;object-fit:contain;border-radius:0}
+.pin.ap .stxt{gap:20px;max-width:32rem}
+.pin.ap h2{font-size:clamp(26px,2.6vw,46px);line-height:1.1;max-width:18ch}
+.pin.ap .punch{font:clamp(22px,2.1vw,36px)/1.15 var(--exp);color:var(--dgreen);max-width:20ch}
+.pin.ap .punch+.punch{margin-top:-10px}
 .page.short{min-height:60svh}
-@media (max-width:900px){.pin.ap{grid-template-columns:1fr;gap:24px}.frame.sq{width:min(100%,42svh)}}
+@media (max-width:900px){.pin.ap{grid-template-columns:1fr;gap:20px;padding:0 20px}.frame.sq{width:min(100%,44svh);justify-self:center}}
 
 /* схема: реальность сверху, сны уровнем ниже */
 .map2{position:relative;aspect-ratio:1000/430;margin:6px 0 18px}
@@ -262,4 +262,12 @@ figcaption{font-size:13px;line-height:1.4;color:var(--mute);margin-top:8px}
 
 .pin.ap .stp{opacity:0;transform:translateY(14px);transition:opacity .5s .35s,transform .6s .35s}
 .pin.ap .stp.cur{opacity:1;transform:none}
-.pin.ap .punch{margin-top:-6px}
+
+/* цель: центр, по очереди */
+.goal{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(18px,3.4vh,36px);padding:0 var(--pad)}
+.goal .g1{font-size:clamp(18px,1.5vw,26px);color:var(--mute);max-width:34ch}
+.goal .g2{font:clamp(30px,3.8vw,68px)/1.08 var(--exp);max-width:20ch;text-wrap:balance}
+.goal .g3{font-size:clamp(16px,1.15vw,20px);color:#3c4a42;max-width:44ch;margin-top:clamp(10px,3vh,34px)}
+.goal [data-r]{transition-duration:.8s,.9s}
+.goal .g1{transition-delay:.1s}.goal .g2{transition-delay:1.1s}.goal .g3{transition-delay:2.6s}
+.goal .ag{color:var(--dgreen)}
