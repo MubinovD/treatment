@@ -185,6 +185,8 @@ dialog label{font-size:12px;color:var(--mute)}
     <div class="rowbtns"><button class="pick" id="bMvL">← Сдвинуть кадр раньше</button><button class="pick" id="bMvR">Сдвинуть кадр позже →</button><button class="pick" id="bMvReset" hidden>Вернуть исходный порядок</button></div>
     <div class="prevnote" id="prevnote" hidden></div>
     <div>
+      <label class="label" for="memo">Комментарий к кадру</label>
+      <textarea id="memo" placeholder="Любая заметка: монтаж, звук, идея, вопрос…"></textarea>
       <label class="label" for="note">Комментарий для перегенерации</label>
       <textarea id="note" placeholder="Что поправить: ракурс, крупность, реквизит, эмоция…"></textarea>
       <div class="hint">Точки A–F собирают один план из нескольких картинок, в том числе из соседних кадров ленты: A на одном кадре, B на следующем. Такие кадры в ленте подчёркнуты одним цветом и подписаны «пл.1». Порядок кадров меняется перетаскиванием в ленте внизу или кнопками «Сдвинуть». В монтаж можно взять несколько вариантов одного кадра. Если нужен промежуточный кадр, открой вариант и нажми «Сделать вариант отдельным кадром»: он встанет в ленту со своим номером, например 20A. Комментарий относится к кадру, открытый вариант запоминается вместе с ним. Кнопка «Рисовать» включает пометки поверх кадра: они сохраняются для каждого варианта отдельно. Стрелки ← → листают кадры.</div>
@@ -351,7 +353,7 @@ function paintFrame(){
   {const pp=pts(f);document.querySelectorAll(".pt").forEach(b=>{b.disabled=!curVar||isV;b.setAttribute("aria-pressed",pp[b.dataset.p]===curVar);b.textContent=b.dataset.p+(pp[b.dataset.p]?(pp[b.dataset.p]===curVar?" ✓":" •"):"")});const so=shotOf(f.id),pi=$("ptinfo");if(so){pi.hidden=false;pi.textContent="План "+so.n+", один кадр из точек: "+so.items.map(e=>e.k+" · кадр "+e.f.id).join(" → ")+(so.items.length<2?". Поставь следующую точку на этом или соседнем кадре.":"")}else pi.hidden=true}
   $("bProm").disabled=!curVar||isV;$("bMvL").disabled=cur===0;$("bMvR").disabled=cur===FRAMES.length-1;$("bMvReset").hidden=!ORDER.length;$("bDel").hidden=!f.custom;
   const pn=$("prevnote"),p=prev[f.id];if(p&&(p.note||p.status)){pn.hidden=false;pn.textContent="Прошлая волна: "+(p.status==="ok"?"утверждён":p.status==="redo"?"на перегенерацию":"без решения")+(p.note?". "+p.note:"")}else pn.hidden=true;
-  if(document.activeElement!==$("note"))$("note").value=s.note||"";
+  if(document.activeElement!==$("note"))$("note").value=s.note||"";if(document.activeElement!==$("memo"))$("memo").value=s.memo||"";
   fitCanvas();
 }
 /* drawing over the frame: strokes are kept as fractions of the picture, per variant */
@@ -408,6 +410,7 @@ document.querySelectorAll(".pt").forEach(b=>b.onclick=()=>{const f=FRAMES[cur];i
 $("bLike").onclick=()=>{const f=FRAMES[cur];if(!curVar)return;const x=findv(f,curVar);if(!x)return;const k=x.video?"vok":"likes",a=(x.video?voks(f):likes(f)).slice(),i=a.indexOf(curVar);if(i>=0)a.splice(i,1);else a.push(curVar);save(f.id,{[k]:a,seen:curVar})};
 $("bPick").onclick=()=>{const f=FRAMES[cur];if(!curVar)return;const p=picks(f),i=p.indexOf(curVar);if(i>=0)p.splice(i,1);else p.push(curVar);save(f.id,{picks:p})};
 $("note").oninput=e=>{const f=FRAMES[cur];clearTimeout($("note")._t);const val=e.target.value;$("note")._t=setTimeout(()=>save(f.id,{note:val,seen:curVar||""}),600)};
+$("memo").oninput=e=>{const f=FRAMES[cur];clearTimeout($("memo")._t);const val=e.target.value;$("memo")._t=setTimeout(()=>save(f.id,{memo:val}),600)};
 $("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
 document.addEventListener("keydown",e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName)||document.querySelector("dialog[open]"))return;if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
 document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{filter=c.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c));paintFilm()});
@@ -437,6 +440,7 @@ function report(){
   ok.forEach(f=>{const s=st(f.id),p=picks(f);t+="• Кадр "+f.id+(f.custom?" (добавлен к "+f.base+")":"")+": "+(p.length?p.map(v=>label(f,v)).join(" + "):"вариант не выбран")+(s.note?" · "+s.note:"")+"\n"});
   const inm=FRAMES.filter(f=>!st(f.id).status&&picks(f).length);
   if(inm.length){t+="\nВ МОНТАЖЕ БЕЗ РЕШЕНИЯ ("+inm.length+")\n";inm.forEach(f=>{t+="• Кадр "+f.id+": "+picks(f).map(v=>label(f,v)).join(" + ")+"\n"})}
+  const mf=FRAMES.filter(f=>st(f.id).memo);if(mf.length){t+="\nКОММЕНТАРИИ К КАДРАМ ("+mf.length+")\n";mf.forEach(f=>{t+="• Кадр "+f.id+" «"+f.title+"»: "+st(f.id).memo+"\n"})}
   const sg=shots();if(sg.length){t+="\nПЛАНЫ ИЗ ТОЧЕК, КАЖДЫЙ = ОДИН КАДР ("+sg.length+")\n";sg.forEach((g,i)=>{t+="• План "+(i+1)+": "+g.map(e=>e.k+" = кадр "+e.f.id+", "+label(e.f,e.vid)).join(" → ")+"\n"})}
   const lf=FRAMES.filter(f=>likes(f).length);if(lf.length){t+="\nЛАЙКИ ДУБЛЕЙ ("+lf.reduce((a,f)=>a+likes(f).length,0)+")\n";lf.forEach(f=>{t+="• Кадр "+f.id+": "+likes(f).map(v=>label(f,v)).join(" + ")+"\n"})}
   const vf=FRAMES.filter(f=>voks(f).length),av=(st("_video").vok||[]).map(src=>(VIDEOS.find(v=>v.src===src)||{}).title).filter(Boolean);
@@ -455,7 +459,7 @@ $("animBtn").onclick=()=>{const l=$("vlist");l.textContent="";VIDEOS.forEach((v,
 $("animClose").onclick=()=>{try{$("animv").pause()}catch(e){}$("anim").close()};
 $("anim").addEventListener("close",()=>{try{$("animv").pause()}catch(e){}});
 
-function norm(x){return {status:String(x.status||""),picks:Array.isArray(x.picks)?x.picks.map(String):[],likes:Array.isArray(x.likes)?x.likes.map(String):[],vok:Array.isArray(x.vok)?x.vok.map(String):[],pts:(x.pts&&typeof x.pts==="object")?Object.fromEntries(["A","B","C","D","E","F"].filter(k=>x.pts[k]).map(k=>[k,String(x.pts[k])])):{},note:String(x.note||""),seen:String(x.seen||""),draw:(x.draw&&typeof x.draw==="object")?JSON.parse(JSON.stringify(x.draw)):{},at:String(x.at||"")}}
+function norm(x){return {status:String(x.status||""),picks:Array.isArray(x.picks)?x.picks.map(String):[],likes:Array.isArray(x.likes)?x.likes.map(String):[],vok:Array.isArray(x.vok)?x.vok.map(String):[],pts:(x.pts&&typeof x.pts==="object")?Object.fromEntries(["A","B","C","D","E","F"].filter(k=>x.pts[k]).map(k=>[k,String(x.pts[k])])):{},note:String(x.note||""),memo:String(x.memo||""),seen:String(x.seen||""),draw:(x.draw&&typeof x.draw==="object")?JSON.parse(JSON.stringify(x.draw)):{},at:String(x.at||"")}}
 (async function init(){
   try{const l=JSON.parse(localStorage.getItem(LS)||"{}")||{};state=l.state||{};CUSTOM=Array.isArray(l.custom)?l.custom:[];ORDER=Array.isArray(l.order)?l.order.map(String):[]}catch(e){state={};CUSTOM=[];ORDER=[]}
   try{
