@@ -109,9 +109,10 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end}
 .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tab b{font-family:var(--mono);margin-left:4px}
 .vars .grp{flex:0 0 auto;align-self:stretch;display:flex;align-items:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;border-right:1px solid var(--line);padding:0 2px}
+.var[data-src="x4"]{border-top:4px solid #c77dff}.var[data-src="sd"]{border-top:4px solid #2fd4c4}.grp[data-src="x4"]{color:#c77dff;font-weight:700}.grp[data-src="sd"]{color:#2fd4c4;font-weight:700}
 .thumb.drag{opacity:.4}.thumb.over{outline:2px solid var(--brand);outline-offset:2px}
-.var .ptb{position:absolute;bottom:26px;left:6px;background:#ffd23f;color:#1d1203;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 4px;border-radius:9px;display:grid;place-items:center}
-.rowbtns button.pt[aria-pressed="true"]{background:#ffd23f;border-color:#ffd23f;color:#1d1203}.rowbtns.pts{flex-direction:row}.rowbtns.pts button{flex:1}
+.var .ptb{position:absolute;bottom:34px;left:6px;background:#ffd23f;color:#1d1203;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 4px;border-radius:9px;display:grid;place-items:center}
+.rowbtns button.pt[aria-pressed="true"]{background:#ffd23f;border-color:#ffd23f;color:#1d1203}.rowbtns.pts{display:flex;flex-direction:row;gap:6px}.rowbtns.pts button{flex:1;min-width:0;padding-left:0;padding-right:0}.thumb.shot{box-shadow:inset 0 -5px 0 #ffd23f}.thumb.shot.alt{box-shadow:inset 0 -5px 0 #5ec8ff}#ptinfo{color:#ffd23f;margin-top:6px}
 .var.liked{box-shadow:0 0 0 2px #ff5a7a}.var .hrt{position:absolute;top:5px;right:28px;background:#ff5a7a;color:#fff;font-size:11px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;display:grid;place-items:center}
 .rowbtns button.like[aria-pressed="true"]{background:#ff5a7a;border-color:#ff5a7a;color:#fff}
 .var.vid::before{content:"▶";position:absolute;bottom:26px;right:6px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
@@ -180,13 +181,13 @@ dialog label{font-size:12px;color:var(--mute)}
       </div>
     </div>
     <div class="rowbtns"><button class="pick like" id="bLike" aria-pressed="false">♥ Лайк дубля</button><button class="pick" id="bPick" aria-pressed="false">Взять этот вариант в монтаж</button><button class="pick" id="bProm">Сделать вариант отдельным кадром</button><button class="pick" id="bDel" hidden>Убрать этот добавленный кадр</button></div>
-    <div class="rowbtns pts"><button class="pick pt" data-p="A" aria-pressed="false">Точка A</button><button class="pick pt" data-p="B" aria-pressed="false">Точка B</button><button class="pick pt" data-p="C" aria-pressed="false">Точка C</button></div>
+    <div class="lbl" style="margin-top:10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)">Точки одного плана</div><div class="rowbtns pts"><button class="pick pt" data-p="A" aria-pressed="false">A</button><button class="pick pt" data-p="B" aria-pressed="false">B</button><button class="pick pt" data-p="C" aria-pressed="false">C</button><button class="pick pt" data-p="D" aria-pressed="false">D</button><button class="pick pt" data-p="E" aria-pressed="false">E</button><button class="pick pt" data-p="F" aria-pressed="false">F</button></div><div class="hint" id="ptinfo" hidden></div>
     <div class="rowbtns"><button class="pick" id="bMvL">← Сдвинуть кадр раньше</button><button class="pick" id="bMvR">Сдвинуть кадр позже →</button><button class="pick" id="bMvReset" hidden>Вернуть исходный порядок</button></div>
     <div class="prevnote" id="prevnote" hidden></div>
     <div>
       <label class="label" for="note">Комментарий для перегенерации</label>
       <textarea id="note" placeholder="Что поправить: ракурс, крупность, реквизит, эмоция…"></textarea>
-      <div class="hint">Два или три дубля одного плана помечаются точками A, B и C: начало, конец и иногда середина одного движения. Порядок кадров меняется перетаскиванием в ленте внизу или кнопками «Сдвинуть». В монтаж можно взять несколько вариантов одного кадра. Если нужен промежуточный кадр, открой вариант и нажми «Сделать вариант отдельным кадром»: он встанет в ленту со своим номером, например 20A. Комментарий относится к кадру, открытый вариант запоминается вместе с ним. Кнопка «Рисовать» включает пометки поверх кадра: они сохраняются для каждого варианта отдельно. Стрелки ← → листают кадры.</div>
+      <div class="hint">Точки A–F собирают один план из нескольких картинок, в том числе из соседних кадров ленты: A на одном кадре, B на следующем. Такие кадры в ленте подчёркнуты одним цветом и подписаны «пл.1». Порядок кадров меняется перетаскиванием в ленте внизу или кнопками «Сдвинуть». В монтаж можно взять несколько вариантов одного кадра. Если нужен промежуточный кадр, открой вариант и нажми «Сделать вариант отдельным кадром»: он встанет в ленту со своим номером, например 20A. Комментарий относится к кадру, открытый вариант запоминается вместе с ним. Кнопка «Рисовать» включает пометки поверх кадра: они сохраняются для каждого варианта отдельно. Стрелки ← → листают кадры.</div>
     </div>
   </aside>
 </main>
@@ -247,7 +248,7 @@ const BASE_FRAMES=[
 ].map(a=>({id:a[0],scene:a[1],title:a[2],desc:a[3],line:a[4]}));
 /* frame -> previs clip: the camera angle and move the director blocked in 3D */
 const PV={"01":"00_home_A","03":"00_home_B","04":"04_rahmat_1","05":"04_rahmat_1","06":"05_rahmat_2","07":"05_rahmat_2","08":"06_rahmat_3_old","09":"06_rahmat_3_old","10":"06_rahmat_3","11":"11_trader_1","12":"12_trader_2","13":"14_trader_4","14":"13_trader_3","15":"15_trader_5","16":"16_cars_1","17":"16_cars_1","18":"18_cars_3","19":"18_cars_3","20":"19_cars_4","20W":"19_cars_4","21":"17_cars_2","22":"20_cars_5"};
-const SRC=["vd","sb","sd","hp","h2","x4","x3","x2"];
+const SRC=["x4","vd","sd","sb","hp","h2","x3","x2"];
 const SRCNAME={vd:"Видео",sb:"GPT сториборд",sd:"Seedream",hp:"GPT живопись",h2:"GPT живопись в.2",x4:"Codex R4",x3:"Codex R3",x2:"Codex R2"};
 
 const $=id=>document.getElementById(id);
@@ -264,8 +265,11 @@ function findv(f,vid){return allv(f).find(x=>x.id===vid)}
 function picks(f){const s=st(f.id);return (s.picks||[]).filter(v=>{const x=findv(f,v);return x&&!x.video})}
 function likes(f){return (st(f.id).likes||[]).filter(v=>{const x=findv(f,v);return x&&!x.video})}
 function voks(f){return (st(f.id).vok||[]).filter(v=>{const x=findv(f,v);return x&&x.video})}
-function pts(f){const p=st(f.id).pts||{},o={};["A","B","C"].forEach(k=>{const x=p[k]&&findv(f,p[k]);if(x&&!x.video)o[k]=p[k]});return o}
-function ptOf(f,vid){const p=pts(f);return ["A","B","C"].filter(k=>p[k]===vid).join("")}
+const LET=["A","B","C","D","E","F"];
+function shots(){const g=[];let cur=null,last="";FRAMES.forEach(f=>{const p=pts(f);LET.filter(k=>p[k]).forEach(k=>{if(!cur||k==="A"||k<=last){cur=[];g.push(cur)}cur.push({f,k,vid:p[k]});last=k})});return g}
+function shotOf(fid){const g=shots();for(let i=0;i<g.length;i++)if(g[i].some(e=>e.f.id===fid))return {n:i+1,items:g[i]};return null}
+function pts(f){const p=st(f.id).pts||{},o={};LET.forEach(k=>{const x=p[k]&&findv(f,p[k]);if(x&&!x.video)o[k]=p[k]});return o}
+function ptOf(f,vid){const p=pts(f);return LET.filter(k=>p[k]===vid).join("")}
 function animLiked(src){return (st("_video").vok||[]).indexOf(src)>=0}
 function shownVar(f){const p=picks(f);if(p.length)return p[0];if(f.vid&&findv(f,f.vid))return f.vid;const a=allv(f).filter(x=>!x.video);return a[0]?a[0].id:(allv(f)[0]?allv(f)[0].id:null)}
 function rebuildFrames(){
@@ -296,12 +300,12 @@ function buildFilm(){
   });
 }
 function paintFilm(){
-  let c={all:FRAMES.length,ok:0,redo:0,none:0};
+  let c={all:FRAMES.length,ok:0,redo:0,none:0};const SH={};shots().forEach((g,i)=>g.forEach(e=>SH[e.f.id]=i+1));
   [...$("film").children].forEach((b,i)=>{
     const f=FRAMES[i];if(!f)return;const s=st(f.id),v=shownVar(f);
     const im=b.querySelector("img");const src=v?th(v):"";if(src&&im.getAttribute("src")!==src)im.src=src;
     b.querySelector(".dot").className="dot"+(s.status?" "+s.status:"");
-    const p=picks(f).length,lk=likes(f).length,vk=voks(f).length,pn=Object.keys(pts(f)).join("");b.querySelector(".cap span:last-child").textContent=(f.custom?"доп.":(p>1?p+" в монтаже":vlist(f,"new").length+" нов."))+(lk?" ♥"+lk:"")+(vk?" ▶✓":"")+(pn?" "+pn.split("").join("→"):"");
+    const p=picks(f).length,lk=likes(f).length,vk=voks(f).length,so=SH[f.id],pn=so?LET.filter(k=>pts(f)[k]).join(""):"";b.classList.toggle("shot",!!so);b.classList.toggle("alt",!!so&&so%2===0);b.querySelector(".cap span:last-child").textContent=(f.custom?"доп.":(p>1?p+" в монтаже":vlist(f,"new").length+" нов."))+(lk?" ♥"+lk:"")+(vk?" ▶✓":"")+(so?" · пл."+so+" "+pn:"");
     b.setAttribute("aria-current",i===cur?"true":"false");
     const key=s.status||"none";c[key]++;
     b.classList.toggle("hide",filter!=="all"&&filter!==key);
@@ -330,8 +334,8 @@ function paintFrame(){
   $("tabhint").textContent=tab==="old"?"Прошлая волна, по которой были правки":"Новая волна: Higgsfield, Seedream и Codex";
   const box=$("vars");box.textContent="";let lastSrc="";const lks=likes(f),vks=voks(f);
   vs.forEach(x=>{
-    if(tab==="new"&&x.src!==lastSrc){lastSrc=x.src;const g=document.createElement("span");g.className="grp";g.textContent=SRCNAME[x.src]||x.src;box.append(g)}
-    const b=document.createElement("button");const pi=pk.indexOf(x.id);b.className="var"+(pi>=0?" picked":"")+(x.video?" vid":"");b.setAttribute("role","option");
+    if(tab==="new"&&x.src!==lastSrc){lastSrc=x.src;const g=document.createElement("span");g.className="grp";g.dataset.src=x.src;g.textContent=(SRCNAME[x.src]||x.src)+(x.src==="x4"?" · последний":"");box.append(g)}
+    const b=document.createElement("button");const pi=pk.indexOf(x.id);b.className="var"+(pi>=0?" picked":"")+(x.video?" vid":"");b.setAttribute("role","option");b.dataset.src=x.src;
     if(pi>=0)b.dataset.pick=pk.length>1?"в монтаж "+(pi+1):"в монтаж";
     b.setAttribute("aria-selected",x.id===curVar?"true":"false");
     const im=document.createElement("img");im.loading="lazy";im.src=th(x.id);im.alt=x.label;const sp=document.createElement("span");sp.textContent=x.short||x.label;sp.title=x.label;
@@ -344,7 +348,7 @@ function paintFrame(){
   $("bLike").disabled=!curVar;$("bLike").setAttribute("aria-pressed",lkd);$("bLike").textContent=isV?(lkd?"▶ Видео ок. Убрать":"▶ Видеолайк: видео ок"):(lkd?"♥ Лайк стоит. Убрать":"♥ Лайк дубля");
   $("bPick").setAttribute("aria-pressed",n>=0);$("bPick").disabled=!curVar||isV;
   $("bPick").textContent=n>=0?"В монтаже. Убрать":(pk.length?"Добавить и этот вариант в монтаж":"Взять этот вариант в монтаж");
-  {const pp=pts(f);document.querySelectorAll(".pt").forEach(b=>{b.disabled=!curVar||isV;b.setAttribute("aria-pressed",pp[b.dataset.p]===curVar);b.textContent="Точка "+b.dataset.p+(pp[b.dataset.p]?(pp[b.dataset.p]===curVar?" ✓":" •"):"")})}
+  {const pp=pts(f);document.querySelectorAll(".pt").forEach(b=>{b.disabled=!curVar||isV;b.setAttribute("aria-pressed",pp[b.dataset.p]===curVar);b.textContent=b.dataset.p+(pp[b.dataset.p]?(pp[b.dataset.p]===curVar?" ✓":" •"):"")});const so=shotOf(f.id),pi=$("ptinfo");if(so){pi.hidden=false;pi.textContent="План "+so.n+", один кадр из точек: "+so.items.map(e=>e.k+" · кадр "+e.f.id).join(" → ")+(so.items.length<2?". Поставь следующую точку на этом или соседнем кадре.":"")}else pi.hidden=true}
   $("bProm").disabled=!curVar||isV;$("bMvL").disabled=cur===0;$("bMvR").disabled=cur===FRAMES.length-1;$("bMvReset").hidden=!ORDER.length;$("bDel").hidden=!f.custom;
   const pn=$("prevnote"),p=prev[f.id];if(p&&(p.note||p.status)){pn.hidden=false;pn.textContent="Прошлая волна: "+(p.status==="ok"?"утверждён":p.status==="redo"?"на перегенерацию":"без решения")+(p.note?". "+p.note:"")}else pn.hidden=true;
   if(document.activeElement!==$("note"))$("note").value=s.note||"";
@@ -400,7 +404,7 @@ async function saveCustom(){
 }
 $("bOk").onclick=()=>{const f=FRAMES[cur],s=st(f.id),p=picks(f),x=curVar&&findv(f,curVar);save(f.id,{status:s.status==="ok"?"":"ok",seen:curVar||"",picks:(s.status==="ok"||p.length||!curVar||(x&&x.video))?p:[curVar]})};
 $("bRedo").onclick=()=>{const f=FRAMES[cur],s=st(f.id);save(f.id,{status:s.status==="redo"?"":"redo",seen:curVar||""})};
-document.querySelectorAll(".pt").forEach(b=>b.onclick=()=>{const f=FRAMES[cur];if(!curVar)return;const p=Object.assign({},pts(f)),k=b.dataset.p;if(p[k]===curVar)delete p[k];else{["A","B","C"].forEach(j=>{if(p[j]===curVar)delete p[j]});p[k]=curVar}save(f.id,{pts:p,seen:curVar})});
+document.querySelectorAll(".pt").forEach(b=>b.onclick=()=>{const f=FRAMES[cur];if(!curVar)return;const p=Object.assign({},pts(f)),k=b.dataset.p;if(p[k]===curVar)delete p[k];else{LET.forEach(j=>{if(p[j]===curVar)delete p[j]});p[k]=curVar}save(f.id,{pts:p,seen:curVar})});
 $("bLike").onclick=()=>{const f=FRAMES[cur];if(!curVar)return;const x=findv(f,curVar);if(!x)return;const k=x.video?"vok":"likes",a=(x.video?voks(f):likes(f)).slice(),i=a.indexOf(curVar);if(i>=0)a.splice(i,1);else a.push(curVar);save(f.id,{[k]:a,seen:curVar})};
 $("bPick").onclick=()=>{const f=FRAMES[cur];if(!curVar)return;const p=picks(f),i=p.indexOf(curVar);if(i>=0)p.splice(i,1);else p.push(curVar);save(f.id,{picks:p})};
 $("note").oninput=e=>{const f=FRAMES[cur];clearTimeout($("note")._t);const val=e.target.value;$("note")._t=setTimeout(()=>save(f.id,{note:val,seen:curVar||""}),600)};
@@ -433,7 +437,7 @@ function report(){
   ok.forEach(f=>{const s=st(f.id),p=picks(f);t+="• Кадр "+f.id+(f.custom?" (добавлен к "+f.base+")":"")+": "+(p.length?p.map(v=>label(f,v)).join(" + "):"вариант не выбран")+(s.note?" · "+s.note:"")+"\n"});
   const inm=FRAMES.filter(f=>!st(f.id).status&&picks(f).length);
   if(inm.length){t+="\nВ МОНТАЖЕ БЕЗ РЕШЕНИЯ ("+inm.length+")\n";inm.forEach(f=>{t+="• Кадр "+f.id+": "+picks(f).map(v=>label(f,v)).join(" + ")+"\n"})}
-  const pf=FRAMES.filter(f=>Object.keys(pts(f)).length);if(pf.length){t+="\nОДИН ПЛАН ИЗ ТОЧЕК ("+pf.length+")\n";pf.forEach(f=>{const p=pts(f);t+="• Кадр "+f.id+": "+["A","B","C"].filter(k=>p[k]).map(k=>k+" = "+label(f,p[k])).join(" → ")+"\n"})}
+  const sg=shots();if(sg.length){t+="\nПЛАНЫ ИЗ ТОЧЕК, КАЖДЫЙ = ОДИН КАДР ("+sg.length+")\n";sg.forEach((g,i)=>{t+="• План "+(i+1)+": "+g.map(e=>e.k+" = кадр "+e.f.id+", "+label(e.f,e.vid)).join(" → ")+"\n"})}
   const lf=FRAMES.filter(f=>likes(f).length);if(lf.length){t+="\nЛАЙКИ ДУБЛЕЙ ("+lf.reduce((a,f)=>a+likes(f).length,0)+")\n";lf.forEach(f=>{t+="• Кадр "+f.id+": "+likes(f).map(v=>label(f,v)).join(" + ")+"\n"})}
   const vf=FRAMES.filter(f=>voks(f).length),av=(st("_video").vok||[]).map(src=>(VIDEOS.find(v=>v.src===src)||{}).title).filter(Boolean);
   if(vf.length||av.length){t+="\nВИДЕО ОК ("+(vf.reduce((a,f)=>a+voks(f).length,0)+av.length)+")\n";vf.forEach(f=>{t+="• Кадр "+f.id+": "+voks(f).map(v=>(findv(f,v).video||"").replace("vid/","")).join(", ")+"\n"});av.forEach(x=>{t+="• "+x+"\n"})}
@@ -451,7 +455,7 @@ $("animBtn").onclick=()=>{const l=$("vlist");l.textContent="";VIDEOS.forEach((v,
 $("animClose").onclick=()=>{try{$("animv").pause()}catch(e){}$("anim").close()};
 $("anim").addEventListener("close",()=>{try{$("animv").pause()}catch(e){}});
 
-function norm(x){return {status:String(x.status||""),picks:Array.isArray(x.picks)?x.picks.map(String):[],likes:Array.isArray(x.likes)?x.likes.map(String):[],vok:Array.isArray(x.vok)?x.vok.map(String):[],pts:(x.pts&&typeof x.pts==="object")?{A:x.pts.A||"",B:x.pts.B||"",C:x.pts.C||""}:{},note:String(x.note||""),seen:String(x.seen||""),draw:(x.draw&&typeof x.draw==="object")?JSON.parse(JSON.stringify(x.draw)):{},at:String(x.at||"")}}
+function norm(x){return {status:String(x.status||""),picks:Array.isArray(x.picks)?x.picks.map(String):[],likes:Array.isArray(x.likes)?x.likes.map(String):[],vok:Array.isArray(x.vok)?x.vok.map(String):[],pts:(x.pts&&typeof x.pts==="object")?Object.fromEntries(["A","B","C","D","E","F"].filter(k=>x.pts[k]).map(k=>[k,String(x.pts[k])])):{},note:String(x.note||""),seen:String(x.seen||""),draw:(x.draw&&typeof x.draw==="object")?JSON.parse(JSON.stringify(x.draw)):{},at:String(x.at||"")}}
 (async function init(){
   try{const l=JSON.parse(localStorage.getItem(LS)||"{}")||{};state=l.state||{};CUSTOM=Array.isArray(l.custom)?l.custom:[];ORDER=Array.isArray(l.order)?l.order.map(String):[]}catch(e){state={};CUSTOM=[];ORDER=[]}
   try{
