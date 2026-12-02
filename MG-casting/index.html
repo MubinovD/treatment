@@ -41,6 +41,11 @@ section{padding:18px max(4vw,14px) 8px}
 .bd{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:#fff;color:#111}
 .bd.pro{background:var(--red);color:#fff}
 .vb{position:absolute;right:8px;bottom:8px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:0 14px;min-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.ag{position:absolute;left:8px;top:68px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:#351c75;color:#fff;pointer-events:none}
+.mv{font-size:12px;color:var(--mute);margin-top:2px}
+.nwh{margin:28px max(4vw,14px) 0;padding:14px 16px;border-radius:10px;background:#351c75;color:#fff}
+.nwh h2{margin:0;font-size:22px}.nwh p{margin:4px 0 0;font-size:13px;opacity:.85}
+section.nw .rh h2:before{content:'Новые · ';color:#351c75}
 .cnt{position:absolute;left:8px;top:36px;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;pointer-events:none}
 .pk{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center}
 .on .pk,.gp.on .pk{background:var(--red);border-color:var(--red)}
@@ -163,34 +168,36 @@ async function saveSharedTok(t){const h={"Accept":"application/vnd.github+json",
   const r=await fetch(TAPI,{method:"PUT",headers:h,body:JSON.stringify(body)});return r.ok}
 /* render */
 function chips(){
-  $("fv").innerHTML=[["all","Все ролики"],["MG ZS","ZS"],["MG HS","HS"],["MG5","MG5"]].map(([k,t])=>`<button class="chip" data-v="${k}" aria-pressed="${F.v===k}">${t}</button>`).join("");
+  $("fv").innerHTML=[["all","Все ролики"],["MG ZS","ZS"],["MG HS","HS"],["MG5","MG5"],["new","Новые 02.12"]].map(([k,t])=>`<button class="chip" data-v="${k}" aria-pressed="${F.v===k}">${t}</button>`).join("");
   $("fs").innerHTML=[["all","Любой статус"],["pro","Профи"],["exp","Есть опыт"]].map(([k,t])=>`<button class="chip" data-s="${k}" aria-pressed="${F.s===k}">${t}</button>`).join("");
   $("fo").setAttribute("aria-pressed",F.only);
 }
-function groups(){const g=[];const m={};for(const a of A){const k=VID[a.video]+"|"+a.role;if(!m[k]){m[k]={k,v:VID[a.video],role:a.role,proto:a.proto,list:[]};g.push(m[k])}m[k].list.push(a)}return g}
-function vis(a){const p=P[a.id]||{};return (F.v==="all"||VID[a.video]===F.v)&&(F.s==="all"||a.status===F.s)&&(!F.only||p.pick||p.stars>0)}
+function groups(){const g=[];const m={};const g2=[];for(const a of A){const nw=!!a.new;const k=(nw?"NEW|":"")+VID[a.video]+"|"+a.role;if(!m[k]){m[k]={k,nw,v:VID[a.video],role:a.role,proto:a.proto,list:[]};(nw?g2:g).push(m[k])}m[k].list.push(a)}return g.concat(g2)}
+function vis(a){const p=P[a.id]||{};return (F.v==="all"||(F.v==="new"?a.new:VID[a.video]===F.v))&&(F.s==="all"||a.status===F.s)&&(!F.only||p.pick||p.stars>0)}
 function starsH(s){return `<div class="stars">${[1,2,3].map(i=>`<button class="st${i<=s?" f":""}" data-st="${i}" aria-label="${i} из 3">★</button>`).join("")}</div>`}
 function card(a){
   const p=P[a.id]||{};const m=M[a.id]||{};const ph=CARDS[a.id];
   return `<article class="c${p.pick?" on":""}" data-id="${a.id}">
   <div class="ph">${okImg(ph)?`<img src="${ph}" alt="${esc(nice(a.name))}" data-g="1">`:`<img alt="" data-g="1">`}
-  <span class="bd ${a.status}">${ST[a.status]}</span>${m.i?`<span class="cnt">${m.i} фото</span>`:""}${m.v?`<button class="vb" data-g="1" aria-label="Смотреть видео">▶ ${m.v} видео</button>`:""}
+  <span class="bd ${a.status}">${ST[a.status]}</span>${a.ag?`<span class="ag">Агентство ★</span>`:""}${m.i?`<span class="cnt">${m.i} фото</span>`:""}${m.v?`<button class="vb" data-g="1" aria-label="Смотреть видео">▶ ${m.v} видео</button>`:""}
   <button class="pk" data-pk="1" aria-label="В шорт-лист" aria-pressed="${!!p.pick}">${p.pick?"✓":"+"}</button></div>
   <div class="bo"><div class="nm"><b>${esc(nice(a.name))}</b>${/^https:\/\//.test(a.drive)?`<a href="${esc(a.drive)}" target="_blank" rel="noopener">Drive ↗</a>`:""}</div>
-  <div class="mt">${a.age} лет · ${a.height??"—"} см</div>
+  <div class="mt">${a.age} лет · ${a.height??"—"} см</div>${a.moved_from?`<div class="mv">Перенесён из ${esc(VID[a.moved_from.split(" / ")[0]]||"")} · ${esc(ROLE[a.moved_from.split(" / ")[1]]||a.moved_from)}</div>`:""}
   ${starsH(p.stars||0)}
   <textarea rows="1" placeholder="Комментарий" data-nt="1">${esc(p.note||"")}</textarea></div></article>`;
 }
 function panel(a){const p=P[a.id]||{};return `<div class="gp${p.pick?" on":""}" data-id="${a.id}"><button class="pk" data-pk="1" aria-label="В шорт-лист" aria-pressed="${!!p.pick}">${p.pick?"✓":"+"}</button>${starsH(p.stars||0)}<span class="mt">${a.age} лет · ${a.height??"—"} см · ${ST[a.status]}</span><textarea rows="1" placeholder="Комментарий к актёру" data-nt="1">${esc(p.note||"")}</textarea></div>`}
-function navH(g){return g.filter(x=>x.list.some(vis)).map(x=>{const n=x.list.filter(a=>(P[a.id]||{}).pick).length;return `<a href="#" data-jump="r-${rkey(x.k)}">${x.v} · ${ROLE[x.role]||esc(x.role)}${n?`<i>${n}</i>`:""}</a>`}).join("")}
+function navH(g){return g.filter(x=>x.list.some(vis)).map(x=>{const n=x.list.filter(a=>(P[a.id]||{}).pick).length;return `<a href="#" data-jump="r-${rkey(x.k)}">${x.nw?"Новые · ":""}${x.v} · ${ROLE[x.role]||esc(x.role)}${n?`<i>${n}</i>`:""}</a>`}).join("")}
 function render(){
   chips();const g=groups();let html="",any=false;
+  let nwDone=false;
   for(const x of g){
     const L=x.list.filter(vis);if(!L.length)continue;any=true;
+    if(x.nw&&!nwDone){nwDone=true;html+=`<div class="nwh" id="new"><h2>Новые кандидаты · 02.12</h2><p>Abstract добавили 50 актёров. Фиолетовая плашка — выбор агентства.</p></div>`}
     const id="r-"+rkey(x.k);const picked=x.list.filter(a=>(P[a.id]||{}).pick).length;const ages=x.list.map(a=>a.age);const pr=PR[x.proto];
-    html+=`<section id="${id}"><div class="rh">${okImg(pr)?`<img src="${pr}" alt="Прототип">`:""}<div><div class="m">${x.v} · прототип роли слева</div><h2>${ROLE[x.role]||esc(x.role)}</h2><div class="m" data-pc="1">${x.list.length} канд. · ${Math.min(...ages)}–${Math.max(...ages)} лет · в шорте ${picked}</div></div></div>
+    html+=`<section id="${id}"${x.nw?` class="nw"`:""}><div class="rh">${okImg(pr)?`<img src="${pr}" alt="Прототип">`:""}<div><div class="m">${x.v} · прототип роли слева</div><h2>${ROLE[x.role]||esc(x.role)}</h2><div class="m" data-pc="1">${x.list.length} канд. · ${Math.min(...ages)}–${Math.max(...ages)} лет · в шорте ${picked}</div></div></div>
     ${NOTES[x.k]?`<p class="note">${NOTES[x.k]}</p>`:""}
-    <div class="rn"><label for="rn-${id}">Комментарий к роли</label><textarea id="rn-${id}" rows="2" placeholder="Что нужно от роли, кого ещё искать, что не так с подборкой" data-rn="${rkey(x.k)}">${esc((RN[rkey(x.k)]||{}).note||"")}</textarea></div>
+    ${x.nw?"":`<div class="rn"><label for="rn-${id}">Комментарий к роли</label><textarea id="rn-${id}" rows="2" placeholder="Что нужно от роли, кого ещё искать, что не так с подборкой" data-rn="${rkey(x.k)}">${esc((RN[rkey(x.k)]||{}).note||"")}</textarea></div>`}
     <div class="grid">${L.map(card).join("")}</div></section>`;
   }
   $("main").innerHTML=any?html:`<p class="empty">Ничего не подходит под фильтры.</p>`;
@@ -300,7 +307,7 @@ function exportText(){
     const rn=((RN[rkey(x.k)]||{}).note||"").trim();
     const L=x.list.filter(a=>{const p=P[a.id]||{};return p.pick||p.stars>0||(p.note||"").trim()}).sort((a,b)=>((P[b.id]||{}).pick?1:0)-((P[a.id]||{}).pick?1:0)||(((P[b.id]||{}).stars||0)-((P[a.id]||{}).stars||0)));
     if(!L.length&&!rn)continue;
-    out.push(`${x.v} / ${ROLE[x.role]||x.role}`);if(rn)out.push(`  Комментарий к роли: ${rn}`);
+    out.push(`${x.nw?"Новые · ":""}${x.v} / ${ROLE[x.role]||x.role}`);if(rn)out.push(`  Комментарий к роли: ${rn}`);
     for(const a of L){const p=P[a.id]||{};out.push(`  ${p.pick?"✓":"·"} ${nice(a.name)}, ${a.age}, ${a.height} см, ${ST[a.status]} ${"★".repeat(p.stars||0)}${p.note?" — "+p.note.trim():""}\n    ${a.drive}`)}
     out.push("");
   }
