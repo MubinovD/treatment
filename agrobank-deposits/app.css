@@ -4,7 +4,7 @@
 :root{--green:#00cd69;--dgreen:#00a050;--blue:#3c4bdc;--orange:#f57800;--ink:#12211a;--mute:#6b766f;--night:#0b1511;--paper:#fff;
   --exp:'Agrofont Exp',Verdana,sans-serif;--body:'Agrofont',Verdana,sans-serif;--pad:clamp(20px,6vw,110px)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;overflow-x:clip}
+html{overflow-x:clip}
 body{margin:0;background:var(--paper);color:var(--ink);font:clamp(17px,1.25vw,22px)/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
 body.locked{overflow:hidden}
 h1,h2,p,figure,ul{margin:0}
@@ -635,3 +635,7 @@ html.pdf img.vposter{width:100%;height:100%;object-fit:cover;display:block;borde
 
 /* интро E1: фото + крупный заголовок слева, кадр бэкстейджа справа (только компьютер) */
 @media (min-width:901px){.intro .bts{left:34%!important;width:66%!important;object-fit:cover}.intro .bts-fx{background:radial-gradient(circle,transparent 1.1px,rgba(11,21,17,.38) 1.6px) 0 0/5px 5px,linear-gradient(90deg,rgba(11,21,17,1) 0%,rgba(11,21,17,1) 34%,rgba(11,21,17,.6) 44%,rgba(11,21,17,.05) 66%,rgba(0,205,105,.14) 100%)!important}.intro .me img{border:0!important}.intro .cols{grid-template-columns:auto minmax(0,30rem)!important;justify-content:start;gap:0;align-items:center}.intro .me{grid-row:1;grid-column:1;justify-self:start!important;margin:0!important;max-width:none!important}.intro .me img{width:min(30vw,520px);height:auto;aspect-ratio:4/5;border-radius:0}.intro .txt{grid-column:2;position:relative;z-index:2;margin-left:-7vw;padding-top:14vh}.intro .txt h2{font-size:clamp(44px,4.6vw,88px);line-height:.95;margin-bottom:22px;text-shadow:0 6px 30px rgba(0,0,0,.5)}.intro .txt p{max-width:26rem}}
+
+/* производительность скролла */
+.shot .pin,.seq>.sq{will-change:transform}
+.intro .bts{filter:none!important}

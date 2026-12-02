@@ -89,10 +89,13 @@ function setStep(sh,i){
   sh.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('cur',i>=+e.dataset.step));
 }
 const seqs=$$('section.seq');seqs.forEach(sq=>{const k=Math.max(0,...[...sq.querySelectorAll('[data-q],[data-st],[data-qc]')].map(e=>+(e.dataset.q??e.dataset.qc??e.dataset.st.split('-').pop())));sq._k=k;sq._s=-2;sq.style.setProperty('--k',k)});
+let GEO=null;function absTop(e){let t=0;while(e){t+=e.offsetTop;e=e.offsetParent}return t}
+function geo(){GEO=new Map();[...shots,...seqs].forEach(s=>GEO.set(s,[absTop(s),s.offsetHeight]))}
+function rectOf(s){if(!GEO)geo();const g=GEO.get(s);if(!g)return s.getBoundingClientRect();const top=g[0]-scrollY;return{top,bottom:top+g[1],height:g[1]}}
 function onScroll(){
   const vh=innerHeight;
   shots.forEach(sh=>{
-    const r=sh.getBoundingClientRect();
+    const r=rectOf(sh);
     if(r.bottom<-vh||r.top>vh*2){if(sh._i>=0&&r.top>vh*2){sh.classList.remove('on');setStep(sh,-1)}return}
     const th=sh.classList.contains('static')?vh*.92:vh*.55;
     sh.classList.toggle('on',r.top<th&&r.bottom>vh*.3);
@@ -104,7 +107,7 @@ function onScroll(){
       if(v.duration){const t=lp*(v.duration-.05);if(Math.abs(v.currentTime-t)>.03)v.currentTime=t}
       const dk=Math.min(1,Math.max(0,(p-.16)/.3));sh.style.setProperty('--dk',dk.toFixed(3));sh.classList.toggle('dk',dk>.6)}
   });
-  seqs.forEach(sq=>{const r=sq.getBoundingClientRect(),k=sq._k,span=Math.max(1,r.height-vh);
+  seqs.forEach(sq=>{const r=rectOf(sq),k=sq._k,span=Math.max(1,r.height-vh);
     let st;if(r.top>vh*.7)st=-1;else if(r.bottom<0)st=k;else{const p=Math.min(.9999,Math.max(0,-r.top/span));st=Math.min(k,Math.floor(p*(k+1)))}
     if(st===sq._s)return;sq._s=st;
     sq.querySelectorAll('[data-q]').forEach(e=>e.classList.toggle('show',st>=+e.dataset.q));
@@ -113,7 +116,7 @@ function onScroll(){
       e.querySelectorAll('video').forEach(v=>{if(on)v.play().catch(()=>{});else v.pause()})});
     sendNote(true);
   });
-  const y=scrollY+vh*.4;let cur=null;navs.forEach(a=>{if(a._t.offsetTop<=y)cur=a});navs.forEach(a=>a.classList.toggle('cur',a===cur));
+  const y=scrollY+vh*.4;let cur=null;navs.forEach(a=>{if((a._top??(a._top=absTop(a._t)))<=y)cur=a});navs.forEach(a=>a.classList.toggle('cur',a===cur));
 }
 
 /* ---------- появление блоков и автоплей ---------- */
@@ -145,7 +148,7 @@ if(mapx){
     mx.classList.toggle('s-i',d>=fIn*.6);
     ev.forEach(([e,f])=>e.classList.toggle('on',shown&&(f<0?(f===-1?true:p>.04):d>=f)));
   };
-  addEventListener('scroll',mxDo,{passive:true});addEventListener('resize',mxDo);mxDo();
+  addEventListener('resize',mxDo);mxDo();
 }
 /* ---------- заметки докладчика: отдельное окно ---------- */
 let bc=null;try{bc=new BroadcastChannel('agro-notes')}catch(_){}
@@ -163,7 +166,7 @@ if(PRESENT){
   if(bc)bc.onmessage=e=>{const d=e.data||{};if(d.cmd==='hello'){curNote='';bc.postMessage({nav:$$('[data-nav]').map(s=>({id:s.id,label:s.dataset.nav}))});sendNote()}
     if(d.cmd==='goto'){const t=document.getElementById(d.id);if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY,behavior:'smooth'})}
     if(d.cmd==='next'||d.cmd==='prev')dispatchEvent(new KeyboardEvent('keydown',{key:d.cmd==='next'?'ArrowDown':'ArrowUp'}))};
-  addEventListener('scroll',sendNote,{passive:true});
+  let _nr=0;addEventListener('scroll',()=>{if(!_nr)_nr=requestAnimationFrame(()=>{_nr=0;sendNote()})},{passive:true});
 }
 document.querySelectorAll('.astack').forEach(s=>s.addEventListener('click',()=>s.classList.toggle('open')));
 /* ---------- навигатор ---------- */
@@ -182,7 +185,11 @@ addEventListener('keydown',e=>{
   e.preventDefault();const st=stops(),y=scrollY;const t=d>0?st.find(v=>v>y+8):[...st].reverse().find(v=>v<y-8);
   if(t!=null)scrollTo({top:t,behavior:'smooth'});
 });
-addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+let _raf=0;const tick=()=>{_raf=0;onScroll()};
+addEventListener('scroll',()=>{if(!_raf)_raf=requestAnimationFrame(tick)},{passive:true});
+const regeo=()=>{GEO=null;navs.forEach(a=>a._top=null);onScroll()};
+addEventListener('resize',regeo);addEventListener('load',regeo);setTimeout(regeo,1500);setTimeout(regeo,4000);
+if(window.ResizeObserver)new ResizeObserver(()=>{clearTimeout(window._ro);window._ro=setTimeout(regeo,200)}).observe(document.body);
 
 /* ---------- проверка звука и старт ---------- */
 const gate=$('#gate'),aT=$('#aTest'),aL=$('#aLull'),snd=$('#snd'),mute=$('#mute'),cv=$('#coverV');let sound=true;
