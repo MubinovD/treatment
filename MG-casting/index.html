@@ -75,8 +75,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .gx{width:44px;height:44px;border-radius:50%;border:0;background:#222;color:#fff;font-size:22px;cursor:pointer}
 .strip{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
-.sl{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;position:relative;min-height:0}
-.sl img{max-width:100%;max-height:100%;object-fit:contain;display:block}.sl video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.sl{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;position:relative;min-height:0;overflow:hidden}
+.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}.sl video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .sl video{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .spd{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-weight:700;font-size:15px;padding:6px 14px;border-radius:999px;pointer-events:none;display:none;z-index:2}
 .spd.on{display:block}
@@ -114,6 +114,7 @@ footer{color:var(--mute);font-size:13px;padding:24px max(4vw,14px) 40px}
 .cbb .bb.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .mvsel{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
 .mvsel select{font:inherit;font-size:14px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:0 6px;width:100%}
+.hlv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;pointer-events:none;background:transparent}.hlv.on{opacity:1}
 .gst{font-size:12px;font-weight:700;color:var(--red)}
 .cfo{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .cfo button{text-align:left;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:transparent;padding:8px 12px;font-size:15px;cursor:pointer}
@@ -281,7 +282,7 @@ async function openGal(id,cbm,k){
   const a=A.find(x=>x.id===id);if(!a)return;G=id;GCB=!!cbm;GK=k||null;
   $("gn").textContent=nice(a.name);$("gi").textContent="Загружаю…";
   $("strip").innerHTML=`<div class="sl">${okImg(CARDS[id])?`<img src="${CARDS[id]}" alt="">`:""}</div>`;$("thumbs").innerHTML="";$("gpw").innerHTML=GCB?panelCb(a):panel(a);
-  if(!$("gal").open)$("gal").showModal();
+  if(!$("gal").open){document.querySelectorAll(".c.cb").forEach(hlStop);$("gal").showModal()}
   let m0,cbp=[];try{m0=await media(a);if(GCB&&(CBI[id]||{}).n)cbp=await cbPack(id)}catch(e){$("gi").textContent="Не загрузилось";return}
   if(G!==id)return;const m=[...cbp,...m0.filter(x=>x.t==="v"),...m0.filter(x=>x.t!=="v")];GM=m;
   $("strip").innerHTML=m.map((it,i)=>`<div class="sl" data-i="${i}">${it.t==="v"?`<video poster="${okImg(it.p)?it.p:""}" controls playsinline preload="none"></video><span class="vload" style="position:absolute;bottom:70px;left:50%;transform:translateX(-50%);color:#ccc;font-size:13px"></span>`:`<img src="${okImg(it.d)?it.d:""}" alt="">`}${m.length>1?`<button class="nav l" data-nv="-1" aria-label="Назад">‹</button><button class="nav r" data-nv="1" aria-label="Вперёд">›</button>`:""}</div>`).join("");
@@ -352,7 +353,7 @@ function cbCard(a,k){
   const st=here&&s.st==="reco"?`<span class="rv">РЕКО</span>`:here&&s.st==="backup"?`<span class="rv b">БЭКАП</span>`:"";
   return `<article class="c cb${cls}" data-id="${a.id}" data-k="${k}">
   <div class="ph">${okImg(ph)?`<img src="${ph}" alt="${esc(nice(a.name))}" data-g="1">`:`<img alt="" data-g="1">`}
-  <span class="kd ${inf.kind||"none"}">${KD[inf.kind||"none"]}</span>${st}
+  ${inf.hl?`<video class="hlv" muted loop playsinline preload="none" aria-hidden="true"></video>`:""}<span class="kd ${inf.kind||"none"}">${KD[inf.kind||"none"]}</span>${st}
   ${inf.n?`<button class="vb" data-g="1" aria-label="Смотреть коллбек">▶ ${inf.n} видео · ${Math.max(1,Math.round((inf.dur||0)/60))} мин</button>`:""}</div>
   <div class="bo"><div class="nm"><b>${esc(nice(a.name))}</b>${/^https:\/\//.test(inf.tape||"")?`<a href="${esc(inf.tape)}" target="_blank" rel="noopener">Drive ↗</a>`:""}</div>
   <div class="mt">${a.age} лет · ${a.height??"—"} см · ${ST[a.status]}</div>
@@ -373,8 +374,15 @@ function cbRender(){
     <div class="rn"><label for="cbrn-${x.k}">Комментарий к роли / добор</label><textarea id="cbrn-${x.k}" rows="2" placeholder="Нужен ли добор, кого ещё искать, что не так" data-cbrn="${x.k}">${esc((CBR[x.k]||{}).note||"")}</textarea></div>
     <div class="grid">${ids.map(id=>cbCard(byId(id),x.k)).join("")}</div></section>`;
   }
-  $("main").innerHTML=html;$("nav").innerHTML=cbNav();
+  $("main").innerHTML=html;$("nav").innerHTML=cbNav();hlObserve();
 }
+const HLB={};let HLIO=null;
+async function hlPlay(c){const v=c.querySelector(".hlv");if(!v||$("gal").open)return;const id=c.dataset.id;c._hl=1;
+  try{if(!HLB[id])HLB[id]=URL.createObjectURL(new Blob([await getBin("d/hl/"+id+".bin")],{type:"video/mp4"}));if(!c._hl)return;if(!v.src)v.src=HLB[id];await v.play();if(c._hl)v.classList.add("on")}catch(e){}}
+function hlStop(c){c._hl=0;const v=c.querySelector(".hlv");if(!v)return;v.pause();v.classList.remove("on")}
+function hlObserve(){if(HOVER)return;if(HLIO)HLIO.disconnect();HLIO=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target.closest(".c");e.intersectionRatio>=.6?hlPlay(c):hlStop(c)}),{threshold:[0,.6]});document.querySelectorAll(".c.cb").forEach(c=>{if(c.querySelector(".hlv"))HLIO.observe(c.querySelector(".ph"))})}
+const HOVER=matchMedia("(hover:hover) and (pointer:fine)").matches;
+if(HOVER){document.addEventListener("mouseover",e=>{const c=e.target.closest(".c.cb");if(c&&!c.contains(e.relatedTarget))hlPlay(c)});document.addEventListener("mouseout",e=>{const c=e.target.closest(".c.cb");if(c&&!c.contains(e.relatedTarget))hlStop(c)})}
 async function cbPack(id){const k="cb:"+id;if(!PK[k])PK[k]=await getJSON("d/cb/"+id+".bin");return PK[k]}
 function cbExport(){
   const out=["MG — коллбек 03.12, реко режиссёра",""];
