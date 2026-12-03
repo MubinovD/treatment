@@ -104,7 +104,7 @@ footer{color:var(--mute);font-size:13px;padding:24px max(4vw,14px) 40px}
 .c.reco{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}
 .c.bk{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .c.away{opacity:.5}
-.kd{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:#111;color:#fff}
+.kd{position:absolute;left:8px;top:36px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:#111;color:#fff}
 .kd.self{background:#e8a400;color:#111}.kd.none{background:#fff;color:#888}
 .rv{position:absolute;right:8px;top:8px;font-size:13px;font-weight:800;padding:5px 10px;border-radius:6px;background:var(--red);color:#fff;letter-spacing:.04em}
 .rv.b{background:#fff;color:#111;border:2px solid #111}
@@ -353,7 +353,7 @@ function cbCard(a,k){
   const st=here&&s.st==="reco"?`<span class="rv">РЕКО</span>`:here&&s.st==="backup"?`<span class="rv b">БЭКАП</span>`:"";
   return `<article class="c cb${cls}" data-id="${a.id}" data-k="${k}">
   <div class="ph">${okImg(ph)?`<img src="${ph}" alt="${esc(nice(a.name))}" data-g="1">`:`<img alt="" data-g="1">`}
-  ${inf.hl?`<video class="hlv" muted loop playsinline preload="none" aria-hidden="true"></video>`:""}<span class="kd ${inf.kind||"none"}">${KD[inf.kind||"none"]}</span>${st}
+  ${inf.hl?`<video class="hlv" muted loop playsinline preload="none" aria-hidden="true"></video>`:""}<span class="bd ${a.status}">${ST[a.status]}</span>${a.ag?`<span class="ag" style="top:64px">Агентство ★</span>`:""}<span class="kd ${inf.kind||"none"}">${KD[inf.kind||"none"]}</span>${st}
   ${inf.n?`<button class="vb" data-g="1" aria-label="Смотреть коллбек">▶ ${inf.n} видео · ${Math.max(1,Math.round((inf.dur||0)/60))} мин</button>`:""}</div>
   <div class="bo"><div class="nm"><b>${esc(nice(a.name))}</b>${/^https:\/\//.test(inf.tape||"")?`<a href="${esc(inf.tape)}" target="_blank" rel="noopener">Drive ↗</a>`:""}</div>
   <div class="mt">${a.age} лет · ${a.height??"—"} см · ${ST[a.status]}</div>
