@@ -93,6 +93,32 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .gp .st{color:#3a3a3a}.gp .st.f{color:var(--gold)}
 .gp .mt{color:#999}
 footer{color:var(--mute);font-size:13px;padding:24px max(4vw,14px) 40px}
+
+.tabs{display:flex;gap:6px;padding:0 max(4vw,14px) 10px}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 18px;min-height:44px;font-weight:700;font-size:15px;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.cbs{margin:14px max(4vw,14px) 0;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.cbs b{font-size:16px}.cbs a{color:var(--red);margin-right:10px;white-space:nowrap}
+.warn{color:var(--red);font-weight:700}
+.rk{font-size:14px;margin-top:2px}.rk b{color:var(--red)}
+.c.reco{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}
+.c.bk{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.c.away{opacity:.5}
+.kd{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:#111;color:#fff}
+.kd.self{background:#e8a400;color:#111}.kd.none{background:#fff;color:#888}
+.rv{position:absolute;right:8px;top:8px;font-size:13px;font-weight:800;padding:5px 10px;border-radius:6px;background:var(--red);color:#fff;letter-spacing:.04em}
+.rv.b{background:#fff;color:#111;border:2px solid #111}
+.cbb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cbb button{min-height:42px;border-radius:8px;border:1.5px solid var(--line);background:transparent;font-weight:700;cursor:pointer;font-size:14px}
+.cbb .rb.on{background:var(--red);border-color:var(--red);color:#fff}
+.cbb .bb.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mvsel{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.mvsel select{font:inherit;font-size:14px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:0 6px;width:100%}
+.gst{font-size:12px;font-weight:700;color:var(--red)}
+.cfo{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.cfo button{text-align:left;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:transparent;padding:8px 12px;font-size:15px;cursor:pointer}
+.cfo button.main{border-color:var(--red);background:var(--redsoft);font-weight:700}
+.gp .cbb{grid-column:1/-1}.gp .cbb button{color:#eee;border-color:#444}.gp .mvsel{grid-column:1/-1}.gp select{color:#eee;border-color:#333}
 @media(max-width:600px){.bar{position:static}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.st{font-size:20px;min-width:30px}.bo{padding:8px}.nm b{font-size:15px}.nav{display:none}.gp{grid-template-columns:auto 1fr}.gp .mt{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.c{transition:none}}
 </style>
@@ -101,10 +127,11 @@ footer{color:var(--mute);font-size:13px;padding:24px max(4vw,14px) 40px}
 <header>
   <div>
     <h1>MG <b>×</b> кастинг</h1>
-    <div class="sub">Дек Abstract, 113 кандидатов. Тап по фото — галерея, видео первыми. «▶ видео» — сразу к видео. Удержание пальца на видео — 2×.</div>
+    <div class="sub" id="sub"></div>
   </div>
   <div><div id="save">Загружаю…</div><button class="chip" id="gh" style="margin-top:6px">Сохранение</button></div>
 </header>
+<nav class="tabs" id="tabs"><button class="tab" data-tab="cb">Коллбек 03.12</button><button class="tab" data-tab="sel">Отбор</button></nav>
 <div class="bar">
   <div class="grp" id="fv"></div>
   <div class="grp" id="fs"></div>
@@ -118,6 +145,7 @@ footer{color:var(--mute);font-size:13px;padding:24px max(4vw,14px) 40px}
 
 <dialog id="dlg"><div class="dl"><h3>Выборка</h3><textarea id="out" readonly></textarea>
 <div class="row"><button class="chip" id="cl">Закрыть</button><button class="go" id="cp">Скопировать</button></div></div></dialog>
+<dialog id="cfd"><div class="dl"><h3 id="cft">Конфликт реко</h3><p id="cfp" style="font-size:15px"></p><div class="cfo" id="cfo"></div><div class="row"><button class="chip" id="cfx">Отмена</button></div></div></dialog>
 <dialog id="ghd"><div class="dl"><h3>Сохранение в лог</h3>
 <p class="mt" style="font-size:14px">Отметки пишутся в зашифрованный файл <b>MG-casting/log.json</b> на ветке <b>casting-log</b> репозитория MubinovD/treatment. Для записи нужен GitHub-токен (fine-grained, только этот репозиторий, Contents: Read and write). Вставить его нужно один раз на любом устройстве: он сохранится в лог в зашифрованном виде, и все устройства, открывшие эту ссылку, начнут сохранять отметки сами.</p>
 <label for="tok" class="mt">Токен</label>
@@ -144,7 +172,8 @@ const rkey=k=>k.replace(/Жасур/g,"Jasur").replace(/Акмаль/g,"Akmal").
 const okImg=u=>/^data:image\/jpeg;base64,/.test(u||"");
 const $=id=>document.getElementById(id);
 const saveEl=$("save");
-let A=[],M={},PR={},CARDS={},P={},RN={},F={v:"all",s:"all",only:false},G=null,GM=[];
+let A=[],M={},PR={},CARDS={},P={},RN={},F={v:"all",s:"all",only:false,tab:"cb"},G=null,GM=[],GCB=false,GK=null;
+let CB={},CBR={},CBO=[],CBI={},CBK={},CFQ=[];
 /* crypto */
 const b64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 const toB64=u8=>{let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
@@ -156,7 +185,7 @@ async function getBin(p){const r=await fetch(p);if(!r.ok)throw new Error(p);retu
 async function getJSON(p){return JSON.parse(new TextDecoder().decode(await getBin(p)))}
 /* local state */
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return{}}}
-function lsSet(){try{localStorage.setItem("mgc_p",JSON.stringify(P));localStorage.setItem("mgc_r",JSON.stringify(RN))}catch(e){}}
+function lsSet(){try{localStorage.setItem("mgc_p",JSON.stringify(P));localStorage.setItem("mgc_r",JSON.stringify(RN));localStorage.setItem("mgc_cb",JSON.stringify(CB));localStorage.setItem("mgc_cbr",JSON.stringify(CBR))}catch(e){}}
 let STOK="";
 function tok(){try{return localStorage.getItem("mgc_tok")||STOK}catch(e){return STOK}}
 const TAPI="https://api.github.com/repos/"+REPO+"/contents/MG-casting/t.bin";
@@ -168,7 +197,11 @@ async function saveSharedTok(t){const h={"Accept":"application/vnd.github+json",
   const r=await fetch(TAPI,{method:"PUT",headers:h,body:JSON.stringify(body)});return r.ok}
 /* render */
 function chips(){
-  $("fv").innerHTML=[["all","Все ролики"],["MG ZS","ZS"],["MG HS","HS"],["MG5","MG5"],["new","Новые 02.12"]].map(([k,t])=>`<button class="chip" data-v="${k}" aria-pressed="${F.v===k}">${t}</button>`).join("");
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===F.tab));
+  const cbt=F.tab==="cb";$("fs").hidden=cbt;$("fo").parentElement.hidden=cbt;if(cbt&&F.v==="new")F.v="all";
+  $("sub").textContent=cbt?"Коллбек 03.12: читка и самопробы, 64 актёра. Тап по фото — сначала видео коллбека, потом фото и видео с кастинга. Реко — фаворит, на роль только один. Бэкапов сколько нужно.":"Отбор: дек Abstract, 163 кандидата. Тап по фото — галерея, видео первыми. Удержание пальца на видео — 2×.";
+  $("ex").textContent=cbt?"Экспорт реко":"Экспорт выборки";
+  $("fv").innerHTML=[["all","Все ролики"],["MG ZS","ZS"],["MG HS","HS"],["MG5","MG5"]].concat(cbt?[]:[["new","Новые 02.12"]]).map(([k,t])=>`<button class="chip" data-v="${k}" aria-pressed="${F.v===k}">${t}</button>`).join("");
   $("fs").innerHTML=[["all","Любой статус"],["pro","Профи"],["exp","Есть опыт"]].map(([k,t])=>`<button class="chip" data-s="${k}" aria-pressed="${F.s===k}">${t}</button>`).join("");
   $("fo").setAttribute("aria-pressed",F.only);
 }
@@ -189,7 +222,7 @@ function card(a){
 function panel(a){const p=P[a.id]||{};return `<div class="gp${p.pick?" on":""}" data-id="${a.id}"><button class="pk" data-pk="1" aria-label="В шорт-лист" aria-pressed="${!!p.pick}">${p.pick?"✓":"+"}</button>${starsH(p.stars||0)}<span class="mt">${a.age} лет · ${a.height??"—"} см · ${ST[a.status]}</span><textarea rows="1" placeholder="Комментарий к актёру" data-nt="1">${esc(p.note||"")}</textarea></div>`}
 function navH(g){return g.filter(x=>x.list.some(vis)).map(x=>{const n=x.list.filter(a=>(P[a.id]||{}).pick).length;return `<a href="#" data-jump="r-${rkey(x.k)}">${x.nw?"Новые · ":""}${x.v} · ${ROLE[x.role]||esc(x.role)}${n?`<i>${n}</i>`:""}</a>`}).join("")}
 function render(){
-  chips();const g=groups();let html="",any=false;
+  chips();if(F.tab==="cb")return cbRender();const g=groups();let html="",any=false;
   let nwDone=false;
   for(const x of g){
     const L=x.list.filter(vis);if(!L.length)continue;any=true;
@@ -221,12 +254,12 @@ async function sync(){
   try{
     for(let attempt=0;attempt<3;attempt++){
       const {sha,state}=await ghGet();
-      const remoteChanged=merge(P,state.picks)|merge(RN,state.roles);
+      const remoteChanged=merge(P,state.picks)|merge(RN,state.roles)|merge(CB,(state.cb||{}).picks)|merge(CBR,(state.cb||{}).roles);
       const evs=(state.events||[]).concat(pendingEv).slice(-1000);
-      const st={updated:new Date().toISOString(),picks:P,roles:RN,events:evs};
+      const st={updated:new Date().toISOString(),picks:P,roles:RN,cb:{picks:CB,roles:CBR},events:evs};
       const data=toB64(await encB(new TextEncoder().encode(JSON.stringify(st))));
       const nPick=Object.values(P).filter(p=>p.pick).length;
-      const body={message:`casting log: ${nPick} в шорте, ${Object.values(P).filter(p=>p.stars).length} со звёздами`,content:toB64(new TextEncoder().encode(JSON.stringify({updated:st.updated,note:"encrypted, key = MG-casting link hash",data},null,1)+"\n")),branch:BR};
+      const body={message:`casting log: реко ${Object.values(CB).filter(c=>c.st==="reco").length}, ${nPick} в шорте, ${Object.values(P).filter(p=>p.stars).length} со звёздами`,content:toB64(new TextEncoder().encode(JSON.stringify({updated:st.updated,note:"encrypted, key = MG-casting link hash",data},null,1)+"\n")),branch:BR};
       if(sha)body.sha=sha;
       const r=await fetch(API,{method:"PUT",headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+tok(),"Content-Type":"application/json"},body:JSON.stringify(body)});
       if(r.ok){dirty=false;pendingEv=[];lsSet();try{localStorage.removeItem("mgc_dirty")}catch(_){}if(remoteChanged)render();saveEl.textContent="Сохранено в лог · "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});syncing=false;return}
@@ -236,7 +269,7 @@ async function sync(){
   }catch(e){saveEl.textContent="Лог недоступен, сохранено в браузере — повторю";clearTimeout(syncT);syncT=setTimeout(sync,15000)}
   syncing=false;
 }
-async function pull(){try{const {state}=await ghGet();const ch=merge(P,state.picks)|merge(RN,state.roles);if(ch){lsSet();render()}saveEl.textContent=tok()?"Синхронизировано с логом":"Отметки из лога загружены · запись не подключена"}catch(e){saveEl.textContent=tok()?"Лог недоступен, работаю в браузере":"Сохранено в этом браузере · лог не подключён"}}
+async function pull(){try{const {state}=await ghGet();const ch=merge(P,state.picks)|merge(RN,state.roles)|merge(CB,(state.cb||{}).picks)|merge(CBR,(state.cb||{}).roles);if(ch){lsSet();render()}saveEl.textContent=tok()?"Синхронизировано с логом":"Отметки из лога загружены · запись не подключена"}catch(e){saveEl.textContent=tok()?"Лог недоступен, работаю в браузере":"Сохранено в этом браузере · лог не подключён"}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&dirty)sync()});
 /* gallery */
 const PK={},VB={};
@@ -244,22 +277,22 @@ async function media(a){if(!(M[a.id]||{}).i&&!(M[a.id]||{}).v)return [{t:"i",d:C
 async function loadVideo(i){const it=GM[i];if(!it||it.t!=="v")return;const v=document.querySelector(`#strip .sl[data-i="${i}"] video`);if(!v||v.src)return;
   const w=v.parentElement.querySelector(".vload");if(w)w.textContent="Загружаю видео…";
   try{if(!VB[it.src]){const u=await getBin("d/"+it.src);VB[it.src]=URL.createObjectURL(new Blob([u],{type:"video/mp4"}))}v.src=VB[it.src];if(w)w.remove()}catch(e){if(w)w.textContent="Видео не загрузилось"}}
-async function openGal(id,toVideo){
-  const a=A.find(x=>x.id===id);if(!a)return;G=id;
+async function openGal(id,cbm,k){
+  const a=A.find(x=>x.id===id);if(!a)return;G=id;GCB=!!cbm;GK=k||null;
   $("gn").textContent=nice(a.name);$("gi").textContent="Загружаю…";
-  $("strip").innerHTML=`<div class="sl">${okImg(CARDS[id])?`<img src="${CARDS[id]}" alt="">`:""}</div>`;$("thumbs").innerHTML="";$("gpw").innerHTML=panel(a);
+  $("strip").innerHTML=`<div class="sl">${okImg(CARDS[id])?`<img src="${CARDS[id]}" alt="">`:""}</div>`;$("thumbs").innerHTML="";$("gpw").innerHTML=GCB?panelCb(a):panel(a);
   if(!$("gal").open)$("gal").showModal();
-  let m0;try{m0=await media(a)}catch(e){$("gi").textContent="Не загрузилось";return}
-  if(G!==id)return;const m=[...m0.filter(x=>x.t==="v"),...m0.filter(x=>x.t!=="v")];GM=m;
+  let m0,cbp=[];try{m0=await media(a);if(GCB&&(CBI[id]||{}).n)cbp=await cbPack(id)}catch(e){$("gi").textContent="Не загрузилось";return}
+  if(G!==id)return;const m=[...cbp,...m0.filter(x=>x.t==="v"),...m0.filter(x=>x.t!=="v")];GM=m;
   $("strip").innerHTML=m.map((it,i)=>`<div class="sl" data-i="${i}">${it.t==="v"?`<video poster="${okImg(it.p)?it.p:""}" controls playsinline preload="none"></video><span class="vload" style="position:absolute;bottom:70px;left:50%;transform:translateX(-50%);color:#ccc;font-size:13px"></span>`:`<img src="${okImg(it.d)?it.d:""}" alt="">`}${m.length>1?`<button class="nav l" data-nv="-1" aria-label="Назад">‹</button><button class="nav r" data-nv="1" aria-label="Вперёд">›</button>`:""}</div>`).join("");
-  $("thumbs").innerHTML=m.length>1?m.map((it,i)=>{const s=it.t==="v"?it.p:it.d;return `<button data-th="${i}" aria-label="${it.t==="v"?"Видео":"Фото"} ${i+1}">${okImg(s)?`<img src="${s}" alt="">`:""}${it.t==="v"?"<i>▶</i>":""}</button>`}).join(""):"";
+  $("thumbs").innerHTML=m.length>1?m.map((it,i)=>{const s=it.t==="v"?it.p:it.d;return `<button data-th="${i}" aria-label="${it.cb?"Коллбек":it.t==="v"?"Видео":"Фото"} ${i+1}"${it.cb?' style="border-color:#e8a400"':""}>${okImg(s)?`<img src="${s}" alt="">`:""}${it.t==="v"?"<i>▶</i>":""}</button>`}).join(""):"";
   go(0,false);
 }
 function cur(){const s=$("strip");return Math.round(s.scrollLeft/Math.max(1,s.clientWidth))}
 function go(i,smooth=true){const s=$("strip");const n=s.children.length;i=Math.max(0,Math.min(n-1,i));s.scrollTo({left:i*s.clientWidth,behavior:smooth?"smooth":"auto"});mark(i)}
-function mark(i){$("gi").textContent=GM.length>1?`${i+1} / ${GM.length}`:"";document.querySelectorAll("#thumbs button").forEach((b,j)=>b.classList.toggle("cur",j===i));loadVideo(i);loadVideo(i+1)}
+function mark(i){const it=GM[i]||{};$("gi").textContent=(it.cb?"Коллбек · ":GCB&&GM.some(x=>x.cb)?"Кастинг · ":"")+(GM.length>1?`${i+1} / ${GM.length}`:"");document.querySelectorAll("#thumbs button").forEach((b,j)=>b.classList.toggle("cur",j===i));loadVideo(i);loadVideo(i+1)}
 function closeGal(){$("gal").close()}
-$("gal").addEventListener("close",()=>{document.querySelectorAll("#strip video").forEach(v=>v.pause());$("strip").innerHTML="";G=null;GM=[]});
+$("gal").addEventListener("close",()=>{document.querySelectorAll("#strip video").forEach(v=>v.pause());$("strip").innerHTML="";G=null;GM=[];GCB=false;GK=null});
 document.addEventListener("keydown",e=>{if(!$("gal").open||e.target.tagName==="TEXTAREA")return;if(e.key==="ArrowRight")go(cur()+1);if(e.key==="ArrowLeft")go(cur()-1)});
 {let ht=null,hv=null,sx=0,sy=0,fast=false;const strip=$("strip"),spd=$("spd");
 const stop=()=>{clearTimeout(ht);ht=null;if(hv&&fast)hv.playbackRate=1;fast=false;hv=null;spd.classList.remove("on")};
@@ -269,14 +302,107 @@ strip.addEventListener("pointermove",e=>{if(ht&&!fast&&(Math.abs(e.clientX-sx)>1
 ["pointerup","pointercancel","pointerleave"].forEach(t=>strip.addEventListener(t,e=>{if(fast){e.preventDefault();e.stopPropagation()}stop()},true));
 strip.addEventListener("contextmenu",e=>{if(e.target.closest("video"))e.preventDefault()});}
 let st;$("strip").addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{const i=cur();mark(i);document.querySelectorAll("#strip video").forEach(v=>{if(+v.parentElement.dataset.i!==i&&!v.paused)v.pause()})},80)});
+
+/* callback */
+const ckey=(v,r)=>rkey(VID[v]+"|"+r);
+function cbInit(cb){CBO=(cb&&cb.order)||[];CBI=(cb&&cb.info)||{};CBK={};for(const x of CBO){x.k=ckey(x.video,x.role);CBK[x.k]=x}}
+const rl=k=>{const x=CBK[k];return x?`${VID[x.video]} · ${ROLE[x.role]||x.role}`:k};
+const byId=id=>A.find(a=>a.id===id);
+const nm=id=>{const a=byId(id);return a?nice(a.name)+(A.filter(b=>b.name===a.name).length>1?" "+a.age:""):id};
+function home(id){for(const x of CBO)if(x.aids.includes(id))return x.k;return null}
+function asg(id){const c=CB[id]||{};return {role:c.role||home(id),st:c.st||null}}
+const cbIds=()=>CBO.flatMap(x=>x.aids);
+const recoOf=k=>cbIds().filter(id=>{const s=asg(id);return s.role===k&&s.st==="reco"});
+const backupsOf=k=>cbIds().filter(id=>{const s=asg(id);return s.role===k&&s.st==="backup"});
+function members(x){const h=x.aids.slice();for(const id of cbIds())if(!h.includes(id)&&asg(id).role===x.k)h.push(id);return h}
+function cbApply(id,o){CB[id]={...(CB[id]||{}),role:o.role,st:o.st,t:Date.now()};ev({cb:id,role:o.role,st:o.st})}
+function cbDone(){cbRender();if(G)$("gpw").innerHTML=panelCb(byId(G));schedule()}
+function cbSet(id,k,st){
+  const cur=asg(id);
+  if(cur.role===k&&cur.st===st){cbApply(id,{role:k,st:null});return cbDone()}
+  const holder=st==="reco"?recoOf(k).find(x=>x!==id):null;
+  const leaving=(cur.st==="reco"&&cur.role!==k)?cur.role:null;
+  if(!holder&&!leaving){cbApply(id,{role:k,st});return cbDone()}
+  const promote=leaving?backupsOf(leaving).find(x=>x!==id):null;
+  const pr=()=>{if(promote)cbApply(promote,{role:leaving,st:"reco"})};
+  const tail=leaving?(promote?`; на «${rl(leaving)}» реко станет ${nm(promote)}`:`; «${rl(leaving)}» останется без реко`):"";
+  const msg=[];if(holder)msg.push(`На роль «${rl(k)}» реко уже стоит: ${nm(holder)}.`);
+  if(leaving)msg.push(`${nm(id)} сейчас реко на «${rl(leaving)}».`+(promote?` Там есть бэкап: ${nm(promote)}.`:" Бэкапа там нет."));
+  const opts=[];
+  if(holder){
+    opts.push({t:`${nm(id)} — реко, ${nm(holder)} — в бэкап${tail}`,main:1,f:()=>{cbApply(holder,{role:k,st:"backup"});cbApply(id,{role:k,st:"reco"});pr()}});
+    opts.push({t:`${nm(id)} — реко, ${nm(holder)} снять с роли${tail}`,f:()=>{cbApply(holder,{role:asg(holder).role,st:null});cbApply(id,{role:k,st:"reco"});pr()}});
+    opts.push({t:`Оставить ${nm(holder)} реко, ${nm(id)} — в бэкап${tail}`,f:()=>{cbApply(id,{role:k,st:"backup"});pr()}});
+  }else{
+    const w=st==="reco"?"реко":st==="backup"?"бэкапом":"кандидатом";
+    if(promote)opts.push({t:`Перенести ${nm(id)} ${w} на «${rl(k)}», на «${rl(leaving)}» реко станет ${nm(promote)}`,main:1,f:()=>{cbApply(id,{role:k,st});pr()}});
+    opts.push({t:`Перенести ${nm(id)} ${w} на «${rl(k)}», «${rl(leaving)}» останется без реко`,main:promote?0:1,f:()=>cbApply(id,{role:k,st})});
+  }
+  CFQ=opts;$("cfp").textContent=msg.join(" ");
+  $("cfo").innerHTML=opts.map((o,i)=>`<button class="${o.main?"main":""}" data-cfo="${i}">${esc(o.t)}</button>`).join("");
+  $("cfd").showModal();
+}
+function cbMove(id,k){const cur=asg(id);if(cur.role===k)return;if(cur.st)return cbSet(id,k,cur.st);cbApply(id,{role:k,st:null});cbDone()}
+const KD={callback:"CALLBACK",self:"САМОПРОБЫ",none:"нет записи"};
+function cbSel(id){const s=asg(id);return `<label class="mvsel">Роль для реко / бэкапа<select data-cbr="1">${CBO.map(x=>`<option value="${x.k}"${x.k===s.role?" selected":""}>${esc(rl(x.k))}${x.k===home(id)?" (своя)":""}</option>`).join("")}</select></label>`}
+function cbBtns(id,k){const s=asg(id),h=s.role===k;return `<div class="cbb"><button class="rb${h&&s.st==="reco"?" on":""}" data-cb="reco" data-k="${k}" aria-pressed="${h&&s.st==="reco"}">${h&&s.st==="reco"?"✓ Реко":"Реко"}</button><button class="bb${h&&s.st==="backup"?" on":""}" data-cb="backup" data-k="${k}" aria-pressed="${h&&s.st==="backup"}">${h&&s.st==="backup"?"✓ Бэкап":"Бэкап"}</button></div>`}
+function cbCard(a,k){
+  const s=asg(a.id),here=s.role===k,hm=home(a.id),inf=CBI[a.id]||{},ph=CARDS[a.id],c=CB[a.id]||{};
+  const cls=here&&s.st==="reco"?" reco":here&&s.st==="backup"?" bk":!here?" away":"";
+  const st=here&&s.st==="reco"?`<span class="rv">РЕКО</span>`:here&&s.st==="backup"?`<span class="rv b">БЭКАП</span>`:"";
+  return `<article class="c cb${cls}" data-id="${a.id}" data-k="${k}">
+  <div class="ph">${okImg(ph)?`<img src="${ph}" alt="${esc(nice(a.name))}" data-g="1">`:`<img alt="" data-g="1">`}
+  <span class="kd ${inf.kind||"none"}">${KD[inf.kind||"none"]}</span>${st}
+  ${inf.n?`<button class="vb" data-g="1" aria-label="Смотреть коллбек">▶ ${inf.n} видео · ${Math.max(1,Math.round((inf.dur||0)/60))} мин</button>`:""}</div>
+  <div class="bo"><div class="nm"><b>${esc(nice(a.name))}</b>${/^https:\/\//.test(inf.tape||"")?`<a href="${esc(inf.tape)}" target="_blank" rel="noopener">Drive ↗</a>`:""}</div>
+  <div class="mt">${a.age} лет · ${a.height??"—"} см · ${ST[a.status]}</div>
+  ${hm!==k?`<div class="gst">Из роли «${esc(rl(hm))}»</div>`:""}${!here?`<div class="gst">→ ${s.st==="reco"?"Реко":s.st==="backup"?"Бэкап":"Предложен"} на «${esc(rl(s.role))}»</div>`:""}
+  ${cbBtns(a.id,k)}${cbSel(a.id)}
+  <textarea rows="1" placeholder="Комментарий" data-cbn="1">${esc(c.note||"")}</textarea></div></article>`;
+}
+function panelCb(a){if(!a)return "";const k=GK||asg(a.id).role,c=CB[a.id]||{};return `<div class="gp" data-id="${a.id}" data-k="${k}"><span class="mt">${a.age} лет · ${a.height??"—"} см · ${esc(rl(home(a.id)))}</span><span></span>${cbBtns(a.id,k)}${cbSel(a.id)}<textarea rows="1" placeholder="Комментарий" data-cbn="1">${esc(c.note||"")}</textarea></div>`}
+function cbNav(){return CBO.filter(x=>F.v==="all"||VID[x.video]===F.v).map(x=>{const r=recoOf(x.k);return `<a href="#" data-jump="cb-${x.k}">${x.v||VID[x.video]} · ${ROLE[x.role]||esc(x.role)}${r.length?`<i>✓</i>`:""}</a>`}).join("")}
+function cbRender(){
+  let html="";const no=CBO.filter(x=>!recoOf(x.k).length);
+  html+=`<div class="cbs"><b>Реко выбрано: ${CBO.length-no.length} из ${CBO.length} ролей.</b>${no.length?`<div style="margin-top:6px">Без реко: ${no.map(x=>`<a href="#" data-jump="cb-${x.k}">${esc(rl(x.k))}</a>`).join("")}</div>`:""}</div>`;
+  for(const x of CBO){
+    if(F.v!=="all"&&VID[x.video]!==F.v)continue;
+    const ids=members(x),pr=PR[(byId(x.aids[0])||{}).proto],r=recoOf(x.k),b=backupsOf(x.k);
+    html+=`<section id="cb-${x.k}"><div class="rh">${okImg(pr)?`<img src="${pr}" alt="Прототип">`:""}<div><div class="m">${VID[x.video]} · коллбек</div><h2>${ROLE[x.role]||esc(x.role)}</h2>
+    <div class="rk">${r.length?`Реко: <b>${r.map(nm).join(", ")}</b>`:`<span class="warn">Реко не выбрано</span>`}${b.length?` · Бэкап: ${b.map(nm).join(", ")}`:""}</div><div class="m">${ids.length} актёров на коллбеке</div></div></div>
+    <div class="rn"><label for="cbrn-${x.k}">Комментарий к роли / добор</label><textarea id="cbrn-${x.k}" rows="2" placeholder="Нужен ли добор, кого ещё искать, что не так" data-cbrn="${x.k}">${esc((CBR[x.k]||{}).note||"")}</textarea></div>
+    <div class="grid">${ids.map(id=>cbCard(byId(id),x.k)).join("")}</div></section>`;
+  }
+  $("main").innerHTML=html;$("nav").innerHTML=cbNav();
+}
+async function cbPack(id){const k="cb:"+id;if(!PK[k])PK[k]=await getJSON("d/cb/"+id+".bin");return PK[k]}
+function cbExport(){
+  const out=["MG — коллбек 03.12, реко режиссёра",""];
+  const line=(id,k)=>{const a=byId(id),c=CB[id]||{},hm=home(id),inf=CBI[id]||{};return `${nice(a.name)}, ${a.age}, ${a.height} см, ${ST[a.status]}${hm!==k?` (из роли «${rl(hm)}»)`:""}${(c.note||"").trim()?" — "+c.note.trim():""}\n      ${inf.tape||a.drive}`};
+  for(const x of CBO){
+    const r=recoOf(x.k),b=backupsOf(x.k),rn=((CBR[x.k]||{}).note||"").trim();
+    const other=members(x).filter(id=>{const s=asg(id);return s.role===x.k&&!s.st&&((CB[id]||{}).note||"").trim()});
+    out.push(`${VID[x.video]} / ${ROLE[x.role]||x.role}`);
+    if(rn)out.push(`  Комментарий к роли / добор: ${rn}`);
+    out.push(r.length?r.map(id=>`  РЕКО: ${line(id,x.k)}`).join("\n"):"  РЕКО: не выбрано");
+    for(const id of b)out.push(`  Бэкап: ${line(id,x.k)}`);
+    for(const id of other)out.push(`  · ${line(id,x.k)}`);
+    out.push("");
+  }
+  return out.join("\n");
+}
 /* events */
 document.addEventListener("click",e=>{
   const j=e.target.closest("[data-jump]");if(j){e.preventDefault();const s=$(j.dataset.jump);if(s)s.scrollIntoView({behavior:"smooth"});return}
   const b=e.target.closest("button,img[data-g]");if(!b)return;
+  if(b.dataset.tab){F.tab=b.dataset.tab;try{localStorage.setItem("mgc_tab",F.tab)}catch(_){}render();scrollTo(0,0);return}
+  if(b.dataset.cfo){const o=CFQ[+b.dataset.cfo];$("cfd").close();if(o){o.f();cbDone()}return}
+  if(b.id==="cfx"){$("cfd").close();return}
+  if(b.dataset.cb){const c=b.closest("[data-id]");cbSet(c.dataset.id,b.dataset.k,b.dataset.cb);return}
   if(b.dataset.v){F.v=b.dataset.v;render();return}
   if(b.dataset.s){F.s=b.dataset.s;render();return}
   if(b.id==="fo"){F.only=!F.only;render();return}
-  if(b.id==="ex"){$("out").value=exportText();$("dlg").showModal();return}
+  if(b.id==="ex"){$("out").value=F.tab==="cb"?cbExport():exportText();$("dlg").showModal();return}
   if(b.id==="cl"){$("dlg").close();return}
   if(b.id==="gc"){closeGal();return}
   if(b.id==="gh"){$("tok").value=tok();$("ghs").textContent=tok()?"Лог подключён.":"Лог не подключён: отметки хранятся только в этом браузере.";$("ghd").showModal();return}
@@ -287,7 +413,7 @@ document.addEventListener("click",e=>{
   if(b.id==="cp"){navigator.clipboard.writeText($("out").value).then(()=>b.textContent="Скопировано",()=>{$("out").select();b.textContent="Выделено — скопируйте"});return}
   if(b.dataset.nv){go(cur()+ +b.dataset.nv);return}
   if(b.dataset.th){go(+b.dataset.th);return}
-  if(b.dataset.g){openGal(b.closest(".c").dataset.id);return}
+  if(b.dataset.g){const c=b.closest(".c");openGal(c.dataset.id,F.tab==="cb",c.dataset.k);return}
   const c=b.closest("[data-id]");if(!c)return;const id=c.dataset.id;P[id]=P[id]||{};
   if(b.dataset.pk){P[id].pick=!P[id].pick;ev({id,pick:P[id].pick})}
   else if(b.dataset.st){const v=+b.dataset.st;P[id].stars=P[id].stars===v?0:v;ev({id,stars:P[id].stars})}
@@ -295,7 +421,10 @@ document.addEventListener("click",e=>{
   P[id].t=Date.now();upd(id);refreshCounts();schedule();
 });
 const noteT={};
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.cbr){cbMove(t.closest("[data-id]").dataset.id,t.value)}});
 document.addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.cbn){const id=t.closest("[data-id]").dataset.id;CB[id]={...asg(id),...(CB[id]||{}),note:t.value,t:Date.now()};document.querySelectorAll(`[data-id="${id}"] textarea[data-cbn]`).forEach(x=>{if(x!==t)x.value=t.value});clearTimeout(noteT["cb"+id]);noteT["cb"+id]=setTimeout(()=>ev({cb:id,note:t.value}),2000);schedule()}
+  if(t.dataset.cbrn){const k=t.dataset.cbrn;CBR[k]={note:t.value,t:Date.now()};clearTimeout(noteT["cbr"+k]);noteT["cbr"+k]=setTimeout(()=>ev({cbrole:k,note:t.value}),2000);schedule()}
   if(t.dataset.nt){const id=t.closest("[data-id]").dataset.id;P[id]=P[id]||{};P[id].note=t.value;P[id].t=Date.now();
     document.querySelectorAll(`[data-id="${id}"] textarea`).forEach(x=>{if(x!==t)x.value=t.value});
     clearTimeout(noteT[id]);noteT[id]=setTimeout(()=>ev({id,note:t.value}),2000);schedule()}
@@ -315,8 +444,8 @@ function exportText(){
 }
 (async()=>{
   try{await initKey()}catch(e){$("main").innerHTML='<p class="empty">Нужна полная ссылка с ключом после #.</p>';saveEl.textContent="";return}
-  try{const meta=await getJSON("d/meta.bin");A=meta.actors;M=meta.media;PR=meta.protos}catch(e){$("main").innerHTML='<p class="empty">Не удалось расшифровать: проверь, что ссылка скопирована целиком.</p>';return}
-  P=lsGet("mgc_p");RN=lsGet("mgc_r");render();
+  try{const meta=await getJSON("d/meta.bin");A=meta.actors;M=meta.media;PR=meta.protos;cbInit(meta.cb)}catch(e){$("main").innerHTML='<p class="empty">Не удалось расшифровать: проверь, что ссылка скопирована целиком.</p>';return}
+  P=lsGet("mgc_p");RN=lsGet("mgc_r");CB=lsGet("mgc_cb");CBR=lsGet("mgc_cbr");try{F.tab=localStorage.getItem("mgc_tab")||(CBO.length?"cb":"sel")}catch(_){}if(!CBO.length)F.tab="sel";render();
   getJSON("d/cards.bin").then(c=>{CARDS=c;render()}).catch(()=>{});
   await loadSharedTok();await pull();try{if(localStorage.getItem("mgc_dirty"))schedule()}catch(_){}
 })();
