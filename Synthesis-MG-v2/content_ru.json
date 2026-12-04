@@ -1,0 +1,1840 @@
+{
+"meta": {
+"lang": "ru",
+"title": "MG Uzbekistan — тритмент",
+"version": "v2-sb",
+"footer": "MG Uzbekistan · /ru · v1",
+"av": {
+"sb/S20_a.jpg": "267fea",
+"sb/S15_hood.jpg": "085bba",
+"sb/S04B.jpg": "753df0",
+"sb/S18.jpg": "b18d41",
+"sb/S23.jpg": "f7d809",
+"sb/AD_HS_07a.jpg": "a88faf",
+"sb/AD_MG5_04.jpg": "1941cd",
+"sb/S07_b.jpg": "51ef18",
+"sb/S17.jpg": "694dc5",
+"sb/S07_a.jpg": "a17d0d",
+"sb/S01_1.jpg": "ae59c6",
+"sb/AD_ZS_06.jpg": "34de1f",
+"sb/S03.jpg": "adfd0c",
+"sb/AD_MG5_05.jpg": "271331",
+"sb/S14_b.jpg": "776d89",
+"sb/S12C.jpg": "c7cb2b",
+"sb/S12A.jpg": "c1ca8a",
+"sb/S09.jpg": "ce908f",
+"sb/BR_charvak.jpg": "e90cbd",
+"sb/S01_3a.jpg": "eaa368",
+"sb/S01_4.jpg": "686171",
+"sb/S16.jpg": "0ceb5f",
+"sb/S25.jpg": "f50a3d",
+"sb/S19.jpg": "61f2e8",
+"sb/S17b_a.jpg": "8b8d6b",
+"sb/S24.jpg": "23ebf7",
+"sb/AD_HS_06.jpg": "10fa52",
+"sb/AD_ZS_07b.jpg": "a3b7c7",
+"sb/S20_b.jpg": "939c66",
+"sb/S10_b.jpg": "468184",
+"sb/AD_ZS_07a.jpg": "98ac75",
+"sb/S08.jpg": "e43f6d",
+"sb/AD_HS_07a_cu.jpg": "a0884c",
+"sb/S18_b.jpg": "6cd33e",
+"sb/S02.jpg": "17d53d",
+"sb/BR_river.jpg": "317a56",
+"sb/S13.jpg": "53cbb3",
+"sb/S01_3b.jpg": "2dd681",
+"sb/S07_c.jpg": "6327ac",
+"sb/S14_a.jpg": "e356a2",
+"sb/S05_a.jpg": "a93534",
+"sb/S12B.jpg": "afc05c",
+"sb/S06.jpg": "965b72",
+"sb/S04A.jpg": "05bf0d",
+"sb/S01_2.jpg": "69a75e",
+"sb/S22.jpg": "c20648",
+"sb/S08a.jpg": "a32e0e",
+"sb/S07_inside.jpg": "99005d",
+"sb/S11.jpg": "2d7a03",
+"sb/AD_HS_07b.jpg": "df81dd",
+"sb/S14_c.jpg": "d7954a",
+"sb/S05_b.jpg": "881864",
+"sb/S10.jpg": "102bb5",
+"sb/S17b_b.jpg": "473f35",
+"sb/S15.jpg": "bb3f66",
+"brand/lunar_dark.png": "31205e",
+"brand/synthesis_black.png": "3cc2e0",
+"brand/lunar_white.png": "bd9bd8",
+"brand/synthesis_white.png": "1623fb",
+"car/plain.jpg": "db35db",
+"car/zs_red.png": "c748c4",
+"audio/en/01_Confusion.mp3": "da723d",
+"audio/en/03_Reflection.mp3": "2b9197",
+"audio/en/arc.mp3": "90aab9",
+"audio/en/05_Pride.mp3": "9bab32",
+"audio/en/02_Curiosity.mp3": "dcfd37",
+"audio/en/04_Joy.mp3": "4ea0f1",
+"audio/ru/01_Confusion.mp3": "c4f96d",
+"audio/ru/03_Reflection.mp3": "e33470",
+"audio/ru/arc.mp3": "f374b5",
+"audio/ru/05_Pride.mp3": "8c55ae",
+"audio/ru/02_Curiosity.mp3": "36253d",
+"audio/ru/04_Joy.mp3": "585a24",
+"audio/uz/01_Confusion.mp3": "42fad5",
+"audio/uz/03_Reflection.mp3": "7016ac",
+"audio/uz/arc.mp3": "0a48f7",
+"audio/uz/05_Pride.mp3": "3a12ef",
+"audio/uz/02_Curiosity.mp3": "722039",
+"audio/uz/04_Joy.mp3": "0447ba",
+"av/owner_mg5.jpg": "5d6d67",
+"av/father_zs.jpg": "e4ffaf",
+"av/damir_portrait.jpg": "0779e4",
+"av/husband.jpg": "f678a2",
+"av/grandfather.jpg": "dad34e",
+"av/friend_comfort.jpg": "0a15d9",
+"av/son.jpg": "efb09b",
+"av/mother_hs.jpg": "72cf76",
+"av/mother_zs.jpg": "08f59b",
+"av/neighbour.jpg": "bc7e0a",
+"av/daughter.jpg": "1ddab0",
+"av/friend_space.jpg": "bc6684",
+"video/animatic_regen_poster.jpg": "9c5952",
+"video/cover_poster.jpg": "fe7b96",
+"video/turntable.mp4": "be0d82",
+"video/animatic_real_poster.jpg": "099474",
+"video/hybrid_poster.jpg": "d04b91",
+"video/cover.mp4": "4322db",
+"video/hybrid.mp4": "e9f56d",
+"video/_old/cover_v2_poster_first.jpg": "dd6f4b",
+"video/_old/cover_v1_poster.jpg": "28d804",
+"video/_old/cover_v1.mp4": "aa7bad",
+"titles/feature_443.jpg": "496031",
+"loc/15_zs_court_street_A.jpg": "a6ca22",
+"loc/16_hs_court_reverse_A.jpg": "b42680",
+"loc/16_hs_court_reverse_B.jpg": "9d8a3d",
+"loc/15_zs_court_street_B.jpg": "64f57e",
+"faces/grandfather_1_careful.jpg": "3edefc",
+"faces/grandfather_2_curious.jpg": "394936",
+"faces/grandfather_3_keys.jpg": "bba9bb",
+"prod/hs_charvak.jpg": "aa20c6",
+"prod/osmo.jpg": "606029",
+"prod/arri.jpg": "6b90e5"
+},
+"dim": {
+"sb/S20_a.jpg": [
+1600,
+900
+],
+"sb/S15_hood.jpg": [
+1600,
+900
+],
+"sb/S04B.jpg": [
+1600,
+900
+],
+"sb/S18.jpg": [
+1600,
+900
+],
+"sb/S23.jpg": [
+1600,
+900
+],
+"sb/AD_HS_07a.jpg": [
+1600,
+900
+],
+"sb/AD_MG5_04.jpg": [
+1600,
+900
+],
+"sb/S07_b.jpg": [
+1600,
+900
+],
+"sb/S17.jpg": [
+1600,
+900
+],
+"sb/S07_a.jpg": [
+1600,
+900
+],
+"sb/S01_1.jpg": [
+1600,
+900
+],
+"sb/AD_ZS_06.jpg": [
+1600,
+900
+],
+"sb/S03.jpg": [
+1600,
+900
+],
+"sb/AD_MG5_05.jpg": [
+1600,
+900
+],
+"sb/S14_b.jpg": [
+1600,
+900
+],
+"sb/S12C.jpg": [
+1600,
+900
+],
+"sb/S12A.jpg": [
+1600,
+900
+],
+"sb/S09.jpg": [
+1600,
+900
+],
+"sb/BR_charvak.jpg": [
+1600,
+900
+],
+"sb/S01_3a.jpg": [
+1600,
+900
+],
+"sb/S01_4.jpg": [
+1600,
+900
+],
+"sb/S16.jpg": [
+1600,
+900
+],
+"sb/S25.jpg": [
+1600,
+900
+],
+"sb/S19.jpg": [
+1600,
+900
+],
+"sb/S17b_a.jpg": [
+1600,
+900
+],
+"sb/S24.jpg": [
+1600,
+900
+],
+"sb/AD_HS_06.jpg": [
+1600,
+900
+],
+"sb/AD_ZS_07b.jpg": [
+1600,
+900
+],
+"sb/S20_b.jpg": [
+1600,
+900
+],
+"sb/S10_b.jpg": [
+1600,
+900
+],
+"sb/AD_ZS_07a.jpg": [
+1600,
+900
+],
+"sb/S08.jpg": [
+1600,
+900
+],
+"sb/AD_HS_07a_cu.jpg": [
+1600,
+900
+],
+"sb/S18_b.jpg": [
+1600,
+900
+],
+"sb/S02.jpg": [
+1600,
+900
+],
+"sb/BR_river.jpg": [
+1600,
+900
+],
+"sb/S13.jpg": [
+1600,
+900
+],
+"sb/S01_3b.jpg": [
+1600,
+900
+],
+"sb/S07_c.jpg": [
+1600,
+900
+],
+"sb/S14_a.jpg": [
+1600,
+900
+],
+"sb/S05_a.jpg": [
+1600,
+900
+],
+"sb/S12B.jpg": [
+1600,
+900
+],
+"sb/S06.jpg": [
+1600,
+900
+],
+"sb/S04A.jpg": [
+1600,
+900
+],
+"sb/S01_2.jpg": [
+1600,
+900
+],
+"sb/S22.jpg": [
+1600,
+900
+],
+"sb/S08a.jpg": [
+1600,
+900
+],
+"sb/S07_inside.jpg": [
+1600,
+900
+],
+"sb/S11.jpg": [
+1600,
+900
+],
+"sb/AD_HS_07b.jpg": [
+1600,
+900
+],
+"sb/S14_c.jpg": [
+1600,
+900
+],
+"sb/S05_b.jpg": [
+1600,
+900
+],
+"sb/S10.jpg": [
+1600,
+900
+],
+"sb/S17b_b.jpg": [
+1600,
+900
+],
+"sb/S15.jpg": [
+1600,
+900
+],
+"brand/lunar_dark.png": [
+1275,
+278
+],
+"brand/synthesis_black.png": [
+469,
+495
+],
+"brand/lunar_white.png": [
+1275,
+278
+],
+"brand/synthesis_white.png": [
+469,
+495
+],
+"car/plain.jpg": [
+1600,
+905
+],
+"car/zs_red.png": [
+1600,
+760
+],
+"av/owner_mg5.jpg": [
+480,
+480
+],
+"av/father_zs.jpg": [
+480,
+480
+],
+"av/damir_portrait.jpg": [
+900,
+1350
+],
+"av/husband.jpg": [
+480,
+480
+],
+"av/grandfather.jpg": [
+480,
+480
+],
+"av/friend_comfort.jpg": [
+480,
+480
+],
+"av/son.jpg": [
+480,
+480
+],
+"av/mother_hs.jpg": [
+480,
+480
+],
+"av/mother_zs.jpg": [
+480,
+480
+],
+"av/neighbour.jpg": [
+480,
+480
+],
+"av/daughter.jpg": [
+480,
+480
+],
+"av/friend_space.jpg": [
+480,
+480
+],
+"video/animatic_regen_poster.jpg": [
+1600,
+900
+],
+"video/cover_poster.jpg": [
+1920,
+1080
+],
+"video/animatic_real_poster.jpg": [
+1600,
+900
+],
+"video/hybrid_poster.jpg": [
+720,
+816
+],
+"video/_old/cover_v2_poster_first.jpg": [
+1920,
+1080
+],
+"video/_old/cover_v1_poster.jpg": [
+1920,
+1080
+],
+"titles/feature_443.jpg": [
+1280,
+720
+],
+"loc/15_zs_court_street_A.jpg": [
+1254,
+623
+],
+"loc/16_hs_court_reverse_A.jpg": [
+1254,
+623
+],
+"loc/16_hs_court_reverse_B.jpg": [
+1254,
+623
+],
+"loc/15_zs_court_street_B.jpg": [
+1254,
+623
+],
+"faces/grandfather_1_careful.jpg": [
+900,
+1205
+],
+"faces/grandfather_2_curious.jpg": [
+900,
+1205
+],
+"faces/grandfather_3_keys.jpg": [
+900,
+1206
+],
+"prod/hs_charvak.jpg": [
+1600,
+900
+],
+"prod/osmo.jpg": [
+447,
+319
+],
+"prod/arri.jpg": [
+495,
+619
+]
+},
+"tt": {
+"dir": "tt",
+"n": 120,
+"w": 800,
+"h": 450,
+"v": "57b461"
+}
+},
+"slides": [
+{
+"id": "cover",
+"kind": "cover",
+"title": "MG Uzbekistan",
+"sub": "Режиссёрский тритмент Дамира Мубинова",
+"cred": [
+[
+"img",
+"brand/synthesis_white.png",
+"Synthesis"
+],
+[
+"txt",
+"SYNTHESIS ×"
+],
+[
+"img",
+"brand/lunar_white.png",
+"Lunar"
+]
+],
+"cover_video": "cover"
+},
+{
+"id": "intro",
+"kind": "text",
+"title": "Интро",
+"body": [
+"Рад быть на этом проекте. Меня зовут Дамир, я режиссёр из Ташкента, снимаю рекламу с 2019 года. Эту историю я знаю очень хорошо, и этих людей тоже. Я здесь родился и вырос с ними.",
+"MG — бренд с долгой историей. Он родился в Британии около ста лет назад. Для меня это отличный вызов: рассказать историю британского бренда по-узбекски."
+],
+"pic": [
+"av/damir_portrait",
+"Дамир Мубинов"
+],
+"pic_static": true,
+"pic_left": true
+},
+{
+"id": "contents",
+"kind": "contents",
+"title": "Структура",
+"items": [
+[
+"Главная идея",
+"idea-1"
+],
+[
+"Ценность идеи",
+"value-1"
+],
+[
+"Подход",
+"approach"
+],
+[
+"Culture truth",
+"culture"
+],
+[
+"Как звучит MG",
+"mnemonic"
+],
+[
+"Аниматик",
+"animatic-shot"
+],
+[
+"Сториборд",
+"storyboard"
+],
+[
+"Надписи поверх видео",
+"titles-1"
+],
+[
+"Продакшн",
+"real-0"
+],
+[
+"Подготовка / Скаут",
+"scout"
+],
+[
+"Адаптации",
+"adapt"
+]
+]
+},
+{
+"id": "idea-1",
+"kind": "idea_world",
+"title": "Главная идея",
+"lead": "Как люди видят автомобиль во всём мире",
+"bubble": "«О, классная тачка, я бы хотел себе такую»",
+"car": "car/plain.jpg"
+},
+{
+"id": "idea-2",
+"kind": "idea_callouts",
+"title": "Главная идея",
+"lead": "Как видят машину твои родственники в Узбекистане",
+"callouts": [
+[
+"ДЕДУШКА",
+"grandfather",
+"«Главное, чтобы была надёжной»",
+"badge",
+[
+0,
+300,
+350
+]
+],
+[
+"СОСЕД",
+"neighbour",
+"«Главное, чтобы можно было поехать в горы»",
+"wheel",
+[
+1296,
+370,
+368
+]
+],
+[
+"МАМА",
+"mother_zs",
+"«Большой багажник нужен, чтобы мне ездить на базар»",
+"boot",
+[
+1296,
+110,
+368
+]
+],
+[
+"ДРУЗЬЯ",
+"friend_space",
+"Простор для больших людей",
+"cabin",
+[
+120,
+-14,
+420
+]
+]
+],
+"turntable": "video/turntable.mp4"
+},
+{
+"id": "value-1",
+"kind": "value_table",
+"title": "Ценность идеи",
+"lead": "Ценность идеи в том, что мы понимаем потребности каждого члена семьи, и машина может их закрыть.",
+"table": [
+[
+"ДЕДУШКА",
+"grandfather",
+"«Главное, чтобы была надёжной»",
+"БРЕНД С 1924 ГОДА",
+""
+],
+[
+"МАМА ГЕРОИНИ",
+"mother_zs",
+"«Большой багажник нужен, чтобы мне ездить на базар»",
+"БАГАЖНИК 443 ЛИТРА",
+""
+],
+[
+"СОСЕД",
+"neighbour",
+"«Главное, чтобы можно было поехать в горы»",
+"231 Л. С.",
+""
+],
+[
+"МАМА ГЕРОЯ",
+"mother_hs",
+"Безопасность",
+"7 ПОДУШЕК И PILOT ADAS",
+""
+],
+[
+"ДРУЗЬЯ",
+"friend_space",
+"Простор для больших людей",
+"ПРОСТОРНЫЙ САЛОН",
+""
+]
+],
+"heads": [
+"ПЕРСОНАЖ",
+"ПОТРЕБНОСТЬ",
+"БЕНЕФИТ"
+],
+"note": "Кстати, сама концепция «Все любят MG» очень классная: в рамках этого креатива можно придумать много роликов и ситуаций."
+},
+{
+"id": "value-2",
+"kind": "statement",
+"title": "Ценность идеи",
+"text": "Вся моя режиссура будет направлена на то, чтобы каждая сцена работала на эту идею."
+},
+{
+"id": "approach",
+"kind": "statement",
+"title": "Подход",
+"text": "Создать комедийную историю, в которой каждый житель Узбекистана узнает себя и поверит в неё."
+},
+{
+"id": "culture",
+"kind": "culture",
+"title": "Culture truth",
+"body": [
+"Наши люди очень прямолинейны и говорят всё как есть. Особенно когда общаются в семье.",
+"Старшее поколение очень осторожно, когда дело касается серьёзных покупок.",
+"Поэтому наша история хорошо показывает арку: от осторожности — к интересу, любопытству — и к действию.",
+"Никаких фейковых улыбок. Если у людей есть вопрос, он должен отражаться на их лицах. Зато потом, когда они улыбнутся, мы уже будем им верить."
+],
+"faces": [
+"Осторожность",
+"Интерес",
+"Намерение"
+],
+"face_imgs": [
+"faces/grandfather_1_careful.jpg",
+"faces/grandfather_2_curious.jpg",
+"faces/grandfather_3_keys.jpg"
+]
+},
+{
+"id": "mnemonic",
+"kind": "mnemonic",
+"title": "Как звучит MG",
+"body": [
+"Мы слышим MG в ролике много раз. Это круто и проверенно работает на запоминание.",
+"Но вот вопрос: как мы говорим MG?",
+"Я предлагаю добавить драматургическую арку в произношение этой фразы.",
+"То, как произносится фраза, важно. Произношение меняется, и так мы понимаем, что зритель постепенно переходит на сторону бренда."
+],
+"arc": [
+[
+"НЕПОНИМАНИЕ",
+"01_Confusion",
+"MG?",
+"<rect fill=\"#FD2F33\" height=\"25\" width=\"3\" x=\"0.0\" y=\"32.5\"></rect><rect fill=\"#FD2F33\" height=\"15\" width=\"3\" x=\"5.4\" y=\"37.5\"></rect><rect fill=\"#FD2F33\" height=\"17\" width=\"3\" x=\"10.8\" y=\"36.5\"></rect><rect fill=\"#FD2F33\" height=\"19\" width=\"3\" x=\"16.2\" y=\"35.5\"></rect><rect fill=\"#FD2F33\" height=\"27\" width=\"3\" x=\"21.6\" y=\"31.5\"></rect><rect fill=\"#FD2F33\" height=\"35\" width=\"3\" x=\"27.0\" y=\"27.5\"></rect><rect fill=\"#FD2F33\" height=\"48\" width=\"3\" x=\"32.4\" y=\"21.0\"></rect><rect fill=\"#FD2F33\" height=\"49\" width=\"3\" x=\"37.8\" y=\"20.5\"></rect><rect fill=\"#FD2F33\" height=\"52\" width=\"3\" x=\"43.2\" y=\"19.0\"></rect><rect fill=\"#FD2F33\" height=\"56\" width=\"3\" x=\"48.6\" y=\"17.0\"></rect><rect fill=\"#FD2F33\" height=\"53\" width=\"3\" x=\"54.0\" y=\"18.5\"></rect><rect fill=\"#FD2F33\" height=\"44\" width=\"3\" x=\"59.4\" y=\"23.0\"></rect><rect fill=\"#FD2F33\" height=\"22\" width=\"3\" x=\"64.8\" y=\"34.0\"></rect><rect fill=\"#FD2F33\" height=\"18\" width=\"3\" x=\"70.2\" y=\"36.0\"></rect><rect fill=\"#FD2F33\" height=\"16\" width=\"3\" x=\"75.6\" y=\"37.0\"></rect><rect fill=\"#FD2F33\" height=\"17\" width=\"3\" x=\"81.0\" y=\"36.5\"></rect><rect fill=\"#FD2F33\" height=\"20\" width=\"3\" x=\"86.4\" y=\"35.0\"></rect><rect fill=\"#FD2F33\" height=\"25\" width=\"3\" x=\"91.8\" y=\"32.5\"></rect><rect fill=\"#FD2F33\" height=\"29\" width=\"3\" x=\"97.2\" y=\"30.5\"></rect><rect fill=\"#FD2F33\" height=\"28\" width=\"3\" x=\"102.6\" y=\"31.0\"></rect><rect fill=\"#FD2F33\" height=\"24\" width=\"3\" x=\"108.0\" y=\"33.0\"></rect><rect fill=\"#FD2F33\" height=\"26\" width=\"3\" x=\"113.4\" y=\"32.0\"></rect><rect fill=\"#FD2F33\" height=\"36\" width=\"3\" x=\"118.8\" y=\"27.0\"></rect><rect fill=\"#FD2F33\" height=\"44\" width=\"3\" x=\"124.2\" y=\"23.0\"></rect><rect fill=\"#FD2F33\" height=\"54\" width=\"3\" x=\"129.6\" y=\"18.0\"></rect><rect fill=\"#FD2F33\" height=\"55\" width=\"3\" x=\"135.0\" y=\"17.5\"></rect><rect fill=\"#FD2F33\" height=\"61\" width=\"3\" x=\"140.4\" y=\"14.5\"></rect><rect fill=\"#FD2F33\" height=\"55\" width=\"3\" x=\"145.8\" y=\"17.5\"></rect><rect fill=\"#FD2F33\" height=\"51\" width=\"3\" x=\"151.2\" y=\"19.5\"></rect><rect fill=\"#FD2F33\" height=\"52\" width=\"3\" x=\"156.6\" y=\"19.0\"></rect><rect fill=\"#FD2F33\" height=\"31\" width=\"3\" x=\"162.0\" y=\"29.5\"></rect><rect fill=\"#FD2F33\" height=\"11\" width=\"3\" x=\"167.4\" y=\"39.5\"></rect><rect fill=\"#FD2F33\" height=\"3\" width=\"3\" x=\"172.8\" y=\"43.5\"></rect><rect fill=\"#FD2F33\" height=\"4\" width=\"3\" x=\"178.2\" y=\"43.0\"></rect><rect fill=\"#FD2F33\" height=\"3\" width=\"3\" x=\"183.6\" y=\"43.5\"></rect><rect fill=\"#FD2F33\" height=\"3\" width=\"3\" x=\"189.0\" y=\"43.5\"></rect>"
+],
+[
+"ИНТЕРЕС",
+"02_Curiosity",
+"MG…",
+"<rect fill=\"#FD2F33\" height=\"35\" width=\"3\" x=\"0.0\" y=\"27.5\"></rect><rect fill=\"#FD2F33\" height=\"46\" width=\"3\" x=\"5.4\" y=\"22.0\"></rect><rect fill=\"#FD2F33\" height=\"49\" width=\"3\" x=\"10.8\" y=\"20.5\"></rect><rect fill=\"#FD2F33\" height=\"56\" width=\"3\" x=\"16.2\" y=\"17.0\"></rect><rect fill=\"#FD2F33\" height=\"56\" width=\"3\" x=\"21.6\" y=\"17.0\"></rect><rect fill=\"#FD2F33\" height=\"67\" width=\"3\" x=\"27.0\" y=\"11.5\"></rect><rect fill=\"#FD2F33\" height=\"45\" width=\"3\" x=\"32.4\" y=\"22.5\"></rect><rect fill=\"#FD2F33\" height=\"36\" width=\"3\" x=\"37.8\" y=\"27.0\"></rect><rect fill=\"#FD2F33\" height=\"43\" width=\"3\" x=\"43.2\" y=\"23.5\"></rect><rect fill=\"#FD2F33\" height=\"46\" width=\"3\" x=\"48.6\" y=\"22.0\"></rect><rect fill=\"#FD2F33\" height=\"47\" width=\"3\" x=\"54.0\" y=\"21.5\"></rect><rect fill=\"#FD2F33\" height=\"51\" width=\"3\" x=\"59.4\" y=\"19.5\"></rect><rect fill=\"#FD2F33\" height=\"49\" width=\"3\" x=\"64.8\" y=\"20.5\"></rect><rect fill=\"#FD2F33\" height=\"32\" width=\"3\" x=\"70.2\" y=\"29.0\"></rect><rect fill=\"#FD2F33\" height=\"22\" width=\"3\" x=\"75.6\" y=\"34.0\"></rect><rect fill=\"#FD2F33\" height=\"16\" width=\"3\" x=\"81.0\" y=\"37.0\"></rect><rect fill=\"#FD2F33\" height=\"21\" width=\"3\" x=\"86.4\" y=\"34.5\"></rect><rect fill=\"#FD2F33\" height=\"30\" width=\"3\" x=\"91.8\" y=\"30.0\"></rect><rect fill=\"#FD2F33\" height=\"28\" width=\"3\" x=\"97.2\" y=\"31.0\"></rect><rect fill=\"#FD2F33\" height=\"41\" width=\"3\" x=\"102.6\" y=\"24.5\"></rect><rect fill=\"#FD2F33\" height=\"40\" width=\"3\" x=\"108.0\" y=\"25.0\"></rect><rect fill=\"#FD2F33\" height=\"41\" width=\"3\" x=\"113.4\" y=\"24.5\"></rect><rect fill=\"#FD2F33\" height=\"36\" width=\"3\" x=\"118.8\" y=\"27.0\"></rect><rect fill=\"#FD2F33\" height=\"37\" width=\"3\" x=\"124.2\" y=\"26.5\"></rect><rect fill=\"#FD2F33\" height=\"35\" width=\"3\" x=\"129.6\" y=\"27.5\"></rect><rect fill=\"#FD2F33\" height=\"35\" width=\"3\" x=\"135.0\" y=\"27.5\"></rect><rect fill=\"#FD2F33\" height=\"36\" width=\"3\" x=\"140.4\" y=\"27.0\"></rect><rect fill=\"#FD2F33\" height=\"48\" width=\"3\" x=\"145.8\" y=\"21.0\"></rect><rect fill=\"#FD2F33\" height=\"60\" width=\"3\" x=\"151.2\" y=\"15.0\"></rect><rect fill=\"#FD2F33\" height=\"53\" width=\"3\" x=\"156.6\" y=\"18.5\"></rect><rect fill=\"#FD2F33\" height=\"34\" width=\"3\" x=\"162.0\" y=\"28.0\"></rect><rect fill=\"#FD2F33\" height=\"17\" width=\"3\" x=\"167.4\" y=\"36.5\"></rect><rect fill=\"#FD2F33\" height=\"8\" width=\"3\" x=\"172.8\" y=\"41.0\"></rect><rect fill=\"#FD2F33\" height=\"3\" width=\"3\" x=\"178.2\" y=\"43.5\"></rect><rect fill=\"#FD2F33\" height=\"3\" width=\"3\" x=\"183.6\" y=\"43.5\"></rect><rect fill=\"#FD2F33\" height=\"3\" width=\"3\" x=\"189.0\" y=\"43.5\"></rect>"
+],
+[
+"РАДОСТЬ",
+"04_Joy",
+"MG!",
+"<rect fill=\"#FD2F33\" height=\"23\" width=\"3\" x=\"0.0\" y=\"33.5\"></rect><rect fill=\"#FD2F33\" height=\"38\" width=\"3\" x=\"5.4\" y=\"26.0\"></rect><rect fill=\"#FD2F33\" height=\"47\" width=\"3\" x=\"10.8\" y=\"21.5\"></rect><rect fill=\"#FD2F33\" height=\"45\" width=\"3\" x=\"16.2\" y=\"22.5\"></rect><rect fill=\"#FD2F33\" height=\"88\" width=\"3\" x=\"21.6\" y=\"1.0\"></rect><rect fill=\"#FD2F33\" height=\"81\" width=\"3\" x=\"27.0\" y=\"4.5\"></rect><rect fill=\"#FD2F33\" height=\"50\" width=\"3\" x=\"32.4\" y=\"20.0\"></rect><rect fill=\"#FD2F33\" height=\"38\" width=\"3\" x=\"37.8\" y=\"26.0\"></rect><rect fill=\"#FD2F33\" height=\"60\" width=\"3\" x=\"43.2\" y=\"15.0\"></rect><rect fill=\"#FD2F33\" height=\"71\" width=\"3\" x=\"48.6\" y=\"9.5\"></rect><rect fill=\"#FD2F33\" height=\"62\" width=\"3\" x=\"54.0\" y=\"14.0\"></rect><rect fill=\"#FD2F33\" height=\"37\" width=\"3\" x=\"59.4\" y=\"26.5\"></rect><rect fill=\"#FD2F33\" height=\"38\" width=\"3\" x=\"64.8\" y=\"26.0\"></rect><rect fill=\"#FD2F33\" height=\"32\" width=\"3\" x=\"70.2\" y=\"29.0\"></rect><rect fill=\"#FD2F33\" height=\"34\" width=\"3\" x=\"75.6\" y=\"28.0\"></rect><rect fill=\"#FD2F33\" height=\"37\" width=\"3\" x=\"81.0\" y=\"26.5\"></rect><rect fill=\"#FD2F33\" height=\"37\" width=\"3\" x=\"86.4\" y=\"26.5\"></rect><rect fill=\"#FD2F33\" height=\"43\" width=\"3\" x=\"91.8\" y=\"23.5\"></rect><rect fill=\"#FD2F33\" height=\"43\" width=\"3\" x=\"97.2\" y=\"23.5\"></rect><rect fill=\"#FD2F33\" height=\"43\" width=\"3\" x=\"102.6\" y=\"23.5\"></rect><rect fill=\"#FD2F33\" height=\"57\" width=\"3\" x=\"108.0\" y=\"16.5\"></rect><rect fill=\"#FD2F33\" height=\"45\" width=\"3\" x=\"113.4\" y=\"22.5\"></rect><rect fill=\"#FD2F33\" height=\"34\" width=\"3\" x=\"118.8\" y=\"28.0\"></rect><rect fill=\"#FD2F33\" height=\"37\" width=\"3\" x=\"124.2\" y=\"26.5\"></rect><rect fill=\"#FD2F33\" height=\"39\" width=\"3\" x=\"129.6\" y=\"25.5\"></rect><rect fill=\"#FD2F33\" height=\"38\" width=\"3\" x=\"135.0\" y=\"26.0\"></rect><rect fill=\"#FD2F33\" height=\"28\" width=\"3\" x=\"140.4\" y=\"31.0\"></rect><rect fill=\"#FD2F33\" height=\"32\" width=\"3\" x=\"145.8\" y=\"29.0\"></rect><rect fill=\"#FD2F33\" height=\"36\" width=\"3\" x=\"151.2\" y=\"27.0\"></rect><rect fill=\"#FD2F33\" height=\"56\" width=\"3\" x=\"156.6\" y=\"17.0\"></rect><rect fill=\"#FD2F33\" height=\"40\" width=\"3\" x=\"162.0\" y=\"25.0\"></rect><rect fill=\"#FD2F33\" height=\"28\" width=\"3\" x=\"167.4\" y=\"31.0\"></rect><rect fill=\"#FD2F33\" height=\"15\" width=\"3\" x=\"172.8\" y=\"37.5\"></rect><rect fill=\"#FD2F33\" height=\"10\" width=\"3\" x=\"178.2\" y=\"40.0\"></rect><rect fill=\"#FD2F33\" height=\"8\" width=\"3\" x=\"183.6\" y=\"41.0\"></rect><rect fill=\"#FD2F33\" height=\"3\" width=\"3\" x=\"189.0\" y=\"43.5\"></rect>"
+],
+[
+"ГОРДОСТЬ",
+"05_Pride",
+"MG",
+"<rect fill=\"#FD2F33\" height=\"5\" width=\"3\" x=\"0.0\" y=\"42.5\"></rect><rect fill=\"#FD2F33\" height=\"8\" width=\"3\" x=\"5.4\" y=\"41.0\"></rect><rect fill=\"#FD2F33\" height=\"3\" width=\"3\" x=\"10.8\" y=\"43.5\"></rect><rect fill=\"#FD2F33\" height=\"3\" width=\"3\" x=\"16.2\" y=\"43.5\"></rect><rect fill=\"#FD2F33\" height=\"3\" width=\"3\" x=\"21.6\" y=\"43.5\"></rect><rect fill=\"#FD2F33\" height=\"18\" width=\"3\" x=\"27.0\" y=\"36.0\"></rect><rect fill=\"#FD2F33\" height=\"51\" width=\"3\" x=\"32.4\" y=\"19.5\"></rect><rect fill=\"#FD2F33\" height=\"55\" width=\"3\" x=\"37.8\" y=\"17.5\"></rect><rect fill=\"#FD2F33\" height=\"38\" width=\"3\" x=\"43.2\" y=\"26.0\"></rect><rect fill=\"#FD2F33\" height=\"41\" width=\"3\" x=\"48.6\" y=\"24.5\"></rect><rect fill=\"#FD2F33\" height=\"46\" width=\"3\" x=\"54.0\" y=\"22.0\"></rect><rect fill=\"#FD2F33\" height=\"41\" width=\"3\" x=\"59.4\" y=\"24.5\"></rect><rect fill=\"#FD2F33\" height=\"54\" width=\"3\" x=\"64.8\" y=\"18.0\"></rect><rect fill=\"#FD2F33\" height=\"58\" width=\"3\" x=\"70.2\" y=\"16.0\"></rect><rect fill=\"#FD2F33\" height=\"79\" width=\"3\" x=\"75.6\" y=\"5.5\"></rect><rect fill=\"#FD2F33\" height=\"70\" width=\"3\" x=\"81.0\" y=\"10.0\"></rect><rect fill=\"#FD2F33\" height=\"41\" width=\"3\" x=\"86.4\" y=\"24.5\"></rect><rect fill=\"#FD2F33\" height=\"18\" width=\"3\" x=\"91.8\" y=\"36.0\"></rect><rect fill=\"#FD2F33\" height=\"44\" width=\"3\" x=\"97.2\" y=\"23.0\"></rect><rect fill=\"#FD2F33\" height=\"61\" width=\"3\" x=\"102.6\" y=\"14.5\"></rect><rect fill=\"#FD2F33\" height=\"47\" width=\"3\" x=\"108.0\" y=\"21.5\"></rect><rect fill=\"#FD2F33\" height=\"43\" width=\"3\" x=\"113.4\" y=\"23.5\"></rect><rect fill=\"#FD2F33\" height=\"46\" width=\"3\" x=\"118.8\" y=\"22.0\"></rect><rect fill=\"#FD2F33\" height=\"46\" width=\"3\" x=\"124.2\" y=\"22.0\"></rect><rect fill=\"#FD2F33\" height=\"58\" width=\"3\" x=\"129.6\" y=\"16.0\"></rect><rect fill=\"#FD2F33\" height=\"44\" width=\"3\" x=\"135.0\" y=\"23.0\"></rect><rect fill=\"#FD2F33\" height=\"38\" width=\"3\" x=\"140.4\" y=\"26.0\"></rect><rect fill=\"#FD2F33\" height=\"26\" width=\"3\" x=\"145.8\" y=\"32.0\"></rect><rect fill=\"#FD2F33\" height=\"24\" width=\"3\" x=\"151.2\" y=\"33.0\"></rect><rect fill=\"#FD2F33\" height=\"23\" width=\"3\" x=\"156.6\" y=\"33.5\"></rect><rect fill=\"#FD2F33\" height=\"23\" width=\"3\" x=\"162.0\" y=\"33.5\"></rect><rect fill=\"#FD2F33\" height=\"19\" width=\"3\" x=\"167.4\" y=\"35.5\"></rect><rect fill=\"#FD2F33\" height=\"13\" width=\"3\" x=\"172.8\" y=\"38.5\"></rect><rect fill=\"#FD2F33\" height=\"7\" width=\"3\" x=\"178.2\" y=\"41.5\"></rect><rect fill=\"#FD2F33\" height=\"5\" width=\"3\" x=\"183.6\" y=\"42.5\"></rect><rect fill=\"#FD2F33\" height=\"4\" width=\"3\" x=\"189.0\" y=\"43.0\"></rect>"
+]
+]
+},
+{
+"id": "animatic-shot",
+"kind": "video",
+"title": "Аниматик отснятый",
+"video": "animatic_real",
+"poster": "animatic_real_poster",
+"youtube": "https://youtu.be/-tdM06Z4ogE",
+"body": [
+"Этот тест мы сняли сами, чтобы были понятны режиссура, юмор, динамика и ракурсы. Вместо актёров была команда, машины и локации мы не использовали.",
+"Мы воссоздали только первую сцену ролика и показали её в свободном темпе, без привязки к хрону аниматика."
+],
+"pic_static": true
+},
+{
+"id": "animatic-regen",
+"kind": "video",
+"title": "Аниматик: герои и локации",
+"video": "animatic_regen",
+"poster": "animatic_regen_poster",
+"youtube": "https://youtu.be/eyA4njPema4",
+"body": [
+"Это тот же аниматик. Теперь давайте представим, где это происходит и с кем."
+],
+"pic_static": true
+},
+{
+"id": "storyboard",
+"kind": "chapter",
+"title": "Сториборд",
+"sub": "Финальный сториборд от 24.11"
+},
+{
+"id": "sit-1",
+"kind": "chapter",
+"title": "Ситуация 1",
+"sub": "MG ZS · семья героини"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 1,
+"tot": 39,
+"id": "n00",
+"title": "n00",
+"img": "N_v3_00",
+"cap": "Кадр с крана. Красный ZS заезжает в ховли и катится к центру двора. На звук машины из дома начинают выходить Тохир ака (отец героини), мама и дед. В глубине стена, увитая виноградом.\nПримечание: ховли — традиционный узбекский дом с двором. Каждый узбек узнаёт его мгновенно.",
+"lines": [],
+"name": "Въезд в ховли"
+},
+{
+"id": "hovli",
+"kind": "hovli",
+"title": "Ховли",
+"kicker": "К кадру 1",
+"text": "Ховли — традиционный узбекский дом с двором. Каждый узбек узнаёт его мгновенно.",
+"imgs": [
+"hovli_a",
+"hovli_b"
+]
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 2,
+"tot": 39,
+"id": "n01",
+"title": "n01",
+"img": "N_v3_01",
+"cap": "Средний план, чуть снизу. Дед, мама и Тохир ока вышли из дома и остановились тесной группой, Тохир ока ближе всех. Все смотрят налево, на машину. Брови приподняты, лица заинтересованные, без дежурных улыбок.",
+"lines": [],
+"name": "Семья выходит"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 3,
+"tot": 39,
+"id": "n02a",
+"title": "n02a",
+"img": "N_v3_02",
+"cap": "Один кадр с наездом. Начало: сверхобщий, низко, спереди в три четверти. ZS виден целиком, за ним ворота, слева огородик, справа дом. Дочь выходит из водительской двери, муж с другой стороны. За кузовом надпись «MG ZS». Конец: средний план, дочь опирается на дверь, сообщает новость и подмигивает мужу. Камера: push in на дочь.",
+"lines": [],
+"name": "Дочь сообщает новость · начало"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 3,
+"tot": 39,
+"id": "n02b",
+"title": "n02b",
+"img": "N_v3_03",
+"cap": "Конец того же кадра.",
+"lines": [
+[
+"I got a new MG.",
+"Взяла новый MG."
+]
+],
+"name": "Дочь сообщает новость · конец"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 4,
+"tot": 39,
+"id": "n03",
+"title": "n03",
+"img": "N_v3_04",
+"cap": "Тот же ракурс, что при выходе семьи, только крупнее. Дед слева, мама в центре, Тохир ока крупно справа. Все смотрят налево, на машину. Тохир ока коротко спрашивает «MG?», на лицах осторожное любопытство.",
+"lines": [
+[
+"MG?",
+"MG?"
+]
+],
+"name": "«MG?»"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 5,
+"tot": 39,
+"id": "n04",
+"title": "n04",
+"img": "N_v3_05",
+"cap": "Крупно, на высоте решётки. Слева эмблема MG, справа на корточках дочь. Показывает ладонью на значок и рассказывает родным. Камера: whip pan влево.",
+"lines": [
+[
+"British brand. Since 1924 — MG.",
+"Британский бренд. С 1924 года — MG."
+]
+],
+"name": "Эмблема"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 6,
+"tot": 39,
+"id": "n05",
+"title": "n05",
+"img": "N_v3_06",
+"cap": "Конец той же панорамы. Эмблема теперь справа, слева присел дед и опёрся рукой о решётку. Щурится на значок, и на лице появляется довольная улыбка: марка старше него.",
+"lines": [
+[
+"Born before me — MG!",
+"Раньше меня родился — MG!"
+]
+],
+"name": "Дедушка у эмблемы"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": null,
+"tot": 39,
+"xtra": "30 С / 15 С V3",
+"id": "n06",
+"title": "n06",
+"img": "N_ZS_nimble_father",
+"cap": "Низкий средний план у решётки: Тохир ока присел между дочерью и дедушкой, обращается к дочери.",
+"lines": [
+[
+"NIMBLE MG?",
+"Шустрый MG?"
+]
+],
+"name": "Отец у решётки"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": null,
+"tot": 39,
+"xtra": "30 С / 15 С V3",
+"id": "n07",
+"title": "n07",
+"img": "N_v3_12",
+"cap": "Боковой проезд красного ZS через отражения и вертикальные элементы фасада.",
+"lines": [
+[
+"170 HORSEPOWER — MG.",
+"170 лошадиных сил — MG."
+]
+],
+"name": "ZS в движении"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": null,
+"tot": 39,
+"xtra": "30 С / 15 С V3",
+"id": "n08",
+"title": "n08",
+"img": "N_v3_12",
+"cap": "Крупный передний ракурс движущегося ZS, акцент на фаре и передней части кузова. (Рисунка пока нет, временно кадр ZS в движении.)",
+"lines": [],
+"name": "ZS: фара крупно"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 7,
+"tot": 39,
+"id": "n09a",
+"title": "n09a",
+"img": "N_v3_07",
+"cap": "Один кадр с крана. Начало: высокий ракурс сзади на двор, внизу пятая дверь ZS. Мама обходит машину к багажнику: подбородок чуть выше, руки сцеплены. Конец: низкая точка на высоте багажника, мама справа, руки на поясе, пятая дверь начинает подниматься. Камера: crane down к багажнику.",
+"lines": [],
+"name": "Мама идёт к багажнику · начало"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 7,
+"tot": 39,
+"id": "n09b",
+"title": "n09b",
+"img": "N_v3_08",
+"cap": "Конец того же кадра.",
+"lines": [
+[
+"Even to the bazaar — MG?",
+"А на базар с MG?"
+]
+],
+"name": "Мама идёт к багажнику · конец"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 8,
+"tot": 39,
+"id": "n10a",
+"title": "n10a",
+"img": "N_v3_09",
+"cap": "Один кадр с отъездом. Камера в багажнике смотрит наружу, тёмный проём обрамляет кадр, за ним уже базар: навесы, дыни. Дочь ставит корзину и коробку перед объективом, мама заглядывает внутрь. К концу между покупками и камерой много свободного пола, дочь тянется закрыть пятую дверь. Камера: dolly out вглубь багажника.",
+"lines": [],
+"name": "Из багажника: базар · начало"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 8,
+"tot": 39,
+"id": "n10b",
+"title": "n10b",
+"img": "N_v3_10",
+"cap": "Конец того же кадра.",
+"lines": [
+[
+"443 litres of boot space — MG.",
+"443 литра в багажнике — MG."
+]
+],
+"name": "Из багажника: базар · конец"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 9,
+"tot": 39,
+"id": "n11",
+"title": "n11",
+"img": "N_v3_13",
+"cap": "Крупный план. Дочь закрывает багажник, поднимает глаза и ищет родных справа. Улыбка замирает: родителей и деда рядом уже нет. Муж остаётся с героиней на стоянке базара. Слышно, как захлопываются двери автомобиля. Тохир ока за рулём пока не виден.",
+"lines": [
+[
+"How do you like my MG?",
+"Как вам мой MG?"
+]
+],
+"name": "Никого рядом"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 10,
+"tot": 39,
+"id": "n12",
+"title": "n12",
+"img": "N_v3_14",
+"cap": "Фронтально через лобовое ZS. Тохир ока за рулём, дед на переднем пассажирском сиденье, мама сзади по центру. Все довольны. Муж остаётся с героиней снаружи.",
+"lines": [],
+"name": "Семья уже в машине"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 11,
+"tot": 39,
+"id": "n13",
+"title": "n13",
+"img": "N_v3_16",
+"cap": "Через салон ZS: на переднем плане дед и Тохир ока за рулём. Дочь наклоняется к водительскому окну снаружи, отец с улыбкой отвечает. Мама сзади; муж героини остаётся на базаре.",
+"lines": [
+[
+"Now it’s ours — MG!",
+"Теперь наш — MG!"
+]
+],
+"name": "«Теперь наш»"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 12,
+"tot": 39,
+"id": "n14",
+"title": "n14",
+"img": "N_v3_17",
+"cap": "Общий на стоянке базара. ZS уезжает вправо, половина машины уже за кадром. Дочь и её муж остаются на стоянке и озадаченно смотрят вслед уезжающему автомобилю.",
+"lines": [],
+"name": "Семья уезжает"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 13,
+"tot": 39,
+"id": "n15",
+"title": "n15",
+"img": "N_v3_18",
+"cap": "Крупно экран ZS: иконка контакта, «Neighbor» и «Calling...». Слева размыты руль и рука. Звонок Маруф оке идёт по громкой связи.",
+"lines": [],
+"name": "Звонок соседу"
+},
+{
+"kind": "frame",
+"sit": 1,
+"model": "MG ZS",
+"num": 14,
+"tot": 39,
+"id": "n16",
+"title": "n16",
+"img": "N_v3_19",
+"cap": "Тохир ока за рулём, в профиль с пассажирской стороны. Обе руки на руле, глаза на дороге. С удовольствием рассказывает соседу (Маруф оке) про машину. За окном улица махалли.",
+"lines": [
+[
+"Got a new car — MG!",
+"Машину купили — MG!"
+]
+],
+"name": "Отец за рулём"
+},
+{
+"id": "sit-2",
+"kind": "chapter",
+"title": "Ситуация 2",
+"sub": "MG HS · сосед и сын"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 15,
+"tot": 39,
+"id": "n17a",
+"title": "n17a",
+"img": "N_HS_01_father_vine",
+"cap": "Средний. Маруф ока подрезает растения, разговаривая по телефону. Камера раскрывает двор: за лозой — HS, сын у открытой двери.",
+"lines": [
+[
+"What is MG?",
+"А что это — MG?"
+]
+],
+"name": "Маруф ока у лозы"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 15,
+"tot": 39,
+"id": "n17b",
+"title": "n17b",
+"img": "N_HS_01b_son_revealed",
+"cap": "Камера раскрывает двор: за лозой HS и сын у открытой двери.",
+"lines": [],
+"name": "Маруф ока у лозы · двор"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 16,
+"tot": 39,
+"id": "n18",
+"title": "n18",
+"img": "N_HS_02_son_title",
+"cap": "Низко, передние три четверти HS. Сын у открытой водительской двери с гордостью представляет машину. За ним возникает титр «MG HS».",
+"lines": [
+[
+"Meet my new car. MG!",
+"Знакомьтесь, моя машина. MG!"
+]
+],
+"name": "Сын приехал"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 17,
+"tot": 39,
+"id": "n19",
+"title": "n19",
+"img": "N_HS_03_window",
+"cap": "Из салона через закрытое водительское окно. Сын слева, Маруф ока справа наклоняется к стеклу и с любопытством заглядывает внутрь.",
+"lines": [
+[
+"To the mountains — MG?",
+"В горы — MG?"
+]
+],
+"name": "Отец и сын у окна"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 18,
+"tot": 39,
+"id": "n20",
+"title": "n20",
+"img": "N_HS_03a_drone_lake",
+"cap": "Общий с дрона. HS проходит поворот вдоль Чарвака. В кадре горы, вода и дорога.",
+"lines": [
+[
+"Mountains. Rivers. 231 horsepower — MG.",
+"Горы. Реки. 231 лошадиная сила — MG."
+]
+],
+"name": "Чарвак с дрона"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 19,
+"tot": 39,
+"id": "n21a",
+"title": "n21a",
+"img": "N_HS_03b_wheel_side",
+"cap": "Крупно переднее колесо HS в движении. Боковой ракурс, горы проносятся на фоне.",
+"lines": [],
+"name": "Колесо · вариант А"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 19,
+"tot": 39,
+"id": "n21b",
+"title": "n21b",
+"img": "N_HS_03c_wheel_rig",
+"cap": "Вариант Б: камера на риге у крыла.",
+"lines": [],
+"name": "Колесо · вариант Б"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 20,
+"tot": 39,
+"id": "n22",
+"title": "n22",
+"img": "N_HS_04_mother_airbags_q",
+"cap": "Фронтально через лобовое. Маруф ока за рулём, старший сын рядом. Между креслами появляются мама и младший сын. Мама подаётся вперёд с вопросом.",
+"lines": [
+[
+"Safe — MG?",
+"Безопасный — MG?"
+]
+],
+"name": "Мама спрашивает"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 21,
+"tot": 39,
+"id": "n23",
+"title": "n23",
+"img": "N_HS_04b_son_turns",
+"cap": "POV с заднего ряда. Старший сын оборачивается к маме и отвечает, затем переводит внимание на дисплей. Камера: push in к экрану.",
+"lines": [
+[
+"7 airbags and Pilot ADAS — MG.",
+"7 подушек безопасности и Pilot ADAS — MG."
+]
+],
+"name": "Сын оборачивается"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 22,
+"tot": 39,
+"id": "n24",
+"title": "n24",
+"img": "N_HS_05_screen",
+"cap": "Конец наезда. Крупно дисплей HS со схемой семи подушек. Палец сына входит справа. Графика на посте.",
+"lines": [],
+"name": "Семь подушек"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 23,
+"tot": 39,
+"id": "n25",
+"title": "n25",
+"img": "N_HS_03f_adas_top",
+"cap": "Дрон строго сверху. HS держит полосу. Голубая графика траектории и титр «MG PILOT ADAS».",
+"lines": [],
+"name": "Pilot ADAS"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 24,
+"tot": 39,
+"id": "n26",
+"title": "n26",
+"img": "N_HS_03d_drone_rocks",
+"cap": "Высокий общий через камни. HS проходит изгиб дороги между скалами.",
+"lines": [],
+"name": "Сквозь камни"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 25,
+"tot": 39,
+"id": "n27",
+"title": "n27",
+"img": "N_HS_03e_low_front",
+"cap": "Низкий проезд, передние три четверти. HS крупно, акцент на решётке и фарах.",
+"lines": [],
+"name": "Низкий проезд"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": null,
+"tot": 39,
+"xtra": "30 С / 15 С V3",
+"id": "n28",
+"title": "n28",
+"img": "N_HS_06_brother_q",
+"cap": "Средне-крупно младший брат на заднем сиденье. С любопытством обращается к старшему.",
+"lines": [
+[
+"COMFORTABLE MG?",
+"Комфортный MG?"
+]
+],
+"name": "Младший брат"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": null,
+"tot": 39,
+"xtra": "30 С / 15 С V3",
+"id": "n29",
+"title": "n29",
+"img": "N_HS_07_sunroof",
+"cap": "Из салона раскрываем панорамную крышу. Мама и младший брат вскидывают глаза, улыбаются.",
+"lines": [
+[
+"PANORAMIC SUNROOF MG.",
+"Панорамная крыша MG."
+]
+],
+"name": "Панорамная крыша"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 26,
+"tot": 39,
+"id": "n30a",
+"title": "n30a",
+"img": "N_HS_03g_pass_by",
+"cap": "Конец проезда с панорамой. Провожаем HS, уходящий вдаль по горной дороге.",
+"lines": [],
+"name": "HS уходит вдаль · начало"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 26,
+"tot": 39,
+"id": "n30b",
+"title": "n30b",
+"img": "N_HS_03h_drives_away",
+"cap": "Конец того же кадра.",
+"lines": [],
+"name": "HS уходит вдаль · конец"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 27,
+"tot": 39,
+"id": "n31",
+"title": "n31",
+"img": "N_HS_08_arrive_gate",
+"cap": "Статичный общий сбоку. HS возвращается в махаллю и останавливается у красных ворот ховли. В салоне вся семья. Закат.",
+"lines": [],
+"name": "У красных ворот"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 28,
+"tot": 39,
+"id": "n32",
+"title": "n32",
+"img": "N_HS_09_logo",
+"cap": "Крупно эмблема MG на задней части HS. В кузове отражается закат.",
+"lines": [],
+"name": "Эмблема на закате"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 29,
+"tot": 39,
+"id": "n33a",
+"title": "n33a",
+"img": "N_HS_10_father_goodbye",
+"cap": "Один кадр. Из салона через пассажирское окно: сын наклоняется к Маруф оке, рядом мама и младший брат. Довольный отец отвечает и уезжает в чайхану. В конце — семья у ворот, младший машет вслед.",
+"lines": [],
+"name": "«Теперь в чайхану» · начало"
+},
+{
+"kind": "frame",
+"sit": 2,
+"model": "MG HS",
+"num": 29,
+"tot": 39,
+"id": "n33b",
+"title": "n33b",
+"img": "N_HS_10b_family_gate",
+"cap": "Конец того же кадра.",
+"lines": [
+[
+"Do you like MG?",
+"Как вам MG?"
+],
+[
+"Now, off to the chaykhana — MG!",
+"Теперь в чайхану — MG!"
+]
+],
+"name": "«Теперь в чайхану» · конец"
+},
+{
+"id": "sit-3",
+"kind": "chapter",
+"title": "Ситуация 3",
+"sub": "MG5 · чайхана"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": 30,
+"tot": 39,
+"id": "n34",
+"title": "n34",
+"img": "N_MG5_01_neighbour_arrives",
+"cap": "Высокий общий у чайханы. Со спины Акмаль, Бахо и Жасур. HS подъезжает к ним, Маруф ока за рулём один.",
+"lines": [],
+"name": "Чайхана"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": 31,
+"tot": 39,
+"id": "n35",
+"title": "n35",
+"img": "N_MG5_02_neighbour_walks",
+"cap": "Через плечи друзей. Маруф ока с улыбкой идёт к компании, показывает на HS за спиной. Внимание всех переключается на подъезжающий MG5.",
+"lines": [
+[
+"A nice car. MG!",
+"Хорошая машина. MG!"
+]
+],
+"name": "Маруф ока подходит"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": 32,
+"tot": 39,
+"id": "n36a",
+"title": "n36a",
+"img": "N_MG5_03_izzat_title",
+"cap": "Один кадр с наездом. Начало: чёрный MG5 спереди в три четверти, титр за машиной. Конец: крупнее Иззатилла у открытого водительского окна. С гордостью представляет MG5.",
+"lines": [],
+"name": "Появление MG5 · начало"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": 32,
+"tot": 39,
+"id": "n36b",
+"title": "n36b",
+"img": "N_MG5_03b_izzat_close",
+"cap": "Конец того же кадра.",
+"lines": [
+[
+"Got myself an MG.",
+"Машину купил — MG."
+]
+],
+"name": "Появление MG5 · конец"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": 33,
+"tot": 39,
+"id": "n37",
+"title": "n37",
+"img": "N_MG5_04_spacious_q",
+"cap": "Средний у водительского окна. Бахо наклоняется к Иззатилле и спрашивает про салон. За ним Акмаль, Жасур и Маруф ока.",
+"lines": [
+[
+"Spacious cabin — MG?",
+"Просторный салон — MG?"
+]
+],
+"name": "Бахо у окна"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": 34,
+"tot": 39,
+"id": "n38",
+"title": "n38",
+"img": "N_MG5_05_doors",
+"cap": "Фронтально через лобовое. Иззатилла за рулём, рядом Жасур. Сзади свободно сидят трое: Маруф ока, Бахо и Акмаль. Отвечает Иззатилла.",
+"lines": [
+[
+"Very spacious — MG!",
+"Очень просторный — MG!"
+]
+],
+"name": "В салоне просторно"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": null,
+"tot": 39,
+"xtra": "30 С / 15 С V2",
+"id": "n39",
+"title": "n39",
+"img": "N_MG5_06_safe_q",
+"cap": "Крупно Акмаль с заднего ряда. Подаётся вперёд из-за подголовника и задаёт вопрос.",
+"lines": [
+[
+"Safe — MG?",
+"Безопасный — MG?"
+]
+],
+"name": "Вопрос Акмаля"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": null,
+"tot": 39,
+"xtra": "30 С / 15 С V2",
+"id": "n40",
+"title": "n40",
+"img": "N_MG5_07_360_point",
+"cap": "Из салона с заднего ряда. Иззатилла за рулём показывает на центральный дисплей.",
+"lines": [
+[
+"360° CAMERA SYSTEM MG.",
+"Система камер 360° MG."
+]
+],
+"name": "Иззатилла показывает экран"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": null,
+"tot": 39,
+"xtra": "30 С / 15 С V2",
+"id": "n41",
+"title": "n41",
+"img": "N_MG5_08_360_screen",
+"cap": "Крупно дисплей: вид машины сверху и изображение с камеры 360°.",
+"lines": [],
+"name": "Камеры 360°"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": 35,
+"tot": 39,
+"id": "n42",
+"title": "n42",
+"img": "N_MG5_09_comfort_q",
+"cap": "Двухплановый из салона. Иззатилла на переднем плане, Жасур оборачивается к нему с вопросом об удобстве.",
+"lines": [
+[
+"Comfortable — MG?",
+"Удобно — MG?"
+]
+],
+"name": "Вопрос Жасура"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": 36,
+"tot": 39,
+"id": "n43",
+"title": "n43",
+"img": "N_MG5_10_electric_seat",
+"cap": "Крупно боковина водительского кресла. Иззатилла нажимает клавишу, кресло отъезжает.",
+"lines": [
+[
+"Electric driver’s seat — MG.",
+"Водительское кресло с электрорегулировкой — MG."
+]
+],
+"name": "Кресло отъезжает"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": 37,
+"tot": 39,
+"id": "n44",
+"title": "n44",
+"img": "N_MG5_11_like_my_mg",
+"cap": "Средне-крупно с заднего ряда. Иззатилла оборачивается к друзьям и с улыбкой задаёт финальный вопрос.",
+"lines": [
+[
+"So, shall I take you for a ride in my MG?",
+"Ну что, прокатить вас на MG?"
+],
+[
+"Do you like my MG?",
+"Как вам мой MG?"
+]
+],
+"name": "Вопрос хозяина"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": 38,
+"tot": 39,
+"id": "n45",
+"title": "n45",
+"img": "N_MG5_12_ride_off",
+"cap": "Низкий общий у чайханы. MG5 выезжает в сторону камеры. Все пятеро в салоне, друзья отвечают хором. HS остаётся у чайханы.",
+"lines": [
+[
+"Let's go — MG!",
+"Поехали — MG!"
+],
+[
+"Let’s go for a ride — MG!",
+"Прокати нас на своём MG!"
+]
+],
+"name": "Все вместе уезжают"
+},
+{
+"kind": "frame",
+"sit": 3,
+"model": "MG5",
+"num": 39,
+"tot": 39,
+"id": "n46",
+"title": "n46",
+"img": "N_MG5_13_packshot",
+"cap": "Пэкшот. Красный ZS, серый HS и чёрный MG5 в ряд, передние три четверти. Финальная графика MG и гарантия.",
+"lines": [
+[
+"Everyone likes MG. 5 years or 150,000 km warranty.",
+"Всем понравится MG. Гарантия — 5 лет или 150 000 км."
+]
+],
+"name": "Пэкшот"
+},
+{
+"id": "titles-1",
+"kind": "text",
+"title": "Надписи поверх видео",
+"body": [
+"Ролик состоит из трёх частей — трёх моделей машин. Мне кажется, опенинг каждой машины должен быть эффектным и делить ролик на три отдельные части.",
+"Поэтому на этих кадрах у нас всегда hero shot: машина выглядит красивой и большой, а за людьми в воздухе висит большой текст с названием модели.",
+"Текст может присутствовать и скромно, описывая фичи машины: багажник, систему автопилота и так далее."
+],
+"gal": [
+[
+"sb/S01_3a.jpg",
+"ЧАСТЬ 1 · MG ZS",
+"MG ZS"
+],
+[
+"sb/S10.jpg",
+"ЧАСТЬ 2 · MG HS",
+"MG HS"
+],
+[
+"sb/S18.jpg",
+"ЧАСТЬ 3 · MG5",
+"MG5"
+],
+[
+"titles/feature_443.jpg",
+"ФИЧИ МАШИНЫ",
+"443 L в багажнике"
+]
+]
+},
+{
+"id": "real-0",
+"kind": "chapter",
+"title": "ПРОДАКШН",
+"sub": "КАК МЫ ЭТО БУДЕМ СНИМАТЬ"
+},
+{
+"id": "real-2",
+"kind": "text",
+"title": "Реальная съёмка",
+"body": [
+"Часть с движением машины предлагаю отснять вживую и без графики. Так люди поймут, что машина существует, и узнают пейзажи нашего города и природы.",
+"В кадрах с дрона предлагаю вообще не использовать ИИ и графику, чтобы всё выглядело натурально.",
+"В наших горах сумасшедшие виды. Рек в это время года особо нет, но кадры природы Узбекистана можно поставить отдельными би-роллами между кадрами езды.",
+"Снимаем с автогрипа, дрона и так далее."
+],
+"pic_static": true,
+"pic": [
+"prod/hs_charvak",
+"MG HS едет над Чарваком"
+]
+},
+{
+"id": "real-1",
+"kind": "text",
+"title": "Гибридный продакшн",
+"body": [
+"Все остальные кадры снимаем гибридно.",
+"Я предлагаю гибрид вместо полностью AI-ролика: снимаем с утверждёнными актёрами и нужными ракурсами и просто меняем фон.",
+"Именно гибрид ИИ с заменой фонов позволяет добиться реалистичности, в отличие от фулл-ИИ.",
+"У нас очень масштабный ролик. Чтобы оптимизировать съёмочные дни, я предлагаю часть ролика отснять на фонах."
+],
+"pic_static": true,
+"loop": [
+"video/hybrid.mp4",
+"video/hybrid_poster.jpg",
+"Пример гибридного продакшна Lunar Production"
+],
+"piccap": "СВЕРХУ СЪЁМКА В СТУДИИ, СНИЗУ РЕЗУЛЬТАТ · LUNAR PRODUCTION"
+},
+{
+"id": "real-days",
+"kind": "statement",
+"title": "Продакшн",
+"text": "Выборочное использование ИИ и реальной съёмки позволяет нам уместить съёмку всего ролика и адаптаций в 2 съёмочных дня. Отснять всё без ИИ мы тоже можем, но это, скорее всего, займёт 3–4 съёмочные смены."
+},
+{
+"id": "real-3",
+"kind": "statement",
+"title": "Продакшн",
+"text": "Таким балансом ИИ и реальной съёмки мы добьёмся убедительного и качественного ролика, который реально снять, не уходя в огромное количество смен."
+},
+{
+"id": "scout",
+"kind": "text",
+"title": "Подготовка / Скаут",
+"body": [
+"Как вы поняли, я предпочитаю тщательно готовиться к роликам: снимаю тесты и прешуты, чтобы было понятно, что к чему.",
+"Так и тут. Прежде чем часами снимать, как машина ездит по просторам гор с установленной на ней камерой, я планирую сначала поездить на своей машине с мини-камерой и сделать выборку локаций с точными ракурсами.",
+"Так вместо общего «снимем в горах» вы будете заранее понимать ракурсы.",
+"Мини-камера нужна только для тестового скаута. Сам ролик снимаем на Alexa с автогрипа."
+],
+"gal": [
+[
+"prod/osmo.jpg",
+"ТЕСТОВЫЙ СКАУТ · OSMO POCKET НА ПРИСОСКЕ",
+"Osmo Pocket на присоске"
+],
+[
+"prod/arri.jpg",
+"СЪЁМКА · ALEXA НА АВТОГРИПЕ",
+"ARRI Alexa на автогрипе"
+]
+]
+},
+{
+"id": "adapt",
+"kind": "text",
+"title": "Адаптации",
+"body": [
+"Кроме мастера на 60 секунд у нас есть версии на 30 и 15 секунд и форматы 9:16 и 4:5.",
+"В коротких версиях есть три сцены, которых нет в 60-ке: отец героини и 170 л. с. у ZS, младший брат и панорамная крыша у HS, друг и камеры 360° у MG5.",
+"К коротким версиям отношусь так же серьёзно, как к мастеру: юмор должен работать и в них."
+],
+"pic_static": true,
+"pic": [
+"sb/AD_HS_07b",
+"Кадр HS_07b"
+]
+},
+{
+"id": "thanks",
+"kind": "thanks",
+"title": "Рахмат! Thank You",
+"text": "Буду рад обратной связи, вопросам и доработке ролика."
+}
+]
+}
