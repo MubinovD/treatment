@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MG — все картинки</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: рабочий борд съёмки — без украшений, картинки главные.
+   IDEA: контактный лист плёнки, разложенный по локациям.
+   PICTURE: сами кадры, крупно, с пометками «утверждён / новое / 3D».
+   COLOUR and TYPE: тёмный стол монтажёра, жёлтый маркер на утверждённых. Hanken Grotesk.
+   LAYOUT: вкладки локаций сверху, сетка кадров, просмотр на весь экран со стрелками. */
+:root{color-scheme:dark;--bg:#141413;--card:#1e1e1c;--ink:#efede6;--mute:#9a978e;--mark:#ffd400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{position:sticky;top:0;z-index:5;background:#141413ee;backdrop-filter:blur(6px);padding:14px max(4vw,14px) 10px;border-bottom:1px solid #2c2c29}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.05;margin:0 0 10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tabs a{flex:none;color:var(--ink);text-decoration:none;border:1px solid #3a3a36;border-radius:999px;padding:8px 14px;font-size:15px;min-height:40px;display:flex;align-items:center}
+.tabs a:hover,.tabs a:focus-visible{border-color:var(--mark);outline:none}
+main{padding:8px max(4vw,14px) 60px}
+section{padding-top:28px;scroll-margin-top:110px}h2{font-size:22px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+figure{margin:0;background:var(--card);border-radius:10px;overflow:hidden;cursor:zoom-in;border:1px solid #2c2c29}
+figure:focus-visible{outline:2px solid var(--mark)}
+figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+figcaption{padding:9px 12px 11px;font-size:14px;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.tag{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.ok{background:var(--mark);color:#151515}.new{background:#e2533b;color:#fff}.d3{background:#3b6fb3;color:#fff}
+.lb{position:fixed;inset:0;background:#000e;z-index:10;display:none;grid-template-rows:1fr auto}
+.lb.on{display:grid}.lb img{max-width:100%;max-height:100%;margin:auto;object-fit:contain;align-self:center;justify-self:center;min-height:0}
+.lb .bar{display:flex;gap:8px;align-items:center;padding:10px 14px;color:var(--ink)}
+.lb .bar span{flex:1;font-size:15px}
+.lb button{min-width:48px;min-height:44px;border:1px solid #444;background:#222;color:#fff;border-radius:8px;font-size:18px;cursor:pointer}
+.lb a{color:var(--mark);font-size:14px}
+.note{color:var(--mute);font-size:13px;margin:0}
+</style>
+<header><h1>MG Uzbekistan — все картинки</h1><nav class="tabs" id="tabs"></nav></header>
+<main id="main"><p class="note">Загружаю…</p></main>
+<div class="lb" id="lb" role="dialog" aria-label="Просмотр"><img id="lbi" alt=""><div class="bar"><button id="prev" aria-label="Назад">←</button><span id="lbc"></span><a id="lbo" href="#" target="_blank" rel="noopener">оригинал</a><button id="next" aria-label="Вперёд">→</button><button id="close" aria-label="Закрыть">✕</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TAG={ok:["утверждён","ok"],new:["новое","new"],"3d":["3D","d3"]};
+let flat=[],cur=0;
+fetch("data.json").then(r=>r.json()).then(D=>{
+ $("tabs").innerHTML=D.map(s=>`<a href="#${esc(s.id)}">${esc(s.name)} · ${s.items.length}</a>`).join("");
+ $("main").innerHTML=D.map(s=>`<section id="${esc(s.id)}"><h2>${esc(s.name)}</h2><div class="grid">${s.items.map(it=>{const i=flat.push(it)-1;const t=TAG[it.t];
+  return `<figure tabindex="0" data-i="${i}"><img loading="lazy" src="${esc(it.f)}" alt="${esc(it.c)}" width="${it.w}" height="${it.h}"><figcaption><span>${esc(it.c)}</span>${t?`<span class="tag ${t[1]}">${t[0]}</span>`:""}</figcaption></figure>`}).join("")}</div></section>`).join("");
+ const go=()=>{const id=location.hash.slice(1);const el=id&&document.getElementById(id);if(el)el.scrollIntoView()};go();addEventListener("hashchange",go);
+ document.querySelectorAll("figure").forEach(f=>{f.onclick=()=>open(+f.dataset.i);f.onkeydown=e=>{if(e.key=="Enter")open(+f.dataset.i)}});
+}).catch(()=>{$("main").innerHTML='<p class="note">Не загрузилось. Обнови страницу.</p>'});
+function open(i){cur=(i+flat.length)%flat.length;const it=flat[cur];$("lbi").src=it.f;$("lbi").alt=it.c;$("lbc").textContent=it.c;$("lbo").href=it.f;$("lb").classList.add("on")}
+$("prev").onclick=()=>open(cur-1);$("next").onclick=()=>open(cur+1);$("close").onclick=()=>$("lb").classList.remove("on");
+document.addEventListener("keydown",e=>{if(!$("lb").classList.contains("on"))return;if(e.key=="ArrowLeft")open(cur-1);if(e.key=="ArrowRight")open(cur+1);if(e.key=="Escape")$("close").onclick()});
+let sx=null;$("lb").addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});$("lb").addEventListener("touchend",e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)open(cur+(d<0?1:-1));sx=null});
+}
+</script>
+</body></html>
