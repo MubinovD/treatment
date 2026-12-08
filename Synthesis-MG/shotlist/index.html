@@ -246,6 +246,8 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 <input type="file" id="file" accept="image/gif,image/webp,image/png,image/jpeg,video/mp4,video/webm,video/quicktime" hidden>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>window.SBCFG={url:"https://ntlgjajvqegubmexstpk.supabase.co",key:"sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3"};</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -267,16 +269,32 @@ function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.style.display
 
 /* ---------- store ---------- */
 const queue={},timers={},inflight={};
+let remote=null;
+const put=(col,id,data)=>remote?remote.from(col).upsert(col==='shots'?{id,project_id:data.projectId||'',data,updated_at:new Date().toISOString()}:{id,data,updated_at:new Date().toISOString()}).then(r=>{if(r.error)throw r.error}):db.collection(col).doc(id).set(data);
+async function bootSB(){const c=window.SBCFG,sb=window.supabase.createClient(c.url,c.key);
+  let [P,S]=await Promise.all([sb.from('projects').select('*'),sb.from('shots').select('*')]);if(P.error||S.error)throw (P.error||S.error);
+  P=P.data;S=S.data;
+  if(!P.length){const r=await fetch('data.json',{cache:'no-cache'});const seed=await r.json();const now=new Date().toISOString();
+    P=seed.projects.map(p=>({id:p.id,data:p,updated_at:now}));S=seed.shots.map(x=>({id:x.id,project_id:x.projectId||'',data:x,updated_at:now}));
+    const a=await sb.from('projects').upsert(P);const b=await sb.from('shots').upsert(S);if(a.error||b.error)throw (a.error||b.error)}
+  projects=P.map(r=>({...r.data,id:r.id}));shots=S.map(r=>({...r.data,id:r.id}));remote=sb;
+  assets={upload:async f=>{const ext=(f.name.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase();const path=uid()+ext;const r=await sb.storage.from('media').upload(path,f,{contentType:f.type,cacheControl:'31536000'});if(r.error)throw r.error;return {id:'',url:sb.storage.from('media').getPublicUrl(path).data.publicUrl,contentType:f.type}}};
+  if(!projects.find(p=>p.id===pid))pid=projects.slice().sort((a,b)=>(b.created||0)-(a.created||0))[0]?.id||null;
+  sb.channel('shotlist').on('postgres_changes',{event:'*',schema:'public',table:'shots'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id)return;
+      if(m.eventType==='DELETE'){shots=shots.filter(x=>x.id!==id)}else{if(timers[id]||inflight[id])return;const v={...m.new.data,id};const k=shots.findIndex(x=>x.id===id);if(k>=0){if((shots[k].upd||0)>(v.upd||0))return;shots[k]=v}else shots.push(v)}renderAll()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'projects'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id)return;
+      if(m.eventType==='DELETE'){projects=projects.filter(x=>x.id!==id)}else{const v={...m.new.data,id};const k=projects.findIndex(x=>x.id===id);if(k>=0)projects[k]=v;else projects.push(v)}renderAll()}).subscribe();
+  renderAll()}
 function write(col,obj){
   if(local){const arr=col==='projects'?projects:shots;ls.set('sl.'+col,arr);return}
-  if(!db)return;
+  if(!db&&!remote)return;
   const id=obj.id,data=JSON.parse(JSON.stringify(obj));
   if(col==='shots')inflight[id]=(inflight[id]||0)+1;
-  queue[id]=(queue[id]||Promise.resolve()).then(()=>db.collection(col).doc(id).set(data)).finally(()=>{if(col==='shots'&&!--inflight[id])delete inflight[id]}).catch(e=>{toast(e&&e.code==='quota_exceeded'?'Database is full: delete old projects':'Not saved, check the connection')});
+  queue[id]=(queue[id]||Promise.resolve()).then(()=>put(col,id,data)).finally(()=>{if(col==='shots'&&!--inflight[id])delete inflight[id]}).catch(e=>{toast(e&&e.code==='quota_exceeded'?'Database is full: delete old projects':'Not saved, check the connection')});
 }
 function saveShot(s,delay=600){s.upd=Date.now();clearTimeout(timers[s.id]);timers[s.id]=setTimeout(()=>{delete timers[s.id];write('shots',s)},delay)}
 function saveProj(p){write('projects',p)}
-function delDoc(col,id){if(local){ls.set('sl.projects',projects);ls.set('sl.shots',shots);return}db&&db.collection(col).doc(id).delete().catch(()=>toast('Not deleted'))}
+function delDoc(col,id){if(local){ls.set('sl.projects',projects);ls.set('sl.shots',shots);return}if(remote){remote.from(col).delete().eq('id',id).then(r=>{if(r.error)toast('Not deleted')});return}db&&db.collection(col).doc(id).delete().catch(()=>toast('Not deleted'))}
 
 /* ---------- helpers ---------- */
 const cur=()=>projects.find(p=>p.id===pid);
@@ -566,7 +584,7 @@ $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';const 
   toast('Uploading '+(f.size/1048576).toFixed(1)+' MB…',60000);
   try{let ms=0;if(/gif/.test(f.type))ms=gifMs(await f.arrayBuffer());
     else if(/^video/.test(f.type))ms=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{r(Math.round(v.duration*1000)||0);URL.revokeObjectURL(v.src)};v.onerror=()=>r(0);v.src=URL.createObjectURL(f)});
-    const a=await assets.upload(f);s.mediaId=a.id;s.mediaType=a.contentType||f.type;s.mediaMs=ms;saveShot(s,0);renderShot();renderList();toast('GIF added')}
+    const a=await assets.upload(f);s.mediaId=a.id||'';s.mediaFile=a.url||'';s.poster='';s.mediaType=a.contentType||f.type;s.mediaMs=ms;saveShot(s,0);renderShot();renderList();toast('GIF added')}
   catch(err){toast('Upload failed: '+(err&&err.message||'error'))}};
 
 /* ---------- projects ---------- */
@@ -670,7 +688,7 @@ function auSync(t){const u=snd?audioUrl(cur()):'';if(!u){if(!AU.paused)AU.pause(
 $('#afile').onchange=async e=>{const f=e.target.files[0];e.target.value='';const p=cur();if(!f||!p)return;
   if(!assets){toast('Audio can’t be uploaded on the website. Add it in the claude.ai version');return}
   toast('Uploading '+(f.size/1048576).toFixed(1)+' MB…',60000);
-  try{const a=await assets.upload(f);p.audioId=a.id;p.audioFile='';p.audioName=f.name;saveProj(p);renderCut();toast('Audio added')}catch(err){toast('Upload failed. Use an MP4 or M4A file')}};
+  try{const a=await assets.upload(f);p.audioId=a.id||'';p.audioFile=a.url||'';p.audioName=f.name;saveProj(p);renderCut();toast('Audio added')}catch(err){toast('Upload failed. Use an MP4 or M4A file')}};
 function stop(){AU.pause();M.playing=false;cancelAnimationFrame(M.raf);$('#stage video')?.pause();const b=$('#mPlay');if(b)b.textContent='▶ Play'}
 $('#vCut').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,C=cutList();
   if(t.id==='nbP'||t.id==='nbN'){M.i=(M.i+(t.id==='nbN'?1:-1)+C.length)%C.length;showClip(M.playing);return}
@@ -703,7 +721,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.qu
 view=location.hash==='#montage'?'cut':'list';
 $('#vList').hidden=view!=='list';$('#vCut').hidden=view!=='cut';
 let booted=false;
-async function bootLocal(){if(booted)return;booted=true;local=true;
+async function bootLocal(){if(booted)return;booted=true;
+  if(window.SBCFG&&window.SBCFG.url&&window.supabase){try{await bootSB();return}catch(e){setTimeout(()=>toast(lang==='ru'?'Нет связи с общей базой: сохраняю только в этом браузере':'No connection to the shared database: saving in this browser only',6000),300)}}
+  local=true;
   let seed={projects:[],shots:[]};try{const r=await fetch('data.json',{cache:'no-cache'});if(r.ok)seed=await r.json()}catch(e){}
   const lp=ls.get('sl.projects',null),lsh=ls.get('sl.shots',null),gone=new Set(ls.get('sl.gone',[]));
   projects=seed.projects.slice();for(const p of lp||[])if(!projects.find(x=>x.id===p.id))projects.push(p);
