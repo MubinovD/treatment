@@ -1,0 +1,327 @@
+{
+ "projects": [
+  {
+   "name": "MG Uzbekistan · 2nd shift",
+   "date": "",
+   "created": 1796744400000,
+   "id": "mg-2nd"
+  }
+ ],
+ "shots": [
+  {
+   "projectId": "mg-2nd",
+   "n": 1,
+   "cut": 1,
+   "shotNo": "1",
+   "desc": "Отец и сын у машины, вид из салона через окно",
+   "size": "Средний",
+   "phases": [],
+   "inCut": true,
+   "done": true,
+   "mediaType": "image/gif",
+   "mediaMs": 2280,
+   "source": "Аниматик",
+   "clip": 2.28,
+   "extra": {
+    "Таймкод в монтаже": "00:00–02:07"
+   },
+   "id": "mg2-01",
+   "mediaFile": "g/01.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 2,
+   "cut": 2,
+   "shotNo": "2",
+   "desc": "Машина на серпантине у водохранилища, сверху",
+   "size": "Дальний",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 2560,
+   "source": "Аниматик",
+   "clip": 2.56,
+   "extra": {
+    "Таймкод в монтаже": "02:07–04:21"
+   },
+   "id": "mg2-02",
+   "mediaFile": "g/02.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 3,
+   "cut": 3,
+   "shotNo": "3",
+   "desc": "Колесо и бок машины в движении",
+   "size": "Деталь",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 960,
+   "source": "Аниматик",
+   "clip": 0.96,
+   "extra": {
+    "Таймкод в монтаже": "04:21–05:20"
+   },
+   "id": "mg2-03",
+   "mediaFile": "g/03.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 4,
+   "cut": 4,
+   "shotNo": "4",
+   "desc": "Семья в салоне через лобовое стекло",
+   "size": "Средний",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 1560,
+   "source": "Аниматик",
+   "clip": 1.56,
+   "extra": {
+    "Таймкод в монтаже": "05:20–07:09"
+   },
+   "id": "mg2-04",
+   "mediaFile": "g/04.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 5,
+   "cut": 5,
+   "shotNo": "5",
+   "desc": "Сын показывает отцу экран, титр Airbags",
+   "size": "Средний",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 3360,
+   "source": "Аниматик",
+   "clip": 3.36,
+   "extra": {
+    "Таймкод в монтаже": "07:09–10:18"
+   },
+   "id": "mg2-05",
+   "mediaFile": "g/05.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 6,
+   "cut": 6,
+   "shotNo": "6",
+   "desc": "Палец на экране «Changing to ADAS»",
+   "size": "Деталь",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 560,
+   "source": "Аниматик",
+   "clip": 0.56,
+   "extra": {
+    "Таймкод в монтаже": "10:18–11:07"
+   },
+   "id": "mg2-06",
+   "mediaFile": "g/06.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 7,
+   "cut": 7,
+   "shotNo": "7",
+   "desc": "Топ-шот: машина в полосе, графика MG Pilot ADAS",
+   "size": "Дальний",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 1280,
+   "source": "Аниматик",
+   "clip": 1.28,
+   "extra": {
+    "Таймкод в монтаже": "11:07–12:14"
+   },
+   "id": "mg2-07",
+   "mediaFile": "g/07.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 8,
+   "cut": 8,
+   "shotNo": "8",
+   "desc": "Машина на горной дороге, общий",
+   "size": "Дальний",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 680,
+   "source": "Аниматик",
+   "clip": 0.68,
+   "extra": {
+    "Таймкод в монтаже": "12:14–13:06"
+   },
+   "id": "mg2-08",
+   "mediaFile": "g/08.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 9,
+   "cut": 9,
+   "shotNo": "9",
+   "desc": "Машина едет на камеру, фронт",
+   "size": "Общий",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 920,
+   "source": "Аниматик",
+   "clip": 0.92,
+   "extra": {
+    "Таймкод в монтаже": "13:06–14:04"
+   },
+   "id": "mg2-09",
+   "mediaFile": "g/09.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 10,
+   "cut": 10,
+   "shotNo": "10",
+   "desc": "Мальчик на заднем сиденье улыбается",
+   "size": "Крупный",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 240,
+   "source": "Аниматик",
+   "clip": 0.24,
+   "extra": {
+    "Таймкод в монтаже": "14:04–14:10"
+   },
+   "id": "mg2-10",
+   "mediaFile": "g/10.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 11,
+   "cut": 11,
+   "shotNo": "11",
+   "desc": "Мальчик говорит, смотрит в окно",
+   "size": "Крупный",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 1080,
+   "source": "Аниматик",
+   "clip": 1.08,
+   "extra": {
+    "Таймкод в монтаже": "14:10–15:12"
+   },
+   "id": "mg2-11",
+   "mediaFile": "g/11.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 12,
+   "cut": 12,
+   "shotNo": "12",
+   "desc": "Мать и мальчик смотрят в панорамную крышу",
+   "size": "Средний",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 2160,
+   "source": "Аниматик",
+   "clip": 2.16,
+   "extra": {
+    "Таймкод в монтаже": "15:12–17:16"
+   },
+   "id": "mg2-12",
+   "mediaFile": "g/12.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 13,
+   "cut": 13,
+   "shotNo": "13",
+   "desc": "Машина в профиль на ходу, проводка",
+   "size": "Общий",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 560,
+   "source": "Аниматик",
+   "clip": 0.56,
+   "extra": {
+    "Таймкод в монтаже": "17:16–18:05"
+   },
+   "id": "mg2-13",
+   "mediaFile": "g/13.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 14,
+   "cut": 14,
+   "shotNo": "14",
+   "desc": "Машина у знака TOSHKENT",
+   "size": "Дальний",
+   "phases": [],
+   "inCut": true,
+   "done": false,
+   "mediaType": "image/gif",
+   "mediaMs": 1320,
+   "source": "Аниматик",
+   "clip": 1.32,
+   "extra": {
+    "Таймкод в монтаже": "18:05–19:13"
+   },
+   "id": "mg2-14",
+   "mediaFile": "g/14.gif",
+   "upd": 1796745000000
+  },
+  {
+   "projectId": "mg-2nd",
+   "n": 15,
+   "cut": 15,
+   "shotNo": "15",
+   "desc": "Отец за рулём, семья у окна на закате",
+   "size": "Средний",
+   "phases": [],
+   "inCut": true,
+   "done": true,
+   "mediaType": "image/gif",
+   "mediaMs": 4600,
+   "source": "Аниматик",
+   "clip": 4.6,
+   "extra": {
+    "Таймкод в монтаже": "19:13–24:03"
+   },
+   "id": "mg2-15",
+   "mediaFile": "g/15.gif",
+   "upd": 1796745000000
+  }
+ ]
+}
