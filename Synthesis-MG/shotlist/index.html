@@ -686,7 +686,7 @@ async function shrinkVideo(f,prog){const MR=window.MediaRecorder;if(!MR||!HTMLCa
     const b=new Blob(ch,{type:'video/mp4'});if(b.size<8000)throw new Error('empty recording');if(b.size>=f.size)return {poster,ms:Math.round(D*1000)};
     return {file:new File([b],f.name.replace(/\.[^.]+$/,'')+'_s.mp4',{type:'video/mp4'}),poster,ms:Math.round(D*1000)}}
   finally{try{v.pause();if(rec&&rec.state!=='inactive')rec.stop()}catch(e){}box.remove();URL.revokeObjectURL(url)}}
-$('#tfile').onchange=async e=>{let f=e.target.files[0];e.target.value='';let s=shots.find(x=>x.id===addFor);if(!f||!s)return;window.__busy=(window.__busy||0)+1;setTimeout(()=>{window.__busy=Math.max(0,(window.__busy||1)-1)},240000);const G=addKind==='take'?grpOf(s):[s];if(G.length>1)s=G[0];
+$('#tfile').onchange=async e=>{let f=e.target.files[0];e.target.value='';let s=shots.find(x=>x.id===addFor);if(!f||!s)return;const oname=f.name||'';window.__busy=(window.__busy||0)+1;setTimeout(()=>{window.__busy=Math.max(0,(window.__busy||1)-1)},240000);const G=addKind==='take'?grpOf(s):[s];if(G.length>1)s=G[0];
   if(!assets){toast(T('Uploads are not available here','Загрузка здесь недоступна'));return}
   let pBlob=null,ms0=0,why='';const big=f.size;if(/^video/.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){toast(T('Compressing…','Сжимаю…'),180000);
     try{const r=await shrinkVideo(f,p=>{const t=document.querySelector('.toast');if(t)t.textContent=T('Compressing ','Сжимаю ')+Math.round(p*100)+'%'});if(r){pBlob=r.poster||null;ms0=r.ms||0;if(r.file)f=r.file}else why='no recorder'}catch(err){why=(err&&err.message)||'error'}}
@@ -695,7 +695,7 @@ $('#tfile').onchange=async e=>{let f=e.target.files[0];e.target.value='';let s=s
   try{let ms=0;const vid=/^video/.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name);if(/gif/.test(f.type))ms=gifMs(await f.arrayBuffer());
     else if(vid)ms=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>{r(Math.round(v.duration*1000)||0);URL.revokeObjectURL(v.src)};v.onerror=()=>r(0);v.src=URL.createObjectURL(f)});
     if(ms0)ms=ms0;const slot=G.length>1&&!s.span?G.reduce((t,x)=>t+clipDur(x),0):clipDur(s),fit=addKind==='take'&&vid&&ms/1000>slot+0.05,short=addKind==='take'&&vid&&ms>0&&ms/1000<slot-0.04;const a=await assets.upload(f);let pUrl='';if(pBlob){try{const pa=await assets.upload(new File([pBlob],'poster.jpg',{type:'image/jpeg'}));pUrl=pa.url||''}catch(_){}}ensureSrcs(s);stash(s);const id=uid();
-    s.srcs.push({id,kind:addKind,mediaFile:a.url||'',mediaId:a.id||'',mediaType:a.contentType||f.type||(vid?'video/mp4':''),mediaMs:ms,poster:pUrl||undefined,span:G.length>1||undefined,source:addKind==='take'?'':'Reference',at:Date.now()});
+    s.srcs.push({id,kind:addKind,mediaFile:a.url||'',mediaId:a.id||'',mediaType:a.contentType||f.type||(vid?'video/mp4':''),mediaMs:ms,poster:pUrl||undefined,name:oname||undefined,span:G.length>1||undefined,source:addKind==='take'?'':'Reference',at:Date.now()});
     useSrc(s,id);if(fit){s.tin=0;s.tout=+slot.toFixed(2)}else if(short){s.hold=+(slot-ms/1000).toFixed(2);s.holdAt='end'}saveShot(s,0);M.pos=null;renderAll();if(openId===s.id)renderShot();if(fit)setTimeout(()=>openSlip(s.id),200);toast(addKind==='take'?T('Take added','Дубль добавлен'):T('Reference added','Референс добавлен'))}
   catch(err){toast(T('Upload failed: ','Не загрузилось: ')+(err&&err.message||'error'),5000)}};
 
@@ -827,7 +827,7 @@ function addShot(x){x=x===true;if(!cur()){openProjs(true);return}const L=pShots(
     const a=$('#nsAbout').value.trim(),m=$('#nsMust').value.trim();if(a)s[K('about')]=a;if(m)s[K('must')]=m;if(s.pickup===undefined)delete s.pickup;
     shots.push(s);saveShot(s,0);closeSheet(P);renderAll();toast(T('Shot created','Кадр создан'))}}
 $('#newsh').addEventListener('click',e=>{if(e.target.closest('[data-x]')){closeSheet($('#newsh'))}});
-$('#expBtn').onclick=()=>exportCut();$('#addBtn').onclick=()=>addShot();$('#xBtn').onclick=()=>addShot(true);
+$('#expBtn').onclick=()=>openExportOpts();$('#addBtn').onclick=()=>addShot();$('#xBtn').onclick=()=>addShot(true);
 
 /* ---------- shot sheet ---------- */
 function openShot(id){openId=id;renderShot();$('#shot').classList.add('open');$('#shot').scrollTop=0;document.body.style.overflow='hidden'}
@@ -1167,7 +1167,7 @@ showClip.n=0;
 function renderAt(s,lt){const F=M.F,st=$('#stage');if(!F||!st)return;const S=segs(s);
   const md=S?S.reduce((t,[x,y])=>t+y-x,0):0,h=s.hold>0?+s.hold:0,at=s.holdAt||'end';let l2=lt,fr=false,rate=1;
   const gap=at==='gapS'||at==='gapE';if(h&&md){if(at==='start'||at==='gapS'){fr=lt<h;l2=Math.max(0,lt-h)}else if(at==='slow'){rate=md/(md+h);l2=lt*rate}else{fr=lt>=md-0.03;l2=Math.min(lt,md-0.03)}}
-  const m0=S?localToMedia(S,l2):0,mt=m0+(F.off||0);
+  const m0=S?localToMedia(S,l2):0,mt=m0+(F.off||0);M.m0=m0;M.mAbs=mt;
   if(F.type==='video'){const v=st.querySelector('video.cur');if(v){{const dd=clipDur(s);applyFx(v,s,dd?lt/dd:0)}const dr=mt-v.currentTime,pr=fr?1:rate,hide=gap&&fr&&h>0?'hidden':'';if(v.style.visibility!==hide)v.style.visibility=hide;if(Math.abs(v.playbackRate-pr)>0.01){try{v.playbackRate=pr}catch(e){}}
     if(fr){if(!v.paused)v.pause();if(Math.abs(v.currentTime-mt)>0.06&&!v.seeking){try{v.currentTime=mt}catch(e){}}}
     else{const fast=M.scrubbing&&!M.playing&&F.off!=null&&v.fastSeek;if(!v.seeking&&(Math.abs(dr)>0.5||(!M.playing&&Math.abs(dr)>(fast?0.21:0.05)))){try{if(fast)v.fastSeek(mt);else v.currentTime=mt}catch(e){}}if(M.playing&&v.paused&&!v.ended)v.play().catch(()=>{})}}}else drawFrame(st.querySelector('canvas'),F,m0);
@@ -1261,24 +1261,31 @@ function tick(now){if(!M.playing)return;const C=cutList();if(!C.length){stop();r
   const bar=$('#mBar');if(bar)bar.style.width=Math.min(100,el/d*100)+'%';const tc=$('#mTc');if(tc)tc.textContent=fmtS(g)+' / '+fmtS(tot);auSync(g);tlHead(g);if(M.rec)recFrame(s,g,tot,d?el/d:0);
   M.raf=requestAnimationFrame(tick)}
 const EX={ac:null,src:null,dst:null};
+let EXO=Object.assign({fx:1,burn:1},ls.get('sl.exo',{}));
+function openExportOpts(){let P=$('#pop10');if(!P){P=document.createElement('div');P.id='pop10';P.className='pop';document.body.appendChild(P);
+    P.addEventListener('click',e=>{if(e.target===P||e.target.closest('[data-popx]')){P.classList.remove('open');return}const o=e.target.closest('[data-exo]');if(o){EXO[o.dataset.exo]=EXO[o.dataset.exo]?0:1;ls.set('sl.exo',EXO);openExportOpts();return}if(e.target.closest('[data-exgo]')){P.classList.remove('open');exportCut()}})}
+  P.innerHTML=`<div class="popc"><h4>${T('Export video','Экспорт видео')}</h4><div class="popl"><button data-exo="fx" aria-pressed="${!!EXO.fx}"><span class="ck"></span>${T('With framing and animation','С кадрированием и анимацией')}</button><button data-exo="burn" aria-pressed="${!!EXO.burn}"><span class="ck"></span>${T('File name and timecode on takes','Имя файла и таймкод на дублях')}</button></div>
+  <p class="note">${T('Without framing the takes go in as they were shot, so it is clear which file is which. The timecode is the position inside the uploaded file.','Без кадрирования дубли идут как сняты, чтобы было видно, что за файл. Таймкод — это место внутри загруженного файла.')}</p>
+  <div style="display:flex;gap:8px"><button class="ib" data-popx>${T('Cancel','Отмена')}</button><button class="ib pri" style="flex:1" data-exgo>${T('Record','Записать')}</button></div></div>`;P.classList.add('open')}
 async function exportCut(){if(M.rec)return;const MR=window.MediaRecorder,C=cutList();if(!C.length)return;const mime=MR&&HTMLCanvasElement.prototype.captureStream?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>{try{return MR.isTypeSupported(m)}catch(e){return false}}):null;
   if(!mime){toast(T('This browser cannot record video. Use a screen recording','Этот браузер не умеет записывать видео. Сделай запись экрана'),6000);return}
   stop();const c=document.createElement('canvas');c.width=960;c.height=540;c.style.cssText='position:fixed;left:0;bottom:0;width:4px;height:4px;opacity:.01;pointer-events:none';document.body.appendChild(c);const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,960,540);
   let at=[];try{if(audioUrl(cur())){if(!EX.ac){const AC=window.AudioContext||window.webkitAudioContext;EX.ac=new AC();if(AU._u!==audioUrl(cur())){AU._u=audioUrl(cur());AU.src=AU._u}EX.src=EX.ac.createMediaElementSource(AU);EX.src.connect(EX.ac.destination);EX.dst=EX.ac.createMediaStreamDestination();EX.src.connect(EX.dst)}await EX.ac.resume();at=EX.dst.stream.getAudioTracks()}}catch(e){at=[]}
   const pj=cur(),ver=((pj&&pj.expN)||0)+1;let rec;const ch=[];try{rec=new MR(new MediaStream([...c.captureStream(25).getVideoTracks(),...at]),{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:128000})}catch(e){c.remove();toast(T('Recording did not start: ','Запись не началась: ')+(e.message||''),6000);return}
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};rec.onstop=()=>{c.remove();const b=new Blob(ch,{type:/webm/.test(mime)?'video/webm':'video/mp4'});if(b.size<5000){toast(T('The recording came out empty','Запись получилась пустой'),5000);return}openExport(b,at.length>0,ver)};
-  M.rec={c,x,rec,loop:M.loop,snd,ver,name:(cur()&&cur().name)||''};M.loop=false;snd=true;M.sel=null;M.i=0;M.scr=null;M.pos=null;renderCut();if(pj){pj.expN=ver;saveProj(pj)}rec.start(500);toast(T('Recording version ','Записываю версию ')+ver+T('. Keep the screen on','. Не гаси экран'),60000);play()}
+  M.rec={c,x,rec,loop:M.loop,snd,ver,fx:!!EXO.fx,burn:!!EXO.burn,name:(cur()&&cur().name)||''};M.loop=false;snd=true;M.sel=null;M.i=0;M.scr=null;M.pos=null;renderCut();if(pj){pj.expN=ver;saveProj(pj)}rec.start(500);toast(T('Recording version ','Записываю версию ')+ver+T('. Keep the screen on','. Не гаси экран'),60000);play()}
 function recFrame(s,g,tot,p){const R=M.rec,x=R.x,W=960,Hh=540;x.fillStyle='#000';x.fillRect(0,0,W,Hh);const st=$('#stage');
   try{if(st&&s.inCut!==false){const vs=[...st.querySelectorAll('video')],v=vs.find(q=>q.style.opacity!=='0'&&q.style.visibility!=='hidden'&&q.readyState>=2),cv=st.querySelector('canvas');let el=null,w=0,h=0;
     if(v&&(v.classList.contains('cur')||vs.length>1)){el=v;w=v.videoWidth;h=v.videoHeight}else if(!vs.length&&cv&&cv.width>1){el=cv;w=cv.width;h=cv.height}
     const cu=st.querySelector('video.cur');if(cu&&cu.style.visibility==='hidden'&&vs.length===1)el=null;
-    if(el&&w&&h){const k=Math.min(W/w,Hh/h),dw=w*k,dh=h*k,t=fxAt(s,p);x.save();x.beginPath();x.rect(0,0,W,Hh);x.clip();x.translate(W/2,Hh/2);if(t){x.translate((.5-t.cx)*t.z*dw,(.5-t.cy)*t.z*dh);x.scale(t.flip?-t.z:t.z,t.z)}x.drawImage(el,-dw/2,-dh/2,dw,dh);x.restore()}}}catch(e){R.err=1}
+    if(el&&w&&h){const k=Math.min(W/w,Hh/h),dw=w*k,dh=h*k,t=R.fx?fxAt(s,p):null;x.save();x.beginPath();x.rect(0,0,W,Hh);x.clip();x.translate(W/2,Hh/2);if(t){x.translate((.5-t.cx)*t.z*dw,(.5-t.cy)*t.z*dh);x.scale(t.flip?-t.z:t.z,t.z)}x.drawImage(el,-dw/2,-dh/2,dw,dh);x.restore()}}}catch(e){R.err=1}
   const tk=(s.srcs||[]).filter(q=>q.kind==='take'),ti=tk.findIndex(q=>q.id===s.act),lab=String(s.shotNo||'')+(s.title?' '+s.title:'')+(s.inCut===false?' · '+T('hidden','скрыт'):ti>=0?' · '+T('take','дубль')+' '+(ti+1):'');
   const box=(t,px,py,al,fs,bg)=>{x.font='600 '+fs+'px Inter,system-ui,sans-serif';const w=x.measureText(t).width,p=fs*.5,bx=al==='r'?px-w-p*2:al==='c'?px-w/2-p:px;x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(bx,py,w+p*2,fs*1.7,8);else x.rect(bx,py,w+p*2,fs*1.7);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';x.fillText(t,bx+p,py+fs*.88)};
-  box(lab,20,18,'l',22,'rgba(0,0,0,.6)');if(s.sub&&s.inCut!==false)box(s.sub,W/2,Hh-104,'c',24,'rgba(0,0,0,.6)');
+  box(lab,20,18,'l',22,'rgba(0,0,0,.6)');
+  if(R.burn&&s.inCut!==false){const a=(s.srcs||[]).find(q=>q.id===s.act),tc=v=>{v=Math.max(0,v||0);const fr=Math.round(v*25),p2=n=>String(n).padStart(2,'0');return p2(Math.floor(fr/1500))+':'+p2(Math.floor(fr/25)%60)+':'+p2(fr%25)};if(a&&a.kind==='take')box((a.name||T('take','дубль')+' '+(ti+1))+' · '+tc(M.m0),W-20,18,'r',18,'rgba(0,0,0,.6)');else if(anTc(s)!=null)box('Animatic · '+tc(anTc(s)+(M.m0||0)),W-20,18,'r',18,'rgba(0,0,0,.6)')}if(s.sub&&s.inCut!==false)box(s.sub,W/2,Hh-104,'c',24,'rgba(0,0,0,.6)');
   box('Mobile Edit v'+R.ver+' · '+fmtS(g),W-20,Hh-52,'r',18,'rgba(0,0,0,.6)');if(R.name)box(R.name,20,Hh-52,'l',18,'rgba(0,0,0,.6)')}
 function recEnd(){const R=M.rec;if(!R)return;M.rec=null;M.loop=R.loop;snd=R.snd;toast(T('Finishing the file…','Собираю файл…'),8000);setTimeout(()=>{try{R.rec.stop()}catch(e){}},250);const l=$('#mLoop');if(l){l.setAttribute('aria-pressed',!!M.loop);l.textContent=loopLbl()}}
-function openExport(b,hasA,ver){const url=URL.createObjectURL(b),d=new Date(),p2=n=>String(n).padStart(2,'0'),nm=((cur()&&cur().name)||'edit').replace(/[^\w\u0400-\u04FF]+/g,'_').replace(/^_|_$/g,'')+'_mobile_edit_v'+ver+'_'+p2(d.getDate())+p2(d.getMonth()+1)+'_'+p2(d.getHours())+p2(d.getMinutes())+(/webm/.test(b.type)?'.webm':'.mp4'),file=new File([b],nm,{type:b.type});
+function openExport(b,hasA,ver){const url=URL.createObjectURL(b),d=new Date(),p2=n=>String(n).padStart(2,'0'),nm=((cur()&&cur().name)||'edit').replace(/[^\w\u0400-\u04FF]+/g,'_').replace(/^_|_$/g,'')+'_mobile_edit_v'+ver+(EXO.fx?'':'_raw')+'_'+p2(d.getDate())+p2(d.getMonth()+1)+'_'+p2(d.getHours())+p2(d.getMinutes())+(/webm/.test(b.type)?'.webm':'.mp4'),file=new File([b],nm,{type:b.type});
   let P=$('#pop8');if(!P){P=document.createElement('div');P.id='pop8';P.className='pop';document.body.appendChild(P);P.addEventListener('click',async e=>{if(e.target===P||e.target.closest('[data-popx]')){P.querySelector('video')?.pause();P.classList.remove('open');return}if(e.target.closest('[data-share]')){try{await navigator.share({files:[P._f],title:P._f.name})}catch(err){}}})}
   P._f=file;const can=!!(navigator.canShare&&navigator.canShare({files:[file]}));
   P.innerHTML=`<div class="popc"><h4>${T('Rough cut is ready','Черновой монтаж готов')} · v${ver}</h4><video class="slipv" controls playsinline src="${url}"></video><div class="tc">${esc(nm)} · ${(b.size/1048576).toFixed(1)} MB${hasA?'':' · '+T('no sound','без звука')}</div>
@@ -1459,7 +1466,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12090342';
+const BUILD='12090347';
 async function hardRefresh(){const b=$('#updBtn');if(!navigator.onLine){toast(T('No network: staying on this version','Нет сети: остаюсь на этой версии'),4000);return}
   if(window.__busy>0||M.rec){toast(T('Wait until the upload or recording finishes','Дождись конца загрузки или записи'),4000);return}
   b.classList.add('spin');toast(T('Refreshing…','Обновляю…'),8000);
