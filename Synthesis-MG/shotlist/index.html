@@ -333,6 +333,9 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 #wave{display:block;height:44px;color:var(--mut);background:var(--pan);border-radius:6px}
 @media(max-width:700px){.trio{position:sticky;top:0;z-index:14;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 6px) 0 6px}}
 #tlph{position:absolute;left:0;top:8px;bottom:0;width:2px;margin-left:-1px;background:var(--rec);pointer-events:none;border-radius:1px}
+.slipv{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;object-fit:contain;display:block}.popc input[type=range]{width:100%;margin:6px 0}
+#wave{cursor:pointer}
+.clip.hid img,.clip.hid video{display:none}.clip.hid::before{background:repeating-linear-gradient(45deg,var(--pan),var(--pan) 6px,var(--line) 6px,var(--line) 12px)}.clip.hid em{color:var(--mut);text-shadow:none}
 </style>
 </head>
 <body>
@@ -601,9 +604,9 @@ $('#tfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';const
   toast(T('Uploading ','Загружаю ')+(f.size/1048576).toFixed(1)+' MB…',120000);
   try{let ms=0;const vid=/^video/.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name);if(/gif/.test(f.type))ms=gifMs(await f.arrayBuffer());
     else if(vid)ms=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>{r(Math.round(v.duration*1000)||0);URL.revokeObjectURL(v.src)};v.onerror=()=>r(0);v.src=URL.createObjectURL(f)});
-    const a=await assets.upload(f);ensureSrcs(s);stash(s);const id=uid();
+    const slot=clipDur(s),fit=addKind==='take'&&vid&&ms/1000>slot+0.05;const a=await assets.upload(f);ensureSrcs(s);stash(s);const id=uid();
     s.srcs.push({id,kind:addKind,mediaFile:a.url||'',mediaId:a.id||'',mediaType:a.contentType||f.type||(vid?'video/mp4':''),mediaMs:ms,source:addKind==='take'?'':'Reference',at:Date.now()});
-    useSrc(s,id);saveShot(s,0);M.pos=null;renderAll();if(openId===s.id)renderShot();toast(addKind==='take'?T('Take added','Дубль добавлен'):T('Reference added','Референс добавлен'))}
+    useSrc(s,id);if(fit){s.tin=0;s.tout=+slot.toFixed(2)}saveShot(s,0);M.pos=null;renderAll();if(openId===s.id)renderShot();if(fit)setTimeout(()=>openSlip(s.id),200);toast(addKind==='take'?T('Take added','Дубль добавлен'):T('Reference added','Референс добавлен'))}
   catch(err){toast(T('Upload failed: ','Не загрузилось: ')+(err&&err.message||'error'),5000)}};
 
 /* ---------- schedule vs clock ---------- */
@@ -721,7 +724,7 @@ function addShot(x){x=x===true;if(!cur()){openProjs(true);return}const L=pShots(
   </form>`;
   P.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>$('#nsAbout').focus(),60);
   $('#nsf').onsubmit=e=>{e.preventDefault();const L2=pShots();const n=L2.length?Math.max(...L2.map(s=>s.n||0))+1:1;
-    const s={id:uid(),projectId:pid,n,cut:n,shotNo:$('#nsNo').value.trim()||no,time:$('#nsTime').value.trim(),dur:$('#nsDur').value.trim(),phases:[],inCut:!x,pickup:x||undefined};
+    const s={id:uid(),projectId:pid,n,cut:n,shotNo:$('#nsNo').value.trim()||no,time:$('#nsTime').value.trim(),dur:$('#nsDur').value.trim(),phases:[],inCut:!x,cutGap:x?false:undefined,pickup:x||undefined};
     const a=$('#nsAbout').value.trim(),m=$('#nsMust').value.trim();if(a)s[K('about')]=a;if(m)s[K('must')]=m;if(s.pickup===undefined)delete s.pickup;
     shots.push(s);saveShot(s,0);closeSheet(P);renderAll();toast(T('Shot created','Кадр создан'))}}
 $('#newsh').addEventListener('click',e=>{if(e.target.closest('[data-x]')){closeSheet($('#newsh'))}});
@@ -912,14 +915,24 @@ function doImport(head){const L=pShots();const key=s=>(String(s.scene||'').trim(
 
 /* ---------- montage ---------- */
 let M={i:0,playing:false,t0:0,el:0,raf:0,sel:null,blobs:{},cur:null,loop:true};
-const cutList=()=>pShots().filter(s=>s.inCut!==false).sort((a,b)=>(a.cut??a.n??0)-(b.cut??b.n??0));
+const cutList=()=>pShots().filter(s=>s.inCut!==false||s.cutGap!==false).sort((a,b)=>(a.cut??a.n??0)-(b.cut??b.n??0));
+const slipTxt=(v,L,D)=>`${v.toFixed(2)}–${(v+L).toFixed(2)} ${T('s of','с из')} ${D.toFixed(1)} ${T('s','с')} · ${T('in the cut','в монтаже')} ${L.toFixed(1)} ${T('s','с')}`;
+function openSlip(id){const s=shots.find(x=>x.id===id);if(!s||!isVid(s))return;const[a,b,D]=trimAB(s),len=b-a;if(D-len<0.05)return;let P=$('#pop4');if(!P){P=document.createElement('div');P.id='pop4';P.className='pop';document.body.appendChild(P);
+    P.addEventListener('click',e=>{if(e.target===P||e.target.closest('[data-popx]')){P.classList.remove('open');P.querySelector('video')?.pause();const s=shots.find(x=>x.id===P.dataset.id);if(s)saveShot(s,0);M.pos=null;renderAll()}});
+    P.addEventListener('input',e=>{if(e.target.id!=='slipR')return;const s=shots.find(x=>x.id===P.dataset.id);if(!s)return;const v=+e.target.value,L=+P.dataset.len;s.tin=+v.toFixed(2);s.tout=+(v+L).toFixed(2);const vd=P.querySelector('video');if(vd){vd.pause();try{vd.currentTime=v}catch(_){}}$('#slipT').textContent=slipTxt(v,L,+P.dataset.d)});
+    P.addEventListener('change',e=>{if(e.target.id!=='slipR')return;P.querySelector('video')?.play().catch(()=>{})})}
+  P.dataset.id=id;P.dataset.len=len;P.dataset.d=D;
+  P.innerHTML=`<div class="popc"><h4>${T('Shot','Кадр')} ${esc(s.shotNo)} · ${T('which part of the take','какой кусок дубля')}</h4><video class="slipv" muted playsinline preload="auto" src="${esc(mediaUrl(s))}"></video><input type="range" id="slipR" min="0" max="${(D-len).toFixed(2)}" step="0.02" value="${a.toFixed(2)}" aria-label="${T('Position in the take','Место в дубле')}"><div class="tc" id="slipT">${slipTxt(a,len,D)}</div>
+   <p class="note">${T('The take is longer than the slot. Slide to choose the part that goes into the edit. The length stays the same, the other shots do not move, the whole file is kept.','Дубль длиннее, чем место в монтаже. Двигай ползунок и выбери кусок, который пойдёт в монтаж. Длина не меняется, остальные кадры не сдвигаются, файл хранится целиком.')}</p><button class="ib pri" data-popx>${T('Done','Готово')}</button></div>`;
+  const vd=P.querySelector('video'),loop=()=>{const s=shots.find(x=>x.id===P.dataset.id);if(!s)return;const[a,b]=trimAB(s);if(vd.currentTime>=b-0.02||vd.currentTime<a-0.1){try{vd.currentTime=a}catch(_){}if(vd.paused&&P.classList.contains('open'))vd.play().catch(()=>{})}};
+  vd.addEventListener('timeupdate',loop);vd.addEventListener('ended',loop);vd.addEventListener('loadedmetadata',()=>{try{vd.currentTime=a}catch(_){}vd.play().catch(()=>{})});P.classList.add('open')}
 function edHtml(s){const D=mediaD(s);const R=D?phaseRanges(s,D):null;const pos=Math.min(D||0,M.pos??(D?trimAB(s)[0]:0));
   return `<div class="ed"><div class="srcs">${srcChips(s)}</div>
   ${D?`<div class="tl" id="etl">${tlHtml(s)}</div>
   <input type="range" id="escrub" min="0" max="${D}" step="0.02" value="${pos}" aria-label="Position">
   <div class="erow"><span class="tc" id="epos">${pos.toFixed(2)} s</span><button class="ib" data-eset="in">${T('Start here','Начало тут')}</button><button class="ib" data-eset="out">${T('End here','Конец тут')}</button>
    ${R&&R.length>1?R.slice(1).map(r=>`<button class="ib" data-emark="${r.k-1}">${T('Phase','Фаза')} ${r.k+1} ${T('starts here','с этого места')}</button>`).join(''):''}
-   <button class="ib" data-ereset>${T('Reset','Сбросить')}</button></div>
+   ${isVid(s)&&D-(trimAB(s)[1]-trimAB(s)[0])>0.05?`<button class="ib" data-eslip>${T('Slide in the slot','Подвинуть в хроне')}</button>`:''}<button class="ib" data-ereset>${T('Reset','Сбросить')}</button></div>
   <p class="note">${T('Drag the slider to a frame, then set the start, the end or where a phase begins. Tap a phase on the bar to drop it from the edit.','Протащи ползунок до нужного кадра и задай начало, конец или старт фазы. Нажми на фазу на полосе, чтобы выкинуть её из монтажа.')}${R?'':' '+T('Phases are named in the shot card.','Фазы называются в карточке кадра.')}</p>`
   :`<p class="note">${T('No picture yet. Add a take or a reference.','Картинки пока нет. Добавь дубль или референс.')}</p>`}</div>`}
 function stageAt(s,mt){const F=M.F,st=$('#stage');if(!F||!st)return;if(F.type==='video'){const v=st.querySelector('video');if(v){v.pause();try{v.currentTime=mt}catch(e){}}}else drawFrame(st.querySelector('canvas'),F,mt);
@@ -949,6 +962,7 @@ const end=e=>{if(!g||e.pointerId!==g.id)return;const q=g;g=null;if(!q.on)return;
   else{if(q.na!=null)q.s.tin=+q.na.toFixed(2);if(q.nb!=null)q.s.tout=q.nb>=q.D-0.02?0:+q.nb.toFixed(2);saveShot(q.s,0)}
   M.pos=null;renderCut()};
 V.addEventListener('pointerup',end);V.addEventListener('pointercancel',end);
+V.addEventListener('click',e=>{if(e.target.id!=='wave')return;const C=cutList(),g=(e.clientX-e.target.getBoundingClientRect().left)/PX;let k=0,b=0;while(k<C.length-1&&g>=b+clipDur(C[k])){b+=clipDur(C[k]);k++}M.i=k;if(M.playing){M.gS=g;M.g0=performance.now()-g*1000;M.pT=performance.now();try{AU.currentTime=g}catch(_){}showClip(true)}else{if(M.sel){M.sel=C[k].id;M.pos=null;renderCut()}else showClip(false)}});
 V.addEventListener('click',e=>{if(sup&&e.target.closest('.clip')){e.stopPropagation();e.preventDefault();sup=false}},true)}
 function renderCut(){renderHeader();const C=cutList(),V=$('#vCut');const tlSc=$('#tlw')?$('#tlw').scrollLeft:0;const tot=C.reduce((a,s)=>a+clipDur(s),0);
   if(!C.length){V.innerHTML=`<div class="emptyst"><h2>The cut is empty</h2><p>Add shots and GIFs in the shot list; they line up here in order.</p></div>`;return}
@@ -956,10 +970,10 @@ function renderCut(){renderHeader();const C=cutList(),V=$('#vCut');const tlSc=$(
   const sel=C.find(s=>s.id===M.sel);
   V.innerHTML=`<div class="trio"><button class="nb" id="nbP" aria-label="Previous shot"></button><div class="stage" id="stage"></div><button class="nb" id="nbN" aria-label="Next shot"></button></div>
   <div class="mctl"><button class="ib" id="mPrev" aria-label="Previous">⏮</button><button class="ib pri" id="mPlay" style="min-width:110px">${M.playing?'Pause':'▶ Play'}</button><button class="ib" id="mNext" aria-label="Next">⏭</button><span class="tc" id="mTc">0:00.0 / ${fmtS(tot)}</span><button class="chip" id="mLoop" aria-pressed="${M.loop}">Loop</button><button class="chip" id="mSnd" aria-pressed="${snd}">Sound</button></div>
-  <div class="tlw" id="tlw"><div class="tli" style="width:${Math.ceil(Math.max(tot,WV.dur||0)*PX)+2}px"><div class="strip" id="strip">${C.map((s,k)=>{const w=Math.max(8,clipDur(s)*PX);const u=mediaUrl(s);return `<button class="clip${k===M.i?' cur':''}${s.id===M.sel?' sel':''}" data-ci="${k}" style="width:${w}px" aria-label="Shot ${esc(s.shotNo)}">${u?(isVid(s)?`<video src="${u}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${esc(s.poster||u)}" alt="" loading="lazy" draggable="false">`):''}${s.id===M.sel&&mediaD(s)?'<i class="hl"></i><i class="hr"></i>':''}${tkBadge(s)}<span>${esc(s.shotNo)}</span><em>${clipDur(s).toFixed(1)}s</em></button>`}).join('')}</div><canvas id="wave" height="44"></canvas><i id="tlph"></i></div></div>
-  ${sel?`<div class="selp"><b>Shot ${esc(sel.shotNo)}</b><span class="grp"><span class="note">Order</span><button class="ib" data-mv="-1" aria-label="Earlier">←</button><button class="ib" data-mv="1" aria-label="Later">→</button></span><span class="grp"><span class="note">Length</span><button class="ib" data-dd="-0.5" aria-label="Shorter">−</button><span class="tc">${clipDur(sel).toFixed(1)} s</span><button class="ib" data-dd="0.5" aria-label="Longer">+</button></span><button class="ib" data-out>Hide from edit</button><button class="ib" data-open>Open shot</button></div><p class="note">${T('Drag the selected shot to reorder it. The white handles on its edges change its length. The sound stays in place.','Тяни выбранный кадр, чтобы переставить. Белые ручки по краям меняют длину. Звук остаётся на месте.')}</p>${edHtml(sel)}`:`<p class="note">Tap a shot below to reorder it, change its length or hide it. This order is only for the edit; shooting order stays as planned.</p>`}
+  <div class="tlw" id="tlw"><div class="tli" style="width:${Math.ceil(Math.max(tot,WV.dur||0)*PX)+2}px"><div class="strip" id="strip">${C.map((s,k)=>{const w=Math.max(8,clipDur(s)*PX);const u=mediaUrl(s);return `<button class="clip${k===M.i?' cur':''}${s.id===M.sel?' sel':''}${s.inCut===false?' hid':''}" data-ci="${k}" style="width:${w}px" aria-label="Shot ${esc(s.shotNo)}">${u?(isVid(s)?`<video src="${u}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${esc(s.poster||u)}" alt="" loading="lazy" draggable="false">`):''}${s.id===M.sel&&mediaD(s)?'<i class="hl"></i><i class="hr"></i>':''}${tkBadge(s)}<span>${esc(s.shotNo)}</span><em>${clipDur(s).toFixed(1)}s</em></button>`}).join('')}</div><canvas id="wave" height="44"></canvas><i id="tlph"></i></div></div>
+  ${sel?`<div class="selp"><b>Shot ${esc(sel.shotNo)}</b><span class="grp"><span class="note">Order</span><button class="ib" data-mv="-1" aria-label="Earlier">←</button><button class="ib" data-mv="1" aria-label="Later">→</button></span><span class="grp"><span class="note">Length</span><button class="ib" data-dd="-0.5" aria-label="Shorter">−</button><span class="tc">${clipDur(sel).toFixed(1)} s</span><button class="ib" data-dd="0.5" aria-label="Longer">+</button></span>${sel.inCut===false?`<button class="ib pri" data-in="${esc(sel.id)}">${T('Back into the edit','Вернуть в монтаж')}</button><button class="ib" data-gapx>${T('Close the gap','Убрать место и сдвинуть')}</button>`:`<button class="ib" data-out>${T('Hide from edit','Скрыть из монтажа')}</button>`}<button class="ib" data-open>Open shot</button></div><p class="note">${T('Drag the selected shot to reorder it. The white handles on its edges change its length. The sound stays in place.','Тяни выбранный кадр, чтобы переставить. Белые ручки по краям меняют длину. Звук остаётся на месте.')}</p>${edHtml(sel)}`:`<p class="note">Tap a shot below to reorder it, change its length or hide it. This order is only for the edit; shooting order stays as planned.</p>`}
   <div class="row" style="align-items:center"><span class="note">${audioUrl(cur())?'Audio: '+esc(cur().audioName||'track'):'No audio yet'}</span><button class="ib" data-au>${audioUrl(cur())?'Replace audio':'Add audio'}</button>${audioUrl(cur())?'<button class="ib" data-aurm>Remove</button>':''}</div>
-  ${pShots().some(s=>s.inCut===false)?`<p class="note" style="margin-top:12px">Out of the cut: ${pShots().filter(s=>s.inCut===false).map(s=>`<button class="chip" data-in="${esc(s.id)}">+ ${esc(s.shotNo)}</button>`).join(' ')}</p>`:''}`;
+  ${pShots().some(s=>s.inCut===false&&s.cutGap===false)?`<p class="note" style="margin-top:12px">Out of the cut: ${pShots().filter(s=>s.inCut===false&&s.cutGap===false).map(s=>`<button class="chip" data-in="${esc(s.id)}">+ ${esc(s.shotNo)}</button>`).join(' ')}</p>`:''}`;
   {const w=$('#tlw');if(w)w.scrollLeft=tlSc}drawWave();showClip(false)}
 async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!st)return;const my=++showClip.n;if(!M.playing)tlHead(C.slice(0,M.i).reduce((a,x)=>a+clipDur(x),0));
   document.querySelectorAll('.clip').forEach((c,k)=>c.classList.toggle('cur',k===M.i));
@@ -967,36 +981,45 @@ async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!
   nb($('#nbP'),M.i>0?C[M.i-1]:(M.loop&&C.length>1?C[C.length-1]:null),'before');nb($('#nbN'),M.i<C.length-1?C[M.i+1]:(M.loop&&C.length>1?C[0]:null),'after');
   const lab=subHtml(s)+`<div class="lab">${esc(s.shotNo)}<span id="mPh" style="font:500 14px Inter,sans-serif;margin-left:8px"></span></div><div class="prog"><i id="mBar"></i></div>`;
   M.F=null;M.t0=performance.now();
+  if(s.inCut===false){st.querySelector('video')?.pause();st.innerHTML=`<div class="card0" style="color:#888"><div><b>${esc(s.shotNo)}</b>${T('hidden, the place is kept','скрыт, место держим')}</div></div>`+lab;return}
   if(!hasMedia(s)){st.innerHTML=`<div class="card0"><div><b>${esc(s.shotNo)}</b>${esc(V(s,'about')||V(s,'desc'))}</div></div>`+lab;return}
   if(!FR[mediaUrl(s)]&&!s.preview)st.innerHTML=`<div class="card0" style="color:#999">loading GIF…</div>`+lab;
   const F=await loadMedia(s);if(my!==showClip.n)return;
   if(!F){st.innerHTML=`<div class="card0"><div><b>${esc(s.shotNo)}</b>GIF failed to load</div></div>`+lab;return}
-  st.innerHTML=(F.type==='video'?`<video muted playsinline preload="auto" ${s.poster?`poster="${esc(s.poster)}"`:''} src="${F.url}"></video>`:`<canvas></canvas>`)+lab;
+  st.querySelector('video')?.pause();if(F.type==='video'){st.innerHTML=lab;st.prepend(getVid(F.url,s.poster));const nx=C[(M.i+1)%C.length];if(nx&&nx.preview&&nx!==s)getVid(nx.preview,nx.poster)}else st.innerHTML=`<canvas></canvas>`+lab;
   M.F=F;M.t0=performance.now();renderAt(s,0);if(!M.playing&&M.pos!=null&&M.sel===s.id)stageAt(s,M.pos);
-  if(play&&F.type==='video')st.querySelector('video')?.play().catch(()=>{})}
+  if(play&&F.type==='video'){const v=st.querySelector('video'),S=segs(s);if(v){try{v.currentTime=S?S[0][0]:0}catch(e){}v.play().catch(()=>{})}}}
 showClip.n=0;
 function renderAt(s,lt){const F=M.F,st=$('#stage');if(!F||!st)return;const S=segs(s);const mt=S?localToMedia(S,lt):0;
-  if(F.type==='video'){const v=st.querySelector('video');if(v&&Math.abs(v.currentTime-mt)>0.3)v.currentTime=mt}else drawFrame(st.querySelector('canvas'),F,mt);
+  if(F.type==='video'){const v=st.querySelector('video');if(v){if(Math.abs(v.currentTime-mt)>0.22&&!v.seeking){try{v.currentTime=mt}catch(e){}}if(M.playing&&v.paused)v.play().catch(()=>{})}}else drawFrame(st.querySelector('canvas'),F,mt);
   const ph=$('#mPh');if(ph)ph.textContent=phaseName(s,mt)}
-function tick(now){if(!M.playing)return;const C=cutList(),s=C[M.i];if(!s){stop();return}const d=clipDur(s);const el=(now-M.t0)/1000;
-  renderAt(s,Math.min(el,d-0.001));
-  const before=C.slice(0,M.i).reduce((a,x)=>a+clipDur(x),0),tot=C.reduce((a,x)=>a+clipDur(x),0);
-  const bar=$('#mBar');if(bar)bar.style.width=Math.min(100,el/d*100)+'%';const tc=$('#mTc');if(tc)tc.textContent=fmtS(before+Math.min(el,d))+' / '+fmtS(tot);auSync(before+Math.min(el,d));tlHead(before+Math.min(el,d));
-  if(el>=d){if(M.i<C.length-1||M.loop){M.i=(M.i+1)%C.length;showClip(true)}else{stop();return}}
+const befT=(C,k)=>C.slice(0,k).reduce((a,x)=>a+clipDur(x),0);
+function seekClip(){const b=befT(cutList(),M.i);M.gS=b;M.g0=performance.now()-b*1000;M.pT=performance.now();if(!AU.paused){try{AU.currentTime=b}catch(e){}}}
+function tick(now){if(!M.playing)return;const C=cutList();if(!C.length){stop();return}const tot=befT(C,C.length);
+  const want=snd&&!!audioUrl(cur()),live=want&&!AU.paused&&AU.readyState>2&&!AU.seeking;
+  if(live&&AU.currentTime<tot-0.02&&AU.currentTime<(AU.duration||1e9)-0.05)M.g0=now-AU.currentTime*1000;else if(want&&AU.paused&&now-M.pT<800&&M.gS<(AU.duration||1e9))M.g0=now-M.gS*1000;
+  let g=(now-M.g0)/1000;
+  if(g>=tot){if(M.loop){g=0;M.gS=0;M.g0=now;M.pT=now;if(want){try{AU.currentTime=0}catch(e){}}}else{stop();return}}
+  let k=0,bef=0;while(k<C.length-1&&g>=bef+clipDur(C[k])){bef+=clipDur(C[k]);k++}
+  if(k!==M.i){M.i=k;showClip(true)}
+  const s=C[k],d=clipDur(s),el=g-bef;renderAt(s,Math.min(el,d-0.001));
+  const bar=$('#mBar');if(bar)bar.style.width=Math.min(100,el/d*100)+'%';const tc=$('#mTc');if(tc)tc.textContent=fmtS(g)+' / '+fmtS(tot);auSync(g);tlHead(g);
   M.raf=requestAnimationFrame(tick)}
-function play(){M.playing=true;const b=$('#mPlay');if(b)b.textContent='Pause';showClip(true);M.raf=requestAnimationFrame(tick)}
+function play(){M.playing=true;const b=$('#mPlay');if(b)b.textContent='Pause';seekClip();auSync(M.gS);showClip(true);M.raf=requestAnimationFrame(tick)}
+const VC=new Map();
+function getVid(u,poster){let v=VC.get(u);if(!v){v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';if(poster)v.poster=poster;v.src=u;VC.set(u,v);if(VC.size>8){const k=VC.keys().next().value;if(k!==u){const o=VC.get(k);if(!o.isConnected){o.removeAttribute('src');try{o.load()}catch(e){}VC.delete(k)}}}}return v}
 const AU=new Audio();AU.preload='auto';let snd=ls.get('sl.snd',true);
 const audioUrl=p=>p?(p.audioFile||(p.audioId?'/_blob/'+encodeURIComponent(p.audioId):'')):'';
 function auSync(t){const u=snd?audioUrl(cur()):'';if(!u){if(!AU.paused)AU.pause();return}
   if(AU._u!==u){AU._u=u;AU.src=u}
-  if(t<(AU.duration||1e9)){if(Math.abs(AU.currentTime-t)>0.25){try{AU.currentTime=t}catch(e){}}if(AU.paused)AU.play().catch(()=>{})}else if(!AU.paused)AU.pause()}
+  if(t<(AU.duration||1e9)){if(Math.abs(AU.currentTime-t)>0.3&&!AU.seeking){try{AU.currentTime=t}catch(e){}}if(AU.paused)AU.play().catch(()=>{})}else if(!AU.paused)AU.pause()}
 $('#afile').onchange=async e=>{const f=e.target.files[0];e.target.value='';const p=cur();if(!f||!p)return;
   if(!assets){toast('Audio can’t be uploaded on the website. Add it in the claude.ai version');return}
   toast('Uploading '+(f.size/1048576).toFixed(1)+' MB…',60000);
   try{const a=await assets.upload(f);p.audioId=a.id||'';p.audioFile=a.url||'';p.audioName=f.name;saveProj(p);renderCut();toast('Audio added')}catch(err){toast('Upload failed. Use an MP4 or M4A file')}};
 function stop(){AU.pause();M.playing=false;cancelAnimationFrame(M.raf);$('#stage video')?.pause();const b=$('#mPlay');if(b)b.textContent='▶ Play'}
 $('#vCut').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,C=cutList();
-  if(t.id==='nbP'||t.id==='nbN'||t.id==='mPrev'||t.id==='mNext'){M.i=(M.i+((t.id==='nbN'||t.id==='mNext')?1:-1)+C.length)%C.length;if(M.sel&&!M.playing){M.sel=C[M.i].id;M.pos=null;renderCut();return}showClip(M.playing);return}
+  if(t.id==='nbP'||t.id==='nbN'||t.id==='mPrev'||t.id==='mNext'){M.i=(M.i+((t.id==='nbN'||t.id==='mNext')?1:-1)+C.length)%C.length;if(M.sel&&!M.playing){M.sel=C[M.i].id;M.pos=null;renderCut();return}if(M.playing)seekClip();showClip(M.playing);return}
   if(t.id==='mPlay'){M.playing?stop():play();return}
   if(t.id==='mPrev'||t.id==='mNext'){M.i=(M.i+(t.id==='mNext'?1:-1)+C.length)%C.length;showClip(M.playing);return}
   if(t.id==='mSnd'){snd=!snd;ls.set('sl.snd',snd);t.setAttribute('aria-pressed',snd);if(!snd)AU.pause();return}
@@ -1005,16 +1028,18 @@ $('#vCut').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   if(t.id==='mLoop'){M.loop=!M.loop;t.setAttribute('aria-pressed',M.loop);return}
   if(d.ci!=null){const k=+d.ci;M.i=k;M.sel=C[k].id===M.sel?null:C[k].id;M.pos=null;stop();renderCut();return}
   const s=C.find(x=>x.id===M.sel);
-  if(d.in){const x=shots.find(y=>y.id===d.in);x.inCut=true;saveShot(x,0);renderCut();return}
+  if(d.in){const x=shots.find(y=>y.id===d.in);x.inCut=true;delete x.cutGap;saveShot(x,0);renderCut();return}
   if(!s)return;
   {const r=srcClick(s,d);if(r==='wait')return;if(r){renderCut();return}}
   if(d.phx!=null){const k=+d.phx,o=new Set(s.phOff||[]);o.has(k)?o.delete(k):o.add(k);const R=phaseRanges(s,mediaD(s))||[];if(o.size>=R.length){toast('At least one phase has to stay');return}s.phOff=[...o];saveShot(s);renderCut();return}
   if(d.eset){const D=mediaD(s),p=M.pos??0;if(d.eset==='in'){const[,b]=trimAB(s);const v=Math.min(p,b-0.1);s.tin=v>0.02?v:0}else{const[a]=trimAB(s);const v=Math.max(p,a+0.1);s.tout=v<D-0.02?v:0}saveShot(s);renderCut();return}
   if(d.emark!=null){const D=mediaD(s),R=phaseRanges(s,D)||[],k=+d.emark,p=M.pos??0;const pm=R.slice(0,-1).map(r=>r.b);const lo=k>0?pm[k-1]:0,hi=k<pm.length-1?pm[k+1]:D;if(!(p>lo+0.04&&p<hi-0.04)){toast(T('Keep phases in order: move the slider between the neighbouring phases','Фазы идут по порядку: поставь ползунок между соседними фазами'),4000);return}pm[k]=p;s.pm=pm;saveShot(s);renderCut();return}
+  if('eslip' in d){stop();openSlip(s.id);return}
   if('ereset' in d){s.tin=0;s.tout=0;s.phOff=[];delete s.pm;M.pos=null;saveShot(s,0);renderCut();return}
   if(d.mv){const k=C.indexOf(s),j=k+(+d.mv);if(j<0||j>=C.length)return;C.forEach((x,q)=>{if(x.cut!==q+1){x.cut=q+1}});const o=C[j];[s.cut,o.cut]=[o.cut,s.cut];saveShot(s,0);saveShot(o,0);C.forEach(x=>{if(x!==s&&x!==o)saveShot(x,300)});M.i=j}
   else if(d.dd){const D=mediaD(s);if(D){const[a,b]=trimAB(s);const nb=Math.min(D,Math.max(a+0.2,b+(+d.dd)));s.tout=nb>=D-0.02?0:nb}else s.clip=Math.max(0.5,Math.round((clipDur(s)+(+d.dd))*10)/10);saveShot(s)}
-  else if('out' in d){s.inCut=false;M.sel=null;saveShot(s,0)}
+  else if('out' in d){s.inCut=false;delete s.cutGap;saveShot(s,0);toast(T('Hidden. Its place stays empty, the sound and the other shots do not move','Скрыл. Место осталось пустым, звук и остальные кадры не сдвинулись'),4500)}
+  else if('gapx' in d){s.cutGap=false;M.sel=null;saveShot(s,0)}
   else if('open' in d){stop();openShot(s.id);return}
   renderCut()});
 
