@@ -612,7 +612,7 @@ function srcClick(s,d){if(d.src){useSrc(s,d.src);M.pos=null;saveShot(s,0);return
 async function shrinkVideo(f,prog){const MR=window.MediaRecorder;if(!MR||!HTMLCanvasElement.prototype.captureStream)return null;const mime=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4'].find(m=>{try{return MR.isTypeSupported(m)}catch(e){return false}});if(!mime)return null;
   const v=document.createElement('video'),c=document.createElement('canvas'),url=URL.createObjectURL(f);v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
   const box=document.createElement('div');box.style.cssText='position:fixed;left:0;bottom:0;width:4px;height:4px;overflow:hidden;opacity:.01;pointer-events:none';box.append(v,c);document.body.appendChild(box);v.src=url;
-  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('decode'));setTimeout(()=>no(new Error('timeout')),12000)});
+  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('decode'));setTimeout(()=>no(new Error('timeout')),40000)});
     const D=v.duration;if(!(D>0)||D>120||!v.videoWidth)return null;const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*k/2)*2,h=Math.round(v.videoHeight*k/2)*2;
     c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(v,0,0,w,h);const poster=await new Promise(r=>c.toBlob(r,'image/jpeg',.7));
     const rec=new MR(c.captureStream(25),{mimeType:mime,videoBitsPerSecond:1200000}),ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
@@ -625,9 +625,9 @@ async function shrinkVideo(f,prog){const MR=window.MediaRecorder;if(!MR||!HTMLCa
   finally{try{v.pause();if(typeof rec!=='undefined'&&rec.state!=='inactive')rec.stop()}catch(e){}box.remove();URL.revokeObjectURL(url)}}
 $('#tfile').onchange=async e=>{let f=e.target.files[0];e.target.value='';const s=shots.find(x=>x.id===addFor);if(!f||!s)return;
   if(!assets){toast(T('Uploads are not available here','Загрузка здесь недоступна'));return}
-  let pBlob=null,ms0=0;const big=f.size;if(/^video/.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){toast(T('Compressing…','Сжимаю…'),180000);
-    try{const r=await shrinkVideo(f,p=>{const t=document.querySelector('.toast');if(t)t.textContent=T('Compressing ','Сжимаю ')+Math.round(p*100)+'%'});if(r){pBlob=r.poster||null;ms0=r.ms||0;if(r.file)f=r.file}}catch(err){}}
-  const lim=remote?50:32;if(f.size>lim*1048576){toast(T(`Could not compress it here and the file is over ${lim} MB. Record it shorter or in 720p`,`Сжать здесь не получилось, а файл больше ${lim} МБ. Сними короче или в 720p`),7000);return}
+  let pBlob=null,ms0=0,why='';const big=f.size;if(/^video/.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){toast(T('Compressing…','Сжимаю…'),180000);
+    try{const r=await shrinkVideo(f,p=>{const t=document.querySelector('.toast');if(t)t.textContent=T('Compressing ','Сжимаю ')+Math.round(p*100)+'%'});if(r){pBlob=r.poster||null;ms0=r.ms||0;if(r.file)f=r.file}else why='no recorder'}catch(err){why=(err&&err.message)||'error'}}
+  const lim=remote?50:32;if(f.size>lim*1048576){toast(T(`Could not compress it here and the file is over ${lim} MB. Record it shorter or in 720p`,`Сжать здесь не получилось${why?' ('+why+')':''}, а хранилище не принимает файлы больше ${lim} МБ. Загрузи MP4 или запись с телефона`),9000);return}
   toast(T('Uploading ','Загружаю ')+(f.size/1048576).toFixed(1)+' MB…'+(f.size<big?T(' (was ',' (было ')+(big/1048576).toFixed(0)+' MB)':''),120000);
   try{let ms=0;const vid=/^video/.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name);if(/gif/.test(f.type))ms=gifMs(await f.arrayBuffer());
     else if(vid)ms=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>{r(Math.round(v.duration*1000)||0);URL.revokeObjectURL(v.src)};v.onerror=()=>r(0);v.src=URL.createObjectURL(f)});
@@ -1044,9 +1044,9 @@ function renderAt(s,lt){const F=M.F,st=$('#stage');if(!F||!st)return;const S=seg
   const md=S?S.reduce((t,[x,y])=>t+y-x,0):0,h=s.hold>0?+s.hold:0,at=s.holdAt||'end';let l2=lt,fr=false,rate=1;
   if(h&&md){if(at==='start'){fr=lt<h;l2=Math.max(0,lt-h)}else if(at==='slow'){rate=md/(md+h);l2=lt*rate}else{fr=lt>=md-0.03;l2=Math.min(lt,md-0.03)}}
   const mt=S?localToMedia(S,l2):0;
-  if(F.type==='video'){const v=st.querySelector('video.cur');if(v){if(v.playbackRate!==rate){try{v.playbackRate=rate}catch(e){}}
+  if(F.type==='video'){const v=st.querySelector('video.cur');if(v){const dr=mt-v.currentTime,pr=fr?1:rate*(M.playing&&Math.abs(dr)>0.07&&Math.abs(dr)<=0.7?(dr>0?1.4:0.7):1);if(Math.abs(v.playbackRate-pr)>0.01){try{v.playbackRate=pr}catch(e){}}
     if(fr){if(!v.paused)v.pause();if(Math.abs(v.currentTime-mt)>0.06&&!v.seeking){try{v.currentTime=mt}catch(e){}}}
-    else{if(Math.abs(v.currentTime-mt)>0.22&&!v.seeking){try{v.currentTime=mt}catch(e){}}if(M.playing&&v.paused&&!v.ended)v.play().catch(()=>{})}}}else drawFrame(st.querySelector('canvas'),F,mt);
+    else{if(!v.seeking&&(Math.abs(dr)>0.7||(!M.playing&&Math.abs(dr)>0.05))){try{v.currentTime=mt}catch(e){}}if(M.playing&&v.paused&&!v.ended)v.play().catch(()=>{})}}}else drawFrame(st.querySelector('canvas'),F,mt);
   const ph=$('#mPh');if(ph)ph.textContent=phaseName(s,mt)}
 function warm(v,x){const S=segs(x),t=S?S[0][0]:0,go=()=>{try{if(Math.abs(v.currentTime-t)>0.05)v.currentTime=t}catch(e){}};if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true});
   if(v.paused&&v.readyState<2){const p=v.play();if(p&&p.then)p.then(()=>{if(!v.classList.contains('cur'))v.pause()}).catch(()=>{})}}
