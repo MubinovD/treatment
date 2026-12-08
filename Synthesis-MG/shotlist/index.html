@@ -1079,7 +1079,7 @@ function renderCut(){renderHeader();const C=cutList(),V=$('#vCut');const tlSc=$(
   <div class="tlw" id="tlw"><div class="tli" style="width:${Math.ceil(Math.max(tot,WV.dur||0)*PX)+2}px"><div class="strip" id="strip">${C.map((s,k)=>{const w=Math.max(8,clipDur(s)*PX);const u=mediaUrl(s);return `<button class="clip${k===M.i?' cur':''}${s.id===M.sel?' sel':''}${s.inCut===false?' hid':''}" data-ci="${k}" style="width:${w}px" aria-label="Shot ${esc(s.shotNo)}">${u?(isVid(s)&&!s.poster?`<video src="${u}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${esc(s.poster||u)}" alt="" loading="lazy" draggable="false">`):''}${s.id===M.sel&&mediaD(s)?'<i class="hl"></i><i class="hr"></i>':''}${tkBadge(s)}<span>${esc(s.shotNo)}</span><em>${clipDur(s).toFixed(1)}s</em></button>`}).join('')}</div><canvas id="wave" height="44"></canvas><div id="tlrul"></div><i id="tlph"></i></div></div>
   ${sel?`<div class="selp"><b>${T('Shot','Кадр')} ${esc(sel.shotNo)} · ${clipDur(sel).toFixed(1)} ${T('s','с')}</b>${sel.inCut===false?`<button class="ib pri" data-in="${esc(sel.id)}">${T('Back into the edit','Вернуть в монтаж')}</button><button class="ib" data-gapx>${T('Close the gap','Убрать место и сдвинуть')}</button>`:`<button class="ib" data-out>${T('Hide','Скрыть')}</button>`}<button class="ib" data-open>${T('Card','Карточка')}</button></div><p class="note">${T('Drag the shot to reorder it, pull the white handles to change its length. Any step can be undone with the arrow above.','Тяни кадр, чтобы переставить, белые ручки меняют длину. Любой шаг отменяется стрелкой наверху.')}</p>${edHtml(sel,`<div class="erow"><span class="note">${T('Order','Порядок')}</span><button class="ib ic" data-mv="-1" aria-label="Earlier">←</button><button class="ib ic" data-mv="1" aria-label="Later">→</button><span class="note" style="margin-left:8px">${T('Length','Длина')}</span><button class="ib ic" data-dd="-0.5" aria-label="Shorter">−</button><span class="tc">${clipDur(sel).toFixed(1)} ${T('s','с')}</span><button class="ib ic" data-dd="0.5" aria-label="Longer">+</button></div>`)}`:`<p class="note">Tap a shot below to reorder it, change its length or hide it. This order is only for the edit; shooting order stays as planned.</p>`}
   <div class="row" style="align-items:center"><span class="note">${audioUrl(cur())?'Audio: '+esc(cur().audioName||'track'):'No audio yet'}</span><button class="ib" data-au>${audioUrl(cur())?'Replace audio':'Add audio'}</button>${audioUrl(cur())?'<button class="ib" data-aurm>Remove</button>':''}</div>
-  <div class="row" style="align-items:center;margin-top:10px"><button class="ib" data-anreset>${T('Back to the animatic','Вернуть аниматик')}</button><button class="ib" data-arch>${T('File archive','Архив файлов')}${archItems().length?' · '+archItems().length:''}</button><span class="note">${T('Resets order, lengths and hidden shots. Takes are kept.','Сбрасывает порядок, длины и скрытые кадры. Дубли сохраняются.')}</span></div>
+  <div class="row" style="align-items:center;margin-top:10px"><button class="ib" data-export>${T('Export video','Экспорт видео')}</button><button class="ib" data-anreset>${T('Back to the animatic','Вернуть аниматик')}</button><button class="ib" data-arch>${T('File archive','Архив файлов')}${archItems().length?' · '+archItems().length:''}</button><span class="note">${T('Resets order, lengths and hidden shots. Takes are kept.','Сбрасывает порядок, длины и скрытые кадры. Дубли сохраняются.')}</span></div>
   ${pShots().some(s=>s.inCut===false&&s.cutGap===false)?`<p class="note" style="margin-top:12px">Out of the cut: ${pShots().filter(s=>s.inCut===false&&s.cutGap===false).map(s=>`<button class="chip" data-in="${esc(s.id)}">+ ${esc(s.shotNo)}</button>`).join(' ')}</p>`:''}`;
   {const w=$('#tlw');if(w)w.scrollLeft=tlSc}drawWave();showClip(false)}
 async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!st)return;const my=++showClip.n;if(!M.playing&&M.scr==null)tlHead(C.slice(0,M.i).reduce((a,x)=>a+clipDur(x),0));
@@ -1095,11 +1095,11 @@ async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!
   if(!F){st.innerHTML=`<div class="card0"><div><b>${esc(s.shotNo)}</b>GIF failed to load</div></div>`+lab;return}
   M.ck=null;if(F.type==='video'){const old=st.querySelector('video.cur'),v=getVid(F.url,s.poster);
     [...st.children].forEach(c=>{if(c!==old&&c!==v)c.remove()});st.insertAdjacentHTML('beforeend',lab);
-    if(old&&old!==v){old.classList.remove('cur');old.pause();v.style.opacity='0';st.prepend(v);let dn=false;const sw=()=>{if(dn)return;dn=true;v.style.opacity='';if(old.parentNode===st&&!old.classList.contains('cur'))old.remove()};
+    if(old&&old!==v){old.classList.remove('cur');old.pause();v.style.opacity='0';if(v.parentNode!==st)st.prepend(v);let dn=false;const sw=()=>{if(dn)return;dn=true;v.style.opacity='';if(old.parentNode===st&&!old.classList.contains('cur'))old.remove()};
       const ck=()=>{if(v.readyState>=2&&!v.seeking)sw()};['seeked','loadeddata','playing','canplay','timeupdate'].forEach(e=>v.addEventListener(e,ck,{once:true}));setTimeout(sw,500);M.ck=ck}
-    else if(!old)st.prepend(v);
-    v.style.opacity=v.style.opacity;v.classList.add('cur');
-    const nx=C[(M.i+1)%C.length];if(nx&&nx!==s&&nx.inCut!==false){const u=nx.preview||(isVid(nx)?mediaUrl(nx):'');if(u)warm(getVid(u,nx.poster),nx)}}
+    else if(!old){v.style.opacity='';if(v.parentNode!==st)st.prepend(v)}
+    v.classList.add('cur');
+    const nx=C[(M.i+1)%C.length];if(nx&&nx!==s&&nx.inCut!==false){const u=nx.preview||(isVid(nx)?mediaUrl(nx):'');if(u){const nv=getVid(u,nx.poster);if(nv!==v&&nv!==old){nv.classList.remove('cur');nv.style.opacity='0';if(nv.parentNode!==st)st.appendChild(nv)}warm(nv,nx)}}}
   else st.innerHTML=`<canvas></canvas>`+lab;
   M.F=F;M.t0=performance.now();renderAt(s,0);if(!M.playing&&M.pos!=null&&M.sel===s.id)stageAt(s,M.pos);
   if(play&&F.type==='video'){const v=st.querySelector('video.cur'),S=segs(s),t0=S?S[0][0]:0;if(v){if(Math.abs(v.currentTime-t0)>0.05){try{v.currentTime=t0}catch(e){}}v.play().catch(()=>{})}}
@@ -1126,11 +1126,34 @@ function tick(now){if(!M.playing)return;const C=cutList();if(!C.length){stop();r
   let k=0,bef=0;while(k<C.length-1&&g>=bef+clipDur(C[k])){bef+=clipDur(C[k]);k++}
   if(k!==M.i){M.i=k;showClip(true)}
   const s=C[k],d=clipDur(s),el=g-bef;renderAt(s,Math.min(el,d-0.001));
-  const bar=$('#mBar');if(bar)bar.style.width=Math.min(100,el/d*100)+'%';const tc=$('#mTc');if(tc)tc.textContent=fmtS(g)+' / '+fmtS(tot);auSync(g);tlHead(g);
+  const bar=$('#mBar');if(bar)bar.style.width=Math.min(100,el/d*100)+'%';const tc=$('#mTc');if(tc)tc.textContent=fmtS(g)+' / '+fmtS(tot);auSync(g);tlHead(g);if(M.rec)recFrame(s,g,tot);
   M.raf=requestAnimationFrame(tick)}
-function play(){M.playing=true;const b=$('#mPlay');if(b)b.innerHTML=IC_PAUSE;seekClip(M.scr);M.scr=null;auSync(M.gS);showClip(true);M.raf=requestAnimationFrame(tick)}
+const EX={ac:null,src:null,dst:null};
+async function exportCut(){if(M.rec)return;const MR=window.MediaRecorder,C=cutList();if(!C.length)return;const mime=MR&&HTMLCanvasElement.prototype.captureStream?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>{try{return MR.isTypeSupported(m)}catch(e){return false}}):null;
+  if(!mime){toast(T('This browser cannot record video. Use a screen recording','Этот браузер не умеет записывать видео. Сделай запись экрана'),6000);return}
+  stop();const c=document.createElement('canvas');c.width=960;c.height=540;c.style.cssText='position:fixed;left:0;bottom:0;width:4px;height:4px;opacity:.01;pointer-events:none';document.body.appendChild(c);const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,960,540);
+  let at=[];try{if(audioUrl(cur())){if(!EX.ac){const AC=window.AudioContext||window.webkitAudioContext;EX.ac=new AC();if(AU._u!==audioUrl(cur())){AU._u=audioUrl(cur());AU.src=AU._u}EX.src=EX.ac.createMediaElementSource(AU);EX.src.connect(EX.ac.destination);EX.dst=EX.ac.createMediaStreamDestination();EX.src.connect(EX.dst)}await EX.ac.resume();at=EX.dst.stream.getAudioTracks()}}catch(e){at=[]}
+  let rec;const ch=[];try{rec=new MR(new MediaStream([...c.captureStream(25).getVideoTracks(),...at]),{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:128000})}catch(e){c.remove();toast(T('Recording did not start: ','Запись не началась: ')+(e.message||''),6000);return}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};rec.onstop=()=>{c.remove();const b=new Blob(ch,{type:/webm/.test(mime)?'video/webm':'video/mp4'});if(b.size<5000){toast(T('The recording came out empty','Запись получилась пустой'),5000);return}openExport(b,at.length>0)};
+  M.rec={c,x,rec,loop:M.loop,snd,name:(cur()&&cur().name)||''};M.loop=false;snd=true;M.sel=null;M.i=0;M.scr=null;M.pos=null;renderCut();rec.start(500);toast(T('Recording the edit. Keep the screen on','Записываю монтаж. Не гаси экран'),60000);play()}
+function recFrame(s,g,tot){const R=M.rec,x=R.x,W=960,Hh=540;x.fillStyle='#000';x.fillRect(0,0,W,Hh);const st=$('#stage');
+  try{if(st&&s.inCut!==false){const vs=[...st.querySelectorAll('video')],v=vs.find(q=>q.style.opacity!=='0'&&q.style.visibility!=='hidden'&&q.readyState>=2),cv=st.querySelector('canvas');let el=null,w=0,h=0;
+    if(v&&(v.classList.contains('cur')||vs.length>1)){el=v;w=v.videoWidth;h=v.videoHeight}else if(!vs.length&&cv&&cv.width>1){el=cv;w=cv.width;h=cv.height}
+    const cu=st.querySelector('video.cur');if(cu&&cu.style.visibility==='hidden'&&vs.length===1)el=null;
+    if(el&&w&&h){const k=Math.min(W/w,Hh/h);x.drawImage(el,(W-w*k)/2,(Hh-h*k)/2,w*k,h*k)}}}catch(e){R.err=1}
+  const tk=(s.srcs||[]).filter(q=>q.kind==='take'),ti=tk.findIndex(q=>q.id===s.act),lab=String(s.shotNo||'')+(s.inCut===false?' · '+T('hidden','скрыт'):ti>=0?' · '+T('take','дубль')+' '+(ti+1):'');
+  const box=(t,px,py,al,fs,bg)=>{x.font='600 '+fs+'px Inter,system-ui,sans-serif';const w=x.measureText(t).width,p=fs*.5,bx=al==='r'?px-w-p*2:al==='c'?px-w/2-p:px;x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(bx,py,w+p*2,fs*1.7,8);else x.rect(bx,py,w+p*2,fs*1.7);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';x.fillText(t,bx+p,py+fs*.88)};
+  box(lab,20,18,'l',22,'rgba(0,0,0,.6)');if(s.sub&&s.inCut!==false)box(s.sub,W/2,Hh-104,'c',24,'rgba(0,0,0,.6)');
+  box('Mobile Edit · '+fmtS(g),W-20,Hh-52,'r',18,'rgba(0,0,0,.6)');if(R.name)box(R.name,20,Hh-52,'l',18,'rgba(0,0,0,.6)')}
+function recEnd(){const R=M.rec;if(!R)return;M.rec=null;M.loop=R.loop;snd=R.snd;toast(T('Finishing the file…','Собираю файл…'),8000);setTimeout(()=>{try{R.rec.stop()}catch(e){}},250);const l=$('#mLoop');if(l)l.setAttribute('aria-pressed',M.loop)}
+function openExport(b,hasA){const url=URL.createObjectURL(b),d=new Date(),p2=n=>String(n).padStart(2,'0'),nm=((cur()&&cur().name)||'edit').replace(/[^\w\u0400-\u04FF]+/g,'_').replace(/^_|_$/g,'')+'_mobile_edit_'+p2(d.getDate())+p2(d.getMonth()+1)+'_'+p2(d.getHours())+p2(d.getMinutes())+(/webm/.test(b.type)?'.webm':'.mp4'),file=new File([b],nm,{type:b.type});
+  let P=$('#pop8');if(!P){P=document.createElement('div');P.id='pop8';P.className='pop';document.body.appendChild(P);P.addEventListener('click',async e=>{if(e.target===P||e.target.closest('[data-popx]')){P.querySelector('video')?.pause();P.classList.remove('open');return}if(e.target.closest('[data-share]')){try{await navigator.share({files:[P._f],title:P._f.name})}catch(err){}}})}
+  P._f=file;const can=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  P.innerHTML=`<div class="popc"><h4>${T('Rough cut is ready','Черновой монтаж готов')}</h4><video class="slipv" controls playsinline src="${url}"></video><div class="tc">${esc(nm)} · ${(b.size/1048576).toFixed(1)} MB${hasA?'':' · '+T('no sound','без звука')}</div>
+   <div style="display:flex;gap:8px">${can?`<button class="ib pri" style="flex:1" data-share>${T('Save or send','Сохранить или отправить')}</button>`:''}<a class="ib${can?'':' pri'}" style="flex:1;display:grid;place-items:center;text-decoration:none" download="${esc(nm)}" href="${url}">${T('Download','Скачать')}</a></div><button class="ib" data-popx>${T('Close','Закрыть')}</button></div>`;P.classList.add('open');toast(T('Done','Готово'),1500)}
+function play(){if(EX.ac&&EX.ac.state!=='running'){try{EX.ac.resume()}catch(e){}}M.playing=true;const b=$('#mPlay');if(b)b.innerHTML=IC_PAUSE;seekClip(M.scr);M.scr=null;auSync(M.gS);showClip(true);M.raf=requestAnimationFrame(tick)}
 const VC=new Map();
-function getVid(u,poster){let v=VC.get(u);if(!v){v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';if(poster)v.poster=poster;v.src=u;VC.set(u,v);if(VC.size>8){const k=VC.keys().next().value;if(k!==u){const o=VC.get(k);if(!o.isConnected){o.removeAttribute('src');try{o.load()}catch(e){}VC.delete(k)}}}}return v}
+function getVid(u,poster){let v=VC.get(u);if(!v){v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';if(/^https?:/.test(u)&&!u.startsWith(location.origin))v.crossOrigin='anonymous';if(poster&&!v.crossOrigin)v.poster=poster;v.src=u;VC.set(u,v);if(VC.size>8){const k=VC.keys().next().value;if(k!==u){const o=VC.get(k);if(!o.isConnected){o.removeAttribute('src');try{o.load()}catch(e){}VC.delete(k)}}}}return v}
 const AU=new Audio();AU.preload='auto';let snd=ls.get('sl.snd',true);
 const audioUrl=p=>p?(p.audioFile||(p.audioId?'/_blob/'+encodeURIComponent(p.audioId):'')):'';
 function auSync(t){const u=snd?audioUrl(cur()):'';if(!u){if(!AU.paused)AU.pause();return}
@@ -1140,7 +1163,7 @@ $('#afile').onchange=async e=>{const f=e.target.files[0];e.target.value='';const
   if(!assets){toast('Audio can’t be uploaded on the website. Add it in the claude.ai version');return}
   toast('Uploading '+(f.size/1048576).toFixed(1)+' MB…',60000);
   try{const a=await assets.upload(f);p.audioId=a.id||'';p.audioFile=a.url||'';p.audioName=f.name;saveProj(p);renderCut();toast('Audio added')}catch(err){toast('Upload failed. Use an MP4 or M4A file')}};
-function stop(){AU.pause();M.playing=false;cancelAnimationFrame(M.raf);document.querySelectorAll('#stage video').forEach(v=>v.pause());const b=$('#mPlay');if(b)b.innerHTML=IC_PLAY}
+function stop(){if(M.rec)recEnd();AU.pause();M.playing=false;cancelAnimationFrame(M.raf);document.querySelectorAll('#stage video').forEach(v=>v.pause());const b=$('#mPlay');if(b)b.innerHTML=IC_PLAY}
 $('#vCut').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,C=cutList();
   if(t.id==='mRip'){ripple=!ripple;toast(ripple?T('Ripple on: from now, changing a length moves the shots after it. What is already cut stays as it is','Ripple включён: с этого момента меняешь длину — кадры после сдвигаются. Уже собранное не меняется'):T('Ripple off: the edit stays as it is now. From here every shot keeps its place','Ripple выключен: монтаж остаётся как есть. Дальше каждый кадр держит своё место'),4500);renderCut();return}
   if(t.id==='nbP'||t.id==='nbN'||t.id==='mPrev'||t.id==='mNext'){M.scr=null;M.i=(M.i+((t.id==='nbN'||t.id==='mNext')?1:-1)+C.length)%C.length;if(M.sel&&!M.playing){M.sel=C[M.i].id;M.pos=null;renderCut();return}if(M.playing)seekClip();showClip(M.playing);return}
@@ -1152,6 +1175,7 @@ $('#vCut').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   if(t.id==='mLoop'){M.loop=!M.loop;t.setAttribute('aria-pressed',M.loop);return}
   if(d.ci!=null){M.scr=null;const k=+d.ci;M.i=k;M.sel=C[k].id===M.sel?null:C[k].id;M.pos=null;stop();renderCut();return}
   const s=C.find(x=>x.id===M.sel);
+  if('export' in d){exportCut();return}
   if('anreset' in d){resetAnimatic();return}
   if('arch' in d){openArch();return}
   if(d.in){const x=shots.find(y=>y.id===d.in);x.inCut=true;delete x.cutGap;saveShot(x,0);renderCut();return}
@@ -1270,7 +1294,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
   if(view==='cut'&&!document.querySelector('.sheet.open')&&e.target.tagName!=='INPUT'){if(e.key===' '){e.preventDefault();M.playing?stop():play()}if(e.key==='ArrowRight'){$('#mNext')?.click()}if(e.key==='ArrowLeft'){$('#mPrev')?.click()}}});
 
 /* ---------- refresh ---------- */
-const BUILD='12090147';
+const BUILD='12090150';
 async function hardRefresh(){const b=$('#updBtn');b.classList.add('spin');toast(T('Refreshing…','Обновляю…'),8000);
   try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update().catch(()=>{})}}catch(e){}
   try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
