@@ -336,6 +336,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 .slipv{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;object-fit:contain;display:block}.popc input[type=range]{width:100%;margin:6px 0}
 #wave{cursor:pointer}
 .clip.hid img,.clip.hid video{display:none}.clip.hid::before{background:repeating-linear-gradient(45deg,var(--pan),var(--pan) 6px,var(--line) 6px,var(--line) 12px)}.clip.hid em{color:var(--mut);text-shadow:none}
+.dr .dstb.on{width:28px;min-width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;font:600 14px/1 var(--f);margin-top:3px;justify-self:center;grid-column:auto!important}
 </style>
 </head>
 <body>
@@ -1109,7 +1110,7 @@ function renderDay(){renderHeader();const V=$('#vDay'),p=cur();if(!p){V.innerHTM
     ${V_(s,'must')?`<div class="dmust">${T('Must see','Видим')}: ${esc(V_(s,'must'))}</div>`:''}
     ${st&&st!=='done'&&s.stNote?`<div class="dnote">${esc(s.stNote)}</div>`:''}
     ${cast?`<div class="dcast">${esc(cast)}</div>`:''}</div>
-    <button class="dstb${st?' on':''}" data-stb="${esc(s.id)}">${st?stLabel(st):`<span class="ring"></span>`}</button></div>`};
+    <button class="dstb${st?' on':''}" data-stb="${esc(s.id)}" title="${st?stLabel(st):T('Not shot yet','Не снят')}" aria-label="${st?stLabel(st):T('Not shot yet','Не снят')}">${st?({done:'✓',cancelled:'✕',moved:'→',replaced:'⇄'})[st]||'•':`<span class="ring"></span>`}</button></div>`};
   let h='';for(const x of rows){if(live&&!nowPut&&x.t>now){h+=`<div class="dnow">${T('Now','Сейчас')} ${fhm(now)}</div>`;nowPut=true}
     h+=x.s?row(x.s):x.html??`<div class="dsv"><span>${esc(x.r.time||'')}${x.r.dur?' · '+esc(x.r.dur):''}</span><span>${esc(lang==='ru'&&x.r.t_ru?x.r.t_ru:x.r.t)}</span></div>`}
   if(rest.length)h+=`<div class="dh">${T('No time in the plan','Без времени в плане')}</div>`+rest.map(row).join('');
