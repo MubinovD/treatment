@@ -7,226 +7,204 @@
 <title>MG Uzbekistan · 2nd shift — shot list</title>
 <meta name="claude:search" content="Director's shot list for set: import the 1st AD’s approved shot list from a spreadsheet, add your own fields per shot (what the shot is about, what we must see, action phases, shot size) with a reference GIF as the main picture. A micro-edit mode plays the GIFs back to back as a rough cut, with shots before and after, head and tail trims and dropped phases. Works on phone and tablet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE work tool for a director on set: fast, dense, legible at arm's length
-   IDEA the slate and the call sheet: chalk-big shot numbers, a strip of film per shot
-   PICTURE each shot's GIF fills its card; montage is a black stage over a film strip
-   COLOUR white or night graphite ground, ink, REC red for "must see", take green for "shot"
-   TYPE Barlow Condensed for numbers and titles + Inter for text
-   LAYOUT sticky header with project and tabs; grid of shot cards (1 col phone, 2-3 tablet); full-screen shot sheet */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f11);--ink:light-dark(#111214,#f1f2f4);--mut:light-dark(#62666e,#9aa0aa);--pan:light-dark(#f1f2f4,#1a1c20);--line:light-dark(#dfe1e5,#2b2e34);--rec:#e5352b;--ok:#1d9a5b;--card:light-dark(#ffffff,#15171a)}
+/* Director's shot list. Layout: pictures first, text quiet; one column on phone, 2-3 on tablet; thumb-reach tabs at the bottom on phone. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d0e10);--ink:light-dark(#16171a,#eceef1);--mut:light-dark(#6b7078,#8d939c);
+  --pan:light-dark(#f3f4f6,#1a1c20);--line:light-dark(#e7e9ec,#272a2f);--card:light-dark(#ffffff,#141619);
+  --rec:#e5352b;--ok:#1d9a5b;--f:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--tap:34px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media(pointer:coarse){:root{--tap:44px}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--f);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
-.c{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
-header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
-.hr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.proj{display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;min-height:44px;text-align:left;flex:1 1 200px}
-.proj b{font:700 28px/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.proj span{color:var(--mut);font-size:20px}
-.tabs{display:flex;background:var(--pan);border-radius:12px;padding:3px}
-.tabs button{border:0;background:none;padding:8px 14px;border-radius:9px;min-height:40px;font-weight:600}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.ib{border:1px solid var(--line);background:var(--card);border-radius:12px;min-width:44px;min-height:44px;padding:0 12px;font-weight:600}
-.ib.pri{background:var(--rec);border-color:var(--rec);color:#fff}
-.sub{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
-.meter{flex:1 1 160px;height:8px;background:var(--pan);border-radius:4px;overflow:hidden}
+.c{font-family:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 10px) max(20px,env(safe-area-inset-right,0px)) 10px max(20px,env(safe-area-inset-left,0px));display:grid;gap:8px}
+.hr{display:flex;align-items:center;gap:8px}
+.proj{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;min-height:var(--tap);text-align:left;flex:1 1 auto}
+.proj b{font:600 17px/1.2 var(--f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj span{color:var(--mut);font-size:11px}
+.tabs{display:flex;background:var(--pan);border-radius:10px;padding:3px}
+.tabs button{border:0;background:none;padding:0 14px;border-radius:8px;min-height:calc(var(--tap) - 4px);font-size:14px;color:var(--mut)}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.ib{border:0;background:var(--pan);border-radius:10px;min-width:var(--tap);min-height:var(--tap);padding:0 13px;font-size:14px}
+.ib:disabled{opacity:.35}
+.ib.pri{background:var(--ink);color:var(--bg);font-weight:500}
+.sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.meter{flex:1 1 120px;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--ok)}
-.stat{color:var(--mut);font-size:14px;white-space:nowrap}
+.stat{color:var(--mut);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:36px;white-space:nowrap;font-size:14px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-input.q{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:36px;font-size:16px;flex:1 1 140px}
-main{padding:14px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px));max-width:1500px;margin:0 auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
-.card.done{opacity:.55}
-.media{position:relative;aspect-ratio:16/9;background:#0b0c0e;overflow:hidden}
+.chip{border:0;background:var(--pan);border-radius:999px;padding:0 12px;min-height:calc(var(--tap) - 4px);white-space:nowrap;font-size:13px;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input.q{border:0;background:var(--pan);border-radius:999px;padding:0 14px;min-height:calc(var(--tap) - 4px);font-size:14px;flex:1 1 140px}
+.lang{display:inline-flex;background:var(--pan);border-radius:999px;padding:2px}
+.lang button{border:0;background:none;padding:0 9px;font-size:12px;min-height:calc(var(--tap) - 8px);color:var(--mut);border-radius:999px}
+.lang button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+
+/* list */
+main{padding:20px max(20px,env(safe-area-inset-right,0px)) 110px max(20px,env(safe-area-inset-left,0px));max-width:1440px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 20px}
+.card{display:flex;flex-direction:column;cursor:pointer;border-radius:12px}
+.card.done .media,.card.done .about,.card.done .ad{opacity:.4}
+.media{position:relative;aspect-ratio:16/9;background:var(--pan);overflow:hidden;border-radius:12px}
 .media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.media .empty{position:absolute;inset:0;display:grid;place-items:center;color:#8a9099;font-size:14px;text-align:center;padding:16px;background:repeating-linear-gradient(135deg,#111316 0 14px,#16181c 14px 28px)}
-.slate{position:absolute;left:0;top:0;background:rgba(10,10,12,.82);color:#fff;padding:4px 12px 6px;border-bottom-right-radius:12px;line-height:1}
-.slate b{font:700 34px/1 "Barlow Condensed",sans-serif}
-.slate small{display:block;font-size:12px;opacity:.75;margin-top:2px}
-.tm{position:absolute;right:8px;top:8px;background:rgba(10,10,12,.82);color:#fff;border-radius:8px;padding:3px 8px;font-size:13px;white-space:nowrap}
-.sz{position:absolute;left:8px;bottom:8px;background:#fff;color:#111;border-radius:6px;padding:2px 8px;font:700 16px/1.2 "Barlow Condensed",sans-serif}
-.src{position:absolute;right:8px;bottom:8px;background:rgba(10,10,12,.7);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px}
-.pstrip{display:flex;height:6px;gap:2px;background:#0b0c0e}
-.pstrip i{background:var(--rec);opacity:.85}
-.pstrip i:nth-child(even){opacity:.5}
-.body{padding:12px 14px 14px;display:grid;gap:8px}
-.about{font:600 20px/1.2 "Barlow Condensed",sans-serif}
-.must{color:var(--rec);font-size:14px;font-weight:500}
-.must::before{content:"Must see: ";font-weight:700}
-.ph{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:14px}
-.ph span{background:var(--pan);border-radius:6px;padding:2px 8px}
-.ph span b{color:var(--rec);margin-right:4px}
-.ad{color:var(--mut);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.done-b{justify-self:start;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:6px 12px;min-height:40px;font-weight:600;font-size:14px}
-.done .done-b,.done-b.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.emptyst{max-width:560px;margin:40px auto;text-align:center;color:var(--mut)}
-.emptyst h2{color:var(--ink);font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
-/* sheet */
-.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
-.sheet.open{display:block}
-.shbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px}
-.shbar h3{flex:1;margin:0;font:700 26px/1.05 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.shin{max-width:1180px;margin:0 auto;padding:16px 16px 100px;display:grid;gap:20px}
-@media(min-width:900px){.shin.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.shin.two .left{position:sticky;top:76px}}
-.big{border-radius:14px;overflow:hidden}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}
-legend{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin-bottom:8px;padding:0}
-label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-input.f,textarea.f,select.f{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;color:var(--ink);width:100%}
-textarea.f{min-height:76px;resize:vertical}
-.f:focus-visible,button:focus-visible,.chip:focus-visible{outline:3px solid color-mix(in srgb,var(--rec) 60%,transparent);outline-offset:1px}
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.sizes{display:flex;flex-wrap:wrap;gap:6px}
-.phases{display:grid;gap:8px}
-.phr{display:grid;grid-template-columns:28px minmax(0,1fr) 64px 40px 40px 40px;gap:6px;align-items:center}
-.phr b{font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--rec);text-align:center}
-.phr input{padding:9px 8px}
-.phr button{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:8px}
-.box{background:var(--pan);border-radius:14px;padding:14px}
-.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:14px}
-.kv dt{color:var(--mut)}.kv dd{margin:0}
-.warn{color:var(--rec)}
-.note{font-size:13px;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:90;font-size:14px;display:none;max-width:90vw}
-/* import table */
-.scroll{overflow-x:auto}
-table.map{border-collapse:collapse;font-size:14px;width:100%}
-table.map td,table.map th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-table.map select{min-width:150px}
-/* montage */
-.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;max-height:62svh;margin:0 auto;width:min(100%,calc(62svh*16/9))}
-.stage img,.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.stage .card0{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:20px}
-.stage .card0 b{display:block;font:700 64px/1 "Barlow Condensed",sans-serif}
-.stage .lab{position:absolute;left:10px;top:10px;color:#fff;background:rgba(0,0,0,.6);border-radius:8px;padding:2px 10px;font:700 22px/1.3 "Barlow Condensed",sans-serif}
-.prog{height:4px;background:#333;position:absolute;left:0;right:0;bottom:0}.prog i{display:block;height:100%;background:var(--rec);width:0}
-.trio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr) minmax(0,1fr);gap:10px;align-items:center}
-.trio .stage{width:100%;max-height:none}
-.nb{border:0;padding:0;background:none;text-align:left;display:grid;gap:4px;opacity:.75}
-.nb .media{border-radius:10px}
-.nb small{font-size:13px;color:var(--mut)}
-.nb small b{font:700 18px/1 "Barlow Condensed",sans-serif;color:var(--ink);margin-right:4px}
-.nb.none{visibility:hidden}
-.ctx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.ctx .nb.me{opacity:1}.ctx .nb.me .media{outline:3px solid var(--rec)}
-@media(max-width:700px){.trio{grid-template-columns:1fr 1fr}.trio .stage{grid-column:1/-1;grid-row:1}}
-.tpv{background:#000}.tpv canvas,.tpv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.tpv .lab{position:absolute;left:8px;top:8px;color:#fff;background:rgba(0,0,0,.6);border-radius:8px;padding:2px 10px;font-size:18px}
-.tl{position:relative;height:56px;background:var(--pan);border-radius:10px;overflow:hidden;margin-top:10px}
-.tl button{position:absolute;top:0;bottom:0;border:0;border-right:2px solid var(--bg);background:color-mix(in srgb,var(--rec) 78%,#000);color:#fff;font-size:12px;line-height:1.2;padding:4px 6px;text-align:left;overflow:hidden;min-height:0}
-.tl button.off{background:repeating-linear-gradient(135deg,#7d828b 0 6px,#9aa0aa 6px 12px);color:#111;text-decoration:line-through}
-.tl button[disabled]{cursor:default}
-.tl .cut{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.6);pointer-events:none}
-.tl .hd{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px #000;pointer-events:none;left:0}
-input[type=range]{width:100%;accent-color:var(--rec);height:32px}
-.mctl{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px 0}
-.mctl .tc{font:600 22px/1 "Barlow Condensed",sans-serif;min-width:9ch;text-align:center;font-variant-numeric:tabular-nums}
-.strip{display:flex;gap:3px;overflow-x:auto;padding:8px 0 12px;scroll-snap-type:x proximity}
-.clip{flex:none;height:86px;border-radius:8px;position:relative;overflow:hidden;background:#1b1d21;border:2px solid transparent;scroll-snap-align:start;padding:0}
-.clip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
-.clip span{position:absolute;left:4px;top:2px;color:#fff;font:700 18px/1 "Barlow Condensed",sans-serif;text-shadow:0 1px 3px #000}
-.clip em{position:absolute;right:4px;bottom:2px;color:#fff;font-size:11px;font-style:normal;text-shadow:0 1px 3px #000}
-.clip.cur{border-color:var(--rec)}
-.clip.sel{outline:3px solid var(--ink);outline-offset:1px}
-.out{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.selp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--pan);border-radius:12px;padding:10px 12px}
-.selp b{font:700 22px/1 "Barlow Condensed",sans-serif;margin-right:auto}
-@media(max-width:600px){.proj{flex-basis:100%}.proj b{font-size:24px}.tabs button{padding:8px 10px}.hr .ib{padding:0 10px}.phr{grid-template-columns:24px minmax(0,1fr) 52px 36px 36px 36px}}
-.subt{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;padding:3px 10px;border-radius:6px;font:600 14px/1.3 Inter,sans-serif;text-align:center;max-width:88%;pointer-events:none;z-index:1}
-.big .subt{font-size:20px;bottom:44px}
-.stage .subt{font-size:clamp(16px,2.4vw,28px);bottom:7%;padding:4px 14px}
-.nb .subt,.clip .subt{display:none}
-.c,.proj b,.slate b,.about,.shbar h3,legend,.emptyst h2,.stage .card0 b,.stage .lab,.phr b,.clip span,.nb small b,.mctl .tc,.selp b{font-family:Inter,system-ui,sans-serif!important;letter-spacing:0}
-body{font-size:14px}
-header{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px}
-.proj{min-height:32px}.proj b{font:600 16px/1.2 Inter,sans-serif}.proj span{font-size:11px}
-.tabs{border-radius:8px;padding:2px}.tabs button{min-height:28px;padding:3px 12px;font-weight:500;font-size:13px;border-radius:6px}
-.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
-.ib{min-height:32px;min-width:32px;border-radius:8px;font-weight:500;font-size:13px;padding:0 10px}
-.ib.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.meter{height:3px}.stat{font-size:12px}
-.chip{min-height:28px;padding:3px 10px;font-size:12px}
-input.q{min-height:28px;font-size:13px;padding:3px 12px}
-main{padding-top:12px}
-.grid{gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
-.card{border-radius:10px}
-.slate{padding:3px 7px;border-bottom-right-radius:8px;background:rgba(0,0,0,.55)}
-.slate b{font:600 13px/1 Inter,sans-serif}.slate small{font-size:10px}
-.tm{font-size:11px;padding:1px 6px;background:rgba(0,0,0,.55)}
-.sz{font:500 11px/1.4 Inter,sans-serif;background:rgba(0,0,0,.55);color:#fff;padding:1px 6px}
-.src{display:none}
-.pstrip{height:3px}
-.body{padding:10px 12px 12px;gap:6px}
-.about{font:500 14px/1.35 Inter,sans-serif}
-.must,.ph{font-size:12px}.ad{font-size:12px}
-.done-b{min-height:26px;padding:2px 8px;font-size:12px;font-weight:500;border-radius:6px;background:none}
-.shbar{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}.shbar h3{font:600 15px/1.2 Inter,sans-serif}
-.shin{gap:16px}
-legend{font:600 13px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
-label{font-size:12px}
-input.f,textarea.f,select.f{font-size:14px;padding:7px 10px;border-radius:8px}
-.phr{grid-template-columns:20px minmax(0,1fr) 56px 30px 30px 30px}
-.phr b{font:500 12px Inter,sans-serif;color:var(--mut)}.phr button{min-height:32px}
-.box{border-radius:10px;padding:12px}
-.stage{border-radius:10px}
-.stage .lab{font:500 12px/1.3 Inter,sans-serif;padding:2px 8px}
-.stage .card0 b{font:600 28px/1 Inter,sans-serif}
-.mctl{gap:6px}.mctl .tc{font:500 13px Inter,sans-serif;font-variant-numeric:tabular-nums}
-.clip{height:56px;border-width:1px;border-radius:6px}
-.clip span{font:600 11px/1 Inter,sans-serif}.clip em{font-size:10px}
-.nb small{font-size:11px}.nb small b{font:600 11px Inter,sans-serif}
-.selp{padding:8px 10px;border-radius:10px}.selp b{font:600 13px Inter,sans-serif}
-.emptyst h2{font:600 18px Inter,sans-serif}
-.subt{font-weight:500;font-size:12px;bottom:30px}.big .subt{font-size:15px}
-.stage .subt{font-size:clamp(13px,1.8vw,20px)}
-@media(max-width:600px){input.f,textarea.f,input.q{font-size:16px}.proj b{font-size:15px}.tabs button{padding:3px 8px}}
-.tm{font:500 12px/1.4 Inter,sans-serif!important;padding:2px 7px!important;background:rgba(0,0,0,.8)!important;border-radius:6px}
+.media .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:16px}
 canvas.pc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 .media.cv canvas.pc{display:block}.media.cv img{visibility:hidden}
-.big canvas.pc{object-fit:cover}
-.pb{display:none;align-items:center;gap:8px;padding:5px 8px;background:var(--card)}
-.media.cv+.pb,.pb.on{display:flex}
-.pb b{flex:1;height:3px;background:var(--line);border-radius:2px;overflow:hidden;position:relative}
+.slate,.tm,.sz,.src,.pstrip{display:none}
+.left>.note{margin-top:12px}
+.left .pstrip{display:flex;height:3px;gap:2px;margin-top:6px}.left .pstrip i{background:var(--ink);opacity:.55;border-radius:2px}
+.subt{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;padding:3px 10px;border-radius:6px;font:500 13px/1.3 var(--f);text-align:center;max-width:86%;pointer-events:none;z-index:1}
+.big .subt{font-size:16px}
+.stage .subt{font-size:clamp(14px,2vw,22px);padding:4px 14px}
+.nb .subt,.clip .subt{display:none}
+/* progress: line under the picture, time on its corner */
+.pb{display:none;position:relative;height:3px;margin-top:5px}
+.media.cv+.pb,.pb.on{display:block}
+.pb b{position:absolute;inset:0;background:var(--line);border-radius:2px;overflow:hidden}
 .pb b i{position:absolute;left:0;top:0;bottom:0;background:var(--rec);width:0}
-.pb span{font:500 11px/1 Inter,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9ch;text-align:right}
-.left .pb{padding:6px 0;background:none}
+.pb span{position:absolute;right:8px;bottom:16px;background:rgba(0,0,0,.72);color:#fff;border-radius:6px;padding:2px 7px;font:500 12px/1.4 var(--f);font-variant-numeric:tabular-nums;white-space:nowrap;z-index:2}
+.pb span:empty{display:none}
 body.noprog .pb,body.noprog .prog{display:none!important}
 body.noprog .media.cv canvas.pc{display:none}body.noprog .media.cv img{visibility:visible}
-.tpv.blank canvas,.tpv.blank video{visibility:hidden}
-.cleanrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
-.cleanrow .note{margin-right:4px}
-.sz{display:none!important}
-details.fs{border-top:1px solid var(--line);padding-top:10px}
-details.fs>summary{list-style:none;cursor:pointer;font:600 12px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;gap:6px;padding:4px 0;user-select:none}
-details.fs>summary::-webkit-details-marker{display:none}
-details.fs>summary::before{content:"›";display:inline-block;transition:transform .15s;font-size:14px}
-details.fs[open]>summary::before{transform:rotate(90deg)}
-details.fs .fsb{display:grid;gap:12px;margin-top:10px}
-details.fs.box{background:none;padding:10px 0 0}details.fs.box .fsb{background:var(--pan);border-radius:10px;padding:12px}
-
+.body{padding:10px 2px 0;display:grid;gap:4px}
+.meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;min-height:28px}
+.meta b{font:600 15px/1 var(--f);color:var(--ink)}
+.meta span+span::before{content:"·";margin-right:8px}
+.chk{margin-left:auto;flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:none;display:grid;place-items:center;color:transparent;font-size:14px;line-height:1;padding:0;position:relative}
+.chk::after{content:"";position:absolute;inset:-9px}
+.chk[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.about{font:400 14.5px/1.45 var(--f);text-wrap:pretty}
+.must{color:var(--rec);font-size:13px}.must::before{content:"Must see: ";font-weight:500}
 html[lang=ru] .must::before{content:"Видим: "}
-.about{font:400 13.5px/1.45 Inter,sans-serif!important;color:var(--ink)}
-.must{font-weight:400}.must::before{font-weight:500}
-.done-b{border:0!important;padding:0!important;min-height:0!important;color:var(--mut);font-weight:400!important;font-size:12px!important;justify-self:start}
-.done-b:hover{color:var(--ink)}.done .done-b,.done-b.on{background:none!important;color:var(--ok)!important}
-.pb span{font-weight:400!important}
-.slate b{font-weight:500!important}
-.tm{font-weight:400!important}
-.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.lang button{border:0;background:none;padding:3px 9px;font-size:12px;min-height:28px;color:var(--mut)}
-.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ph{display:flex;flex-wrap:wrap;gap:4px;font-size:12px;margin-top:2px}
+.ph span{background:var(--pan);border-radius:6px;padding:2px 8px}.ph span b{color:var(--mut);margin-right:5px;font-weight:500}
+.ad{color:var(--mut);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.emptyst{max-width:480px;margin:56px auto;text-align:center;color:var(--mut)}
+.emptyst h2{color:var(--ink);font:600 20px/1.2 var(--f);margin:0 0 8px}
 
-@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:active{transform:scale(.985)}}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+.sheet.open{display:block}
+.shbar{position:sticky;top:0;z-index:3;display:flex;gap:8px;align-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.shbar h3{flex:1;margin:0;font:600 16px/1.2 var(--f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shin{max-width:1180px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px));display:grid;gap:24px}
+@media(min-width:900px){.shin.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:start}.shin.two .left{position:sticky;top:72px}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}
+legend{font:600 12px/1.2 var(--f);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:10px;padding:0}
+label{display:grid;gap:5px;font-size:12.5px;color:var(--mut)}
+input.f,textarea.f,select.f{border:1px solid transparent;background:var(--pan);border-radius:10px;padding:10px 12px;font-size:16px;color:var(--ink);width:100%;min-height:var(--tap)}
+@media(pointer:fine){input.f,textarea.f,select.f{font-size:14.5px}}
+textarea.f{min-height:64px;resize:vertical;line-height:1.45}
+.f:focus{outline:0;border-color:var(--ink);background:var(--card)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+.phases{display:grid;gap:8px}
+.phr{display:grid;grid-template-columns:18px minmax(0,1fr) 60px var(--tap) var(--tap) var(--tap);gap:6px;align-items:center}
+.phr b{font:500 12px var(--f);color:var(--mut);text-align:center}
+.phr button{min-height:var(--tap);border:0;background:var(--pan);border-radius:10px;color:var(--mut)}
+@media(max-width:480px){.phr{grid-template-columns:18px minmax(0,1fr) 56px var(--tap)}.phr [data-pm],.phr [data-pd]{display:none}}
+.box{background:var(--pan);border-radius:14px;padding:14px}
+.box input.f,.box textarea.f{background:var(--card)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:13px;margin:0}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+.warn{color:var(--rec)}
+.note{font-size:12.5px;color:var(--mut);margin:0}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:90;font-size:14px;display:none;max-width:90vw}
+details.fs{border-top:1px solid var(--line);padding-top:6px}
+details.fs>summary{list-style:none;cursor:pointer;font:600 12px/1.2 var(--f);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:flex;align-items:center;justify-content:space-between;min-height:var(--tap);user-select:none}
+details.fs>summary::-webkit-details-marker{display:none}
+details.fs>summary::after{content:"+";font:400 18px/1 var(--f)}
+details.fs[open]>summary::after{content:"–"}
+details.fs .fsb{display:grid;gap:14px;padding:4px 0 14px}
+details.fs.box{background:none;border-radius:0;padding:6px 0 0}
+#delz{border-top:1px solid var(--line);padding-top:16px}
+#npf legend,#mapz h3{font-size:14px!important;font-weight:600!important}
+.scroll{overflow-x:auto}
+table.map{border-collapse:collapse;font-size:13.5px;width:100%}
+table.map td,table.map th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:middle}
+table.map th{font-weight:500;color:var(--mut);font-size:12px}
+table.map select{min-width:150px}
+.ctx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nb{border:0;padding:0;background:none;text-align:left;display:grid;gap:4px;opacity:.6}
+.nb .media{border-radius:8px}
+.nb small{font-size:12px;color:var(--mut)}
+.nb small b{font-weight:600;color:var(--ink);margin-right:5px}
+.nb.none{visibility:hidden}
+.ctx .nb.me{opacity:1}.ctx .nb.me .media{outline:2px solid var(--ink);outline-offset:2px}
+
+/* trim preview */
+.tpv{background:#000}.tpv canvas,.tpv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tpv .lab{position:absolute;left:8px;top:8px;color:#fff;background:rgba(0,0,0,.65);border-radius:6px;padding:2px 8px;font:500 12px/1.4 var(--f)}
+.tpv.blank canvas,.tpv.blank video{visibility:hidden}
+.tl{position:relative;height:var(--tap);background:var(--pan);border-radius:10px;overflow:hidden}
+.tl button{position:absolute;top:0;bottom:0;border:0;border-right:2px solid var(--bg);background:var(--ink);color:var(--bg);font-size:12px;line-height:1.2;padding:4px 8px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:0}
+.tl button.off{background:var(--pan);color:var(--mut);text-decoration:line-through}
+.tl button[disabled]{cursor:default;opacity:.8}
+.tl .cut{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--bg) 70%,transparent);pointer-events:none}
+.tl .hd{position:absolute;top:0;bottom:0;width:2px;background:var(--rec);pointer-events:none;left:0}
+input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
+.cleanrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cleanrow .note{flex-basis:100%}
+
+/* edit */
+.trio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.4fr) minmax(0,1fr);gap:16px;align-items:center}
+.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;width:100%}
+.stage img,.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage .card0{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:20px;font-size:14px}
+.stage .card0 b{display:block;font:600 28px/1.2 var(--f)}
+.stage .lab{position:absolute;left:10px;top:10px;color:#fff;background:rgba(0,0,0,.65);border-radius:6px;padding:2px 8px;font:500 12px/1.4 var(--f)}
+.prog{height:3px;background:rgba(255,255,255,.2);position:absolute;left:0;right:0;bottom:0}.prog i{display:block;height:100%;background:var(--rec);width:0}
+.mctl{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:16px 0 8px}
+.mctl #mPlay{min-width:120px;min-height:44px;border-radius:999px}
+.mctl #mPrev,.mctl #mNext{min-height:44px;min-width:44px;border-radius:50%}
+.mctl .tc{font:400 13px/1 var(--f);color:var(--mut);min-width:11ch;text-align:center;font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:14px 2px 10px;scrollbar-width:thin}
+.clip{flex:none;position:relative;border:0;background:none;padding:62px 0 0;text-align:left;display:block}
+.clip::before{content:"";position:absolute;left:0;right:0;top:0;height:56px;border-radius:8px;background:var(--pan)}
+.clip img{position:absolute;left:0;top:0;width:100%;height:56px;object-fit:cover;border-radius:8px}
+.clip span{display:block;font:500 12px/1.2 var(--f);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip em{position:absolute;right:4px;top:38px;color:#fff;font:400 10px/1 var(--f);font-style:normal;text-shadow:0 1px 2px #000}
+.clip.cur span{color:var(--rec)}
+.clip.cur::after{content:"";position:absolute;left:0;right:0;top:-6px;height:3px;border-radius:2px;background:var(--rec)}
+.clip.sel img,.clip.sel::before{outline:2px solid var(--ink);outline-offset:1px}
+.clip.sel span{color:var(--ink);font-weight:600}
+.selp{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;background:var(--pan);border-radius:14px;padding:10px 14px}
+.selp>b{font:600 14px var(--f);margin-right:auto}
+.selp .ib{background:var(--card)}
+.grp{display:inline-flex;align-items:center;gap:6px}
+.grp .note{margin-right:2px}
+.selp .tc{font:500 14px var(--f)!important;min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
+.out{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* phone: tabs float at the thumb, + is a round button */
+@media(max-width:700px){
+  header{position:static;padding-left:16px;padding-right:16px;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+  main{padding:16px 16px 120px}
+  .grid{gap:26px}
+  .tabs{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--pan) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 6px 24px rgba(0,0,0,.18),0 0 0 1px var(--line)}
+  .tabs button{min-height:44px;padding:0 20px;border-radius:999px;font-size:15px}
+  #addBtn{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;width:52px;height:52px;border-radius:50%;padding:0;font-size:0;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  #addBtn::before{content:"+";font:300 28px/1 var(--f)}
+  .meter{flex-basis:100%}
+  .stat{flex:1 1 0;overflow:hidden;text-overflow:ellipsis}
+  #subList2{flex-wrap:nowrap}#subList2 .chips{flex:none;max-width:100%}
+  input.q{flex:1 1 90px}
+  .trio{display:block}.trio .nb{display:none}
+  .stage{border-radius:10px}
+  .selp>b{flex-basis:100%}
+  .shin{padding-top:14px}
+}
+@media(prefers-reduced-motion:no-preference){.card:active .media{transform:scale(.985);transition:transform .12s}}
 </style>
 </head>
 <body>
@@ -331,7 +309,7 @@ function clipDur(s){const S=segs(s);return S?S.reduce((t,[x,y])=>t+y-x,0):(s.cli
 function localToMedia(S,t){for(const[x,y]of S){if(t<y-x)return x+t;t-=y-x}const l=S[S.length-1];return l?l[1]-0.001:0}
 function phaseName(s,mt){const R=phaseRanges(s,mediaD(s));if(!R)return '';const r=R.find(r=>mt>=r.a&&mt<r.b)||R[R.length-1];return (r.k+1)+'. '+r.name}
 function mediaHtml(s,big){const u=mediaUrl(s);if(!u)return `<div class="empty">${big===true?'No GIF. Add an animatic, preshoot, generation or reference':big==='s'?'no GIF':'No GIF · tap to add'}</div>`;
-  return isVid(s)?`<video src="${u}" muted loop autoplay playsinline preload="metadata"></video>`:`<img src="${u}" alt="GIF of shot ${esc(s.shotNo)}" loading="lazy" decoding="async">`}
+  return isVid(s)?`<video src="${u}" muted loop autoplay playsinline preload="metadata"></video>`:`<img src="${u}" alt="GIF of shot ${esc(s.shotNo)}" loading="lazy" decoding="async"${s.poster?` style="background:url(${esc(s.poster)}) center/cover"`:''}>`}
 function phaseStrip(s){const ph=(s.phases||[]).filter(p=>p.t);if(!ph.length)return '';const tot=ph.reduce((a,p)=>a+(+p.sec||1),0);return `<div class="pstrip" aria-hidden="true">${ph.map(p=>`<i style="flex:${(+p.sec||1)/tot}"></i>`).join('')}</div>`}
 
 /* GIF duration from file bytes */
@@ -393,7 +371,7 @@ function drawFrame(cv,F,mt){if(!cv||!F||!F.frames.length)return;let f=F.frames[0
   if(cv._f===f)return;cv._f=f;if(cv.width!==F.w||cv.height!==F.h){cv.width=F.w;cv.height=F.h}cv.getContext('2d').drawImage(f.c,0,0,F.w,F.h)}
 
 
-const RU={"Director's shot list for set: import the 1st AD's approved shot list from a spreadsheet, add your own fields per shot (what the shot is about, what we must see, action phases, shot size) with a reference GIF as the main picture. A micro-edit mode plays the GIFs back to back as a rough cut, with shots before and after, head and tail trims and dropped phases. Works on phone and tablet.": "Режиссёрский шут-лист для съёмочной площадки: импорт утверждённого шут-листа второго режиссёра из таблицы, свои графы к каждому кадру (о чём кадр, что обязательно видим, фазы действия, крупность) и гифка-референс как главная картинка кадра. Есть режим микромонтажа, где гифки играют подряд как черновой монтаж, с кадрами до и после, обрезкой начала и конца и выкидыванием фаз. Работает с телефона и планшета, похоже на раскадровку, call sheet и хлопушку.", "MG Uzbekistan · 2nd shift — shot list": "MG Uzbekistan · 2nd shift — шут-лист", "Select the 1st AD's table in Google Sheets or Excel with its headers, copy and paste it here. Or upload a CSV.": "Выдели таблицу второго режиссёра в Google Таблицах или Excel вместе с заголовками, скопируй и вставь сюда. Или загрузи CSV.", "Tap a shot in the strip to move, shorten or remove it. Phases are trimmed in the shot card. Edit order doesn't change shooting order.": "Нажми на кадр в ленте, чтобы переставить его, укоротить или убрать. Фазы режутся в карточке кадра. Порядок монтажа не трогает порядок съёмки.", "Create a shoot project, then paste the 1st AD's approved shot list from a spreadsheet.": "Создай проект съёмки, затем вставь утверждённый шут-лист второго режиссёра из таблицы.", "GIF, WebP or a short MP4 from the animatic, preshoot, generation or a reference.": "GIF, WebP или короткое видео MP4 из аниматика, пришута, генерации или референса.", "GIFs can't be uploaded on the website. Replace it in the claude.ai version and the site gets updated": "На сайте гифки не загружаются. Замени гифку в версии на claude.ai, и я обновлю сайт", "Paste the 1st AD's table via Import or add a shot by hand.": "Вставь таблицу второго режиссёра через «Импорт» или добавь кадр вручную.", "Add shots and GIFs in the shot list; they line up here in order.": "Добавь кадры и гифки в шут-листе, они встанут сюда по порядку.", "No GIF. Add an animatic, preshoot, generation or reference": "Нет гифки. Добавь аниматик, пришут, генерацию или референс", "Add phases above to drop them one by one.": "Добавь фазы выше, и их можно будет выкидывать по одной.", "Tap a phase on the bar to drop it from the cut.": "Нажми на фазу на полосе, чтобы выкинуть её из монтажа.", "Needs a header row and at least one shot row.": "Нужна строка заголовков и хотя бы одна строка кадров.", "First take without the line; hold the pause until the reaction": "Сначала дубль без текста; держать паузу до реакции", "data hasn't loaded yet, check the connection": "данные пока не загрузились, проверь сеть", "#\tScene\tTime\tDur.\tSize\tDescription": "№\tСцена\tВремя\tХрон.\tКрупность\tОписание", "Database is full: delete old projects": "База переполнена: удали старые проекты", "File is over 32 MB, compress the GIF or video": "Файл больше 32 МБ, сожми гифку или видео", "saved in this browser only": "сохраняется только в этом браузере", "}Sliders trim the head and tail.": "}Ползунки обрезают начало и конец.", "At least one phase has to stay": "Хотя бы одна фаза должна остаться", "No GIF · tap to add": "Нет гифки · нажми, чтобы добавить", "Glance at the clock, react without a pause": "Взгляд на часы, реакция без паузы", "Search: scene, cast, action": "Поиск: сцена, герой, действие", "Not saved, check the connection": "Не сохранилось, проверь сеть", "What we must see": "Что мы точно должны увидеть", "The hero realises he overslept": "Герой понимает, что проспал", "Show in micro-edit": "Показывать в микромонтаже", "Out of the cut:": "Вне монтажа:", "GIF failed to load": "гифка не загрузилась", "Spot “Morning”, day 1": "Ролик «Утро», смена 1", "From the 1st AD's shot list": "Из шут-листа второго", "Line / subtitle (UZ)": "Реплика / субтитр (UZ)", "Notes for set": "Заметки на площадку", "Length in the cut, s": "Длина в монтаже, сек", "Keep as is": "Сохранить как есть", "No projects yet.": "Проектов пока нет.", "Nothing found.": "Ничего не найдено.", "Phases in the shot": "Фазы внутри кадра", "Remove from cut": "Убрать из монтажа", "Delete for good": "Удалить насовсем", "loading GIF…": "загружаю гифку…", "Import shot list": "Импорт шут-листа", "Previous shot": "Предыдущий кадр", "Mark as shot": "Отметить снятым", "Upload failed:": "Не загрузилось:", "Location": "Локация / объект", "Upload GIF": "Загрузить гифку", "Camera / rig": "Движение камеры", "Start with a project": "Начни с проекта", "Create project": "Создать проект", "Next shot": "Следующий кадр", "Shooting order": "Порядок съёмки", "What the shot is about": "О чём этот кадр", "Replace GIF": "Заменить гифку", "Choose project": "Выбрать проект", "GIF added": "Гифка на месте", "Trim phases": "Обрезать фазы", "Choose a project": "Выбери проект", "Delete shot": "Удалить кадр", "Shot list is empty": "Шут-лист пуст", "New project": "Новый проект", "Not deleted": "Не удалилось", "Hero stands up": "Герой встаёт", "Untitled": "Без названия", "▶ Play": "▶ Проверить", "Duration": "Хронометраж", "The cut is empty": "Монтаж пуст", "Shoot date": "Дата съёмки", "Skip": "Пропустить", "Previous": "Предыдущий", "loading…": "загрузка…", "Phases total:": "Сумма фаз:", "New shot": "Новый кадр", "Source…": "Источник…", "(untitled)": "(без имени)", "Next": "Следующий", "Save": "Сохранить", "Parse": "Разобрать", "Size": "Крупность", "Generation": "Генерация", "New name": "Новое имя", "no GIF": "без гифки", "Uploading": "Загружаю", "Whole shot": "Весь кадр", "In the cut": "В монтаже", "No GIF": "Без гифки", "← Earlier": "← Раньше", "Reset": "Сбросить", "Reference": "Референс", "Props": "Реквизит", "To shoot": "Осталось", "Description": "Описание", "Lens": "Объектив", "Name": "Название", "Source": "Источник", "Animatic": "Аниматик", "Shot list": "Шут-лист", "Loop": "По кругу", "My shot": "Мой кадр", "✓ Shot": "✓ Снято", "← Back": "← Назад", "Shot #": "№ кадра", "Delete": "Удалить", "Column": "Столбец", "Later →": "Позже →", "Open": "Открыть", "Head:": "Начало:", "Tail:": "Конец:", "Edit": "Монтаж", "Import": "Импорт", "Must see:": "Видим:", "Preshoot": "Пришут", "Seconds": "Секунд", "Remove": "Убрать", "Filter": "Фильтр", "error": "ошибка", "Open now": "Открыт", "Create": "Создать", "Projects": "Проекты", "Cast": "Актёры", "+ Phase": "+ Фаза", "+ Shot": "+ Кадр", "Pause": "Пауза", "Search": "Поиск", "Mode": "Режим", "Shot": "Снято", "Scene": "Сцена", "after": "после", "shot": "снято", "Time": "Время", "−0.5 s": "−0,5 с", "+0.5 s": "+0,5 с", "CSV file": "CSV-файл", "· sc.": "· сц.", "Up": "Выше", "Down": "Ниже", "this": "этот", "Field": "Куда", "Example": "Пример", "No": "Нет", "All": "Все", "before": "до", "Progress": "Прогресс", "Clean view:": "Чистый просмотр:", "Extreme wide": "Дальний", "Wide": "Общий", "Medium": "Средний", "Medium close": "Поясной", "Close-up": "Крупный", "Detail": "Деталь", "— start": "— начало", "end —": "конец —", "Animatic TC (s:fr)": "TC в аниматике (сек:кадр)"};
+const RU={"Clean view: plays one phase with black before and after":"Чистый просмотр: одна фаза, до и после чёрный экран","Order":"Порядок","Length":"Длина","Earlier":"Раньше","Later":"Позже","Shorter":"Короче","Longer":"Длиннее","Hide from edit":"Скрыть из монтажа","Open shot":"Открыть кадр","Tap a shot below to reorder it, change its length or hide it. This order is only for the edit; shooting order stays as planned.":"Нажми на кадр внизу, чтобы переставить его, изменить длину или скрыть. Этот порядок только для монтажа, порядок съёмки не меняется.","Director's shot list for set: import the 1st AD's approved shot list from a spreadsheet, add your own fields per shot (what the shot is about, what we must see, action phases, shot size) with a reference GIF as the main picture. A micro-edit mode plays the GIFs back to back as a rough cut, with shots before and after, head and tail trims and dropped phases. Works on phone and tablet.": "Режиссёрский шут-лист для съёмочной площадки: импорт утверждённого шут-листа второго режиссёра из таблицы, свои графы к каждому кадру (о чём кадр, что обязательно видим, фазы действия, крупность) и гифка-референс как главная картинка кадра. Есть режим микромонтажа, где гифки играют подряд как черновой монтаж, с кадрами до и после, обрезкой начала и конца и выкидыванием фаз. Работает с телефона и планшета, похоже на раскадровку, call sheet и хлопушку.", "MG Uzbekistan · 2nd shift — shot list": "MG Uzbekistan · 2nd shift — шут-лист", "Select the 1st AD's table in Google Sheets or Excel with its headers, copy and paste it here. Or upload a CSV.": "Выдели таблицу второго режиссёра в Google Таблицах или Excel вместе с заголовками, скопируй и вставь сюда. Или загрузи CSV.", "Tap a shot in the strip to move, shorten or remove it. Phases are trimmed in the shot card. Edit order doesn't change shooting order.": "Нажми на кадр в ленте, чтобы переставить его, укоротить или убрать. Фазы режутся в карточке кадра. Порядок монтажа не трогает порядок съёмки.", "Create a shoot project, then paste the 1st AD's approved shot list from a spreadsheet.": "Создай проект съёмки, затем вставь утверждённый шут-лист второго режиссёра из таблицы.", "GIF, WebP or a short MP4 from the animatic, preshoot, generation or a reference.": "GIF, WebP или короткое видео MP4 из аниматика, пришута, генерации или референса.", "GIFs can't be uploaded on the website. Replace it in the claude.ai version and the site gets updated": "На сайте гифки не загружаются. Замени гифку в версии на claude.ai, и я обновлю сайт", "Paste the 1st AD's table via Import or add a shot by hand.": "Вставь таблицу второго режиссёра через «Импорт» или добавь кадр вручную.", "Add shots and GIFs in the shot list; they line up here in order.": "Добавь кадры и гифки в шут-листе, они встанут сюда по порядку.", "No GIF. Add an animatic, preshoot, generation or reference": "Нет гифки. Добавь аниматик, пришут, генерацию или референс", "Add phases above to drop them one by one.": "Добавь фазы выше, и их можно будет выкидывать по одной.", "Tap a phase on the bar to drop it from the cut.": "Нажми на фазу на полосе, чтобы выкинуть её из монтажа.", "Needs a header row and at least one shot row.": "Нужна строка заголовков и хотя бы одна строка кадров.", "First take without the line; hold the pause until the reaction": "Сначала дубль без текста; держать паузу до реакции", "data hasn't loaded yet, check the connection": "данные пока не загрузились, проверь сеть", "#\tScene\tTime\tDur.\tSize\tDescription": "№\tСцена\tВремя\tХрон.\tКрупность\tОписание", "Database is full: delete old projects": "База переполнена: удали старые проекты", "File is over 32 MB, compress the GIF or video": "Файл больше 32 МБ, сожми гифку или видео", "saved in this browser only": "сохраняется только в этом браузере", "}Sliders trim the head and tail.": "}Ползунки обрезают начало и конец.", "At least one phase has to stay": "Хотя бы одна фаза должна остаться", "No GIF · tap to add": "Нет гифки · нажми, чтобы добавить", "Glance at the clock, react without a pause": "Взгляд на часы, реакция без паузы", "Search: scene, cast, action": "Поиск: сцена, герой, действие", "Not saved, check the connection": "Не сохранилось, проверь сеть", "What we must see": "Что мы точно должны увидеть", "The hero realises he overslept": "Герой понимает, что проспал", "Show in micro-edit": "Показывать в микромонтаже", "Out of the cut:": "Вне монтажа:", "GIF failed to load": "гифка не загрузилась", "Spot “Morning”, day 1": "Ролик «Утро», смена 1", "From the 1st AD's shot list": "Из шут-листа второго", "Line / subtitle (UZ)": "Реплика / субтитр (UZ)", "Notes for set": "Заметки на площадку", "Length in the cut, s": "Длина в монтаже, сек", "Keep as is": "Сохранить как есть", "No projects yet.": "Проектов пока нет.", "Nothing found.": "Ничего не найдено.", "Phases in the shot": "Фазы внутри кадра", "Remove from cut": "Убрать из монтажа", "Delete for good": "Удалить насовсем", "loading GIF…": "загружаю гифку…", "Import shot list": "Импорт шут-листа", "Previous shot": "Предыдущий кадр", "Mark as shot": "Отметить снятым", "Upload failed:": "Не загрузилось:", "Location": "Локация / объект", "Upload GIF": "Загрузить гифку", "Camera / rig": "Движение камеры", "Start with a project": "Начни с проекта", "Create project": "Создать проект", "Next shot": "Следующий кадр", "Shooting order": "Порядок съёмки", "What the shot is about": "О чём этот кадр", "Replace GIF": "Заменить гифку", "Choose project": "Выбрать проект", "GIF added": "Гифка на месте", "Trim phases": "Обрезать фазы", "Choose a project": "Выбери проект", "Delete shot": "Удалить кадр", "Shot list is empty": "Шут-лист пуст", "New project": "Новый проект", "Not deleted": "Не удалилось", "Hero stands up": "Герой встаёт", "Untitled": "Без названия", "▶ Play": "▶ Проверить", "Duration": "Хронометраж", "The cut is empty": "Монтаж пуст", "Shoot date": "Дата съёмки", "Skip": "Пропустить", "Previous": "Предыдущий", "loading…": "загрузка…", "Phases total:": "Сумма фаз:", "New shot": "Новый кадр", "Source…": "Источник…", "(untitled)": "(без имени)", "Next": "Следующий", "Save": "Сохранить", "Parse": "Разобрать", "Size": "Крупность", "Generation": "Генерация", "New name": "Новое имя", "no GIF": "без гифки", "Uploading": "Загружаю", "Whole shot": "Весь кадр", "In the cut": "В монтаже", "No GIF": "Без гифки", "← Earlier": "← Раньше", "Reset": "Сбросить", "Reference": "Референс", "Props": "Реквизит", "To shoot": "Осталось", "Description": "Описание", "Lens": "Объектив", "Name": "Название", "Source": "Источник", "Animatic": "Аниматик", "Shot list": "Шут-лист", "Loop": "По кругу", "My shot": "Мой кадр", "✓ Shot": "✓ Снято", "← Back": "← Назад", "Shot #": "№ кадра", "Delete": "Удалить", "Column": "Столбец", "Later →": "Позже →", "Open": "Открыть", "Head:": "Начало:", "Tail:": "Конец:", "Edit": "Монтаж", "Import": "Импорт", "Must see:": "Видим:", "Preshoot": "Пришут", "Seconds": "Секунд", "Remove": "Убрать", "Filter": "Фильтр", "error": "ошибка", "Open now": "Открыт", "Create": "Создать", "Projects": "Проекты", "Cast": "Актёры", "+ Phase": "+ Фаза", "+ Shot": "+ Кадр", "Pause": "Пауза", "Search": "Поиск", "Mode": "Режим", "Shot": "Снято", "Scene": "Сцена", "after": "после", "shot": "снято", "Time": "Время", "−0.5 s": "−0,5 с", "+0.5 s": "+0,5 с", "CSV file": "CSV-файл", "· sc.": "· сц.", "Up": "Выше", "Down": "Ниже", "this": "этот", "Field": "Куда", "Example": "Пример", "No": "Нет", "All": "Все", "before": "до", "Progress": "Прогресс", "Clean view:": "Чистый просмотр:", "Extreme wide": "Дальний", "Wide": "Общий", "Medium": "Средний", "Medium close": "Поясной", "Close-up": "Крупный", "Detail": "Деталь", "— start": "— начало", "end —": "конец —", "Animatic TC (s:fr)": "TC в аниматике (сек:кадр)"};
 for(const k of Object.keys(RU))if(k.includes("'"))RU[k.replace(/'/g,'’')]=RU[k];
 const RX=[[/^GIF, WebP or a short MP4 from the animatic, preshoot, generation or a reference\./,'GIF, WebP или короткое MP4 из аниматика, пришута, генерации или референса.'],[/^shot (\d+) of (\d+)/,'снято $1 из $2'],[/ · plan /g,' · план '],[/ · left /g,' · осталось '],[/(\d) h /g,'$1 ч '],[/(\d) min\b/g,'$1 мин'],[/ \(incl\. (\d+)\)/g,' (вместе с $1)'],[/^in (\d+)$/,'в $1'],
  [/^Shot (.+)$/,'Кадр $1'],[/^Phases total: /,'Сумма фаз: '],[/^In the cut ([\d.]+) s of ([\d.]+) s/,'В монтаже $1 с из $2 с'],[/ · ([\d.]+) s shorter/,' · короче на $1 с'],[/Length: ([\d.]+) s\./,'Длина: $1 с.'],
@@ -417,7 +395,7 @@ const PL={vis:new Set(),t0:performance.now()};
 const pio=new IntersectionObserver(es=>{for(const e of es){const el=e.target;if(e.isIntersecting){PL.vis.add(el);if(prog&&!el._req){el._req=1;const s=shots.find(x=>x.id===el.dataset.play);if(s&&hasMedia(s)&&!isVid(s))loadMedia(s).then(F=>{if(F&&F.type==='gif'&&F.D>0&&el.isConnected){el._F=F;el.classList.add('cv')}})}}else PL.vis.delete(el)}},{rootMargin:'200px'});
 function bindPlayers(root){root.querySelectorAll('[data-play]').forEach(el=>pio.observe(el))}
 function plTick(now){if(prog)for(const el of PL.vis){if(!el.isConnected){PL.vis.delete(el);continue}const F=el._F;if(!F)continue;const t=((now-PL.t0)/1000)%F.D;
-  drawFrame(el.querySelector('canvas.pc'),F,t);const row=el.nextElementSibling;if(row&&row.classList.contains('pb')){row.querySelector('i').style.width=(t/F.D*100)+'%';row.querySelector('span').textContent=t.toFixed(1)+' / '+F.D.toFixed(1)+' s'}}
+  drawFrame(el.querySelector('canvas.pc'),F,t);const row=el.nextElementSibling;if(row&&row.classList.contains('pb')){row.querySelector('i').style.width=(t/F.D*100)+'%';row.querySelector('span').textContent=t.toFixed(1)+' / '+F.D.toFixed(1)}}
   requestAnimationFrame(plTick)}
 requestAnimationFrame(plTick);
 $('#progBtn').setAttribute('aria-pressed',prog);
@@ -434,20 +412,15 @@ function renderHeader(){
   $('#subList2').hidden=view!=='list';
 }
 function cardHtml(s){
-  const ph=(s.phases||[]).filter(p=>p.t);const sz=sizeOf(s);
+  const ph=(s.phases||[]).filter(p=>p.t);
   return `<article class="card${s.done?' done':''}" data-id="${esc(s.id)}" tabindex="0">
-  <div class="media" data-play="${esc(s.id)}">${mediaHtml(s)}<canvas class="pc"></canvas>
-    <div class="slate c"><b>${esc(s.shotNo||'—')}</b>${s.scene?`<small>sc. ${esc(s.scene)}</small>`:''}</div>
-    ${s.time||V(s,'dur')?`<div class="tm">${esc([s.time,V(s,'dur')].filter(Boolean).join(' · '))}</div>`:''}
-    ${sz?`<div class="sz">${esc(shortSize(sz))}</div>`:''}
-    ${s.source&&hasMedia(s)?`<div class="src">${esc(s.source)}</div>`:''}${subHtml(s)}
-  </div>${pbHtml()}${phaseStrip(s)}
+  <div class="media" data-play="${esc(s.id)}">${mediaHtml(s)}<canvas class="pc"></canvas>${subHtml(s)}</div>${pbHtml()}
   <div class="body">
+    <div class="meta"><b>${esc(s.shotNo||'—')}</b>${s.scene?`<span>sc. ${esc(s.scene)}</span>`:''}${s.time?`<span>${esc(s.time)}</span>`:''}${V(s,'dur')?`<span>${esc(V(s,'dur'))}</span>`:''}<button class="chk" data-done="${esc(s.id)}" aria-pressed="${!!s.done}" aria-label="Mark as shot">✓</button></div>
     ${V(s,'about')?`<div class="about">${esc(V(s,'about'))}</div>`:(V(s,'desc')?`<div class="about">${esc(V(s,'desc'))}</div>`:'')}
     ${V(s,'must')?`<div class="must">${esc(V(s,'must'))}</div>`:''}
     ${ph.length?`<div class="ph">${ph.map((p,i)=>`<span><b>${i+1}</b>${esc(p.t)}${p.sec?` · ${esc(p.sec)}s`:''}</span>`).join('')}</div>`:''}
     ${V(s,'about')&&V(s,'desc')?`<div class="ad">${esc(V(s,'desc'))}</div>`:''}
-    <button class="done-b" data-done="${esc(s.id)}" aria-pressed="${!!s.done}">${s.done?'✓ Shot':'Mark as shot'}</button>
   </div></article>`}
 function renderList(){
   renderHeader();
@@ -564,7 +537,7 @@ function phLive(s){const cr=$('#cleanRow');if(cr)cr.innerHTML=cleanHtml(s);const
 const FSD={phases:true,ad:false,cut:false};const fsOpen=k=>ls.get('sl.fs.'+k,FSD[k])?'open':'';
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.fs)ls.set('sl.fs.'+d.dataset.fs,d.open)},true);
 const pbHtml=()=>'<div class="pb"><b><i></i></b><span></span></div>';
-function cleanHtml(s){const R=phaseRanges(s,mediaD(s))||[];return '<span class="note">Clean view:</span><button class="chip" data-clean="-1" aria-pressed="'+(TP.clean&&TP.clean.k===-1)+'">Whole shot</button>'+R.map(r=>`<button class="chip" data-clean="${r.k}" aria-pressed="${!!(TP.clean&&TP.clean.k===r.k)}">${r.k+1}. ${esc(r.name)}</button>`).join('')}
+function cleanHtml(s){const R=phaseRanges(s,mediaD(s))||[];return '<span class="note">Clean view: plays one phase with black before and after</span><button class="chip" data-clean="-1" aria-pressed="'+(TP.clean&&TP.clean.k===-1)+'">Whole shot</button>'+R.map(r=>`<button class="chip" data-clean="${r.k}" aria-pressed="${!!(TP.clean&&TP.clean.k===r.k)}">${r.k+1}. ${esc(r.name)}</button>`).join('')}
 function tSum(s){const D=mediaD(s),c=clipDur(s);return `In the cut ${c.toFixed(2)} s of ${D.toFixed(2)} s`+(c<D-0.01?` · ${(D-c).toFixed(2)} s shorter`:'')}
 function tlHtml(s){const[a,b,D]=trimAB(s);const R=phaseRanges(s,D),off=s.phOff||[];const pc=x=>(x/D*100).toFixed(3)+'%';
   const blocks=R?R.map(r=>`<button class="${off.includes(r.k)?'off':''}" data-phx="${r.k}" style="left:${pc(r.a)};width:${pc(r.b-r.a)}" aria-pressed="${!off.includes(r.k)}" title="${esc(r.name)}">${r.k+1}. ${esc(r.name)}</button>`).join(''):`<button disabled style="left:0;width:100%">Whole shot</button>`;
@@ -660,7 +633,7 @@ function renderCut(){renderHeader();const C=cutList(),V=$('#vCut');const tot=C.r
   V.innerHTML=`<div class="trio"><button class="nb" id="nbP" aria-label="Previous shot"></button><div class="stage" id="stage"></div><button class="nb" id="nbN" aria-label="Next shot"></button></div>
   <div class="mctl"><button class="ib" id="mPrev" aria-label="Previous">⏮</button><button class="ib pri" id="mPlay" style="min-width:110px">${M.playing?'Pause':'▶ Play'}</button><button class="ib" id="mNext" aria-label="Next">⏭</button><span class="tc" id="mTc">0:00.0 / ${fmtS(tot)}</span><button class="chip" id="mLoop" aria-pressed="${M.loop}">Loop</button></div>
   <div class="strip" id="strip">${C.map((s,k)=>{const w=Math.max(56,Math.round(clipDur(s)*34));const u=mediaUrl(s);return `<button class="clip${k===M.i?' cur':''}${s.id===M.sel?' sel':''}" data-ci="${k}" style="width:${w}px" aria-label="Shot ${esc(s.shotNo)}">${u&&!isVid(s)?`<img src="${u}" alt="" loading="lazy">`:''}<span>${esc(s.shotNo)}</span><em>${clipDur(s).toFixed(1)}s</em></button>`}).join('')}</div>
-  ${sel?`<div class="selp"><b>Shot ${esc(sel.shotNo)}</b><button class="ib" data-mv="-1">← Earlier</button><button class="ib" data-mv="1">Later →</button><button class="ib" data-dd="-0.5">−0.5 s</button><span class="tc c" style="font-size:22px;min-width:5ch;text-align:center">${clipDur(sel).toFixed(1)} s</span><button class="ib" data-dd="0.5">+0.5 s</button><button class="ib" data-out>Remove from cut</button><button class="ib" data-open>Trim phases</button></div>`:`<p class="note">Tap a shot in the strip to move, shorten or remove it. Phases are trimmed in the shot card. Edit order doesn’t change shooting order.</p>`}
+  ${sel?`<div class="selp"><b>Shot ${esc(sel.shotNo)}</b><span class="grp"><span class="note">Order</span><button class="ib" data-mv="-1" aria-label="Earlier">←</button><button class="ib" data-mv="1" aria-label="Later">→</button></span><span class="grp"><span class="note">Length</span><button class="ib" data-dd="-0.5" aria-label="Shorter">−</button><span class="tc">${clipDur(sel).toFixed(1)} s</span><button class="ib" data-dd="0.5" aria-label="Longer">+</button></span><button class="ib" data-out>Hide from edit</button><button class="ib" data-open>Open shot</button></div>`:`<p class="note">Tap a shot below to reorder it, change its length or hide it. This order is only for the edit; shooting order stays as planned.</p>`}
   ${pShots().some(s=>s.inCut===false)?`<p class="note" style="margin-top:12px">Out of the cut: ${pShots().filter(s=>s.inCut===false).map(s=>`<button class="chip" data-in="${esc(s.id)}">+ ${esc(s.shotNo)}</button>`).join(' ')}</p>`:''}`;
   showClip(false)}
 async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!st)return;const my=++showClip.n;
