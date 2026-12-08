@@ -28,7 +28,7 @@
    "notes": "Снято в первую смену",
    "id": "mg2-01",
    "mediaFile": "g/01.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000
   },
   {
    "projectId": "mg-2nd",
@@ -55,7 +55,8 @@
    "notes": "VO старший сын: Tog‘lar. Daryolar. 231 ot kuchi — MG.",
    "id": "mg2-02",
    "mediaFile": "g/02.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000,
+   "sub": "Tog‘lar. Daryolar. 231 ot kuchi — MG."
   },
   {
    "projectId": "mg-2nd",
@@ -83,7 +84,7 @@
    "notes": "В шут-листе у кадра нет номера и описания. Грязь согласовать с художником и продюсером заранее.",
    "id": "mg2-03",
    "mediaFile": "g/03.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000
   },
   {
    "projectId": "mg-2nd",
@@ -109,7 +110,8 @@
    "notes": "Мама: Xavfsizmi — MG?",
    "id": "mg2-04",
    "mediaFile": "g/04.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000,
+   "sub": "Xavfsizmi — MG?"
   },
   {
    "projectId": "mg-2nd",
@@ -135,7 +137,8 @@
    "notes": "Старший сын: 7 ta xavfsizlik yostiqchasi va Pilot ADAS — MG.",
    "id": "mg2-05",
    "mediaFile": "g/05.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000,
+   "sub": "7 ta xavfsizlik yostiqchasi va Pilot ADAS — MG."
   },
   {
    "projectId": "mg-2nd",
@@ -161,7 +164,7 @@
    "notes": "Продолжение 21, один дубль с наездом",
    "id": "mg2-06",
    "mediaFile": "g/06.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000
   },
   {
    "projectId": "mg-2nd",
@@ -187,7 +190,7 @@
    "desc": "Дрон строго сверху. HS держит полосу. Голубая графика траектории и титр «MG PILOT ADAS».",
    "id": "mg2-07",
    "mediaFile": "g/07.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000
   },
   {
    "projectId": "mg-2nd",
@@ -213,7 +216,7 @@
    "desc": "Высокий общий через камни. HS проходит изгиб дороги между скалами.",
    "id": "mg2-08",
    "mediaFile": "g/08.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000
   },
   {
    "projectId": "mg-2nd",
@@ -239,7 +242,7 @@
    "desc": "Низкий проезд, передние три четверти. HS крупно, акцент на решётке и фарах.",
    "id": "mg2-09",
    "mediaFile": "g/09.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000
   },
   {
    "projectId": "mg-2nd",
@@ -265,7 +268,8 @@
    "notes": "Младший сын: Qulaymi MG?\nДоп для версий 30 с / 15 с V3",
    "id": "mg2-10",
    "mediaFile": "g/10-11.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000,
+   "sub": "Qulaymi MG?"
   },
   {
    "projectId": "mg-2nd",
@@ -291,7 +295,8 @@
    "notes": "Старший сын: Panoramali lyuk MG.\nДоп для версий 30 с / 15 с V3",
    "id": "mg2-12",
    "mediaFile": "g/12.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000,
+   "sub": "Panoramali lyuk MG."
   },
   {
    "projectId": "mg-2nd",
@@ -317,7 +322,7 @@
    "notes": "В аниматике это проводка в профиль и уход к знаку TOSHKENT одним кадром",
    "id": "mg2-13",
    "mediaFile": "g/13-14.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000
   },
   {
    "projectId": "mg-2nd",
@@ -339,7 +344,7 @@
    "notes": "Снято в первую смену",
    "id": "mg2-15",
    "mediaFile": "g/15.gif",
-   "upd": 1796746000000
+   "upd": 1796747000000
   }
  ]
 }
