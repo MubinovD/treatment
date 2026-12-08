@@ -1227,10 +1227,16 @@ function openFx(id){const s=shots.find(x=>x.id===id);if(!s)return;stop();let P=$
           <div class="erow">${ch('data-fflip',T('Mirror','Отразить'),f.flip)}<button class="ib ic" data-freset aria-label="${T('Reset','Сбросить')}">↺</button><span class="note">${T('Drag the picture with a finger, pinch to zoom.','Двигай картинку пальцем, двумя пальцами меняй масштаб.')}</span></div>`
         :`<div class="erow">${ch('data-fmo','Dynamic Zoom',f.mo)}${f.mo?`${ch('data-fsel="A"',T('Frame A','Рамка A'),X.sel==='A')}${ch('data-fsel="B"',T('Frame B','Рамка B'),X.sel==='B')}${ch('data-fpre="in"',T('Push in','Наезд'))}${ch('data-fpre="out"',T('Pull out','Отъезд'))}${ch('data-fpre="swap"','A ⇄ B')}`:''}</div>
           ${f.mo?`<div class="erow">${ch('data-fease="lin"',T('Even','Ровно'),f.ease==='lin')}${ch('data-fease="in"','Ease in',f.ease==='in')}${ch('data-fease="out"','Ease out',f.ease==='out')}${ch('data-fease="io"','Ease in-out',f.ease==='io')}<button class="ib" data-fplay>${X.play?'■ '+T('Stop','Стоп'):'▶ '+T('Preview','Смотреть')}</button></div>
-          <p class="note">${T('Green A is the frame at the start, red B at the end. Pick frame A or B with the buttons, then pull its corner to resize, drag anywhere to move it, pinch with two fingers.','Зелёная рамка A — кадр в начале, красная B — в конце. Выбери рамку кнопкой A или B, потом за угол меняй размер, в любом месте кадра двигай её, двумя пальцами сжимай и растягивай.')}</p>`:`<p class="note">${T('Turn Dynamic Zoom on to move the picture between two frames, inside what you framed on step 1.','Включи Dynamic Zoom, чтобы картинка шла от одной рамки к другой внутри того, что ты выбрал на шаге 1.')}</p>`}`}
+          <p class="note">${s.hold>0?T('The move runs across the whole shot, the freeze frame included. ','Движение идёт на всю длину кадра, включая стоп-кадр. '):''}${T('Green A is the frame at the start, red B at the end. Pick frame A or B with the buttons, then pull its corner to resize, drag anywhere to move it, pinch with two fingers.','Зелёная рамка A — кадр в начале, красная B — в конце. Выбери рамку кнопкой A или B, потом за угол меняй размер, в любом месте кадра двигай её, двумя пальцами сжимай и растягивай.')}</p>`:`<p class="note">${T('Turn Dynamic Zoom on to move the picture between two frames, inside what you framed on step 1.','Включи Dynamic Zoom, чтобы картинка шла от одной рамки к другой внутри того, что ты выбрал на шаге 1.')}</p>`}`}
         <div style="display:flex;gap:8px"><button class="ib" data-fall>↺ ${T('Reset this shot','Сбросить весь кадр')}</button><button class="ib pri" style="flex:1" data-popx>${T('Done','Готово')}</button></div></div>`;
         const v=P.querySelector('#fxv video');const seek=()=>{try{v.currentTime=t0}catch(_){}};v.addEventListener('loadedmetadata',()=>{seek();if(X.play)v.play().catch(()=>{});else{const p=v.play();if(p&&p.then)p.then(()=>{if(!X.play){v.pause();seek()}}).catch(()=>{})}},{once:true});
-        if(X.play){const lp=()=>{if(!X.play||P._x!==X)return;if(v.currentTime>=t0+len-0.03||v.currentTime<t0-0.1){try{v.currentTime=t0}catch(_){}}if(v.paused)v.play().catch(()=>{});v.style.transform=fxCss(fxOf(f,(v.currentTime-t0)/len));X.raf=requestAnimationFrame(lp)};X.raf=requestAnimationFrame(lp)}
+        if(X.play){const h=s.hold>0?+s.hold:0,at=s.holdAt||'end',tot=len+h,p0=performance.now();
+          const lp=()=>{if(!X.play||P._x!==X)return;const lt=((performance.now()-p0)/1000)%tot;let m=lt,fr=false,rate=1;
+            if(h){if(at==='start'||at==='gapS'){fr=lt<h;m=Math.max(0,lt-h)}else if(at==='slow'){rate=len/tot;m=lt*rate}else{fr=lt>=len-0.03;m=Math.min(lt,len-0.03)}}
+            const mt=t0+m;if(Math.abs(v.playbackRate-rate)>0.01){try{v.playbackRate=rate}catch(_){}}
+            if(fr){if(!v.paused)v.pause();if(Math.abs(v.currentTime-mt)>0.06&&!v.seeking){try{v.currentTime=mt}catch(_){}}}
+            else{if(Math.abs(v.currentTime-mt)>0.3&&!v.seeking){try{v.currentTime=mt}catch(_){}}if(v.paused)v.play().catch(()=>{})}
+            v.style.visibility=fr&&/^gap/.test(at)?'hidden':'';v.style.transform=fxCss(fxOf(f,lt/tot));X.raf=requestAnimationFrame(lp)};X.raf=requestAnimationFrame(lp)}
         X.paint()}};
     X.render();P.classList.add('open')})}
 function fxHtml(s){const f=s.fx||{},k=M.fxk==='b'&&f.mo?'b':'a',c=f[k]||{};const sl=(nm,key,min,max,val)=>`<label class="fxs"><span>${nm}</span><input type="range" data-fx="${key}" min="${min}" max="${max}" step="0.01" value="${val}"><b>${key==='z'?(+val).toFixed(2)+'×':Math.round(val*100)}</b></label>`;
@@ -1248,7 +1254,7 @@ function tick(now){if(!M.playing)return;const C=cutList();if(!C.length){stop();r
   let g=(now-M.g0)/1000;
   if(M.loop==='one'&&C[M.i]){const b0=befT(C,M.i),e0=b0+clipDur(C[M.i]);if(g>=e0||g<b0-0.08){g=b0;M.gS=b0;M.g0=now-b0*1000;M.pT=now;if(want){try{AU.currentTime=b0}catch(e){}}}}
   if(g>=tot){if(M.loop){g=0;M.gS=0;M.g0=now;M.pT=now;if(want){try{AU.currentTime=0}catch(e){}}}else{stop();return}}
-  let k=0,bef=0;while(k<C.length-1&&g>=bef+clipDur(C[k])){bef+=clipDur(C[k]);k++}
+  let k=0,bef=0;while(k<C.length-1&&g+1e-3>=bef+clipDur(C[k])){bef+=clipDur(C[k]);k++}
   if(k!==M.i){M.i=k;showClip(true)}
   const s=C[k],d=clipDur(s),el=g-bef;renderAt(s,Math.min(el,d-0.001));
   const bar=$('#mBar');if(bar)bar.style.width=Math.min(100,el/d*100)+'%';const tc=$('#mTc');if(tc)tc.textContent=fmtS(g)+' / '+fmtS(tot);auSync(g);tlHead(g);if(M.rec)recFrame(s,g,tot,d?el/d:0);
@@ -1452,7 +1458,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12090307';
+const BUILD='12090317';
 async function hardRefresh(){const b=$('#updBtn');if(!navigator.onLine){toast(T('No network: staying on this version','Нет сети: остаюсь на этой версии'),4000);return}
   if(window.__busy>0||M.rec){toast(T('Wait until the upload or recording finishes','Дождись конца загрузки или записи'),4000);return}
   b.classList.add('spin');toast(T('Refreshing…','Обновляю…'),8000);
