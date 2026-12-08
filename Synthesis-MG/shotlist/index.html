@@ -206,6 +206,26 @@ body.noprog .media.cv canvas.pc{display:none}body.noprog .media.cv img{visibilit
 .cleanrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .cleanrow .note{margin-right:4px}
 .sz{display:none!important}
+details.fs{border-top:1px solid var(--line);padding-top:10px}
+details.fs>summary{list-style:none;cursor:pointer;font:600 12px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;gap:6px;padding:4px 0;user-select:none}
+details.fs>summary::-webkit-details-marker{display:none}
+details.fs>summary::before{content:"›";display:inline-block;transition:transform .15s;font-size:14px}
+details.fs[open]>summary::before{transform:rotate(90deg)}
+details.fs .fsb{display:grid;gap:12px;margin-top:10px}
+details.fs.box{background:none;padding:10px 0 0}details.fs.box .fsb{background:var(--pan);border-radius:10px;padding:12px}
+
+html[lang=ru] .must::before{content:"Видим: "}
+.about{font:400 13.5px/1.45 Inter,sans-serif!important;color:var(--ink)}
+.must{font-weight:400}.must::before{font-weight:500}
+.done-b{border:0!important;padding:0!important;min-height:0!important;color:var(--mut);font-weight:400!important;font-size:12px!important;justify-self:start}
+.done-b:hover{color:var(--ink)}.done .done-b,.done-b.on{background:none!important;color:var(--ok)!important}
+.pb span{font-weight:400!important}
+.slate b{font-weight:500!important}
+.tm{font-weight:400!important}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:none;padding:3px 9px;font-size:12px;min-height:28px;color:var(--mut)}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
 @media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:active{transform:scale(.985)}}
 </style>
 </head>
@@ -223,6 +243,7 @@ body.noprog .media.cv canvas.pc{display:none}body.noprog .media.cv img{visibilit
   <div class="sub" id="subList">
     <div class="meter" aria-hidden="true"><i id="meterI" style="width:0"></i></div>
     <span class="stat" id="stat">loading…</span>
+    <span class="lang" id="langSw"><button data-lang="en">EN</button><button data-lang="ru">RU</button></span>
     <button class="chip" id="progBtn" aria-pressed="true" title="Progress bar under each GIF">Progress</button>
   </div>
   <div class="sub" id="subList2">
@@ -260,7 +281,7 @@ const GUESS=[['shotNo',/^(№|n|#|кадр|shot|номер)/i],['scene',/сце�
 
 let db=null,assets=null,local=false;
 let projects=[],shots=[],pid=null,view='list',filter='all',query='',openId=null;
-const LSP='mg2nd.';const ls={get(k,d){try{return JSON.parse(localStorage.getItem(LSP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v))}catch(e){}}};
+const LSP='mg2nd.';let lang=(()=>{try{return localStorage.getItem('mg2nd.lang')||'en'}catch(e){return 'en'}})();const ls={get(k,d){try{return JSON.parse(localStorage.getItem(LSP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v))}catch(e){}}};
 pid=ls.get('sl.pid',null);
 
 function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',ms)}
@@ -291,6 +312,9 @@ const sizeOf=s=>s.size||s.sizeAD||'';
 const shortSize=v=>SZS[SIZE_RU[v]||v]||v;
 const mediaUrl=s=>s.mediaFile?s.mediaFile:(s.mediaId?'/_blob/'+encodeURIComponent(s.mediaId):'');
 const isVid=s=>/^video/.test(s.mediaType||'');
+const LOC=['about','must','notes','desc','cast','move','loc','dur'];
+const K=k=>lang==='ru'&&LOC.includes(k)?k+'_ru':k;
+const V=(s,k)=>{const o=lang==='ru'?k:k+'_ru';return s[K(k)]||s[k]||s[o]||''};
 const hasMedia=s=>!!(s.mediaId||s.mediaFile);
 const subHtml=s=>s.sub?`<div class="subt">${esc(s.sub)}</div>`:'';
 const mediaD=s=>hasMedia(s)&&s.mediaMs>0?s.mediaMs/1000:0;
@@ -368,6 +392,25 @@ function loadMedia(s){const u=mediaUrl(s);if(!u)return Promise.resolve(null);
 function drawFrame(cv,F,mt){if(!cv||!F||!F.frames.length)return;let f=F.frames[0];if(F.D>0){const t=Math.min(mt,F.D-0.001);for(const x of F.frames){if(x.t0<=t)f=x;else break}}
   if(cv._f===f)return;cv._f=f;if(cv.width!==F.w||cv.height!==F.h){cv.width=F.w;cv.height=F.h}cv.getContext('2d').drawImage(f.c,0,0,F.w,F.h)}
 
+
+const RU={"Director's shot list for set: import the 1st AD's approved shot list from a spreadsheet, add your own fields per shot (what the shot is about, what we must see, action phases, shot size) with a reference GIF as the main picture. A micro-edit mode plays the GIFs back to back as a rough cut, with shots before and after, head and tail trims and dropped phases. Works on phone and tablet.": "Режиссёрский шут-лист для съёмочной площадки: импорт утверждённого шут-листа второго режиссёра из таблицы, свои графы к каждому кадру (о чём кадр, что обязательно видим, фазы действия, крупность) и гифка-референс как главная картинка кадра. Есть режим микромонтажа, где гифки играют подряд как черновой монтаж, с кадрами до и после, обрезкой начала и конца и выкидыванием фаз. Работает с телефона и планшета, похоже на раскадровку, call sheet и хлопушку.", "MG Uzbekistan · 2nd shift — shot list": "MG Uzbekistan · 2nd shift — шут-лист", "Select the 1st AD's table in Google Sheets or Excel with its headers, copy and paste it here. Or upload a CSV.": "Выдели таблицу второго режиссёра в Google Таблицах или Excel вместе с заголовками, скопируй и вставь сюда. Или загрузи CSV.", "Tap a shot in the strip to move, shorten or remove it. Phases are trimmed in the shot card. Edit order doesn't change shooting order.": "Нажми на кадр в ленте, чтобы переставить его, укоротить или убрать. Фазы режутся в карточке кадра. Порядок монтажа не трогает порядок съёмки.", "Create a shoot project, then paste the 1st AD's approved shot list from a spreadsheet.": "Создай проект съёмки, затем вставь утверждённый шут-лист второго режиссёра из таблицы.", "GIF, WebP or a short MP4 from the animatic, preshoot, generation or a reference.": "GIF, WebP или короткое видео MP4 из аниматика, пришута, генерации или референса.", "GIFs can't be uploaded on the website. Replace it in the claude.ai version and the site gets updated": "На сайте гифки не загружаются. Замени гифку в версии на claude.ai, и я обновлю сайт", "Paste the 1st AD's table via Import or add a shot by hand.": "Вставь таблицу второго режиссёра через «Импорт» или добавь кадр вручную.", "Add shots and GIFs in the shot list; they line up here in order.": "Добавь кадры и гифки в шут-листе, они встанут сюда по порядку.", "No GIF. Add an animatic, preshoot, generation or reference": "Нет гифки. Добавь аниматик, пришут, генерацию или референс", "Add phases above to drop them one by one.": "Добавь фазы выше, и их можно будет выкидывать по одной.", "Tap a phase on the bar to drop it from the cut.": "Нажми на фазу на полосе, чтобы выкинуть её из монтажа.", "Needs a header row and at least one shot row.": "Нужна строка заголовков и хотя бы одна строка кадров.", "First take without the line; hold the pause until the reaction": "Сначала дубль без текста; держать паузу до реакции", "data hasn't loaded yet, check the connection": "данные пока не загрузились, проверь сеть", "#\tScene\tTime\tDur.\tSize\tDescription": "№\tСцена\tВремя\tХрон.\tКрупность\tОписание", "Database is full: delete old projects": "База переполнена: удали старые проекты", "File is over 32 MB, compress the GIF or video": "Файл больше 32 МБ, сожми гифку или видео", "saved in this browser only": "сохраняется только в этом браузере", "}Sliders trim the head and tail.": "}Ползунки обрезают начало и конец.", "At least one phase has to stay": "Хотя бы одна фаза должна остаться", "No GIF · tap to add": "Нет гифки · нажми, чтобы добавить", "Glance at the clock, react without a pause": "Взгляд на часы, реакция без паузы", "Search: scene, cast, action": "Поиск: сцена, герой, действие", "Not saved, check the connection": "Не сохранилось, проверь сеть", "What we must see": "Что мы точно должны увидеть", "The hero realises he overslept": "Герой понимает, что проспал", "Show in micro-edit": "Показывать в микромонтаже", "Out of the cut:": "Вне монтажа:", "GIF failed to load": "гифка не загрузилась", "Spot “Morning”, day 1": "Ролик «Утро», смена 1", "From the 1st AD's shot list": "Из шут-листа второго", "Line / subtitle (UZ)": "Реплика / субтитр (UZ)", "Notes for set": "Заметки на площадку", "Length in the cut, s": "Длина в монтаже, сек", "Keep as is": "Сохранить как есть", "No projects yet.": "Проектов пока нет.", "Nothing found.": "Ничего не найдено.", "Phases in the shot": "Фазы внутри кадра", "Remove from cut": "Убрать из монтажа", "Delete for good": "Удалить насовсем", "loading GIF…": "загружаю гифку…", "Import shot list": "Импорт шут-листа", "Previous shot": "Предыдущий кадр", "Mark as shot": "Отметить снятым", "Upload failed:": "Не загрузилось:", "Location": "Локация / объект", "Upload GIF": "Загрузить гифку", "Camera / rig": "Движение камеры", "Start with a project": "Начни с проекта", "Create project": "Создать проект", "Next shot": "Следующий кадр", "Shooting order": "Порядок съёмки", "What the shot is about": "О чём этот кадр", "Replace GIF": "Заменить гифку", "Choose project": "Выбрать проект", "GIF added": "Гифка на месте", "Trim phases": "Обрезать фазы", "Choose a project": "Выбери проект", "Delete shot": "Удалить кадр", "Shot list is empty": "Шут-лист пуст", "New project": "Новый проект", "Not deleted": "Не удалилось", "Hero stands up": "Герой встаёт", "Untitled": "Без названия", "▶ Play": "▶ Проверить", "Duration": "Хронометраж", "The cut is empty": "Монтаж пуст", "Shoot date": "Дата съёмки", "Skip": "Пропустить", "Previous": "Предыдущий", "loading…": "загрузка…", "Phases total:": "Сумма фаз:", "New shot": "Новый кадр", "Source…": "Источник…", "(untitled)": "(без имени)", "Next": "Следующий", "Save": "Сохранить", "Parse": "Разобрать", "Size": "Крупность", "Generation": "Генерация", "New name": "Новое имя", "no GIF": "без гифки", "Uploading": "Загружаю", "Whole shot": "Весь кадр", "In the cut": "В монтаже", "No GIF": "Без гифки", "← Earlier": "← Раньше", "Reset": "Сбросить", "Reference": "Референс", "Props": "Реквизит", "To shoot": "Осталось", "Description": "Описание", "Lens": "Объектив", "Name": "Название", "Source": "Источник", "Animatic": "Аниматик", "Shot list": "Шут-лист", "Loop": "По кругу", "My shot": "Мой кадр", "✓ Shot": "✓ Снято", "← Back": "← Назад", "Shot #": "№ кадра", "Delete": "Удалить", "Column": "Столбец", "Later →": "Позже →", "Open": "Открыть", "Head:": "Начало:", "Tail:": "Конец:", "Edit": "Монтаж", "Import": "Импорт", "Must see:": "Видим:", "Preshoot": "Пришут", "Seconds": "Секунд", "Remove": "Убрать", "Filter": "Фильтр", "error": "ошибка", "Open now": "Открыт", "Create": "Создать", "Projects": "Проекты", "Cast": "Актёры", "+ Phase": "+ Фаза", "+ Shot": "+ Кадр", "Pause": "Пауза", "Search": "Поиск", "Mode": "Режим", "Shot": "Снято", "Scene": "Сцена", "after": "после", "shot": "снято", "Time": "Время", "−0.5 s": "−0,5 с", "+0.5 s": "+0,5 с", "CSV file": "CSV-файл", "· sc.": "· сц.", "Up": "Выше", "Down": "Ниже", "this": "этот", "Field": "Куда", "Example": "Пример", "No": "Нет", "All": "Все", "before": "до", "Progress": "Прогресс", "Clean view:": "Чистый просмотр:", "Extreme wide": "Дальний", "Wide": "Общий", "Medium": "Средний", "Medium close": "Поясной", "Close-up": "Крупный", "Detail": "Деталь", "— start": "— начало", "end —": "конец —", "Animatic TC (s:fr)": "TC в аниматике (сек:кадр)"};
+for(const k of Object.keys(RU))if(k.includes("'"))RU[k.replace(/'/g,'’')]=RU[k];
+const RX=[[/^GIF, WebP or a short MP4 from the animatic, preshoot, generation or a reference\./,'GIF, WebP или короткое MP4 из аниматика, пришута, генерации или референса.'],[/^shot (\d+) of (\d+)/,'снято $1 из $2'],[/ · plan /g,' · план '],[/ · left /g,' · осталось '],[/(\d) h /g,'$1 ч '],[/(\d) min\b/g,'$1 мин'],[/ \(incl\. (\d+)\)/g,' (вместе с $1)'],[/^in (\d+)$/,'в $1'],
+ [/^Shot (.+)$/,'Кадр $1'],[/^Phases total: /,'Сумма фаз: '],[/^In the cut ([\d.]+) s of ([\d.]+) s/,'В монтаже $1 с из $2 с'],[/ · ([\d.]+) s shorter/,' · короче на $1 с'],[/Length: ([\d.]+) s\./,'Длина: $1 с.'],
+ [/^Column mapping · (\d+) shots/,'Что где лежит · $1 кадр.'],[/^Import (\d+) shots/,'Импортировать $1 кадр.'],[/^(\d+) shots/,'$1 кадр.'],[/^Done: (\d+) new, (\d+) updated/,'Готово: $1 новых, $2 обновлено'],
+ [/^Delete shot (.+) for good\?/,'Удалить кадр $1 насовсем?'],[/^Delete “(.+)” with all its shots\?/,'Удалить «$1» со всеми кадрами?'],[/^Uploading ([\d.]+) MB…/,'Загружаю $1 МБ…'],[/^Upload failed: /,'Не загрузилось: '],
+ [/^GIF of shot /,'Гифка кадра '],[/^Phase (\d+)$/,'Фаза $1'],[/ · sc\. /,' · сц. '],[/^sc\. /,'сц. '],[/^1st AD’s: /,'У второго: '],[/([\d.]+) \/ ([\d.]+) s$/,'$1 / $2 с'],[/^([\d.]+) s$/,'$1 с'],[/^([\d.]+)s$/,'$1с'],[/^−0\.5 s$/,'−0,5 с'],[/^\+0\.5 s$/,'+0,5 с']];
+function trS(t){const k=t.trim();if(!k)return t;if(RU[k])return t.replace(k,RU[k]);let o=t;for(const[r,v]of RX)o=o.replace(r,v);return o}
+function trNode(root){if(lang!=='ru'||!root)return;
+  if(root.nodeType===3){const v=trS(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;return}
+  if(root.nodeType!==1)return;if(root.matches&&root.matches('textarea,input.f,.subt'))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('textarea,.subt,.about,.must,.ad,.ph,option[data-raw]')?2:1});let n;while(n=w.nextNode()){const v=trS(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+  const els=[root,...root.querySelectorAll('[placeholder],[aria-label],[title]')];for(const e of els)for(const a of['placeholder','aria-label','title']){const v=e.getAttribute&&e.getAttribute(a);if(v){const t=trS(v);if(t!==v)e.setAttribute(a,t)}}}
+document.documentElement.lang=lang;
+new MutationObserver(ms=>{if(lang!=='ru')return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+trNode(document.body);
+document.querySelectorAll('#langSw [data-lang]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lang===lang);b.onclick=()=>{if(b.dataset.lang===lang)return;try{localStorage.setItem('mg2nd.lang',b.dataset.lang)}catch(e){}location.reload()}});
+
 /* ---------- inline players with progress ---------- */
 let prog=ls.get('sl.prog',true);document.body.classList.toggle('noprog',!prog);
 const PL={vis:new Set(),t0:performance.now()};
@@ -395,15 +438,15 @@ function cardHtml(s){
   return `<article class="card${s.done?' done':''}" data-id="${esc(s.id)}" tabindex="0">
   <div class="media" data-play="${esc(s.id)}">${mediaHtml(s)}<canvas class="pc"></canvas>
     <div class="slate c"><b>${esc(s.shotNo||'—')}</b>${s.scene?`<small>sc. ${esc(s.scene)}</small>`:''}</div>
-    ${s.time||s.dur?`<div class="tm">${esc([s.time,s.dur].filter(Boolean).join(' · '))}</div>`:''}
+    ${s.time||V(s,'dur')?`<div class="tm">${esc([s.time,V(s,'dur')].filter(Boolean).join(' · '))}</div>`:''}
     ${sz?`<div class="sz">${esc(shortSize(sz))}</div>`:''}
     ${s.source&&hasMedia(s)?`<div class="src">${esc(s.source)}</div>`:''}${subHtml(s)}
   </div>${pbHtml()}${phaseStrip(s)}
   <div class="body">
-    ${s.about?`<div class="about">${esc(s.about)}</div>`:(s.desc?`<div class="about">${esc(s.desc)}</div>`:'')}
-    ${s.must?`<div class="must">${esc(s.must)}</div>`:''}
+    ${V(s,'about')?`<div class="about">${esc(V(s,'about'))}</div>`:(V(s,'desc')?`<div class="about">${esc(V(s,'desc'))}</div>`:'')}
+    ${V(s,'must')?`<div class="must">${esc(V(s,'must'))}</div>`:''}
     ${ph.length?`<div class="ph">${ph.map((p,i)=>`<span><b>${i+1}</b>${esc(p.t)}${p.sec?` · ${esc(p.sec)}s`:''}</span>`).join('')}</div>`:''}
-    ${s.about&&s.desc?`<div class="ad">${esc(s.desc)}</div>`:''}
+    ${V(s,'about')&&V(s,'desc')?`<div class="ad">${esc(V(s,'desc'))}</div>`:''}
     <button class="done-b" data-done="${esc(s.id)}" aria-pressed="${!!s.done}">${s.done?'✓ Shot':'Mark as shot'}</button>
   </div></article>`}
 function renderList(){
@@ -413,7 +456,7 @@ function renderList(){
   if(!cur()){openProjs();return}
   let L=pShots();const all=L.length;
   if(filter==='left')L=L.filter(s=>!s.done);if(filter==='done')L=L.filter(s=>s.done);if(filter==='nogif')L=L.filter(s=>!hasMedia(s));
-  if(query){const q=query.toLowerCase();L=L.filter(s=>[s.shotNo,s.scene,s.about,s.must,s.desc,s.notes,s.sub,s.cast,s.loc,...(s.phases||[]).map(p=>p.t)].join(' ').toLowerCase().includes(q))}
+  if(query){const q=query.toLowerCase();L=L.filter(s=>[s.shotNo,s.scene,...LOC.flatMap(k=>[s[k],s[k+'_ru']]),s.sub,...(s.phases||[]).map(p=>p.t)].join(' ').toLowerCase().includes(q))}
   g.innerHTML=all?(L.length?L.map(cardHtml).join(''):`<p class="emptyst" style="grid-column:1/-1">Nothing found.</p>`):`<div class="emptyst" style="grid-column:1/-1"><h2>Shot list is empty</h2><p>Paste the 1st AD’s table via Import or add a shot by hand.</p><div class="row" style="justify-content:center"><button class="ib pri" id="e2">Import shot list</button><button class="ib" id="e3">+ Shot</button></div></div>`;
   if(!all){$('#e2').onclick=openImport;$('#e3').onclick=addShot}
   bindPlayers(g);
@@ -448,24 +491,24 @@ function renderShot(){
     <p class="note">GIF, WebP or a short MP4 from the animatic, preshoot, generation or a reference.${s.mediaMs?` Length: ${(s.mediaMs/1000).toFixed(1)} s.`:''}</p>
   </div><div class="right" style="display:grid;gap:22px">
     <fieldset><legend>My shot</legend>
-      <label>What the shot is about<textarea class="f" data-k="about" rows="2" placeholder="The hero realises he overslept">${esc(s.about)}</textarea></label>
-      <label>What we must see<textarea class="f" data-k="must" rows="2" placeholder="Glance at the clock, react without a pause">${esc(s.must)}</textarea></label>
+      <label>What the shot is about<textarea class="f" data-k="${K('about')}" rows="2" placeholder="The hero realises he overslept">${esc(V(s,'about'))}</textarea></label>
+      <label>What we must see<textarea class="f" data-k="${K('must')}" rows="2" placeholder="Glance at the clock, react without a pause">${esc(V(s,'must'))}</textarea></label>
       <label>Line / subtitle (UZ)<textarea class="f" data-k="sub" rows="2" placeholder="Xavfsizmi — MG?">${esc(s.sub)}</textarea></label>
       <div><div class="note" style="margin-bottom:6px">Size</div><div class="sizes">${SIZES.map(z=>`<button class="chip" data-size="${z}" aria-pressed="${s.size===z}">${z}</button>`).join('')}</div>
         ${s.sizeAD&&s.sizeAD!==s.size?`<p class="note">1st AD: ${esc(s.sizeAD)}</p>`:''}</div>
     </fieldset>
-    <fieldset><legend>Phases in the shot</legend>
+    <details class="fs" data-fs="phases" ${fsOpen('phases')}><summary>Phases in the shot</summary><div class="fsb">
       <div class="phases" id="phs">${ph.map((p,k)=>`<div class="phr"><b>${k+1}</b><input class="f" data-ph="${k}" value="${esc(p.t)}" placeholder="Hero stands up" aria-label="Phase ${k+1}"><input class="f" data-ps="${k}" value="${esc(p.sec)}" inputmode="decimal" placeholder="sec" aria-label="Seconds"><button data-pm="${k}" aria-label="Up">↑</button><button data-pd="${k}" aria-label="Down">↓</button><button data-px="${k}" aria-label="Delete">✕</button></div>`).join('')}</div>
       <button class="ib" data-padd style="justify-self:start">+ Phase</button>
       <p class="note" id="phSum">${phSumT(s)}</p>
-    </fieldset>
-    <label>Notes for set<textarea class="f" data-k="notes" rows="3" placeholder="First take without the line; hold the pause until the reaction">${esc(s.notes)}</textarea></label>
-    <fieldset class="box"><legend>From the 1st AD’s shot list</legend>
-      <div class="g2">${ADF.filter(([k])=>k!=='desc').map(([k,l])=>`<label>${l}<input class="f" data-k="${k}" value="${esc(s[k])}"></label>`).join('')}</div>
-      <label>Description<textarea class="f" data-k="desc" rows="2">${esc(s.desc)}</textarea></label>
+    </div></details>
+    <label>Notes for set<textarea class="f" data-k="${K('notes')}" rows="3" placeholder="First take without the line; hold the pause until the reaction">${esc(V(s,'notes'))}</textarea></label>
+    <details class="fs box" data-fs="ad" ${fsOpen('ad')}><summary>From the 1st AD’s shot list</summary><div class="fsb">
+      <div class="g2">${ADF.filter(([k])=>k!=='desc').map(([k,l])=>`<label>${l}<input class="f" data-k="${K(k)}" value="${esc(LOC.includes(k)?V(s,k):s[k])}"></label>`).join('')}</div>
+      <label>Description<textarea class="f" data-k="${K('desc')}" rows="2">${esc(V(s,'desc'))}</textarea></label>
       ${extra.length?`<dl class="kv">${extra.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
-    </fieldset>
-    <fieldset><legend>In the cut</legend>
+    </div></details>
+    <details class="fs" data-fs="cut" ${fsOpen('cut')}><summary>In the cut</summary><div class="fsb">
       ${mediaD(s)?(()=>{const[a,b,D]=trimAB(s);return `<div class="media big tpv" id="tpBox"><canvas id="tpC"></canvas><video id="tpV" muted playsinline hidden></video><div class="lab c" id="tpL"></div></div>
       <div class="pb on"><b><i id="tpBar"></i></b><span id="tpTC"></span></div>
       <div class="tl" id="tl">${tlHtml(s)}</div>
@@ -476,7 +519,7 @@ function renderShot(){
       <div class="g2">${mediaD(s)?'':`<label>Length in the cut, s<input class="f" data-k="clip" inputmode="decimal" value="${esc(s.clip||'')}" placeholder="${clipDur(s).toFixed(1)}"></label>`}
       <label>Shooting order<input class="f" data-k="n" inputmode="numeric" value="${esc(s.n)}"></label></div>
       <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-incut ${s.inCut!==false?'checked':''} style="width:22px;height:22px"> Show in micro-edit</label>
-    </fieldset>
+    </div></details>
     <div id="delz"><button class="ib" data-del style="color:var(--rec)">Delete shot</button></div>
   </div></div>`;
   tpInit(s);bindPlayers(SH);
@@ -518,6 +561,8 @@ SH.addEventListener('click',e=>{const s=shots.find(x=>x.id===openId);const t=e.t
   renderShot();renderList()});
 const phSumT=s=>{const ph=s.phases||[];return ph.some(p=>p.sec)?'Phases total: '+ph.reduce((a,p)=>a+num(p.sec),0).toFixed(1)+' s':''};
 function phLive(s){const cr=$('#cleanRow');if(cr)cr.innerHTML=cleanHtml(s);const ps=$('#phSum');if(ps)ps.textContent=phSumT(s);const tl=$('#tl');if(tl){tl.innerHTML=tlHtml(s);$('#tSum').textContent=tSum(s)}const L=SH.querySelector('.left');if(L){const old=L.querySelector('.pstrip'),n=phaseStrip(s);if(old)old.outerHTML=n||'';else if(n)L.querySelector('.media.big').insertAdjacentHTML('afterend',n)}}
+const FSD={phases:true,ad:false,cut:false};const fsOpen=k=>ls.get('sl.fs.'+k,FSD[k])?'open':'';
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.fs)ls.set('sl.fs.'+d.dataset.fs,d.open)},true);
 const pbHtml=()=>'<div class="pb"><b><i></i></b><span></span></div>';
 function cleanHtml(s){const R=phaseRanges(s,mediaD(s))||[];return '<span class="note">Clean view:</span><button class="chip" data-clean="-1" aria-pressed="'+(TP.clean&&TP.clean.k===-1)+'">Whole shot</button>'+R.map(r=>`<button class="chip" data-clean="${r.k}" aria-pressed="${!!(TP.clean&&TP.clean.k===r.k)}">${r.k+1}. ${esc(r.name)}</button>`).join('')}
 function tSum(s){const D=mediaD(s),c=clipDur(s);return `In the cut ${c.toFixed(2)} s of ${D.toFixed(2)} s`+(c<D-0.01?` · ${(D-c).toFixed(2)} s shorter`:'')}
@@ -624,7 +669,7 @@ async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!
   nb($('#nbP'),M.i>0?C[M.i-1]:(M.loop&&C.length>1?C[C.length-1]:null),'before');nb($('#nbN'),M.i<C.length-1?C[M.i+1]:(M.loop&&C.length>1?C[0]:null),'after');
   const lab=subHtml(s)+`<div class="lab">${esc(s.shotNo)}<span id="mPh" style="font:500 14px Inter,sans-serif;margin-left:8px"></span></div><div class="prog"><i id="mBar"></i></div>`;
   M.F=null;M.t0=performance.now();
-  if(!hasMedia(s)){st.innerHTML=`<div class="card0"><div><b>${esc(s.shotNo)}</b>${esc(s.about||s.desc||'')}</div></div>`+lab;return}
+  if(!hasMedia(s)){st.innerHTML=`<div class="card0"><div><b>${esc(s.shotNo)}</b>${esc(V(s,'about')||V(s,'desc'))}</div></div>`+lab;return}
   if(!FR[mediaUrl(s)])st.innerHTML=`<div class="card0" style="color:#999">loading GIF…</div>`+lab;
   const F=await loadMedia(s);if(my!==showClip.n)return;
   if(!F){st.innerHTML=`<div class="card0"><div><b>${esc(s.shotNo)}</b>GIF failed to load</div></div>`+lab;return}

@@ -28,7 +28,9 @@
    "notes": "Shot on day 1",
    "id": "mg2-01",
    "mediaFile": "g/01.gif",
-   "upd": 1796749000000
+   "upd": 1796750000000,
+   "desc_ru": "Отец и сын у машины, вид из салона через окно",
+   "notes_ru": "Снято в первую смену"
   },
   {
    "projectId": "mg-2nd",
@@ -55,8 +57,14 @@
    "notes": "VO elder son: Tog‘lar. Daryolar. 231 ot kuchi — MG.",
    "id": "mg2-02",
    "mediaFile": "g/02.gif",
-   "upd": 1796749000000,
-   "sub": "Tog‘lar. Daryolar. 231 ot kuchi — MG."
+   "upd": 1796750000000,
+   "sub": "Tog‘lar. Daryolar. 231 ot kuchi — MG.",
+   "desc_ru": "Общий с дрона. HS проходит поворот вдоль Чарвака. В кадре горы, вода и дорога.",
+   "notes_ru": "VO старший сын: Tog‘lar. Daryolar. 231 ot kuchi — MG.",
+   "cast_ru": "Водитель HS; VO Бекзод",
+   "move_ru": "Дрон",
+   "loc_ru": "Чарвак",
+   "dur_ru": "20 мин"
   },
   {
    "projectId": "mg-2nd",
@@ -84,7 +92,14 @@
    "notes": "No number or description in the 1st AD's shot list. Agree the mud with the art dept and producer in advance.",
    "id": "mg2-03",
    "mediaFile": "g/03.gif",
-   "upd": 1796749000000
+   "upd": 1796750000000,
+   "desc_ru": "Боковой проезд, колесо крупно.",
+   "must_ru": "Машина проезжает по грязи",
+   "notes_ru": "В шут-листе у кадра нет номера и описания. Грязь согласовать с художником и продюсером заранее.",
+   "cast_ru": "Водитель HS",
+   "move_ru": "Грип, боковой проезд",
+   "loc_ru": "Каньон / точка 3",
+   "dur_ru": "20 мин"
   },
   {
    "projectId": "mg-2nd",
@@ -110,9 +125,13 @@
    "notes": "",
    "id": "mg2-04",
    "mediaFile": "g/04.gif",
-   "upd": 1796749500000,
+   "upd": 1796750000000,
    "sub": "Xavfsizmi — MG?",
-   "about": "В поездку с папой и сыном поехали еще и сын с мамой.\nМаму беспокоит безопасность. "
+   "desc_ru": "Фронтально через лобовое. Маруф ока за рулём, старший сын рядом. Между креслами появляются мама и младший сын. Мама подаётся вперёд с вопросом.",
+   "cast_ru": "Азамат / Бекзод / Назокат / Жахонгир",
+   "move_ru": "Автогрип / Gold Vision",
+   "dur_ru": "35 мин",
+   "about_ru": "В поездку с папой и сыном поехали еще и сын с мамой.\nМаму беспокоит безопасность. "
   },
   {
    "projectId": "mg-2nd",
@@ -138,8 +157,13 @@
    "notes": "Elder son: 7 ta xavfsizlik yostiqchasi va Pilot ADAS — MG.",
    "id": "mg2-05",
    "mediaFile": "g/05.gif",
-   "upd": 1796749000000,
-   "sub": "7 ta xavfsizlik yostiqchasi va Pilot ADAS — MG."
+   "upd": 1796750000000,
+   "sub": "7 ta xavfsizlik yostiqchasi va Pilot ADAS — MG.",
+   "desc_ru": "POV с заднего ряда. Старший сын оборачивается к маме и отвечает, затем переводит внимание на дисплей. Камера: наезд к экрану.",
+   "notes_ru": "Старший сын: 7 ta xavfsizlik yostiqchasi va Pilot ADAS — MG.",
+   "cast_ru": "Бекзод / Назокат / Азамат / Жахонгир",
+   "move_ru": "Камера в салоне, наезд к экрану",
+   "dur_ru": "45 мин (вместе с 22)"
   },
   {
    "projectId": "mg-2nd",
@@ -165,7 +189,12 @@
    "notes": "Continuation of 21, one take with the push-in",
    "id": "mg2-06",
    "mediaFile": "g/06.gif",
-   "upd": 1796749000000
+   "upd": 1796750000000,
+   "desc_ru": "Конец наезда. Крупно дисплей HS со схемой семи подушек. Палец сына входит справа. Графика на посте.",
+   "notes_ru": "Продолжение 21, один дубль с наездом",
+   "cast_ru": "Бекзод (рука)",
+   "move_ru": "Конец наезда 21",
+   "dur_ru": "в 21"
   },
   {
    "projectId": "mg-2nd",
@@ -191,7 +220,12 @@
    "desc": "Direct overhead drone shot. HS holds its lane. Blue trajectory graphics and MG PILOT ADAS title.",
    "id": "mg2-07",
    "mediaFile": "g/07.gif",
-   "upd": 1796749000000
+   "upd": 1796750000000,
+   "desc_ru": "Дрон строго сверху. HS держит полосу. Голубая графика траектории и титр «MG PILOT ADAS».",
+   "cast_ru": "Водитель HS",
+   "move_ru": "Дрон Mavic, строго сверху",
+   "loc_ru": "Красные холмы",
+   "dur_ru": "20 мин"
   },
   {
    "projectId": "mg-2nd",
@@ -217,7 +251,12 @@
    "desc": "High wide shot through rocks. HS rounds a bend between rocky slopes.",
    "id": "mg2-08",
    "mediaFile": "g/08.gif",
-   "upd": 1796749000000
+   "upd": 1796750000000,
+   "desc_ru": "Высокий общий через камни. HS проходит изгиб дороги между скалами.",
+   "cast_ru": "Водитель HS",
+   "move_ru": "Камера с точки, параллельно с дроном",
+   "loc_ru": "Каньон / точка 3",
+   "dur_ru": "25 мин"
   },
   {
    "projectId": "mg-2nd",
@@ -243,7 +282,12 @@
    "desc": "Low driving shot, front three-quarter angle. HS fills the frame, emphasis on grille and headlights.",
    "id": "mg2-09",
    "mediaFile": "g/09.gif",
-   "upd": 1796749000000
+   "upd": 1796750000000,
+   "desc_ru": "Низкий проезд, передние три четверти. HS крупно, акцент на решётке и фарах.",
+   "cast_ru": "Водитель HS",
+   "move_ru": "Камера на Дамасе",
+   "loc_ru": "Каньон / точка 3",
+   "dur_ru": "45 мин"
   },
   {
    "projectId": "mg-2nd",
@@ -269,8 +313,13 @@
    "notes": "Younger son: Qulaymi MG?\nAdd for 30s / 15s V3 cuts",
    "id": "mg2-10",
    "mediaFile": "g/10-11.gif",
-   "upd": 1796749000000,
-   "sub": "Qulaymi MG?"
+   "upd": 1796750000000,
+   "sub": "Qulaymi MG?",
+   "desc_ru": "Доп. Средне-крупно младший брат на заднем сиденье. С любопытством обращается к старшему.",
+   "notes_ru": "Младший сын: Qulaymi MG?\nДоп для версий 30 с / 15 с V3",
+   "cast_ru": "Жахонгир / Бекзод",
+   "move_ru": "Камера в салоне",
+   "dur_ru": "30 мин"
   },
   {
    "projectId": "mg-2nd",
@@ -296,8 +345,13 @@
    "notes": "Elder son: Panoramali lyuk MG.\nAdd for 30s / 15s V3 cuts",
    "id": "mg2-12",
    "mediaFile": "g/12.gif",
-   "upd": 1796749000000,
-   "sub": "Panoramali lyuk MG."
+   "upd": 1796750000000,
+   "sub": "Panoramali lyuk MG.",
+   "desc_ru": "Доп. Из салона раскрываем панорамную крышу. Мама и младший брат вскидывают глаза, улыбаются.",
+   "notes_ru": "Старший сын: Panoramali lyuk MG.\nДоп для версий 30 с / 15 с V3",
+   "cast_ru": "Назокат / Жахонгир / Бекзод (реплика)",
+   "move_ru": "Камера в салоне",
+   "dur_ru": "30 мин"
   },
   {
    "projectId": "mg-2nd",
@@ -323,7 +377,12 @@
    "notes": "In the animatic: side tracking shot and drive-off to the TOSHKENT sign as one shot",
    "id": "mg2-13",
    "mediaFile": "g/13-14.gif",
-   "upd": 1796749000000
+   "upd": 1796750000000,
+   "desc_ru": "Конец проезда с панорамой. Провожаем HS, уходящий вдаль по горной дороге.",
+   "notes_ru": "В аниматике это проводка в профиль и уход к знаку TOSHKENT одним кадром",
+   "cast_ru": "Водитель HS",
+   "move_ru": "Камера / панорама",
+   "dur_ru": "25 мин"
   },
   {
    "projectId": "mg-2nd",
@@ -345,7 +404,9 @@
    "notes": "Shot on day 1",
    "id": "mg2-15",
    "mediaFile": "g/15.gif",
-   "upd": 1796749000000
+   "upd": 1796750000000,
+   "desc_ru": "Отец за рулём, семья у окна на закате",
+   "notes_ru": "Снято в первую смену"
   }
  ]
 }
