@@ -519,7 +519,7 @@ function segs(s){const D=mediaD(s);if(!D)return null;const [a,b]=trimAB(s);const
   R=R.map(([x,y])=>[Math.max(x,a),Math.min(y,b)]).filter(([x,y])=>y-x>0.02);
   const out=[];for(const r of R){const l=out[out.length-1];if(l&&Math.abs(l[1]-r[0])<0.001)l[1]=r[1];else out.push(r)}
   return out.length?out:[[a,b]]}
-let ripple=ls.get('sl.ripple',false);
+let ripple=false;
 function fitSlot(s,slot,side){if(ripple)return;const S=segs(s);if(!S)return;const md=S.reduce((t,[x,y])=>t+y-x,0),h=slot-md;
   if(h<-0.005){const[a,b]=trimAB(s);if(side==='l')s.tin=+Math.min(b-0.1,a-h).toFixed(2);else s.tout=+Math.max(a+0.1,b+h).toFixed(2);delete s.hold;return}
   if(h>0.005){if(!(s.hold>0))s.holdAt=side==='l'?'gapS':'gapE';s.hold=+h.toFixed(2)}else delete s.hold}
@@ -1142,7 +1142,7 @@ $('#afile').onchange=async e=>{const f=e.target.files[0];e.target.value='';const
   try{const a=await assets.upload(f);p.audioId=a.id||'';p.audioFile=a.url||'';p.audioName=f.name;saveProj(p);renderCut();toast('Audio added')}catch(err){toast('Upload failed. Use an MP4 or M4A file')}};
 function stop(){AU.pause();M.playing=false;cancelAnimationFrame(M.raf);document.querySelectorAll('#stage video').forEach(v=>v.pause());const b=$('#mPlay');if(b)b.innerHTML=IC_PLAY}
 $('#vCut').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,C=cutList();
-  if(t.id==='mRip'){ripple=!ripple;ls.set('sl.ripple',ripple);toast(ripple?T('Ripple on: changing a length moves the shots after it','Ripple включён: меняешь длину — кадры после сдвигаются'):T('Ripple off: every shot keeps its place, a shortened one leaves a gap','Ripple выключен: каждый кадр держит своё место, укороченный оставляет пустоту'),4500);renderCut();return}
+  if(t.id==='mRip'){ripple=!ripple;toast(ripple?T('Ripple on: from now, changing a length moves the shots after it. What is already cut stays as it is','Ripple включён: с этого момента меняешь длину — кадры после сдвигаются. Уже собранное не меняется'):T('Ripple off: the edit stays as it is now. From here every shot keeps its place','Ripple выключен: монтаж остаётся как есть. Дальше каждый кадр держит своё место'),4500);renderCut();return}
   if(t.id==='nbP'||t.id==='nbN'||t.id==='mPrev'||t.id==='mNext'){M.scr=null;M.i=(M.i+((t.id==='nbN'||t.id==='mNext')?1:-1)+C.length)%C.length;if(M.sel&&!M.playing){M.sel=C[M.i].id;M.pos=null;renderCut();return}if(M.playing)seekClip();showClip(M.playing);return}
   if(t.id==='mPlay'){M.playing?stop():play();return}
   if(t.id==='mPrev'||t.id==='mNext'){M.i=(M.i+(t.id==='mNext'?1:-1)+C.length)%C.length;showClip(M.playing);return}
@@ -1270,7 +1270,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
   if(view==='cut'&&!document.querySelector('.sheet.open')&&e.target.tagName!=='INPUT'){if(e.key===' '){e.preventDefault();M.playing?stop():play()}if(e.key==='ArrowRight'){$('#mNext')?.click()}if(e.key==='ArrowLeft'){$('#mPrev')?.click()}}});
 
 /* ---------- refresh ---------- */
-const BUILD='12090143';
+const BUILD='12090147';
 async function hardRefresh(){const b=$('#updBtn');b.classList.add('spin');toast(T('Refreshing…','Обновляю…'),8000);
   try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update().catch(()=>{})}}catch(e){}
   try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
