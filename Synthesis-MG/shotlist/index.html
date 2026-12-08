@@ -360,6 +360,10 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 #tlrul{position:absolute;left:0;right:0;top:0;height:16px;touch-action:none;cursor:ew-resize;z-index:4}#wave{touch-action:none;cursor:ew-resize}
 .slth{display:grid;grid-template-columns:1fr 1fr;gap:8px}.slth figure{margin:0}.slth video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block;object-fit:cover}.slth figcaption{font-size:11.5px;color:var(--mut);margin-top:3px}
 .clip.gp::before{background:repeating-linear-gradient(45deg,var(--pan),var(--pan) 6px,var(--line) 6px,var(--line) 12px)}
+.plan1{margin-top:12px;background:var(--pan);border-radius:10px;padding:9px 12px;font-size:13.5px;font-variant-numeric:tabular-nums;line-height:1.4}.plan1 span{display:block;font-size:11.5px;color:var(--mut)}.plan1 b{font-weight:600}
+.fbl{display:grid;gap:5px;margin-top:12px;font-size:12.5px;color:var(--mut)}.fbr{display:flex;gap:8px;align-items:flex-start}.fbr textarea{flex:1;min-width:0}.ib.sq.rec{background:var(--rec);color:#fff}
+.ttl{font-weight:500;color:var(--ink)}.pill.sf{background:var(--rec);color:#fff}.dl1 .ttl{font-size:14px;margin-right:8px}
+.safew{font-size:12.5px;color:var(--rec);margin-top:4px}
 </style>
 </head>
 <body>
@@ -760,9 +764,9 @@ function cardHtml(s){
   return `<article class="card${closed(s)?' done':''}${s.arch?' arch':''}" data-id="${esc(s.id)}" tabindex="0">
   <div class="media" data-play="${esc(s.id)}">${mediaHtml(s)}<canvas class="pc"></canvas>${subHtml(s)}</div>${pbHtml()}
   <div class="body">
-    <div class="meta"><b>${esc(s.shotNo||'—')}</b>${s.scene?`<span>sc. ${esc(s.scene)}</span>`:''}${s.time?`<span class="${SCH&&SCH.live&&!s.done&&SCH.map.get(s.id)&&SCH.map.get(s.id).b<=SCH.now?'late':''}">${esc(s.time)}</span>`:''}${V(s,'dur')?`<span>${esc(V(s,'dur'))}</span>`:''}${SCH&&SCH.live&&SCH.nowShot&&SCH.nowShot.s.id===s.id?`<span class="pill">${lang==='ru'?'сейчас':'now'}</span>`:''}${s.arch?`<button class="chip" data-restore="${esc(s.id)}">${T('Restore','Вернуть')}</button>`:''}${stOf(s)&&stOf(s)!=='done'?`<span class="pill x">${stLabel(stOf(s))}</span>`:''}${s.pickup?`<span class="pill x">${lang==='ru'?'доп':'extra'}</span>`:''}<button class="chk" data-done="${esc(s.id)}" aria-pressed="${!!s.done}" aria-label="Mark as shot">✓</button></div>
+    <div class="meta"><b>${esc(s.shotNo||'—')}</b>${s.title?`<span class="ttl">${esc(s.title)}</span>`:''}${s.safe?`<span class="pill sf">${T('safe','сейв')}</span>`:''}${s.scene?`<span>sc. ${esc(s.scene)}</span>`:''}${s.time?`<span class="${SCH&&SCH.live&&!s.done&&SCH.map.get(s.id)&&SCH.map.get(s.id).b<=SCH.now?'late':''}">${esc(s.time)}</span>`:''}${V(s,'dur')?`<span>${esc(V(s,'dur'))}</span>`:''}${SCH&&SCH.live&&SCH.nowShot&&SCH.nowShot.s.id===s.id?`<span class="pill">${lang==='ru'?'сейчас':'now'}</span>`:''}${s.arch?`<button class="chip" data-restore="${esc(s.id)}">${T('Restore','Вернуть')}</button>`:''}${stOf(s)&&stOf(s)!=='done'?`<span class="pill x">${stLabel(stOf(s))}</span>`:''}${s.pickup?`<span class="pill x">${lang==='ru'?'доп':'extra'}</span>`:''}<button class="chk" data-done="${esc(s.id)}" aria-pressed="${!!s.done}" aria-label="Mark as shot">✓</button></div>
     ${V(s,'about')?`<div class="about">${esc(V(s,'about'))}</div>`:(V(s,'desc')?`<div class="about">${esc(V(s,'desc'))}</div>`:'')}
-    ${V(s,'must')?`<div class="must">${esc(V(s,'must'))}</div>`:''}
+    ${V(s,'must')?`<div class="must">${esc(V(s,'must'))}</div>`:''}${s.safe&&s.safeWhy?`<div class="safew">${T('Safe','Сейв')}: ${esc(s.safeWhy)}</div>`:''}
     ${ph.length?`<div class="ph">${ph.map((p,i)=>`<span><b>${i+1}</b>${esc(p.t)}${phS(s)[i]?` · ${phS(s)[i]} ${T('s','с')}`:''}</span>`).join('')}</div>`:''}
     ${V(s,'about')&&V(s,'desc')?`<div class="ad">${esc(V(s,'desc'))}</div>`:''}
   </div></article>`}
@@ -791,12 +795,14 @@ function addShot(x){x=x===true;if(!cur()){openProjs(true);return}const L=pShots(
    <div class="g2"><label>${T('Shot #','№ кадра')}<input class="f" id="nsNo" value="${esc(no)}"></label><label>${T('Time','Время')}<input class="f" id="nsTime" placeholder="14:30" inputmode="numeric"></label><label>${T('Duration','Хронометраж')}<input class="f" id="nsDur" placeholder="20 min"></label></div>
    <label>${T('What the shot is about','О чём этот кадр')}<textarea class="f" id="nsAbout" rows="2"></textarea></label>
    <label>${T('What we must see','Что мы точно должны увидеть')}<textarea class="f" id="nsMust" rows="2"></textarea></label>
-   ${x?`<p class="note">${T('An extra shot is outside the plan and stays out of the edit until you add it there.','Доп-кадр идёт вне плана и не попадает в монтаж, пока сам не включишь.')}</p>`:''}
+   <label>${T('Shot name','Название кадра')}<input class="f" id="nsTitle"></label>
+   ${x?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="nsSafe" style="width:22px;height:22px"> ${T('Safe shot: must be shot as a backup','Сейв-кадр: обязательно снять про запас')}</label><label>${T('Why it is needed and how it differs (for a safe shot)','Зачем он и чем отличается от основного (для сейва)')}<textarea class="f" id="nsWhy" rows="2"></textarea></label><p class="note">${T('An extra shot is outside the plan and stays out of the edit until you add it there.','Доп-кадр идёт вне плана и не попадает в монтаж, пока сам не включишь.')}</p>`:''}
    <div class="row"><button class="ib pri" style="min-width:140px">${T('Create','Создать')}</button><button class="ib" type="button" data-x>${T('Cancel','Отмена')}</button></div>
   </form>`;
   P.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>$('#nsAbout').focus(),60);
   $('#nsf').onsubmit=e=>{e.preventDefault();const L2=pShots();const n=L2.length?Math.max(...L2.map(s=>s.n||0))+1:1;
     const s={id:uid(),projectId:pid,n,cut:n,shotNo:$('#nsNo').value.trim()||no,time:$('#nsTime').value.trim(),dur:$('#nsDur').value.trim(),phases:[],inCut:!x,cutGap:x?false:undefined,pickup:x||undefined};
+    const tt=$('#nsTitle').value.trim();if(tt)s.title=tt;if($('#nsSafe')&&$('#nsSafe').checked){const w=$('#nsWhy').value.trim();if(!w){toast(T('Write why the safe shot is needed','Напиши, зачем нужен сейв-кадр'),3500);$('#nsWhy').focus();return}s.safe=true;s.safeWhy=w}
     const a=$('#nsAbout').value.trim(),m=$('#nsMust').value.trim();if(a)s[K('about')]=a;if(m)s[K('must')]=m;if(s.pickup===undefined)delete s.pickup;
     shots.push(s);saveShot(s,0);closeSheet(P);renderAll();toast(T('Shot created','Кадр создан'))}}
 $('#newsh').addEventListener('click',e=>{if(e.target.closest('[data-x]')){closeSheet($('#newsh'))}});
@@ -809,10 +815,12 @@ function renderShot(){
   const s=shots.find(x=>x.id===openId);if(!s){closeSheet($('#shot'));return}
   const L=pShots(),i=L.findIndex(x=>x.id===s.id);const ph=s.phases&&s.phases.length?s.phases:[];
   const extra=Object.entries(s.extra||{}).filter(([k,v])=>v);
-  $('#shot').innerHTML=`<div class="shbar"><button class="ib" data-x>← Back</button><h3 class="c">Shot ${esc(s.shotNo||'—')}${s.scene?' · sc. '+esc(s.scene):''}</h3>
+  $('#shot').innerHTML=`<div class="shbar"><button class="ib" data-x>← Back</button><h3 class="c">Shot ${esc(s.shotNo||'—')}${s.title?' · '+esc(s.title):''}${s.scene?' · sc. '+esc(s.scene):''}</h3>
    <button class="ib" data-nav="-1" ${i<=0?'disabled':''} aria-label="Previous">‹</button><button class="ib" data-nav="1" ${i>=L.length-1?'disabled':''} aria-label="Next">›</button></div>
   <div class="shin two"><div class="left">
     <div class="media big" data-play="${esc(s.id)}">${mediaHtml(s,true)}<canvas class="pc"></canvas>${subHtml(s)}${i>0?'<button class="sn l" data-sn="-1" aria-label="Previous shot">‹</button>':''}${i<L.length-1?'<button class="sn r" data-sn="1" aria-label="Next shot">›</button>':''}</div>${pbHtml()}${phaseStrip(s)}
+    ${(()=>{const pl=SCH&&SCH.map.get(s.id),bits=[];if(pl&&pl.b>pl.a)bits.push(`<b>${fhm(pl.a)}–${fhm(pl.b)}</b>`,durF(pl.b-pl.a));else if(s.time)bits.push(`<b>${esc(s.time)}</b>`,esc(V(s,'dur')));if(V(s,'loc'))bits.push(esc(V(s,'loc')));if(V(s,'move'))bits.push(esc(V(s,'move')));return bits.filter(Boolean).length?`<div class="plan1"><span>${T('By the plan','По плану')}</span>${bits.filter(Boolean).join(' · ')}</div>`:''})()}
+    <label class="fbl">${T('Feedback on the shot','Фидбэк по кадру')}<span class="fbr"><textarea class="f" data-k="fb" rows="2" placeholder="${T('What worked, what did not, which take','Что получилось, что нет, какой дубль')}">${esc(s.fb||'')}</textarea><button type="button" class="ib sq" data-mic aria-label="${T('Dictate','Надиктовать')}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></span></label>
     <div class="srcs" style="margin-top:14px">${srcChips(s)}</div>
     <div class="row">
       <button class="ib ${s.done?'':''}" data-tdone style="${s.done?'background:var(--ok);color:#fff;border-color:var(--ok)':''}">${s.done?'✓ Shot':'Mark as shot'}</button></div>
@@ -821,6 +829,9 @@ function renderShot(){
     <p class="note">GIF, WebP or a short MP4 from the animatic, preshoot, generation or a reference.${s.mediaMs?` Length: ${(s.mediaMs/1000).toFixed(1)} s.`:''}</p>
   </div><div class="right" style="display:grid;gap:22px">
     <fieldset><legend>My shot</legend>
+      <label>${T('Shot name','Название кадра')}<input class="f" data-k="title" value="${esc(s.title||'')}" placeholder="${T('Mother’s question','Вопрос мамы')}"></label>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-safe ${s.safe?'checked':''} style="width:22px;height:22px"> ${T('Safe shot: must be shot as a backup','Сейв-кадр: обязательно снять про запас')}</label>
+      ${s.safe?`<label>${T('Why it is needed and how it differs','Зачем он и чем отличается от основного')}<textarea class="f" data-k="safeWhy" rows="2">${esc(s.safeWhy||'')}</textarea></label>`:''}
       <label>What the shot is about<textarea class="f" data-k="${K('about')}" rows="2" placeholder="The hero realises he overslept">${esc(V(s,'about'))}</textarea></label>
       <label>What we must see<textarea class="f" data-k="${K('must')}" rows="2" placeholder="Glance at the clock, react without a pause">${esc(V(s,'must'))}</textarea></label>
       <label>Line / subtitle (UZ)<textarea class="f" data-k="sub" rows="2" placeholder="Xavfsizmi — MG?">${esc(s.sub)}</textarea></label>
@@ -867,6 +878,7 @@ SH.addEventListener('input',e=>{const s=shots.find(x=>x.id===openId);if(!s)retur
   else if(t.dataset.ps!=null){s.phases[+t.dataset.ps].sec=t.value;s.phOff=[];saveShot(s);phLive(s)}
   else if(t.dataset.incut!=null){s.inCut=t.checked;saveShot(s,0)}
   else if(t.dataset.pickup!=null){s.pickup=t.checked;saveShot(s,0)}
+  else if(t.dataset.safe!=null){s.safe=t.checked;saveShot(s,0);renderShot()}
   renderList()});
 SH.addEventListener('click',e=>{const s=shots.find(x=>x.id===openId);const t=e.target.closest('button');if(!t||!s)return;const d=t.dataset;
   if('x' in d){tpStop();flush(s);closeSheet(SH);openId=null;renderList();return}
@@ -1147,7 +1159,7 @@ function recFrame(s,g,tot){const R=M.rec,x=R.x,W=960,Hh=540;x.fillStyle='#000';x
     if(v&&(v.classList.contains('cur')||vs.length>1)){el=v;w=v.videoWidth;h=v.videoHeight}else if(!vs.length&&cv&&cv.width>1){el=cv;w=cv.width;h=cv.height}
     const cu=st.querySelector('video.cur');if(cu&&cu.style.visibility==='hidden'&&vs.length===1)el=null;
     if(el&&w&&h){const k=Math.min(W/w,Hh/h);x.drawImage(el,(W-w*k)/2,(Hh-h*k)/2,w*k,h*k)}}}catch(e){R.err=1}
-  const tk=(s.srcs||[]).filter(q=>q.kind==='take'),ti=tk.findIndex(q=>q.id===s.act),lab=String(s.shotNo||'')+(s.inCut===false?' · '+T('hidden','скрыт'):ti>=0?' · '+T('take','дубль')+' '+(ti+1):'');
+  const tk=(s.srcs||[]).filter(q=>q.kind==='take'),ti=tk.findIndex(q=>q.id===s.act),lab=String(s.shotNo||'')+(s.title?' '+s.title:'')+(s.inCut===false?' · '+T('hidden','скрыт'):ti>=0?' · '+T('take','дубль')+' '+(ti+1):'');
   const box=(t,px,py,al,fs,bg)=>{x.font='600 '+fs+'px Inter,system-ui,sans-serif';const w=x.measureText(t).width,p=fs*.5,bx=al==='r'?px-w-p*2:al==='c'?px-w/2-p:px;x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(bx,py,w+p*2,fs*1.7,8);else x.rect(bx,py,w+p*2,fs*1.7);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';x.fillText(t,bx+p,py+fs*.88)};
   box(lab,20,18,'l',22,'rgba(0,0,0,.6)');if(s.sub&&s.inCut!==false)box(s.sub,W/2,Hh-104,'c',24,'rgba(0,0,0,.6)');
   box('Mobile Edit v'+R.ver+' · '+fmtS(g),W-20,Hh-52,'r',18,'rgba(0,0,0,.6)');if(R.name)box(R.name,20,Hh-52,'l',18,'rgba(0,0,0,.6)')}
@@ -1228,6 +1240,7 @@ function dayPanel(){const p=cur(),o=SCH,rel=dayRel(p),now=nowMin(),ru=lang==='ru
     if(nx)L.push([T('Actually on','На самом деле'),`${esc(nx.s.shotNo)} · ${T('plan','план')} ${fhm(nx.a)}–${fhm(nx.b)}${nx.b<=now?' · '+T('overdue by','просрочен на')+' '+durF(now-nx.b):nx.a<=now?' · '+T('in progress','снимаем'):' · '+T('ahead of plan','раньше плана')}`]);
     const late=open.filter(x=>x.b<=now);if(late.length>1)L.push([T('Overdue','Просрочены'),late.map(x=>esc(x.s.shotNo)).join(', ')]);
     const nr=rows.find(r=>r.a>now);if(nr)L.push([T('Next move','Дальше'),`${esc(nr.name)} · ${fhm(nr.a)} · ${T('in','через')} ${durF(nr.a-now)}`]);
+    {const sf=pShots().filter(q=>q.safe&&!closed(q));if(sf.length)L.push([T('Safe shots left','Сейв-кадры не сняты'),sf.map(q=>esc(q.shotNo)).join(', ')])}
     L.push([T('Wrap','Конец смены'),`${T('plan','план')} ${fhm(o.wrap)}${o.end!=null?' · '+T('my plan','мой план')+' '+fhm(o.end):''}${l>4||l<-4?' · '+T('forecast','прогноз')+' ≈ '+fhm((o.end??o.wrap)+l):''}`]);
     body=`<div class="gz" title="${T('Fill: closed shots. Mark: where the plan is now','Заливка: закрытые кадры. Метка: где сейчас план')}"><i style="width:${done/total*100}%"></i><u style="left:${Math.min(100,o.due/total*100)}%"></u></div>
     <div class="gl"><span>${T('Closed','Закрыто')} ${done} ${T('of','из')} ${total}</span><span>${T('Plan by now','По плану к этому времени')}: ${o.due}</span></div>
@@ -1253,13 +1266,13 @@ function renderDay(){renderHeader();const V=$('#vDay'),p=cur();if(!p){V.innerHTM
     const ph=(s.phases||[]).filter(p=>p.t),len=clipDur(s),cast=V_(s,'cast'),PS=phS(s);
     return `<div class="dr s-${st||'todo'}${late?' late':''}${isCur?' cur':''}" data-id="${esc(s.id)}"><div class="dt">${dtH(s)}</div>
     <div class="media dth" data-play="${esc(s.id)}">${mediaHtml(s,'d')}</div>
-    <div class="dm"><div class="dl1"><b>${esc(s.shotNo||'—')}</b><span class="dlen" title="${T('Length in the edit','Длина в монтаже')}">${len.toFixed(1)} ${T('s','с')}</span>${isCur?(pl.b<=now?`<span class="pill red">${T('overdue','просрочен')}</span>`:`<span class="pill">${T('in progress','снимаем')}</span>`):''}</div>
+    <div class="dm"><div class="dl1"><b>${esc(s.shotNo||'—')}</b>${s.title?`<span class="ttl">${esc(s.title)}</span>`:''}${s.safe?`<span class="pill sf">${T('safe','сейв')}</span>`:''}<span class="dlen" title="${T('Length in the edit','Длина в монтаже')}">${len.toFixed(1)} ${T('s','с')}</span>${isCur?(pl.b<=now?`<span class="pill red">${T('overdue','просрочен')}</span>`:`<span class="pill">${T('in progress','снимаем')}</span>`):''}</div>
     <div class="dd">${esc(V_(s,'about')||V_(s,'desc'))}</div></div>
     <button class="dstb${st?' on':''}" data-stb="${esc(s.id)}" title="${st?stLabel(st):T('Not shot yet','Не снят')}" aria-label="${st?stLabel(st):T('Not shot yet','Не снят')}">${st?({done:'✓',cancelled:'✕',moved:'→',replaced:'⇄'})[st]||'•':`<span class="ring"></span>`}</button>
     <div class="dx">${ph.length?`<div class="dph2">${ph.map((p,i)=>`<span><i>${i+1}</i>${esc(p.t)}${PS[i]?`<small>${PS[i]} ${T('s','с')}</small>`:''}</span>`).join('')}</div>`:''}
     ${s.sub?`<div class="dsub">“${esc(s.sub)}”</div>`:''}
     ${V_(s,'must')?`<div class="dmust">${T('Must see','Видим')}: ${esc(V_(s,'must'))}</div>`:''}
-    ${st&&st!=='done'&&s.stNote?`<div class="dnote">${esc(s.stNote)}</div>`:''}
+    ${st&&st!=='done'&&s.stNote?`<div class="dnote">${esc(s.stNote)}</div>`:''}${s.safe&&s.safeWhy?`<div class="safew">${T('Safe','Сейв')}: ${esc(s.safeWhy)}</div>`:''}${s.fb?`<div class="dnote">${T('Feedback','Фидбэк')}: ${esc(s.fb)}</div>`:''}
     ${cast?`<div class="dcast">${esc(cast)}</div>`:''}</div></div>`};
   let h='';for(const x of rows){if(live&&!nowPut&&x.t>now){h+=`<div class="dnow">${T('Now','Сейчас')} ${fhm(now)}</div>`;nowPut=true}
     h+=x.s?row(x.s):x.html??`<div class="dsv"><span>${esc(x.r.time||'')}${x.r.dur?' · '+esc(x.r.dur):''}</span><span>${esc(lang==='ru'&&x.r.t_ru?x.r.t_ru:x.r.t)}</span></div>`}
@@ -1299,8 +1312,15 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
   if(e.key==='Escape'){const o=document.querySelector('.sheet.open');if(o){const s=shots.find(x=>x.id===openId);if(s)flush(s);closeSheet(o);renderAll()}}
   if(view==='cut'&&!document.querySelector('.sheet.open')&&e.target.tagName!=='INPUT'){if(e.key===' '){e.preventDefault();M.playing?stop():play()}if(e.key==='ArrowRight'){$('#mNext')?.click()}if(e.key==='ArrowLeft'){$('#mPrev')?.click()}}});
 
+/* ---------- dictation ---------- */
+{let sr=null;document.addEventListener('click',e=>{const b=e.target.closest('[data-mic]');if(!b)return;e.preventDefault();const ta=b.parentNode.querySelector('textarea');if(sr){try{sr.stop()}catch(_){}return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){ta&&ta.focus();toast(T('Tap the microphone on the keyboard to dictate','Диктуй через микрофон на клавиатуре'),4500);return}
+  try{sr=new SR();sr.lang=lang==='ru'?'ru-RU':'en-US';sr.continuous=true;sr.interimResults=false;
+    sr.onresult=ev=>{let t='';for(let i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)t+=ev.results[i][0].transcript;if(t&&ta){ta.value=(ta.value?ta.value.replace(/\s+$/,'')+' ':'')+t.trim();ta.dispatchEvent(new Event('input',{bubbles:true}))}};
+    sr.onend=()=>{sr=null;document.querySelectorAll('[data-mic].rec').forEach(x=>x.classList.remove('rec'))};sr.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ta&&ta.focus();toast(T('No access to the microphone here. Use the microphone on the keyboard','Здесь нет доступа к микрофону. Диктуй через микрофон на клавиатуре'),5000)}};
+    sr.start();b.classList.add('rec');toast(T('Listening. Tap again to stop','Слушаю. Нажми ещё раз, чтобы остановить'),3000)}catch(_){sr=null;ta&&ta.focus();toast(T('Tap the microphone on the keyboard to dictate','Диктуй через микрофон на клавиатуре'),4500)}})}
 /* ---------- refresh ---------- */
-const BUILD='12090158';
+const BUILD='12090202';
 async function hardRefresh(){const b=$('#updBtn');b.classList.add('spin');toast(T('Refreshing…','Обновляю…'),8000);
   try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update().catch(()=>{})}}catch(e){}
   try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
