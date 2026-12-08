@@ -337,6 +337,10 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 #wave{cursor:pointer}
 .clip.hid img,.clip.hid video{display:none}.clip.hid::before{background:repeating-linear-gradient(45deg,var(--pan),var(--pan) 6px,var(--line) 6px,var(--line) 12px)}.clip.hid em{color:var(--mut);text-shadow:none}
 .chips{-webkit-overflow-scrolling:touch;padding-right:16px}.chips .chip,.mctl .chip,.srcs .chip{flex:none}
+.dx{grid-column:3;min-width:0}.dx:empty{display:none}
+.dph2{display:grid;gap:4px;margin-top:2px}.dph2 span{display:flex;gap:8px;align-items:baseline;background:var(--pan);border-radius:8px;padding:6px 10px;margin:0;font-size:13.5px;line-height:1.35}.dph2 i{margin:0;min-width:10px}.dph2 span small{margin-left:auto!important;padding-left:8px}
+.dr.s-done .dph2,.dr.s-cancelled .dph2,.dr.s-moved .dph2,.dr.s-replaced .dph2{opacity:.55}
+@media(max-width:700px){.dx{grid-column:1/-1}}
 .dr .dstb.on{width:28px;min-width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;font:600 14px/1 var(--f);margin-top:3px;justify-self:center;grid-column:auto!important}
 </style>
 </head>
@@ -1105,13 +1109,13 @@ function renderDay(){renderHeader();const V=$('#vDay'),p=cur();if(!p){V.innerHTM
     return `<div class="dr s-${st||'todo'}${late?' late':''}${isCur?' cur':''}" data-id="${esc(s.id)}"><div class="dt">${dtH(s)}</div>
     <div class="media dth" data-play="${esc(s.id)}">${mediaHtml(s,'d')}</div>
     <div class="dm"><div class="dl1"><b>${esc(s.shotNo||'—')}</b><span class="dlen" title="${T('Length in the edit','Длина в монтаже')}">${len.toFixed(1)} ${T('s','с')}</span>${isCur?(pl.b<=now?`<span class="pill red">${T('overdue','просрочен')}</span>`:`<span class="pill">${T('in progress','снимаем')}</span>`):''}</div>
-    <div class="dd">${esc(V_(s,'about')||V_(s,'desc'))}</div>
-    ${ph.length?`<div class="dph2">${ph.map((p,i)=>`<span><i>${i+1}</i>${esc(p.t)}${PS[i]?`<small>${PS[i]} ${T('s','с')}</small>`:''}</span>`).join('')}</div>`:''}
+    <div class="dd">${esc(V_(s,'about')||V_(s,'desc'))}</div></div>
+    <button class="dstb${st?' on':''}" data-stb="${esc(s.id)}" title="${st?stLabel(st):T('Not shot yet','Не снят')}" aria-label="${st?stLabel(st):T('Not shot yet','Не снят')}">${st?({done:'✓',cancelled:'✕',moved:'→',replaced:'⇄'})[st]||'•':`<span class="ring"></span>`}</button>
+    <div class="dx">${ph.length?`<div class="dph2">${ph.map((p,i)=>`<span><i>${i+1}</i>${esc(p.t)}${PS[i]?`<small>${PS[i]} ${T('s','с')}</small>`:''}</span>`).join('')}</div>`:''}
     ${s.sub?`<div class="dsub">“${esc(s.sub)}”</div>`:''}
     ${V_(s,'must')?`<div class="dmust">${T('Must see','Видим')}: ${esc(V_(s,'must'))}</div>`:''}
     ${st&&st!=='done'&&s.stNote?`<div class="dnote">${esc(s.stNote)}</div>`:''}
-    ${cast?`<div class="dcast">${esc(cast)}</div>`:''}</div>
-    <button class="dstb${st?' on':''}" data-stb="${esc(s.id)}" title="${st?stLabel(st):T('Not shot yet','Не снят')}" aria-label="${st?stLabel(st):T('Not shot yet','Не снят')}">${st?({done:'✓',cancelled:'✕',moved:'→',replaced:'⇄'})[st]||'•':`<span class="ring"></span>`}</button></div>`};
+    ${cast?`<div class="dcast">${esc(cast)}</div>`:''}</div></div>`};
   let h='';for(const x of rows){if(live&&!nowPut&&x.t>now){h+=`<div class="dnow">${T('Now','Сейчас')} ${fhm(now)}</div>`;nowPut=true}
     h+=x.s?row(x.s):x.html??`<div class="dsv"><span>${esc(x.r.time||'')}${x.r.dur?' · '+esc(x.r.dur):''}</span><span>${esc(lang==='ru'&&x.r.t_ru?x.r.t_ru:x.r.t)}</span></div>`}
   if(rest.length)h+=`<div class="dh">${T('No time in the plan','Без времени в плане')}</div>`+rest.map(row).join('');
