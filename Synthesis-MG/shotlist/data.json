@@ -7,7 +7,91 @@
    "id": "mg-2nd",
    "audioFile": "a/animatic.mp4",
    "audioName": "2nd_shift animatic",
-   "wrap": "17:00"
+   "wrap": "17:00",
+   "rows": [
+    {
+     "time": "04:30",
+     "dur": "2:00",
+     "t": "Leave Tashkent",
+     "t_ru": "Выезд из Ташкента"
+    },
+    {
+     "time": "06:30",
+     "dur": "1:30",
+     "t": "Setup: car rig",
+     "t_ru": "Установка: автогрип"
+    },
+    {
+     "time": "08:00",
+     "t": "Roll camera",
+     "t_ru": "Мотор"
+    },
+    {
+     "time": "08:35",
+     "dur": ":40",
+     "t": "Reset: panoramic roof",
+     "t_ru": "Перестановка: панорамная крыша"
+    },
+    {
+     "time": "09:45",
+     "dur": ":20",
+     "t": "Reset: younger son / rear row",
+     "t_ru": "Перестановка: младший сын / задний ряд"
+    },
+    {
+     "time": "10:35",
+     "dur": ":30",
+     "t": "Reset: camera into cabin / rear row",
+     "t_ru": "Перестановка: камера в салон / задний ряд"
+    },
+    {
+     "time": "11:50",
+     "dur": ":10",
+     "t": "Reset: drone",
+     "t_ru": "Перестановка: дрон"
+    },
+    {
+     "time": "12:20",
+     "dur": ":30",
+     "t": "Move: Red Hills / small unit to Chinorkent",
+     "t_ru": "Переезд: Красные холмы / малый юнит на Чиноркент"
+    },
+    {
+     "time": "12:50",
+     "dur": ":20",
+     "t": "Setup: camera / pan",
+     "t_ru": "Установка: камера / панорама"
+    },
+    {
+     "time": "13:35",
+     "dur": ":40",
+     "t": "Move: canyon / point 3",
+     "t_ru": "Переезд: каньон / точка 3"
+    },
+    {
+     "time": "14:15",
+     "dur": ":30",
+     "t": "Setup",
+     "t_ru": "Установка"
+    },
+    {
+     "time": "15:10",
+     "dur": ":15",
+     "t": "Reset: Damas / front 3/4",
+     "t_ru": "Перестановка: Дамас / передние 3/4"
+    },
+    {
+     "time": "16:10",
+     "dur": ":30",
+     "t": "Reset: side tracking / wheel",
+     "t_ru": "Перестановка: боковой проезд / колесо"
+    },
+    {
+     "time": "17:00",
+     "t": "WRAP · 12h30m",
+     "t_ru": "Конец смены · 12 ч 30 мин"
+    }
+   ]
   }
  ],
  "shots": [
@@ -34,7 +118,8 @@
    "upd": 1796750000000,
    "desc_ru": "Отец и сын у машины, вид из салона через окно",
    "notes_ru": "Снято в первую смену",
-   "poster": "g/01.jpg"
+   "poster": "g/01.jpg",
+   "preview": "g/01.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -69,7 +154,8 @@
    "move_ru": "Дрон",
    "loc_ru": "Чарвак",
    "dur_ru": "20 мин",
-   "poster": "g/02.jpg"
+   "poster": "g/02.jpg",
+   "preview": "g/02.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -105,7 +191,8 @@
    "move_ru": "Грип, боковой проезд",
    "loc_ru": "Каньон / точка 3",
    "dur_ru": "20 мин",
-   "poster": "g/03.jpg"
+   "poster": "g/03.jpg",
+   "preview": "g/03.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -138,7 +225,8 @@
    "move_ru": "Автогрип / Gold Vision",
    "dur_ru": "35 мин",
    "about_ru": "В поездку с папой и сыном поехали еще и сын с мамой.\nМаму беспокоит безопасность. ",
-   "poster": "g/04.jpg"
+   "poster": "g/04.jpg",
+   "preview": "g/04.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -171,7 +259,8 @@
    "cast_ru": "Бекзод / Назокат / Азамат / Жахонгир",
    "move_ru": "Камера в салоне, наезд к экрану",
    "dur_ru": "45 мин (вместе с 22)",
-   "poster": "g/05.jpg"
+   "poster": "g/05.jpg",
+   "preview": "g/05.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -203,7 +292,8 @@
    "cast_ru": "Бекзод (рука)",
    "move_ru": "Конец наезда 21",
    "dur_ru": "в 21",
-   "poster": "g/06.jpg"
+   "poster": "g/06.jpg",
+   "preview": "g/06.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -235,7 +325,8 @@
    "move_ru": "Дрон Mavic, строго сверху",
    "loc_ru": "Красные холмы",
    "dur_ru": "20 мин",
-   "poster": "g/07.jpg"
+   "poster": "g/07.jpg",
+   "preview": "g/07.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -267,7 +358,8 @@
    "move_ru": "Камера с точки, параллельно с дроном",
    "loc_ru": "Каньон / точка 3",
    "dur_ru": "25 мин",
-   "poster": "g/08.jpg"
+   "poster": "g/08.jpg",
+   "preview": "g/08.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -299,7 +391,8 @@
    "move_ru": "Камера на Дамасе",
    "loc_ru": "Каньон / точка 3",
    "dur_ru": "45 мин",
-   "poster": "g/09.jpg"
+   "poster": "g/09.jpg",
+   "preview": "g/09.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -332,7 +425,8 @@
    "cast_ru": "Жахонгир / Бекзод",
    "move_ru": "Камера в салоне",
    "dur_ru": "30 мин",
-   "poster": "g/10-11.jpg"
+   "poster": "g/10-11.jpg",
+   "preview": "g/10-11.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -365,7 +459,8 @@
    "cast_ru": "Назокат / Жахонгир / Бекзод (реплика)",
    "move_ru": "Камера в салоне",
    "dur_ru": "30 мин",
-   "poster": "g/12.jpg"
+   "poster": "g/12.jpg",
+   "preview": "g/12.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -397,7 +492,8 @@
    "cast_ru": "Водитель HS",
    "move_ru": "Камера / панорама",
    "dur_ru": "25 мин",
-   "poster": "g/13-14.jpg"
+   "poster": "g/13-14.jpg",
+   "preview": "g/13-14.mp4"
   },
   {
    "projectId": "mg-2nd",
@@ -422,7 +518,8 @@
    "upd": 1796750000000,
    "desc_ru": "Отец за рулём, семья у окна на закате",
    "notes_ru": "Снято в первую смену",
-   "poster": "g/15.jpg"
+   "poster": "g/15.jpg",
+   "preview": "g/15.mp4"
   }
  ]
 }
