@@ -377,6 +377,10 @@ body:not(.hints) .ib.it .tx{display:none}body:not(.hints) .hint{display:none!imp
 .tlz{display:flex;justify-content:flex-end;gap:6px;margin:4px 0 -4px}.tlz .ib.sq{min-width:30px;width:30px;min-height:30px;height:30px;font-size:16px;border-radius:8px}
 @media(max-width:700px){#progBtn{display:none}}
 .fxs{display:grid!important;grid-template-columns:104px minmax(0,1fr) 50px;gap:8px;align-items:center;font-size:12.5px;color:var(--mut);padding:5px 0}.fxs b{color:var(--ink);font-weight:500;text-align:right;font-variant-numeric:tabular-nums}.fxs input{width:100%}
+.fxv{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.fxv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.fxr{position:absolute;border:2px solid currentColor;box-sizing:border-box;touch-action:none;border-radius:3px;color:#22c55e}.fxr.b{color:#ef4444}.fxr b{position:absolute;left:5px;top:3px;font:700 13px var(--f);color:#fff;text-shadow:0 1px 3px #000}.fxr i{position:absolute;right:3px;bottom:3px;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid currentColor;box-sizing:border-box}.fxr.on{z-index:2;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
+#pop9 .popc{width:min(100%,560px)}#pop9 .pseg{margin:0}#pop9 .erow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 </style>
 </head>
 <body>
@@ -1044,7 +1048,7 @@ function edHtml(s,fine=''){const D=mediaD(s);const R=D?phaseRanges(s,D):null;con
   return `<div class="ed"><div class="srcs">${srcChips(s)}</div>
   ${D?`${isVid(s)?`<div class="erow"><button class="ib" data-eslip>${T('Choose the part of the take','Выбрать кусок дубля')}</button></div>`:''}
   ${s.hold>0?`<div class="erow"><span class="note">${T('The picture is','Картинка короче места на')} ${(+s.hold).toFixed(2)} ${T('s shorter than its place. Fill it with:','с. Чем добрать:')}</span>${[[/^gap/.test(s.holdAt||'')?s.holdAt:'gapE',T('Leave it empty','Оставить пусто')],['end',T('Freeze at the end','Стоп-кадр в конце')],['start',T('Freeze at the start','Стоп-кадр в начале')],['slow',T('Slow it down','Замедлить')]].map(x=>`<button class="chip" data-ehold="${x[0]}" aria-pressed="${(s.holdAt||'end')===x[0]}">${x[1]}</button>`).join('')}</div>`:''}
-  <details class="adv fxd"${M.fxo?' open':''}><summary>${T('Framing and move','Кадрирование и движение')}${s.fx?' ●':''}</summary>${fxHtml(s)}</details>
+  <div class="erow"><button class="ib it" data-fxopen><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg><span>${T('Framing and animation','Кадрирование и анимация')}${s.fx?' ●':''}</span></button></div>
   <details class="adv"${M.adv?' open':''}><summary>${T('Fine trim and phases','Точная подрезка и фазы')}</summary>${fine}
   <div class="tl" id="etl">${tlHtml(s)}</div>
   <input type="range" id="escrub" min="0" max="${D}" step="0.02" value="${pos}" aria-label="Position">
@@ -1163,12 +1167,63 @@ function renderAt(s,lt){const F=M.F,st=$('#stage');if(!F||!st)return;const S=seg
   const md=S?S.reduce((t,[x,y])=>t+y-x,0):0,h=s.hold>0?+s.hold:0,at=s.holdAt||'end';let l2=lt,fr=false,rate=1;
   const gap=at==='gapS'||at==='gapE';if(h&&md){if(at==='start'||at==='gapS'){fr=lt<h;l2=Math.max(0,lt-h)}else if(at==='slow'){rate=md/(md+h);l2=lt*rate}else{fr=lt>=md-0.03;l2=Math.min(lt,md-0.03)}}
   const m0=S?localToMedia(S,l2):0,mt=m0+(F.off||0);
-  if(F.type==='video'){const v=st.querySelector('video.cur');if(v){{const dd=clipDur(s);applyFx(v,s,(!M.playing&&M.sel===s.id&&M.fxo&&M.scr==null)?(M.fxk==='b'?1:0):(dd?lt/dd:0))}const dr=mt-v.currentTime,pr=fr?1:rate,hide=gap&&fr&&h>0?'hidden':'';if(v.style.visibility!==hide)v.style.visibility=hide;if(Math.abs(v.playbackRate-pr)>0.01){try{v.playbackRate=pr}catch(e){}}
+  if(F.type==='video'){const v=st.querySelector('video.cur');if(v){{const dd=clipDur(s);applyFx(v,s,dd?lt/dd:0)}const dr=mt-v.currentTime,pr=fr?1:rate,hide=gap&&fr&&h>0?'hidden':'';if(v.style.visibility!==hide)v.style.visibility=hide;if(Math.abs(v.playbackRate-pr)>0.01){try{v.playbackRate=pr}catch(e){}}
     if(fr){if(!v.paused)v.pause();if(Math.abs(v.currentTime-mt)>0.06&&!v.seeking){try{v.currentTime=mt}catch(e){}}}
     else{if(!v.seeking&&(Math.abs(dr)>0.5||(!M.playing&&Math.abs(dr)>0.05))){try{v.currentTime=mt}catch(e){}}if(M.playing&&v.paused&&!v.ended)v.play().catch(()=>{})}}}else drawFrame(st.querySelector('canvas'),F,m0);
   const ph=$('#mPh');if(ph)ph.textContent=phaseName(s,m0)}
-function fxAt(s,p){const f=s&&s.fx;if(!f)return null;const a=f.a||{},b=f.mo&&f.b?f.b:a,q=Math.max(0,Math.min(1,p||0)),L=(u,w)=>u+(w-u)*q;return {z:L(a.z||1,b.z||1),x:L(a.x||0,b.x||0),y:L(a.y||0,b.y||0),flip:!!f.flip}}
-function applyFx(v,s,p){const t=fxAt(s,p),tr=t&&(Math.abs(t.z-1)>0.001||t.flip)?`translate(${(-t.x*(t.z-1)/2*100).toFixed(3)}%,${(-t.y*(t.z-1)/2*100).toFixed(3)}%) scale(${(t.flip?-t.z:t.z).toFixed(4)},${t.z.toFixed(4)})`:'';if(v.style.transform!==tr)v.style.transform=tr}
+const R1={z:1,cx:.5,cy:.5},EASE={lin:p=>p,in:p=>p*p,out:p=>1-(1-p)*(1-p),io:p=>p*p*(3-2*p)};
+function fxNorm(f){if(!f)return null;if(f.c||f.A||f.B)return {flip:!!f.flip,c:f.c||R1,mo:!!f.mo,A:f.A||R1,B:f.B||R1,ease:f.ease||'lin'};
+  const cv=a=>{const z=(a&&a.z)||1;return {z,cx:.5+((a&&a.x)||0)*(1-1/z)/2,cy:.5+((a&&a.y)||0)*(1-1/z)/2}};
+  return f.mo?{flip:!!f.flip,c:R1,mo:true,A:cv(f.a),B:cv(f.b),ease:'lin'}:{flip:!!f.flip,c:cv(f.a),mo:false,A:R1,B:R1,ease:'lin'}}
+function fxOf(f,p){if(!f)return null;let r=R1;if(f.mo){const q=(EASE[f.ease]||EASE.lin)(Math.max(0,Math.min(1,p||0))),w=1/f.A.z+(1/f.B.z-1/f.A.z)*q;r={z:1/w,cx:f.A.cx+(f.B.cx-f.A.cx)*q,cy:f.A.cy+(f.B.cy-f.A.cy)*q}}
+  return {z:f.c.z*r.z,cx:f.c.cx+(r.cx-.5)/f.c.z,cy:f.c.cy+(r.cy-.5)/f.c.z,flip:f.flip}}
+function fxAt(s,p){return fxOf(fxNorm(s&&s.fx),p)}
+const fxCss=t=>t&&(Math.abs(t.z-1)>0.001||t.flip||Math.abs(t.cx-.5)>0.001||Math.abs(t.cy-.5)>0.001)?`translate(${((.5-t.cx)*t.z*100).toFixed(3)}%,${((.5-t.cy)*t.z*100).toFixed(3)}%) scale(${(t.flip?-t.z:t.z).toFixed(4)},${t.z.toFixed(4)})`:'';
+function applyFx(v,s,p){const tr=fxCss(fxAt(s,p));if(v.style.transform!==tr)v.style.transform=tr}
+const fxClamp=r=>{r.z=Math.max(1,Math.min(4,r.z));const h=.5/r.z;r.cx=Math.max(h,Math.min(1-h,r.cx));r.cy=Math.max(h,Math.min(1-h,r.cy));return r};
+function openFx(id){const s=shots.find(x=>x.id===id);if(!s)return;stop();let P=$('#pop9');
+  if(!P){P=document.createElement('div');P.id='pop9';P.className='pop';document.body.appendChild(P);const pts=new Map();let g=null;
+    const box=()=>P.querySelector('#fxv').getBoundingClientRect();
+    P.addEventListener('click',e=>{const X=P._x;if(!X)return;const t=e.target.closest('button');if(e.target===P||(t&&'popx' in t.dataset)){X.close();return}if(!t)return;const d=t.dataset,f=X.f;
+      if(d.ft){X.tab=d.ft;X.play=false;X.render();return}
+      if('fflip' in d)f.flip=!f.flip;else if('freset' in d){f.c={...R1};f.flip=false}
+      else if('fmo' in d){f.mo=!f.mo}
+      else if(d.fpre==='in'){f.mo=true;f.A={...R1};f.B={z:1.3,cx:.5,cy:.5}}else if(d.fpre==='out'){f.mo=true;f.A={z:1.3,cx:.5,cy:.5};f.B={...R1}}else if(d.fpre==='swap'){const q=f.A;f.A=f.B;f.B=q}
+      else if(d.fease)f.ease=d.fease;else if('fplay' in d){X.play=!X.play;X.render();return}else return;
+      X.commit();X.render()});
+    P.addEventListener('input',e=>{const X=P._x;if(!X||e.target.id!=='fxz')return;X.f.c.z=+e.target.value;fxClamp(X.f.c);X.commit();X.paint()});
+    P.addEventListener('pointerdown',e=>{const X=P._x;if(!X||X.play)return;const v=e.target.closest('#fxv');if(!v)return;e.preventDefault();try{v.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(X.tab==='c'){const a=[...pts.values()];g={m:'c',z:X.f.c.z,cx:X.f.c.cx,cy:X.f.c.cy,x:e.clientX,y:e.clientY,d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}}
+      else{const r=e.target.closest('.fxr');if(!r||!X.f.mo){g=null;return}const k=r.dataset.r;X.sel=k;g={m:e.target.tagName==='I'?'s':'r',k,x:e.clientX,y:e.clientY,z:X.f[k].z,cx:X.f[k].cx,cy:X.f[k].cy};X.paint()}});
+    P.addEventListener('pointermove',e=>{const X=P._x;if(!X||!g||!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const b=box(),a=[...pts.values()];
+      if(g.m==='c'){const c=X.f.c;if(a.length>1&&g.d>0){c.z=g.z*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g.d}else if(a.length===1){c.cx=g.cx-(e.clientX-g.x)/(b.width*c.z);c.cy=g.cy-(e.clientY-g.y)/(b.height*c.z)}fxClamp(c)}
+      else{const r=X.f[g.k];if(g.m==='s'){const w=Math.max(b.width/4,Math.min(b.width,b.width/g.z+2*(e.clientX-g.x)));r.z=b.width/w}else{r.cx=g.cx+(e.clientX-g.x)/b.width;r.cy=g.cy+(e.clientY-g.y)/b.height}fxClamp(r)}
+      X.paint()});
+    const up=e=>{const X=P._x;pts.delete(e.pointerId);if(X&&g){X.commit();if(g.m==='c'&&pts.size){const q=[...pts.values()][0];g={m:'c',z:X.f.c.z,cx:X.f.c.cx,cy:X.f.c.cy,x:q.x,y:q.y,d:0}}else g=null;const z=$('#fxz');if(z)z.value=X.f.c.z}};P.addEventListener('pointerup',up);P.addEventListener('pointercancel',up);
+    P.addEventListener('wheel',e=>{const X=P._x;if(!X||X.tab!=='c'||!e.target.closest('#fxv'))return;e.preventDefault();X.f.c.z*=e.deltaY<0?1.06:.94;fxClamp(X.f.c);X.commit();X.paint();const z=$('#fxz');if(z)z.value=X.f.c.z},{passive:false})}
+  loadMedia(s).then(F=>{if(!F||F.type!=='video'){toast(T('This shot has no video to frame','У этого кадра нет видео для кадрирования'),4000);return}
+    const S=segs(s),t0=(S?S[0][0]:0)+(F.off||0),len=Math.max(.1,S?S.reduce((t,[x,y])=>t+y-x,0):.1);
+    const f=JSON.parse(JSON.stringify(fxNorm(s.fx)||{flip:false,c:R1,mo:false,A:R1,B:{z:1.3,cx:.5,cy:.5},ease:'lin'}));if(!f.mo&&f.A.z===1&&f.B.z===1)f.B={z:1.3,cx:.5,cy:.5};
+    const X=P._x={s,F,f,tab:'c',sel:'B',play:false,raf:0,
+      commit(){const e=!f.flip&&!f.mo&&Math.abs(f.c.z-1)<.002;if(e)delete s.fx;else s.fx={flip:f.flip,c:f.c,mo:f.mo,A:f.A,B:f.B,ease:f.ease};saveShot(s)},
+      close(){cancelAnimationFrame(X.raf);X.play=false;P.querySelector('video')?.pause();P.classList.remove('open');P._x=null;saveShot(s,0);M.pos=null;renderCut()},
+      paint(){const v=P.querySelector('#fxv video');if(!v)return;if(!X.play)v.style.transform=fxCss({z:f.c.z,cx:f.c.cx,cy:f.c.cy,flip:f.flip});
+        for(const k of ['A','B']){const el=P.querySelector('.fxr[data-r="'+k+'"]');if(!el)continue;const r=f[k];el.hidden=!(X.tab==='a'&&f.mo&&!X.play);el.classList.toggle('on',X.sel===k);el.style.width=el.style.height=(100/r.z)+'%';el.style.left=((r.cx-.5/r.z)*100)+'%';el.style.top=((r.cy-.5/r.z)*100)+'%'}
+        const zl=$('#fxzl');if(zl)zl.textContent=f.c.z.toFixed(2)+'×'},
+      render(){cancelAnimationFrame(X.raf);const ch=(k,l,on)=>`<button class="chip" ${k} aria-pressed="${!!on}">${l}</button>`;
+        P.innerHTML=`<div class="popc"><h4>${T('Shot','Кадр')} ${esc(s.shotNo)}${s.title?' · '+esc(s.title):''}</h4>
+        <div class="pseg"><button data-ft="c" aria-pressed="${X.tab==='c'}">1 · ${T('Framing','Масштаб')}</button><button data-ft="a" aria-pressed="${X.tab==='a'}">2 · ${T('Animation','Анимация')}</button></div>
+        <div class="fxv" id="fxv"><video muted playsinline preload="auto" src="${esc(F.url)}"></video><div class="fxr a" data-r="A" hidden><b>A</b><i></i></div><div class="fxr b" data-r="B" hidden><b>B</b><i></i></div></div>
+        ${X.tab==='c'?`<label class="fxs"><span>${T('Zoom','Масштаб')}</span><input type="range" id="fxz" min="1" max="4" step="0.01" value="${f.c.z}"><b id="fxzl"></b></label>
+          <div class="erow">${ch('data-fflip',T('Mirror','Отразить'),f.flip)}<button class="ib ic" data-freset aria-label="${T('Reset','Сбросить')}">↺</button><span class="note">${T('Drag the picture with a finger, pinch to zoom.','Двигай картинку пальцем, двумя пальцами меняй масштаб.')}</span></div>`
+        :`<div class="erow">${ch('data-fmo','Dynamic Zoom',f.mo)}${f.mo?`${ch('data-fpre="in"',T('Push in','Наезд'))}${ch('data-fpre="out"',T('Pull out','Отъезд'))}${ch('data-fpre="swap"','A ⇄ B')}`:''}</div>
+          ${f.mo?`<div class="erow">${ch('data-fease="lin"',T('Even','Ровно'),f.ease==='lin')}${ch('data-fease="in"','Ease in',f.ease==='in')}${ch('data-fease="out"','Ease out',f.ease==='out')}${ch('data-fease="io"','Ease in-out',f.ease==='io')}<button class="ib" data-fplay>${X.play?'■ '+T('Stop','Стоп'):'▶ '+T('Preview','Смотреть')}</button></div>
+          <p class="note">${T('Green A is the frame at the start, red B at the end. Drag a frame to move it, pull its round corner to resize.','Зелёная рамка A — кадр в начале, красная B — в конце. Рамку двигай пальцем, за круглый угол меняй размер.')}</p>`:`<p class="note">${T('Turn Dynamic Zoom on to move the picture between two frames, inside what you framed on step 1.','Включи Dynamic Zoom, чтобы картинка шла от одной рамки к другой внутри того, что ты выбрал на шаге 1.')}</p>`}`}
+        <button class="ib pri" data-popx>${T('Done','Готово')}</button></div>`;
+        const v=P.querySelector('#fxv video');const seek=()=>{try{v.currentTime=t0}catch(_){}};v.addEventListener('loadedmetadata',()=>{seek();if(X.play)v.play().catch(()=>{});else{const p=v.play();if(p&&p.then)p.then(()=>{if(!X.play){v.pause();seek()}}).catch(()=>{})}},{once:true});
+        if(X.play){const lp=()=>{if(!X.play||P._x!==X)return;if(v.currentTime>=t0+len-0.03||v.currentTime<t0-0.1){try{v.currentTime=t0}catch(_){}}if(v.paused)v.play().catch(()=>{});v.style.transform=fxCss(fxOf(f,(v.currentTime-t0)/len));X.raf=requestAnimationFrame(lp)};X.raf=requestAnimationFrame(lp)}
+        X.paint()}};
+    X.render();P.classList.add('open')})}
 function fxHtml(s){const f=s.fx||{},k=M.fxk==='b'&&f.mo?'b':'a',c=f[k]||{};const sl=(nm,key,min,max,val)=>`<label class="fxs"><span>${nm}</span><input type="range" data-fx="${key}" min="${min}" max="${max}" step="0.01" value="${val}"><b>${key==='z'?(+val).toFixed(2)+'×':Math.round(val*100)}</b></label>`;
   return `<div class="erow"><button class="chip" data-fxflip aria-pressed="${!!f.flip}">${T('Mirror','Отразить')}</button><button class="chip" data-fxmo aria-pressed="${!!f.mo}">${T('Move','Движение')}</button>${f.mo?`<button class="chip" data-fxk="a" aria-pressed="${k==='a'}">${T('Start','Начало')}</button><button class="chip" data-fxk="b" aria-pressed="${k==='b'}">${T('End','Конец')}</button>`:''}<button class="ib ic" data-fxreset aria-label="${T('Reset the framing','Сбросить кадрирование')}">↺</button></div>
   ${sl(T('Zoom','Масштаб'),'z',1,3,c.z||1)}${sl(T('Left–right','Влево-вправо'),'x',-1,1,c.x||0)}${sl(T('Up–down','Вверх-вниз'),'y',-1,1,c.y||0)}
@@ -1201,7 +1256,7 @@ function recFrame(s,g,tot,p){const R=M.rec,x=R.x,W=960,Hh=540;x.fillStyle='#000'
   try{if(st&&s.inCut!==false){const vs=[...st.querySelectorAll('video')],v=vs.find(q=>q.style.opacity!=='0'&&q.style.visibility!=='hidden'&&q.readyState>=2),cv=st.querySelector('canvas');let el=null,w=0,h=0;
     if(v&&(v.classList.contains('cur')||vs.length>1)){el=v;w=v.videoWidth;h=v.videoHeight}else if(!vs.length&&cv&&cv.width>1){el=cv;w=cv.width;h=cv.height}
     const cu=st.querySelector('video.cur');if(cu&&cu.style.visibility==='hidden'&&vs.length===1)el=null;
-    if(el&&w&&h){const k=Math.min(W/w,Hh/h),dw=w*k,dh=h*k,t=fxAt(s,p);x.save();x.beginPath();x.rect(0,0,W,Hh);x.clip();x.translate(W/2,Hh/2);if(t){x.translate(-t.x*(t.z-1)/2*dw,-t.y*(t.z-1)/2*dh);x.scale(t.flip?-t.z:t.z,t.z)}x.drawImage(el,-dw/2,-dh/2,dw,dh);x.restore()}}}catch(e){R.err=1}
+    if(el&&w&&h){const k=Math.min(W/w,Hh/h),dw=w*k,dh=h*k,t=fxAt(s,p);x.save();x.beginPath();x.rect(0,0,W,Hh);x.clip();x.translate(W/2,Hh/2);if(t){x.translate((.5-t.cx)*t.z*dw,(.5-t.cy)*t.z*dh);x.scale(t.flip?-t.z:t.z,t.z)}x.drawImage(el,-dw/2,-dh/2,dw,dh);x.restore()}}}catch(e){R.err=1}
   const tk=(s.srcs||[]).filter(q=>q.kind==='take'),ti=tk.findIndex(q=>q.id===s.act),lab=String(s.shotNo||'')+(s.title?' '+s.title:'')+(s.inCut===false?' · '+T('hidden','скрыт'):ti>=0?' · '+T('take','дубль')+' '+(ti+1):'');
   const box=(t,px,py,al,fs,bg)=>{x.font='600 '+fs+'px Inter,system-ui,sans-serif';const w=x.measureText(t).width,p=fs*.5,bx=al==='r'?px-w-p*2:al==='c'?px-w/2-p:px;x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(bx,py,w+p*2,fs*1.7,8);else x.rect(bx,py,w+p*2,fs*1.7);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';x.fillText(t,bx+p,py+fs*.88)};
   box(lab,20,18,'l',22,'rgba(0,0,0,.6)');if(s.sub&&s.inCut!==false)box(s.sub,W/2,Hh-104,'c',24,'rgba(0,0,0,.6)');
@@ -1249,6 +1304,7 @@ $('#vCut').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   if(d.phx!=null){const k=+d.phx,o=new Set(s.phOff||[]);o.has(k)?o.delete(k):o.add(k);const R=phaseRanges(s,mediaD(s))||[];if(o.size>=R.length){toast('At least one phase has to stay');return}s.phOff=[...o];saveShot(s);renderCut();return}
   if(d.eset){const D=mediaD(s),p=M.pos??0;if(d.eset==='in'){const[,b]=trimAB(s);const v=Math.min(p,b-0.1);s.tin=v>0.02?v:0}else{const[a]=trimAB(s);const v=Math.max(p,a+0.1);s.tout=v<D-0.02?v:0}saveShot(s);renderCut();return}
   if(d.emark!=null){const D=mediaD(s),R=phaseRanges(s,D)||[],k=+d.emark,p=M.pos??0;const pm=R.slice(0,-1).map(r=>r.b);const lo=k>0?pm[k-1]:0,hi=k<pm.length-1?pm[k+1]:D;if(!(p>lo+0.04&&p<hi-0.04)){toast(T('Keep phases in order: move the slider between the neighbouring phases','Фазы идут по порядку: поставь ползунок между соседними фазами'),4000);return}pm[k]=p;s.pm=pm;saveShot(s);renderCut();return}
+  if('fxopen' in d){openFx(s.id);return}
   if('fxflip' in d){const f=s.fx=s.fx||{};f.flip=!f.flip;saveShot(s,0);renderCut();return}
   if('fxmo' in d){const f=s.fx=s.fx||{};f.mo=!f.mo;f.a=f.a||{z:1,x:0,y:0};if(f.mo&&!f.b)f.b={z:Math.min(3,+((f.a.z||1)+0.15).toFixed(2)),x:f.a.x||0,y:f.a.y||0};M.fxk=f.mo?'b':'a';saveShot(s,0);renderCut();return}
   if(d.fxk){M.fxk=d.fxk;renderCut();return}
@@ -1386,7 +1442,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12090232';
+const BUILD='12090300';
 async function hardRefresh(){const b=$('#updBtn');if(!navigator.onLine){toast(T('No network: staying on this version','Нет сети: остаюсь на этой версии'),4000);return}
   if(window.__busy>0||M.rec){toast(T('Wait until the upload or recording finishes','Дождись конца загрузки или записи'),4000);return}
   b.classList.add('spin');toast(T('Refreshing…','Обновляю…'),8000);
