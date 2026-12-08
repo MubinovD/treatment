@@ -165,6 +165,27 @@ table.map select{min-width:150px}
 .sn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:56px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;font:300 26px/1 var(--f);z-index:2;display:grid;place-items:center;opacity:.75}
 .sn.l{left:8px}.sn.r{right:8px}.sn:hover{opacity:1}
 /* day plan */
+body.v-day header{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+.dp{position:sticky;top:0;z-index:15;max-width:860px;margin:0 auto 8px;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 8px) 0 8px;border-bottom:1px solid var(--line)}
+.dph{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--pan);border-radius:12px;padding:10px 14px;text-align:left;font-size:14.5px;line-height:1.35;font-variant-numeric:tabular-nums;min-height:var(--tap)}
+.dph i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--mut)}.dph.ok i{background:var(--ok)}.dph.late i{background:var(--rec)}
+.dph span{flex:1}.dph b{font-weight:600}.dph.late b{color:var(--rec)}.dph.ok b{color:var(--ok)}.dph em{font:400 18px/1 var(--f);color:var(--mut);font-style:normal}
+.dpb{display:grid;gap:10px;padding:12px 2px 2px;font-size:13.5px}.dpb p{margin:0}
+.gz{position:relative;height:10px;border-radius:5px;background:var(--line)}
+.gz i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--ok)}
+.gz u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px}
+.gl{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.dpl{display:grid;gap:5px;font-variant-numeric:tabular-nums}
+.dpl>div{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px}.dpl span{color:var(--mut)}.dpl b{font-weight:500}
+.dpl.two>div{grid-template-columns:132px minmax(0,1fr)}
+.dps{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.dps label{width:150px}
+.dr{grid-template-columns:56px 128px minmax(0,1fr) auto!important}
+.dth{border-radius:8px;align-self:start}
+.dm .pill{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:500;margin-right:8px;vertical-align:2px}.dm .pill.red{background:var(--rec)}
+.dr.cur.late{background:color-mix(in srgb,var(--rec) 8%,transparent)}
+.dr.cur{background:color-mix(in srgb,var(--ok) 9%,transparent);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:10px}
+.dr.s-done .dth,.dr.s-cancelled .dth,.dr.s-moved .dth,.dr.s-replaced .dth{opacity:.4}
+@media(max-width:700px){.dr{grid-template-columns:46px 96px minmax(0,1fr)!important}.dr .dst{grid-column:3!important}.dpl.two>div{grid-template-columns:108px minmax(0,1fr)}.dp{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}}
 .day{max-width:860px;margin:0 auto;display:grid}
 .dr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .dt{font:500 14px/1.3 var(--f);font-variant-numeric:tabular-nums}.dt small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
@@ -317,7 +338,7 @@ const GUESS=[['shotNo',/^(№|n|#|кадр|shot|номер)/i],['scene',/сце�
 
 let db=null,assets=null,local=false;
 let projects=[],shots=[],pid=null,view='list',filter='all',query='',openId=null;
-const LSP='mg2nd.';let auto=(()=>{try{return localStorage.getItem('mg2nd.sl.auto')!=='false'}catch(e){return true}})();let lang=(()=>{try{return localStorage.getItem('mg2nd.lang')||'en'}catch(e){return 'en'}})();const ls={get(k,d){try{return JSON.parse(localStorage.getItem(LSP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v))}catch(e){}}};
+const LSP='mg2nd.';let autoD=(()=>{try{return localStorage.getItem('mg2nd.sl.autoD')==='true'}catch(e){return false}})(),dpOpen=(()=>{try{return localStorage.getItem('mg2nd.sl.dpOpen')!=='false'}catch(e){return true}})();let auto=(()=>{try{return localStorage.getItem('mg2nd.sl.auto')!=='false'}catch(e){return true}})();let lang=(()=>{try{return localStorage.getItem('mg2nd.lang')||'en'}catch(e){return 'en'}})();const ls={get(k,d){try{return JSON.parse(localStorage.getItem(LSP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v))}catch(e){}}};
 pid=ls.get('sl.pid',null);
 
 function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',ms)}
@@ -400,7 +421,7 @@ function clipDur(s){const S=segs(s);return S?S.reduce((t,[x,y])=>t+y-x,0):(s.cli
 function localToMedia(S,t){for(const[x,y]of S){if(t<y-x)return x+t;t-=y-x}const l=S[S.length-1];return l?l[1]-0.001:0}
 function phaseName(s,mt){const R=phaseRanges(s,mediaD(s));if(!R)return '';const r=R.find(r=>mt>=r.a&&mt<r.b)||R[R.length-1];return (r.k+1)+'. '+r.name}
 function mediaHtml(s,big){const u=mediaUrl(s);if(!u)return `<div class="empty">${big===true?'No GIF. Add an animatic, preshoot, generation or reference':big==='s'?'no GIF':'No GIF · tap to add'}</div>`;
-  const still=big==='s'||(big===undefined&&!auto);
+  const still=big==='s'||(big===undefined&&!auto)||(big==='d'&&!autoD);
   if(still&&s.poster)return `<img src="${esc(s.poster)}" alt="" loading="lazy">`;
   const ap=big===true?' autoplay':'',pl=still?'none':big===true?'auto':'metadata',po=s.poster?` poster="${esc(s.poster)}"`:'';
   if(s.preview&&!isVid(s))return `<video src="${esc(s.preview)}" muted loop${ap} playsinline preload="${pl}"${po}></video>`;
@@ -488,7 +509,7 @@ document.querySelectorAll('#langSw [data-lang]').forEach(b=>{b.setAttribute('ari
 /* ---------- inline players with progress ---------- */
 let prog=ls.get('sl.prog',true);document.body.classList.toggle('noprog',!prog);
 const PL={vis:new Set(),t0:performance.now()};
-const pio=new IntersectionObserver(es=>{for(const e of es){const el=e.target;const big=el.classList.contains('big'),on=auto||big,vd=el.querySelector('video');if(vd){if(e.isIntersecting&&on)vd.play().catch(()=>{});else vd.pause()}
+const pio=new IntersectionObserver(es=>{for(const e of es){const el=e.target;const big=el.classList.contains('big'),on=big||(el.classList.contains('dth')?autoD:auto),vd=el.querySelector('video');if(vd){if(e.isIntersecting&&on)vd.play().catch(()=>{});else vd.pause()}
   if(e.isIntersecting){PL.vis.add(el);if(on&&!el._req){el._req=1;const s=shots.find(x=>x.id===el.dataset.play);const D=s?mediaD(s):0;const im=el.querySelector('img,video');
   if(D&&im){const go=()=>{el._D=D;el._t0=performance.now();el.classList.add('cv')};if(im.tagName==='VIDEO'||(im.complete&&im.naturalWidth))go();else im.addEventListener('load',go,{once:true})}}}else PL.vis.delete(el)}},{rootMargin:'200px'});
 function bindPlayers(root){root.querySelectorAll('[data-play]').forEach(el=>pio.observe(el))}
@@ -534,14 +555,14 @@ let SCH=null;
 function schedInfo(){const p=cur();const P=pShots().filter(s=>hm(s.time)!=null).map(s=>({s,a:hm(s.time),b:hm(s.time)+mins(s.dur)}));if(!P.length)return null;
   for(const x of P)for(const y of P)if(y.a===x.a&&y.b>x.b)x.b=y.b;
   P.sort((x,y)=>x.a-y.a||(x.s.n||0)-(y.s.n||0));
-  const o={P,map:new Map(P.map(x=>[x.s.id,x])),start:P[0].a,wrap:hm(p&&p.wrap)??Math.max(...P.map(x=>x.b)),live:isToday(p)};if(!o.live)return o;
+  const o={P,map:new Map(P.map(x=>[x.s.id,x])),start:P[0].a,wrap:hm(p&&p.wrap)??Math.max(...P.map(x=>x.b)),live:isToday(p)};o.due=0;o.lag=0;if(!o.live)return o;
   const now=o.now=nowMin(),E=P.map(x=>x.b).sort((a,b)=>a-b);o.total=P.length;o.done=P.filter(x=>closed(x.s)).length;o.due=E.filter(e=>e<=now).length;
   o.lag=0;const k=o.done;
   if(k<E.length&&now>E[k])o.lag=now-E[k];
   else if(k>0){const last=Math.max(0,...P.filter(x=>closed(x.s)&&x.s.doneAt).map(x=>x.s.doneAt));const t=last&&!QNOW?Math.min(now,tsMin(last)):now;if(t<E[k-1])o.lag=-(E[k-1]-t)}
   o.nowShot=P.find(x=>!closed(x.s)&&x.a<=now&&now<x.b)||null;o.next=P.find(x=>!closed(x.s))||null;
   o.sig=[o.due,o.done,o.nowShot&&o.nowShot.s.id,P.filter(x=>!closed(x.s)&&x.b<=now).map(x=>x.s.id).join()].join('|');return o}
-function renderSched(){SCH=schedInfo();const row=$('#schedRow'),el=$('#sched');if(!SCH||!SCH.live){row.hidden=true;return}
+function renderSched(){SCH=schedInfo();const row=$('#schedRow'),el=$('#sched');document.body.classList.toggle('v-day',view==='day');if(!SCH||!SCH.live||view==='day'){row.hidden=true;return}
   const o=SCH,ru=lang==='ru',T=(e,r)=>ru?r:e;row.hidden=false;let h='',cls='';
   if(o.done>=o.total){cls='ok';h=`<b>${T('All planned shots are done','Все кадры по плану сняты')}</b> · ${fhm(o.now)}`}
   else if(o.now<o.start&&!o.done){h=`${T('Now','Сейчас')} ${fhm(o.now)} · ${T('first shot at','первый кадр в')} ${fhm(o.start)} · ${T('in','через')} ${fmtM(o.start-o.now)}`}
@@ -549,7 +570,7 @@ function renderSched(){SCH=schedInfo();const row=$('#schedRow'),el=$('#sched');i
     const st=l>4?T(`${fmtM(l)} behind`,`отстаём на ${fmtM(l)}`):l<-4?T(`${fmtM(-l)} ahead`,`опережаем на ${fmtM(-l)}`):T('on schedule','идём по плану');
     h=`${T('Now','Сейчас')} ${fhm(o.now)} · ${T('plan','по плану')} ${o.due} ${T('of','из')} ${o.total}, ${T('shot','снято')} ${o.done} · <b>${st}</b> · ${T('left','осталось')} ${o.total-o.done} · ${T('wrap','конец')} ≈ ${fhm(o.wrap+(l>4||l<-4?l:0))}`}
   row.className='sched '+cls;el.innerHTML=h}
-setInterval(()=>{const old=SCH&&SCH.sig;renderSched();if(SCH&&SCH.live&&SCH.sig!==old&&view!=='cut'&&!document.querySelector('.sheet.open')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))renderAll()},20000);
+setInterval(()=>{const old=SCH&&SCH.sig;renderSched();if(view==='day'&&!document.querySelector('.sheet.open')){const d=$('#dp');if(d&&!d.contains(document.activeElement))d.innerHTML=dayPanel()}if(SCH&&SCH.live&&SCH.sig!==old&&view!=='cut'&&!document.querySelector('.sheet.open')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))renderAll()},20000);
 
 /* ---------- list ---------- */
 function renderHeader(){
@@ -875,23 +896,60 @@ $('#vCut').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   renderCut()});
 
 /* ---------- day plan ---------- */
+const rdur=x=>{const m=/^(\d*):(\d{2})$/.exec(String(x||'').trim());return m?(+m[1]||0)*60+ +m[2]:mins(x)};
+const durF=m=>{m=Math.max(0,Math.round(m));const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60,ru=lang==='ru';return [d?d+(ru?' д':' d'):'',h?h+(ru?' ч':' h'):'',(!d&&(mm||!h))?mm+(ru?' мин':' min'):''].filter(Boolean).join(' ')};
+function dayRel(p){if(QNOW)return 0;if(!p||!p.date)return 0;const d=new Date(),t=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),q=new Date(p.date+'T00:00:00').getTime();return Math.round((q-t)/864e5)}
+function dayPanel(){const p=cur(),o=SCH,rel=dayRel(p),now=nowMin(),ru=lang==='ru';if(!p)return '';
+  const rows=(p.rows||[]).map(r=>({a:hm(r.time),d:rdur(r.dur),name:ru&&r.t_ru?r.t_ru:r.t})).filter(r=>r.a!=null).sort((x,y)=>x.a-y.a);
+  const P=o?o.P:[],total=P.length,done=P.filter(x=>closed(x.s)).length,open=P.filter(x=>!closed(x.s));
+  const dstr=p.date?new Date(p.date+'T00:00:00').toLocaleDateString(ru?'ru-RU':'en-GB',{weekday:'short',day:'numeric',month:'long'}):T('no date','без даты');
+  const start=o?o.start:null,first=rows.length?Math.min(rows[0].a,start??1e9):start;
+  let cls='',head='',body='';
+  if(!o){head=T('No shots with a time in the plan','В плане нет кадров со временем')}
+  else if(rel<0){cls=open.length?'late':'ok';head=`<b>${T('The shift is over','Смена прошла')}</b> · ${dstr}`;
+    body=`<p>${T('Closed','Закрыто')} ${done} ${T('of','из')} ${total}.${open.length?' '+T('Left open: ','Не закрыты: ')+open.map(x=>esc(x.s.shotNo)).join(', ')+'. '+T('Give each a status or move the shift to another date below.','Поставь каждому статус или перенеси смену на другую дату ниже.'):''}</p>`}
+  else if(rel>0||(now<(first??0)&&!done)||(now<start&&!done)){const base=rel*1440-now;
+    head=`${rel>0?T('Shift','Смена')+' '+dstr:T('Shift today','Смена сегодня')} · ${T('first shot at','первый кадр в')} ${fhm(start)} · <b>${T('in','через')} ${durF(base+start)}</b>`;
+    const ms=rows.filter(r=>r.a<=start);
+    body=ms.length?`<div class="dpl">${ms.map(r=>{const left=base+r.a;return `<div><span>${fhm(r.a)}</span><span>${esc(r.name)}</span><b>${left>=0?T('in','через')+' '+durF(left):T('passed','прошло')}</b></div>`}).join('')}</div>`:''}
+  else if(done>=total){cls='ok';head=`${fhm(now)} · <b>${T('All planned shots are closed','Все кадры по плану закрыты')}</b>`;body=`<p>${T('Planned wrap','Конец по плану')} ${fhm(o.wrap)}.</p>`}
+  else{const l=Math.round(o.lag);cls=l>4?'late':'ok';const st=l>4?T(`${durF(l)} behind`,`отстаём на ${durF(l)}`):l<-4?T(`${durF(-l)} ahead`,`опережаем на ${durF(-l)}`):T('on schedule','идём по плану');
+    head=`${fhm(now)} · <b>${st}</b> · ${T('closed','закрыто')} ${done}/${total}`;
+    const planNow=o.P.find(x=>x.a<=now&&now<x.b),srv=rows.find(r=>r.d&&r.a<=now&&now<r.a+r.d),nx=open[0];
+    const L=[];
+    L.push([T('By plan now','По плану сейчас'),planNow?`${esc(planNow.s.shotNo)} · ${fhm(planNow.a)}–${fhm(planNow.b)}`:srv?esc(srv.name):now>=o.wrap?T('wrap','конец смены'):'—']);
+    if(nx)L.push([T('Actually on','На самом деле'),`${esc(nx.s.shotNo)} · ${T('plan','план')} ${fhm(nx.a)}–${fhm(nx.b)}${nx.b<=now?' · '+T('overdue by','просрочен на')+' '+durF(now-nx.b):nx.a<=now?' · '+T('in progress','снимаем'):' · '+T('ahead of plan','раньше плана')}`]);
+    const late=open.filter(x=>x.b<=now);if(late.length>1)L.push([T('Overdue','Просрочены'),late.map(x=>esc(x.s.shotNo)).join(', ')]);
+    const nr=rows.find(r=>r.a>now);if(nr)L.push([T('Next move','Дальше'),`${esc(nr.name)} · ${fhm(nr.a)} · ${T('in','через')} ${durF(nr.a-now)}`]);
+    L.push([T('Wrap','Конец смены'),`${T('plan','план')} ${fhm(o.wrap)}${l>4||l<-4?' · '+T('forecast','прогноз')+' ≈ '+fhm(o.wrap+l):''}`]);
+    body=`<div class="gz" title="${T('Fill: closed shots. Mark: where the plan is now','Заливка: закрытые кадры. Метка: где сейчас план')}"><i style="width:${done/total*100}%"></i><u style="left:${Math.min(100,o.due/total*100)}%"></u></div>
+    <div class="gl"><span>${T('Closed','Закрыто')} ${done} ${T('of','из')} ${total}</span><span>${T('Plan by now','По плану к этому времени')}: ${o.due}</span></div>
+    <div class="dpl two">${L.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`}
+  return `<button class="dph ${cls}" data-dpt aria-expanded="${dpOpen}"><i></i><span>${head}</span><em>${dpOpen?'–':'+'}</em></button>
+  <div class="dpb" ${dpOpen?'':'hidden'}>${body}
+   <div class="dps"><label>${T('Shoot date','Дата смены')}<input class="f" type="date" id="dpDate" value="${esc(p.date||'')}"></label><label>${T('Wrap','Конец смены')}<input class="f" id="dpWrap" value="${esc(p.wrap||'')}" placeholder="17:00" inputmode="numeric"></label>
+   <button class="chip" id="dAuto" aria-pressed="${autoD}">${T('Play GIFs','Крутить гифки')}</button></div>
+   <p class="note">${T('Shift moved? Change the date and everything is counted against the new day.','Смену перенесли? Поменяй дату, и всё пересчитается под новый день.')}</p></div>`}
 function renderDay(){renderHeader();const V=$('#vDay'),p=cur();if(!p){V.innerHTML='';return}
   const L=pShots(),timed=L.filter(s=>hm(s.time)!=null),rest=L.filter(s=>hm(s.time)==null);
   const rows=[...timed.map(s=>({t:hm(s.time),k:1,n:s.n||0,s})),...(p.rows||[]).map(r=>({t:hm(r.time)??0,k:0,n:0,r}))].sort((a,b)=>a.t-b.t||a.k-b.k||a.n-b.n);
   const live=SCH&&SCH.live,now=live?SCH.now:-1;let nowPut=false;
   const row=s=>{const st=stOf(s),pl=SCH&&SCH.map.get(s.id),late=live&&!st&&pl&&pl.b<=now;const sub=[V_(s,'cast'),V_(s,'move'),V_(s,'loc')].filter(Boolean).join(' · ');
-    return `<div class="dr s-${st||'todo'}${late?' late':''}" data-id="${esc(s.id)}"><div class="dt">${esc(s.time||'—')}<small>${esc(V_(s,'dur'))}</small></div>
-    <div class="dm"><b>${esc(s.shotNo||'—')}</b><span class="dd">${esc(V_(s,'about')||V_(s,'desc'))}</span>${V_(s,'must')?`<small style="color:var(--rec)">${T('Must see','Видим')}: ${esc(V_(s,'must'))}</small>`:''}${sub?`<small>${esc(sub)}</small>`:''}
+    return `<div class="dr s-${st||'todo'}${late?' late':''}${live&&!st&&SCH.next&&SCH.next.s.id===s.id&&SCH.next.a<=now?' cur':''}" data-id="${esc(s.id)}"><div class="dt">${esc(s.time||'—')}<small>${esc(V_(s,'dur'))}</small></div>
+    <div class="media dth" data-play="${esc(s.id)}">${mediaHtml(s,'d')}</div>
+    <div class="dm"><b>${esc(s.shotNo||'—')}</b>${live&&!st&&SCH.next&&SCH.next.s.id===s.id&&SCH.next.a<=now?(SCH.next.b<=now?`<span class="pill red">${T('overdue','просрочен')}</span>`:`<span class="pill">${T('in progress','снимаем')}</span>`):''}<span class="dd">${esc(V_(s,'about')||V_(s,'desc'))}</span>${V_(s,'must')?`<small style="color:var(--rec)">${T('Must see','Видим')}: ${esc(V_(s,'must'))}</small>`:''}${sub?`<small>${esc(sub)}</small>`:''}
     ${st&&st!=='done'?`<input class="f" data-stnote="${esc(s.id)}" value="${esc(s.stNote)}" placeholder="${st==='moved'?T('Moved to… (day, time)','Куда перенесён (день, время)'):st==='replaced'?T('Replaced by… (shot #)','Чем заменён (№ кадра)'):T('Why cancelled','Почему отменён')}">`:''}</div>
     <select class="dst" data-st="${esc(s.id)}" aria-label="Status">${ST.map(x=>`<option value="${x[0]}" ${x[0]===st?'selected':''}>${T(x[1],x[2])}</option>`).join('')}</select></div>`};
   let h='';for(const x of rows){if(live&&!nowPut&&x.t>now){h+=`<div class="dnow">${T('Now','Сейчас')} ${fhm(now)}</div>`;nowPut=true}
     h+=x.s?row(x.s):`<div class="dsv"><span>${esc(x.r.time||'')}${x.r.dur?' · '+esc(x.r.dur):''}</span><span>${esc(lang==='ru'&&x.r.t_ru?x.r.t_ru:x.r.t)}</span></div>`}
   if(rest.length)h+=`<div class="dh">${T('No time in the plan','Без времени в плане')}</div>`+rest.map(row).join('');
-  V.innerHTML=`<div class="day">${h||`<p class="emptyst">${T('No shots yet','Кадров пока нет')}</p>`}</div>`}
+  const keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#dp');
+  if(keep){const d=V.querySelector('.day');if(d){d.innerHTML=h;bindPlayers(V);return}}
+  V.innerHTML=`<div class="dp" id="dp">${dayPanel()}</div><div class="day">${h||`<p class="emptyst">${T('No shots yet','Кадров пока нет')}</p>`}</div>`;bindPlayers(V)}
 const V_=(s,k)=>V(s,k);
-$('#vDay').addEventListener('change',e=>{const t=e.target;if(t.dataset.st==null)return;const s=shots.find(x=>x.id===t.dataset.st);if(!s)return;s.st=t.value;s.done=s.st==='done';s.doneAt=s.st?Date.now():0;saveShot(s,0);renderDay()});
+$('#vDay').addEventListener('change',e=>{const t=e.target;if(t.id==='dpDate'||t.id==='dpWrap'){const p=cur();if(p){if(t.id==='dpDate')p.date=t.value;else p.wrap=t.value.trim();saveProj(p);t.blur();renderAll()}return}if(t.dataset.st==null)return;const s=shots.find(x=>x.id===t.dataset.st);if(!s)return;s.st=t.value;s.done=s.st==='done';s.doneAt=s.st?Date.now():0;saveShot(s,0);renderDay()});
 $('#vDay').addEventListener('input',e=>{const t=e.target;if(t.dataset.stnote==null)return;const s=shots.find(x=>x.id===t.dataset.stnote);if(s){s.stNote=t.value;saveShot(s)}});
-$('#vDay').addEventListener('click',e=>{if(e.target.closest('select,input'))return;const r=e.target.closest('.dr');if(r)openShot(r.dataset.id)});
+$('#vDay').addEventListener('click',e=>{if(e.target.closest('[data-dpt]')){dpOpen=!dpOpen;ls.set('sl.dpOpen',dpOpen);renderDay();return}if(e.target.closest('#dAuto')){autoD=!autoD;ls.set('sl.autoD',autoD);renderDay();return}if(e.target.closest('select,input,.dp'))return;const r=e.target.closest('.dr');if(r)openShot(r.dataset.id)});
 
 /* ---------- views ---------- */
 function setView(v){view=v;stop();$('#vList').hidden=v!=='list';$('#vCut').hidden=v!=='cut';$('#vDay').hidden=v!=='day';$('#addBtn').hidden=v!=='list';$('#impBtn').hidden=v!=='list';$('#xBtn').hidden=v!=='list';
