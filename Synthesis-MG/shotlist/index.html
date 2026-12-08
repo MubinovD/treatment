@@ -365,6 +365,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 .ttl{font-weight:500;color:var(--ink)}.pill.sf{background:var(--rec);color:#fff}.dl1 .ttl{font-size:14px;margin-right:8px}
 .safew{font-size:12.5px;color:var(--rec);margin-top:4px}
 .clip .gb{position:absolute;left:0;right:0;top:50px;height:6px;background:#2f6fed;pointer-events:none}.clip.g0 .gb{border-radius:0 0 0 8px;left:1px}.clip.g1 .gb{border-radius:0 0 8px 0;right:1px}
+.vnotes{display:grid;gap:6px;margin-top:6px}.vn{display:flex;gap:8px;align-items:center}.vn audio{flex:1;min-width:0;height:36px}.vn small{color:var(--mut);font-size:11.5px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -822,6 +823,7 @@ function renderShot(){
     <div class="media big" data-play="${esc(s.id)}">${mediaHtml(s,true)}<canvas class="pc"></canvas>${subHtml(s)}${i>0?'<button class="sn l" data-sn="-1" aria-label="Previous shot">‹</button>':''}${i<L.length-1?'<button class="sn r" data-sn="1" aria-label="Next shot">›</button>':''}</div>${pbHtml()}${phaseStrip(s)}
     ${(()=>{const pl=SCH&&SCH.map.get(s.id),bits=[];if(pl&&pl.b>pl.a)bits.push(`<b>${fhm(pl.a)}–${fhm(pl.b)}</b>`,durF(pl.b-pl.a));else if(s.time)bits.push(`<b>${esc(s.time)}</b>`,esc(V(s,'dur')));if(V(s,'loc'))bits.push(esc(V(s,'loc')));if(V(s,'move'))bits.push(esc(V(s,'move')));return bits.filter(Boolean).length?`<div class="plan1"><span>${T('By the plan','По плану')}</span>${bits.filter(Boolean).join(' · ')}</div>`:''})()}
     <label class="fbl">${T('Feedback on the shot','Фидбэк по кадру')}<span class="fbr"><textarea class="f" data-k="fb" rows="2" placeholder="${T('What worked, what did not, which take','Что получилось, что нет, какой дубль')}">${esc(s.fb||'')}</textarea><button type="button" class="ib sq" data-mic aria-label="${T('Dictate','Надиктовать')}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></span></label>
+    <div class="row" style="margin-top:8px"><button type="button" class="ib" data-vrec>● ${T('Record a voice note','Записать голосом')}</button></div>${(s.fbA||[]).length?`<div class="vnotes">${s.fbA.map((a,i)=>`<div class="vn"><audio controls preload="none" src="${esc(a.url)}"></audio><small>${new Date(a.at).toLocaleTimeString(lang==='ru'?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})}</small><button type="button" class="ib ic" data-vdel="${i}" aria-label="${T('Delete','Удалить')}">✕</button></div>`).join('')}</div>`:''}
     <div class="srcs" style="margin-top:14px">${srcChips(s)}</div>
     <div class="row">
       <button class="ib ${s.done?'':''}" data-tdone style="${s.done?'background:var(--ok);color:#fff;border-color:var(--ok)':''}">${s.done?'✓ Shot':'Mark as shot'}</button></div>
@@ -1278,7 +1280,7 @@ function renderDay(){renderHeader();const V=$('#vDay'),p=cur();if(!p){V.innerHTM
     <div class="dx">${ph.length?`<div class="dph2">${ph.map((p,i)=>`<span><i>${i+1}</i>${esc(p.t)}${PS[i]?`<small>${PS[i]} ${T('s','с')}</small>`:''}</span>`).join('')}</div>`:''}
     ${s.sub?`<div class="dsub">“${esc(s.sub)}”</div>`:''}
     ${V_(s,'must')?`<div class="dmust">${T('Must see','Видим')}: ${esc(V_(s,'must'))}</div>`:''}
-    ${st&&st!=='done'&&s.stNote?`<div class="dnote">${esc(s.stNote)}</div>`:''}${s.safe&&s.safeWhy?`<div class="safew">${T('Safe','Сейв')}: ${esc(s.safeWhy)}</div>`:''}${s.fb?`<div class="dnote">${T('Feedback','Фидбэк')}: ${esc(s.fb)}</div>`:''}
+    ${st&&st!=='done'&&s.stNote?`<div class="dnote">${esc(s.stNote)}</div>`:''}${s.safe&&s.safeWhy?`<div class="safew">${T('Safe','Сейв')}: ${esc(s.safeWhy)}</div>`:''}${s.fb||(s.fbA||[]).length?`<div class="dnote">${T('Feedback','Фидбэк')}: ${esc(s.fb||'')}${(s.fbA||[]).length?' 🎙'+s.fbA.length:''}</div>`:''}
     ${cast?`<div class="dcast">${esc(cast)}</div>`:''}</div></div>`};
   let h='';for(const x of rows){if(live&&!nowPut&&x.t>now){h+=`<div class="dnow">${T('Now','Сейчас')} ${fhm(now)}</div>`;nowPut=true}
     h+=x.s?row(x.s):x.html??`<div class="dsv"><span>${esc(x.r.time||'')}${x.r.dur?' · '+esc(x.r.dur):''}</span><span>${esc(lang==='ru'&&x.r.t_ru?x.r.t_ru:x.r.t)}</span></div>`}
@@ -1325,8 +1327,19 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
     sr.onresult=ev=>{let t='';for(let i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)t+=ev.results[i][0].transcript;if(t&&ta){ta.value=(ta.value?ta.value.replace(/\s+$/,'')+' ':'')+t.trim();ta.dispatchEvent(new Event('input',{bubbles:true}))}};
     sr.onend=()=>{sr=null;document.querySelectorAll('[data-mic].rec').forEach(x=>x.classList.remove('rec'))};sr.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ta&&ta.focus();toast(T('No access to the microphone here. Use the microphone on the keyboard','Здесь нет доступа к микрофону. Диктуй через микрофон на клавиатуре'),5000)}};
     sr.start();b.classList.add('rec');toast(T('Listening. Tap again to stop','Слушаю. Нажми ещё раз, чтобы остановить'),3000)}catch(_){sr=null;ta&&ta.focus();toast(T('Tap the microphone on the keyboard to dictate','Диктуй через микрофон на клавиатуре'),4500)}})}
+/* ---------- voice notes ---------- */
+{let R=null;document.addEventListener('click',async e=>{const dl=e.target.closest('[data-vdel]');if(dl){const s=shots.find(x=>x.id===openId);if(!s||!s.fbA)return;const a=s.fbA.splice(+dl.dataset.vdel,1)[0];if(a)(s.gone=s.gone||[]).push({kind:'voice',mediaFile:a.url,at:Date.now()});saveShot(s,0);renderShot();toast(T('Moved to the file archive','Убрал в архив файлов'));return}
+  const b=e.target.closest('[data-vrec]');if(!b)return;if(R){try{R.rec.stop()}catch(_){}return}
+  const s=shots.find(x=>x.id===openId);if(!s)return;if(!assets){toast(T('Uploads are not available here','Загрузка здесь недоступна'));return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast(T('This browser cannot record sound','Этот браузер не умеет записывать звук'),4500);return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(err){toast(T('No access to the microphone. Allow it in the settings','Нет доступа к микрофону. Разреши его в настройках'),5000);return}
+  const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(_){return false}})||'';const rec=new MediaRecorder(st,mime?{mimeType:mime}:{}),ch=[],t0=Date.now(),sid=s.id;
+  rec.ondataavailable=ev=>{if(ev.data&&ev.data.size)ch.push(ev.data)};
+  rec.onstop=async()=>{R=null;st.getTracks().forEach(t=>t.stop());const type=(rec.mimeType||mime||'audio/mp4').split(';')[0],blob=new Blob(ch,{type});if(blob.size<800){toast(T('Nothing was recorded','Ничего не записалось'));renderShot();return}
+    toast(T('Saving the voice note…','Сохраняю запись…'),20000);try{const a=await assets.upload(new File([blob],'voice'+(/mp4/.test(type)?'.m4a':'.webm'),{type}));const q=shots.find(x=>x.id===sid);if(q){(q.fbA=q.fbA||[]).push({url:a.url||'',id:a.id||'',at:Date.now(),s:Math.round((Date.now()-t0)/1000)});saveShot(q,0)}toast(T('Voice note saved','Запись сохранена'));if(openId===sid)renderShot()}catch(err){toast(T('Could not save: ','Не сохранилось: ')+(err&&err.message||''),5000)}};
+  R={rec};rec.start();b.textContent='■ '+T('Stop and save','Стоп и сохранить');b.style.background='var(--rec)';b.style.color='#fff'})}
 /* ---------- refresh ---------- */
-const BUILD='12090204';
+const BUILD='12090205';
 async function hardRefresh(){const b=$('#updBtn');b.classList.add('spin');toast(T('Refreshing…','Обновляю…'),8000);
   try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update().catch(()=>{})}}catch(e){}
   try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
