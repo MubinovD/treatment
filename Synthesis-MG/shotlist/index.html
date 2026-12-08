@@ -18,6 +18,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
+*{touch-action:manipulation}
+
 /* Director's shot list. Layout: pictures first, text quiet; one column on phone, 2-3 on tablet; thumb-reach tabs at the bottom on phone. */
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0d0e10);--ink:light-dark(#16171a,#eceef1);--mut:light-dark(#6b7078,#8d939c);
@@ -1479,7 +1481,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12090350';
+const BUILD='12090357';
 async function hardRefresh(){const b=$('#updBtn');if(!navigator.onLine){toast(T('No network: staying on this version','Нет сети: остаюсь на этой версии'),4000);return}
   if(window.__busy>0||M.rec){toast(T('Wait until the upload or recording finishes','Дождись конца загрузки или записи'),4000);return}
   b.classList.add('spin');toast(T('Refreshing…','Обновляю…'),8000);
