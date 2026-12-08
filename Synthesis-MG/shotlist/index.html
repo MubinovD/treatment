@@ -6,6 +6,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MG Uzbekistan · 2nd shift — shot list</title>
 <meta name="claude:search" content="Director's shot list for set: import the 1st AD’s approved shot list from a spreadsheet, add your own fields per shot (what the shot is about, what we must see, action phases, shot size) with a reference GIF as the main picture. A micro-edit mode plays the GIFs back to back as a rough cut, with shots before and after, head and tail trims and dropped phases. Works on phone and tablet.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e10" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Shot list">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -250,7 +259,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script>window.SBCFG={url:"https://ntlgjajvqegubmexstpk.supabase.co",key:"sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3"};</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));window.SBCFG={url:"https://ntlgjajvqegubmexstpk.supabase.co",key:"sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3"};</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -273,14 +282,24 @@ function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.style.display
 /* ---------- store ---------- */
 const queue={},timers={},inflight={};
 let remote=null;
-const put=(col,id,data)=>remote?remote.from(col).upsert(col==='shots'?{id,project_id:data.projectId||'',data,updated_at:new Date().toISOString()}:{id,data,updated_at:new Date().toISOString()}).then(r=>{if(r.error)throw r.error}):db.collection(col).doc(id).set(data);
+const sbRow=(col,id,data)=>col==='shots'?{id,project_id:data.projectId||'',data,updated_at:new Date().toISOString()}:{id,data,updated_at:new Date().toISOString()};
+const snap=()=>{ls.set('sl.cP',projects);ls.set('sl.cS',shots)};
+let pendT=0;
+async function sbPut(col,id,data){snap();try{const r=await remote.from(col).upsert(sbRow(col,id,data));if(r.error)throw r.error;const p=ls.get('sl.pend',{});if(p[col+'/'+id]){delete p[col+'/'+id];ls.set('sl.pend',p)}}
+  catch(e){const p=ls.get('sl.pend',{});p[col+'/'+id]=data;ls.set('sl.pend',p);if(Date.now()-pendT>20000){pendT=Date.now();toast(lang==='ru'?'Нет сети: сохранил на этом устройстве, отправлю при появлении связи':'Offline: saved on this device, will sync when back online',4000)}}}
+async function sbFlush(){if(!remote)return;const p=ls.get('sl.pend',{});const ks=Object.keys(p);if(!ks.length)return;let n=0;for(const k of ks){const[col,id]=k.split('/');try{const r=await remote.from(col).upsert(sbRow(col,id,p[k]));if(r.error)throw r.error;delete p[k];n++}catch(e){break}}ls.set('sl.pend',p);if(n&&!Object.keys(p).length)toast(lang==='ru'?'Связь есть: правки отправлены':'Back online: changes synced')}
+window.addEventListener('online',sbFlush);setInterval(sbFlush,30000);
+const put=(col,id,data)=>remote?sbPut(col,id,data):db.collection(col).doc(id).set(data);
 async function bootSB(){const c=window.SBCFG,sb=window.supabase.createClient(c.url,c.key);
-  let [P,S]=await Promise.all([sb.from('projects').select('*'),sb.from('shots').select('*')]);if(P.error||S.error)throw (P.error||S.error);
-  P=P.data;S=S.data;
-  if(!P.length){const r=await fetch('data.json',{cache:'no-cache'});const seed=await r.json();const now=new Date().toISOString();
+  let P,S,off=false;
+  try{[P,S]=await Promise.all([sb.from('projects').select('*'),sb.from('shots').select('*')]);if(P.error||S.error)throw (P.error||S.error);P=P.data;S=S.data}
+  catch(e){const cP=ls.get('sl.cP',null),cS=ls.get('sl.cS',null);if(!cP||!cS)throw e;off=true;P=cP.map(p=>({id:p.id,data:p}));S=cS.map(x=>({id:x.id,data:x}))}
+  if(!P.length&&!off){const r=await fetch('data.json',{cache:'no-cache'});const seed=await r.json();const now=new Date().toISOString();
     P=seed.projects.map(p=>({id:p.id,data:p,updated_at:now}));S=seed.shots.map(x=>({id:x.id,project_id:x.projectId||'',data:x,updated_at:now}));
     const a=await sb.from('projects').upsert(P);const b=await sb.from('shots').upsert(S);if(a.error||b.error)throw (a.error||b.error)}
   projects=P.map(r=>({...r.data,id:r.id}));shots=S.map(r=>({...r.data,id:r.id}));remote=sb;
+  {const pd=ls.get('sl.pend',{});for(const k in pd){const[col,id]=k.split('/');const arr=col==='shots'?shots:projects;const i=arr.findIndex(x=>x.id===id);const v={...pd[k],id};if(i>=0)arr[i]=v;else arr.push(v)}}
+  snap();if(off)setTimeout(()=>toast(lang==='ru'?'Нет сети: показываю сохранённую копию, правки отправлю позже':'Offline: showing the saved copy, edits will sync later',5000),300);else sbFlush();
   assets={upload:async f=>{const ext=(f.name.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase();const path=uid()+ext;const r=await sb.storage.from('media').upload(path,f,{contentType:f.type,cacheControl:'31536000'});if(r.error)throw r.error;return {id:'',url:sb.storage.from('media').getPublicUrl(path).data.publicUrl,contentType:f.type}}};
   if(!projects.find(p=>p.id===pid))pid=projects.slice().sort((a,b)=>(b.created||0)-(a.created||0))[0]?.id||null;
   sb.channel('shotlist').on('postgres_changes',{event:'*',schema:'public',table:'shots'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id)return;
