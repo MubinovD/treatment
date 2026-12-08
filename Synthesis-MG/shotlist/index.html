@@ -356,6 +356,9 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 .ib.sq{min-width:40px;width:40px;padding:0;justify-content:center;flex:none}.ib.sq svg{display:block}.ib:disabled{opacity:.3}
 .selp .finer{flex-basis:100%;display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}
 .ib.sq{display:inline-grid;place-items:center}.mctl #mPlay{min-width:64px;width:64px}.mctl #mPrev,.mctl #mNext{width:44px}.ib.upd{display:inline-grid;place-items:center;line-height:1}
+#tlph{top:0}#tlph::before{content:"";position:absolute;left:-6px;top:0;border:7px solid transparent;border-top:10px solid var(--rec)}
+#tlrul{position:absolute;left:0;right:0;top:0;height:16px;touch-action:none;cursor:ew-resize;z-index:4}#wave{touch-action:none;cursor:ew-resize}
+.slth{display:grid;grid-template-columns:1fr 1fr;gap:8px}.slth figure{margin:0}.slth video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block;object-fit:cover}.slth figcaption{font-size:11.5px;color:var(--mut);margin-top:3px}
 </style>
 </head>
 <body>
@@ -516,6 +519,10 @@ function segs(s){const D=mediaD(s);if(!D)return null;const [a,b]=trimAB(s);const
   R=R.map(([x,y])=>[Math.max(x,a),Math.min(y,b)]).filter(([x,y])=>y-x>0.02);
   const out=[];for(const r of R){const l=out[out.length-1];if(l&&Math.abs(l[1]-r[0])<0.001)l[1]=r[1];else out.push(r)}
   return out.length?out:[[a,b]]}
+let ripple=ls.get('sl.ripple',false);
+function fitSlot(s,slot,side){if(ripple)return;const S=segs(s);if(!S)return;const md=S.reduce((t,[x,y])=>t+y-x,0),h=slot-md;
+  if(h<-0.005){const[a,b]=trimAB(s);if(side==='l')s.tin=+Math.min(b-0.1,a-h).toFixed(2);else s.tout=+Math.max(a+0.1,b+h).toFixed(2);delete s.hold;return}
+  if(h>0.005){if(!(s.hold>0))s.holdAt=side==='l'?'gapS':'gapE';s.hold=+h.toFixed(2)}else delete s.hold}
 function clipDur(s){const S=segs(s);return S?S.reduce((t,[x,y])=>t+y-x,0)+(s.hold>0?+s.hold:0):(s.clip>0?s.clip:3)}
 function localToMedia(S,t){for(const[x,y]of S){if(t<y-x)return x+t;t-=y-x}const l=S[S.length-1];return l?l[1]-0.001:0}
 function phaseName(s,mt){const R=phaseRanges(s,mediaD(s));if(!R)return '';const r=R.find(r=>mt>=r.a&&mt<r.b)||R[R.length-1];return (r.k+1)+'. '+r.name}
@@ -982,21 +989,22 @@ function openSlip(id){const s=shots.find(x=>x.id===id);if(!s||!isVid(s))return;c
     P.addEventListener('click',e=>{if(e.target===P||e.target.closest('[data-popx]')){P.classList.remove('open');vd()?.pause();const s=cur();if(s)saveShot(s,0);M.pos=null;renderAll()}});
     P.addEventListener('pointerdown',e=>{const tr=e.target.closest('#sltr');if(!tr)return;const s=cur();if(!s)return;const[a,b,D]=trimAB(s),W=tr.getBoundingClientRect().width,bx=e.target.closest('#slbx');let h='m',a0=a;
       if(!bx){const c=(e.clientX-tr.getBoundingClientRect().left)/W*D,len=b-a;a0=Math.max(0,Math.min(D-len,c-len/2));s.tin=+a0.toFixed(2);s.tout=+(a0+len).toFixed(2);paint(s,a0)}else if(e.target.classList.contains('l'))h='l';else if(e.target.classList.contains('r'))h='r';
-      g={h,x:e.clientX,a:a0,b:a0+(b-a),D,W,id:e.pointerId};try{tr.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+      g={h,x:e.clientX,a:a0,b:a0+(b-a),D,W,slot:clipDur(s),id:e.pointerId};try{tr.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
     P.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const s=cur();if(!s)return;const d=(e.clientX-g.x)/g.W*g.D,len=g.b-g.a;let a=g.a,b=g.b;
       if(g.h==='m'){a=Math.max(0,Math.min(g.D-len,g.a+d));b=a+len}else if(g.h==='l')a=Math.max(0,Math.min(g.b-0.2,g.a+d));else b=Math.max(g.a+0.2,Math.min(g.D,g.b+d));
-      s.tin=+a.toFixed(2);s.tout=b>=g.D-0.02?0:+b.toFixed(2);if(g.h!=='m'&&s.hold)delete s.hold;paint(s,g.h==='r'?Math.max(a,b-0.08):a)});
-    const up=e=>{if(!g||e.pointerId!==g.id)return;g=null;const s=cur(),v=vd();if(s&&v){try{v.currentTime=trimAB(s)[0]}catch(_){}v.play().catch(()=>{})}};P.addEventListener('pointerup',up);P.addEventListener('pointercancel',up)}
+      s.tin=+a.toFixed(2);s.tout=b>=g.D-0.02?0:+b.toFixed(2);if(g.h!=='m'){if(ripple)delete s.hold;else fitSlot(s,g.slot,g.h)}paint(s,g.h==='r'?Math.max(a,b-0.08):a)});
+    P._th=s=>{const[a,b]=trimAB(s);[['#slA',a],['#slB',Math.max(a,b-0.06)]].forEach(([q,t])=>{const v=P.querySelector(q);if(!v)return;const go=()=>{try{v.currentTime=t}catch(_){}};if(v.readyState<2&&!v._pr){v._pr=1;const p=v.play();if(p&&p.then)p.then(()=>{v.pause();go()}).catch(go);else go()}else go()})};
+    const up=e=>{if(!g||e.pointerId!==g.id)return;g=null;const s=cur(),v=vd();if(s)P._th(s);if(s&&v){try{v.currentTime=trimAB(s)[0]}catch(_){}v.play().catch(()=>{})}};P.addEventListener('pointerup',up);P.addEventListener('pointercancel',up)}
   const[a,b]=trimAB(s);P.dataset.id=id;
   P.innerHTML=`<div class="popc"><h4>${T('Shot','Кадр')} ${esc(s.shotNo)} · ${T('which part of the take','какой кусок дубля')}</h4><video class="slipv" muted playsinline preload="auto" ${s.poster?`poster="${esc(s.poster)}"`:''} src="${esc(mediaUrl(s))}"></video>
-   <div class="sltr" id="sltr"><div class="slbx" id="slbx" style="left:${a/D*100}%;width:${(b-a)/D*100}%"><i class="l"></i><i class="r"></i></div></div><div class="tc" id="slipT">${slipTxt(a,b-a,D)}</div>
-   <p class="note">${T('The bar is the whole take, the frame is what goes into the edit. Swipe the frame left or right. Pull its edges only if you want the shot longer or shorter.','Полоса — весь дубль, рамка — то, что пойдёт в монтаж. Двигай рамку влево и вправо. Края тяни, только если хочешь сделать кадр длиннее или короче.')}</p><button class="ib pri" data-popx>${T('Done','Готово')}</button></div>`;
+   <div class="sltr" id="sltr"><div class="slbx" id="slbx" style="left:${a/D*100}%;width:${(b-a)/D*100}%"><i class="l"></i><i class="r"></i></div></div><div class="slth"><figure><video id="slA" muted playsinline preload="auto" src="${esc(mediaUrl(s))}"></video><figcaption>${T('First frame','Первый кадр')}</figcaption></figure><figure><video id="slB" muted playsinline preload="auto" src="${esc(mediaUrl(s))}"></video><figcaption>${T('Last frame','Последний кадр')}</figcaption></figure></div><div class="tc" id="slipT">${slipTxt(a,b-a,D)}</div>
+   <p class="note">${T('The bar is the whole take, the frame is what goes into the edit. Swipe the frame left or right.','Полоса — весь дубль, рамка — то, что пойдёт в монтаж. Двигай рамку влево и вправо.')}</p><button class="ib pri" data-popx>${T('Done','Готово')}</button></div>`;
   const vd=P.querySelector('video'),loop=()=>{const s=shots.find(x=>x.id===P.dataset.id);if(!s)return;const[a,b]=trimAB(s);if(vd.currentTime>=b-0.02||vd.currentTime<a-0.1){try{vd.currentTime=a}catch(_){}if(vd.paused&&P.classList.contains('open'))vd.play().catch(()=>{})}};
-  vd.addEventListener('timeupdate',loop);vd.addEventListener('ended',loop);vd.addEventListener('loadedmetadata',()=>{try{vd.currentTime=a}catch(_){}vd.play().catch(()=>{})});P.classList.add('open')}
+  vd.addEventListener('timeupdate',loop);vd.addEventListener('ended',loop);vd.addEventListener('loadedmetadata',()=>{try{vd.currentTime=a}catch(_){}vd.play().catch(()=>{})});P.classList.add('open');setTimeout(()=>P._th&&P._th(s),350)}
 function edHtml(s,fine=''){const D=mediaD(s);const R=D?phaseRanges(s,D):null;const pos=Math.min(D||0,M.pos??(D?trimAB(s)[0]:0));
   return `<div class="ed"><div class="srcs">${srcChips(s)}</div>
   ${D?`${isVid(s)?`<div class="erow"><button class="ib" data-eslip>${T('Choose the part of the take','Выбрать кусок дубля')}</button></div>`:''}
-  ${s.hold>0?`<div class="erow"><span class="note">${T('The picture is','Картинка короче места на')} ${(+s.hold).toFixed(2)} ${T('s shorter than its place. Fill it with:','с. Чем добрать:')}</span>${[['end',T('Freeze at the end','Стоп-кадр в конце')],['start',T('Freeze at the start','Стоп-кадр в начале')],['slow',T('Slow it down','Замедлить')]].map(x=>`<button class="chip" data-ehold="${x[0]}" aria-pressed="${(s.holdAt||'end')===x[0]}">${x[1]}</button>`).join('')}</div>`:''}
+  ${s.hold>0?`<div class="erow"><span class="note">${T('The picture is','Картинка короче места на')} ${(+s.hold).toFixed(2)} ${T('s shorter than its place. Fill it with:','с. Чем добрать:')}</span>${[[/^gap/.test(s.holdAt||'')?s.holdAt:'gapE',T('Leave it empty','Оставить пусто')],['end',T('Freeze at the end','Стоп-кадр в конце')],['start',T('Freeze at the start','Стоп-кадр в начале')],['slow',T('Slow it down','Замедлить')]].map(x=>`<button class="chip" data-ehold="${x[0]}" aria-pressed="${(s.holdAt||'end')===x[0]}">${x[1]}</button>`).join('')}</div>`:''}
   <details class="adv"${M.adv?' open':''}><summary>${T('Fine trim and phases','Точная подрезка и фазы')}</summary>${fine}
   <div class="tl" id="etl">${tlHtml(s)}</div>
   <input type="range" id="escrub" min="0" max="${D}" step="0.02" value="${pos}" aria-label="Position">
@@ -1018,22 +1026,30 @@ async function loadWave(){const u=audioUrl(cur());if(!u||WV.u===u)return;WV.u=u;
 function drawWave(){const c=$('#wave');if(!c)return;if(!audioUrl(cur())){c.hidden=true;return}const W=c.parentNode.clientWidth;c.style.width=W+'px';if(!WV.peaks||WV.u!==audioUrl(cur())){loadWave();return}
   const dpr=Math.min(2,window.devicePixelRatio||1);c.width=W*dpr;c.height=44*dpr;const x=c.getContext('2d');x.fillStyle=getComputedStyle(c).color;const mx=Math.max(.05,...WV.peaks),bw=Math.max(1,PX/50*dpr-.6);
   WV.peaks.forEach((p,i)=>{const h=Math.max(1,p/mx*40);x.fillRect(i/50*PX*dpr,(22-h/2)*dpr,bw,h*dpr)})}
+function scrubTo(g){const C=cutList();if(!C.length)return;const tot=befT(C,C.length);g=Math.max(0,Math.min(tot-0.02,g));let k=0,b=0;while(k<C.length-1&&g>=b+clipDur(C[k])){b+=clipDur(C[k]);k++}M.scr=g;
+  if(M.playing){M.gS=g;M.g0=performance.now()-g*1000;M.pT=performance.now();try{AU.currentTime=g}catch(_){}return}
+  const paint=()=>{if(M.scr!==g)return;renderAt(C[k],g-b);const tc=$('#mTc');if(tc)tc.textContent=fmtS(g)+' / '+fmtS(tot);tlHead(g);const bar=$('#mBar');if(bar)bar.style.width=Math.min(100,(g-b)/clipDur(C[k])*100)+'%'};
+  if(k!==M.i||!M.F){M.i=k;M.pos=null;const p=showClip(false);if(p&&p.then)p.then(paint)}else paint()}
 function tlHead(t){const h=$('#tlph');if(!h)return;h.style.transform='translateX('+(t*PX)+'px)';const w=$('#tlw');if(M.playing&&w){const x=t*PX;if(x<w.scrollLeft+10||x>w.scrollLeft+w.clientWidth-50)w.scrollLeft=Math.max(0,x-30)}}
 function tkBadge(s){const L=(s.srcs||[]).filter(x=>x.kind==='take');if(!L.length)return '';const a=L.findIndex(x=>x.id===s.act);return a>=0?`<u class="tk">${T('Take','Дубль')} ${a+1}/${L.length}</u>`:`<u class="tk off">${T('Animatic','Аниматик')} · ${L.length}</u>`}
 {let g=null,sup=false;const V=$('#vCut');
 V.addEventListener('pointerdown',e=>{const el=e.target.closest('.clip.sel');if(!el||M.playing)return;const C=cutList(),k=+el.dataset.ci,s=C[k];if(!s)return;const h=e.target.classList.contains('hl')?'l':e.target.classList.contains('hr')?'r':'m';const[a,b,D]=trimAB(s);
-  g={el,k,s,h,x:e.clientX,a,b,D,on:false,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  g={el,k,s,h,x:e.clientX,a,b,D,slot:clipDur(s),on:false,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}});
 V.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x;if(!g.on){if(Math.abs(dx)<6)return;g.on=true;g.el.classList.add('drag')}
   if(g.h==='m'){g.el.style.transform=`translateX(${dx}px)`;return}
   if(g.h==='l'){g.na=Math.max(0,Math.min(g.b-0.1,g.a+dx/PX))}else{g.nb=Math.max(g.a+0.1,Math.min(g.D,g.b+dx/PX))}
-  const d=(g.nb??g.b)-(g.na??g.a);g.el.style.width=Math.max(8,d*PX)+'px';const em=g.el.querySelector('em');if(em)em.textContent=d.toFixed(1)+'s'});
+  const d=(g.nb??g.b)-(g.na??g.a);if(ripple){g.el.style.width=Math.max(8,(d+(g.s.hold>0?+g.s.hold:0))*PX)+'px';const em=g.el.querySelector('em');if(em)em.textContent=d.toFixed(1)+'s'}if(M.i===g.k&&M.F)stageAt(g.s,g.h==='l'?g.na:Math.max(g.a,g.nb-0.05))});
 const end=e=>{if(!g||e.pointerId!==g.id)return;const q=g;g=null;if(!q.on)return;sup=true;setTimeout(()=>sup=false,350);
   if(q.h==='m'){const C=cutList(),r=q.el.getBoundingClientRect(),c=r.left+r.width/2;let j=0;[...document.querySelectorAll('#strip .clip')].forEach((x,i)=>{if(i===q.k)return;const b=x.getBoundingClientRect();if(c>b.left+b.width/2)j++});
     const a=C.filter((x,i)=>i!==q.k);a.splice(j,0,q.s);a.forEach((x,i)=>{if(x.cut!==i+1){x.cut=i+1;saveShot(x,0)}});M.i=j}
-  else{if(q.na!=null)q.s.tin=+q.na.toFixed(2);if(q.nb!=null)q.s.tout=q.nb>=q.D-0.02?0:+q.nb.toFixed(2);saveShot(q.s,0)}
+  else{if(!ripple){const grow=((q.nb??q.b)-(q.na??q.a))-(q.b-q.a)-(q.s.hold>0?+q.s.hold:0),C=cutList(),nb=q.h==='r'?C[q.k+1]:C[q.k-1];
+      if(grow>0.03&&nb&&nb.inCut!==false&&mediaD(nb)){const[a2,b2,D2]=trimAB(nb),can=Math.min(grow,(b2-a2)-0.2);if(can>0.03){if(q.h==='r')nb.tin=+(a2+can).toFixed(2);else nb.tout=+(b2-can).toFixed(2);saveShot(nb,0);q.slot+=can;toast(T('Took ','Забрал ')+can.toFixed(1)+T(' s from shot ',' с у кадра ')+nb.shotNo,2500)}}}
+    if(q.na!=null)q.s.tin=+q.na.toFixed(2);if(q.nb!=null)q.s.tout=q.nb>=q.D-0.02?0:+q.nb.toFixed(2);fitSlot(q.s,q.slot,q.h);saveShot(q.s,0)}
   M.pos=null;renderCut()};
 V.addEventListener('pointerup',end);V.addEventListener('pointercancel',end);
-V.addEventListener('click',e=>{if(e.target.id!=='wave')return;const C=cutList(),g=(e.clientX-e.target.getBoundingClientRect().left)/PX;let k=0,b=0;while(k<C.length-1&&g>=b+clipDur(C[k])){b+=clipDur(C[k]);k++}M.i=k;if(M.playing){M.gS=g;M.g0=performance.now()-g*1000;M.pT=performance.now();try{AU.currentTime=g}catch(_){}showClip(true)}else{if(M.sel){M.sel=C[k].id;M.pos=null;renderCut()}else showClip(false)}});
+{let sc=null;const at=e=>{const t=document.querySelector('.tli');return t?(e.clientX-t.getBoundingClientRect().left)/PX:0};
+V.addEventListener('pointerdown',e=>{if(e.target.id!=='wave'&&e.target.id!=='tlrul')return;sc=e.pointerId;try{e.target.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();scrubTo(at(e))});
+V.addEventListener('pointermove',e=>{if(sc===e.pointerId)scrubTo(at(e))});const up=e=>{if(sc===e.pointerId)sc=null};V.addEventListener('pointerup',up);V.addEventListener('pointercancel',up)}
 V.addEventListener('click',e=>{if(sup&&e.target.closest('.clip')){e.stopPropagation();e.preventDefault();sup=false}},true)}
 function archItems(){const L=[];for(const s of shots.filter(x=>x.projectId===pid)){(s.gone||[]).forEach(g=>{if(g.mediaFile||g.mediaId)L.push({s,kind:'gone',g,url:g.mediaFile||'',extra:[g.poster,g.orig].filter(Boolean),at:g.at,label:`${T('Shot','Кадр')} ${s.shotNo} · ${g.kind==='take'?T('take','дубль'):T('reference','референс')}`})});
     for(const o of [s,...(s.srcs||[])])if(o.orig&&!L.some(x=>x.url===o.orig))L.push({s,kind:'orig',url:o.orig,extra:[],label:`${T('Shot','Кадр')} ${s.shotNo} · ${T('heavy original','тяжёлый оригинал')}`})}return L}
@@ -1059,14 +1075,14 @@ function renderCut(){renderHeader();const C=cutList(),V=$('#vCut');const tlSc=$(
   if(M.i>=C.length)M.i=0;
   const sel=C.find(s=>s.id===M.sel);
   V.innerHTML=`<div class="trio"><button class="nb" id="nbP" aria-label="Previous shot"></button><div class="stage" id="stage"></div><button class="nb" id="nbN" aria-label="Next shot"></button></div>
-  <div class="mctl"><button class="ib sq" id="mPrev" aria-label="Previous"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5.5v13L9.5 12z" fill="currentColor"/></svg></button><button class="ib pri sq" id="mPlay" aria-label="Play">${M.playing?IC_PAUSE:IC_PLAY}</button><button class="ib sq" id="mNext" aria-label="Next"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M18 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5.5v13l9.5-6.5z" fill="currentColor"/></svg></button><span class="tc" id="mTc">0:00.0 / ${fmtS(tot)}</span><span style="flex-basis:100%;height:0"></span>${undoBtns()}<button class="chip" id="mLoop" aria-pressed="${M.loop}">Loop</button><button class="chip" id="mSnd" aria-pressed="${snd}">Sound</button></div>
-  <div class="tlw" id="tlw"><div class="tli" style="width:${Math.ceil(Math.max(tot,WV.dur||0)*PX)+2}px"><div class="strip" id="strip">${C.map((s,k)=>{const w=Math.max(8,clipDur(s)*PX);const u=mediaUrl(s);return `<button class="clip${k===M.i?' cur':''}${s.id===M.sel?' sel':''}${s.inCut===false?' hid':''}" data-ci="${k}" style="width:${w}px" aria-label="Shot ${esc(s.shotNo)}">${u?(isVid(s)&&!s.poster?`<video src="${u}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${esc(s.poster||u)}" alt="" loading="lazy" draggable="false">`):''}${s.id===M.sel&&mediaD(s)?'<i class="hl"></i><i class="hr"></i>':''}${tkBadge(s)}<span>${esc(s.shotNo)}</span><em>${clipDur(s).toFixed(1)}s</em></button>`}).join('')}</div><canvas id="wave" height="44"></canvas><i id="tlph"></i></div></div>
+  <div class="mctl"><button class="ib sq" id="mPrev" aria-label="Previous"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5.5v13L9.5 12z" fill="currentColor"/></svg></button><button class="ib pri sq" id="mPlay" aria-label="Play">${M.playing?IC_PAUSE:IC_PLAY}</button><button class="ib sq" id="mNext" aria-label="Next"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M18 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5.5v13l9.5-6.5z" fill="currentColor"/></svg></button><span class="tc" id="mTc">0:00.0 / ${fmtS(tot)}</span><span style="flex-basis:100%;height:0"></span>${undoBtns()}<button class="chip" id="mLoop" aria-pressed="${M.loop}">Loop</button><button class="chip" id="mSnd" aria-pressed="${snd}">Sound</button><button class="chip" id="mRip" aria-pressed="${ripple}">Ripple</button></div>
+  <div class="tlw" id="tlw"><div class="tli" style="width:${Math.ceil(Math.max(tot,WV.dur||0)*PX)+2}px"><div class="strip" id="strip">${C.map((s,k)=>{const w=Math.max(8,clipDur(s)*PX);const u=mediaUrl(s);return `<button class="clip${k===M.i?' cur':''}${s.id===M.sel?' sel':''}${s.inCut===false?' hid':''}" data-ci="${k}" style="width:${w}px" aria-label="Shot ${esc(s.shotNo)}">${u?(isVid(s)&&!s.poster?`<video src="${u}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${esc(s.poster||u)}" alt="" loading="lazy" draggable="false">`):''}${s.id===M.sel&&mediaD(s)?'<i class="hl"></i><i class="hr"></i>':''}${tkBadge(s)}<span>${esc(s.shotNo)}</span><em>${clipDur(s).toFixed(1)}s</em></button>`}).join('')}</div><canvas id="wave" height="44"></canvas><div id="tlrul"></div><i id="tlph"></i></div></div>
   ${sel?`<div class="selp"><b>${T('Shot','Кадр')} ${esc(sel.shotNo)} · ${clipDur(sel).toFixed(1)} ${T('s','с')}</b>${sel.inCut===false?`<button class="ib pri" data-in="${esc(sel.id)}">${T('Back into the edit','Вернуть в монтаж')}</button><button class="ib" data-gapx>${T('Close the gap','Убрать место и сдвинуть')}</button>`:`<button class="ib" data-out>${T('Hide','Скрыть')}</button>`}<button class="ib" data-open>${T('Card','Карточка')}</button></div><p class="note">${T('Drag the shot to reorder it, pull the white handles to change its length. Any step can be undone with the arrow above.','Тяни кадр, чтобы переставить, белые ручки меняют длину. Любой шаг отменяется стрелкой наверху.')}</p>${edHtml(sel,`<div class="erow"><span class="note">${T('Order','Порядок')}</span><button class="ib ic" data-mv="-1" aria-label="Earlier">←</button><button class="ib ic" data-mv="1" aria-label="Later">→</button><span class="note" style="margin-left:8px">${T('Length','Длина')}</span><button class="ib ic" data-dd="-0.5" aria-label="Shorter">−</button><span class="tc">${clipDur(sel).toFixed(1)} ${T('s','с')}</span><button class="ib ic" data-dd="0.5" aria-label="Longer">+</button></div>`)}`:`<p class="note">Tap a shot below to reorder it, change its length or hide it. This order is only for the edit; shooting order stays as planned.</p>`}
   <div class="row" style="align-items:center"><span class="note">${audioUrl(cur())?'Audio: '+esc(cur().audioName||'track'):'No audio yet'}</span><button class="ib" data-au>${audioUrl(cur())?'Replace audio':'Add audio'}</button>${audioUrl(cur())?'<button class="ib" data-aurm>Remove</button>':''}</div>
   <div class="row" style="align-items:center;margin-top:10px"><button class="ib" data-anreset>${T('Back to the animatic','Вернуть аниматик')}</button><button class="ib" data-arch>${T('File archive','Архив файлов')}${archItems().length?' · '+archItems().length:''}</button><span class="note">${T('Resets order, lengths and hidden shots. Takes are kept.','Сбрасывает порядок, длины и скрытые кадры. Дубли сохраняются.')}</span></div>
   ${pShots().some(s=>s.inCut===false&&s.cutGap===false)?`<p class="note" style="margin-top:12px">Out of the cut: ${pShots().filter(s=>s.inCut===false&&s.cutGap===false).map(s=>`<button class="chip" data-in="${esc(s.id)}">+ ${esc(s.shotNo)}</button>`).join(' ')}</p>`:''}`;
   {const w=$('#tlw');if(w)w.scrollLeft=tlSc}drawWave();showClip(false)}
-async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!st)return;const my=++showClip.n;if(!M.playing)tlHead(C.slice(0,M.i).reduce((a,x)=>a+clipDur(x),0));
+async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!st)return;const my=++showClip.n;if(!M.playing&&M.scr==null)tlHead(C.slice(0,M.i).reduce((a,x)=>a+clipDur(x),0));
   document.querySelectorAll('.clip').forEach((c,k)=>c.classList.toggle('cur',k===M.i));
   const nb=(el,x,w)=>{if(!el)return;el.classList.toggle('none',!x);el.innerHTML=x?`<div class="media">${mediaHtml(x,'s')}</div><small><b>${esc(x.shotNo)}</b>${w}</small>`:''};
   nb($('#nbP'),M.i>0?C[M.i-1]:(M.loop&&C.length>1?C[C.length-1]:null),'before');nb($('#nbN'),M.i<C.length-1?C[M.i+1]:(M.loop&&C.length>1?C[0]:null),'after');
@@ -1087,21 +1103,21 @@ async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!
   else st.innerHTML=`<canvas></canvas>`+lab;
   M.F=F;M.t0=performance.now();renderAt(s,0);if(!M.playing&&M.pos!=null&&M.sel===s.id)stageAt(s,M.pos);
   if(play&&F.type==='video'){const v=st.querySelector('video.cur'),S=segs(s),t0=S?S[0][0]:0;if(v){if(Math.abs(v.currentTime-t0)>0.05){try{v.currentTime=t0}catch(e){}}v.play().catch(()=>{})}}
-  if(!play&&F.type==='video'){const v=st.querySelector('video.cur');if(v&&v.readyState<2&&!v._pr){v._pr=1;const S=segs(s),t0=(M.sel===s.id&&M.pos!=null)?M.pos:(S?S[0][0]:0),p=v.play();if(p&&p.then)p.then(()=>{if(!M.playing){v.pause();try{v.currentTime=t0}catch(e){}}}).catch(()=>{v._pr=0})}}
+  if(!play&&F.type==='video'){const v=st.querySelector('video.cur');if(v&&v.readyState<2&&!v._pr){v._pr=1;const S=segs(s),t0=(M.sel===s.id&&M.pos!=null)?M.pos:(S?S[0][0]:0),p=v.play();if(p&&p.then)p.then(()=>{if(!M.playing){v.pause();try{v.currentTime=t0}catch(e){}if(M.scr!=null)scrubTo(M.scr)}}).catch(()=>{v._pr=0})}}
   if(M.ck)M.ck()}
 showClip.n=0;
 function renderAt(s,lt){const F=M.F,st=$('#stage');if(!F||!st)return;const S=segs(s);
   const md=S?S.reduce((t,[x,y])=>t+y-x,0):0,h=s.hold>0?+s.hold:0,at=s.holdAt||'end';let l2=lt,fr=false,rate=1;
-  if(h&&md){if(at==='start'){fr=lt<h;l2=Math.max(0,lt-h)}else if(at==='slow'){rate=md/(md+h);l2=lt*rate}else{fr=lt>=md-0.03;l2=Math.min(lt,md-0.03)}}
+  const gap=at==='gapS'||at==='gapE';if(h&&md){if(at==='start'||at==='gapS'){fr=lt<h;l2=Math.max(0,lt-h)}else if(at==='slow'){rate=md/(md+h);l2=lt*rate}else{fr=lt>=md-0.03;l2=Math.min(lt,md-0.03)}}
   const mt=S?localToMedia(S,l2):0;
-  if(F.type==='video'){const v=st.querySelector('video.cur');if(v){const dr=mt-v.currentTime,pr=fr?1:rate*(M.playing&&Math.abs(dr)>0.07&&Math.abs(dr)<=0.7?(dr>0?1.4:0.7):1);if(Math.abs(v.playbackRate-pr)>0.01){try{v.playbackRate=pr}catch(e){}}
+  if(F.type==='video'){const v=st.querySelector('video.cur');if(v){const dr=mt-v.currentTime,pr=fr?1:rate,hide=gap&&fr&&h>0?'hidden':'';if(v.style.visibility!==hide)v.style.visibility=hide;if(Math.abs(v.playbackRate-pr)>0.01){try{v.playbackRate=pr}catch(e){}}
     if(fr){if(!v.paused)v.pause();if(Math.abs(v.currentTime-mt)>0.06&&!v.seeking){try{v.currentTime=mt}catch(e){}}}
-    else{if(!v.seeking&&(Math.abs(dr)>0.7||(!M.playing&&Math.abs(dr)>0.05))){try{v.currentTime=mt}catch(e){}}if(M.playing&&v.paused&&!v.ended)v.play().catch(()=>{})}}}else drawFrame(st.querySelector('canvas'),F,mt);
+    else{if(!v.seeking&&(Math.abs(dr)>0.5||(!M.playing&&Math.abs(dr)>0.05))){try{v.currentTime=mt}catch(e){}}if(M.playing&&v.paused&&!v.ended)v.play().catch(()=>{})}}}else drawFrame(st.querySelector('canvas'),F,mt);
   const ph=$('#mPh');if(ph)ph.textContent=phaseName(s,mt)}
 function warm(v,x){const S=segs(x),t=S?S[0][0]:0,go=()=>{try{if(Math.abs(v.currentTime-t)>0.05)v.currentTime=t}catch(e){}};if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true});
   if(v.paused&&v.readyState<2){const p=v.play();if(p&&p.then)p.then(()=>{if(!v.classList.contains('cur'))v.pause()}).catch(()=>{})}}
 const befT=(C,k)=>C.slice(0,k).reduce((a,x)=>a+clipDur(x),0);
-function seekClip(){const b=befT(cutList(),M.i);M.gS=b;M.g0=performance.now()-b*1000;M.pT=performance.now();if(!AU.paused){try{AU.currentTime=b}catch(e){}}}
+function seekClip(g){const b=g??befT(cutList(),M.i);M.gS=b;M.g0=performance.now()-b*1000;M.pT=performance.now();if(!AU.paused){try{AU.currentTime=b}catch(e){}}}
 function tick(now){if(!M.playing)return;const C=cutList();if(!C.length){stop();return}const tot=befT(C,C.length);
   const want=snd&&!!audioUrl(cur()),live=want&&!AU.paused&&AU.readyState>=2&&!AU.seeking;
   if(live&&AU.currentTime<tot-0.02&&AU.currentTime<(AU.duration||1e9)-0.05)M.g0=now-AU.currentTime*1000;else if(want&&!live&&now-M.pT<1500&&M.gS<(AU.duration||1e9))M.g0=now-M.gS*1000;
@@ -1112,7 +1128,7 @@ function tick(now){if(!M.playing)return;const C=cutList();if(!C.length){stop();r
   const s=C[k],d=clipDur(s),el=g-bef;renderAt(s,Math.min(el,d-0.001));
   const bar=$('#mBar');if(bar)bar.style.width=Math.min(100,el/d*100)+'%';const tc=$('#mTc');if(tc)tc.textContent=fmtS(g)+' / '+fmtS(tot);auSync(g);tlHead(g);
   M.raf=requestAnimationFrame(tick)}
-function play(){M.playing=true;const b=$('#mPlay');if(b)b.innerHTML=IC_PAUSE;seekClip();auSync(M.gS);showClip(true);M.raf=requestAnimationFrame(tick)}
+function play(){M.playing=true;const b=$('#mPlay');if(b)b.innerHTML=IC_PAUSE;seekClip(M.scr);M.scr=null;auSync(M.gS);showClip(true);M.raf=requestAnimationFrame(tick)}
 const VC=new Map();
 function getVid(u,poster){let v=VC.get(u);if(!v){v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';if(poster)v.poster=poster;v.src=u;VC.set(u,v);if(VC.size>8){const k=VC.keys().next().value;if(k!==u){const o=VC.get(k);if(!o.isConnected){o.removeAttribute('src');try{o.load()}catch(e){}VC.delete(k)}}}}return v}
 const AU=new Audio();AU.preload='auto';let snd=ls.get('sl.snd',true);
@@ -1126,14 +1142,15 @@ $('#afile').onchange=async e=>{const f=e.target.files[0];e.target.value='';const
   try{const a=await assets.upload(f);p.audioId=a.id||'';p.audioFile=a.url||'';p.audioName=f.name;saveProj(p);renderCut();toast('Audio added')}catch(err){toast('Upload failed. Use an MP4 or M4A file')}};
 function stop(){AU.pause();M.playing=false;cancelAnimationFrame(M.raf);document.querySelectorAll('#stage video').forEach(v=>v.pause());const b=$('#mPlay');if(b)b.innerHTML=IC_PLAY}
 $('#vCut').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,C=cutList();
-  if(t.id==='nbP'||t.id==='nbN'||t.id==='mPrev'||t.id==='mNext'){M.i=(M.i+((t.id==='nbN'||t.id==='mNext')?1:-1)+C.length)%C.length;if(M.sel&&!M.playing){M.sel=C[M.i].id;M.pos=null;renderCut();return}if(M.playing)seekClip();showClip(M.playing);return}
+  if(t.id==='mRip'){ripple=!ripple;ls.set('sl.ripple',ripple);toast(ripple?T('Ripple on: changing a length moves the shots after it','Ripple включён: меняешь длину — кадры после сдвигаются'):T('Ripple off: every shot keeps its place, a shortened one leaves a gap','Ripple выключен: каждый кадр держит своё место, укороченный оставляет пустоту'),4500);renderCut();return}
+  if(t.id==='nbP'||t.id==='nbN'||t.id==='mPrev'||t.id==='mNext'){M.scr=null;M.i=(M.i+((t.id==='nbN'||t.id==='mNext')?1:-1)+C.length)%C.length;if(M.sel&&!M.playing){M.sel=C[M.i].id;M.pos=null;renderCut();return}if(M.playing)seekClip();showClip(M.playing);return}
   if(t.id==='mPlay'){M.playing?stop():play();return}
   if(t.id==='mPrev'||t.id==='mNext'){M.i=(M.i+(t.id==='mNext'?1:-1)+C.length)%C.length;showClip(M.playing);return}
   if(t.id==='mSnd'){snd=!snd;ls.set('sl.snd',snd);t.setAttribute('aria-pressed',snd);if(!snd)AU.pause();return}
   if('au' in d){$('#afile').click();return}
   if('aurm' in d){const p=cur();if(p){p.audioId='';p.audioFile='';p.audioName='';saveProj(p);AU.pause();AU._u='';renderCut()}return}
   if(t.id==='mLoop'){M.loop=!M.loop;t.setAttribute('aria-pressed',M.loop);return}
-  if(d.ci!=null){const k=+d.ci;M.i=k;M.sel=C[k].id===M.sel?null:C[k].id;M.pos=null;stop();renderCut();return}
+  if(d.ci!=null){M.scr=null;const k=+d.ci;M.i=k;M.sel=C[k].id===M.sel?null:C[k].id;M.pos=null;stop();renderCut();return}
   const s=C.find(x=>x.id===M.sel);
   if('anreset' in d){resetAnimatic();return}
   if('arch' in d){openArch();return}
@@ -1147,9 +1164,9 @@ $('#vCut').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   if(d.ehold){s.holdAt=d.ehold;saveShot(s,0);renderCut();return}
   if('ereset' in d){s.tin=0;s.tout=0;s.phOff=[];delete s.pm;M.pos=null;saveShot(s,0);renderCut();return}
   if(d.mv){const k=C.indexOf(s),j=k+(+d.mv);if(j<0||j>=C.length)return;C.forEach((x,q)=>{if(x.cut!==q+1){x.cut=q+1}});const o=C[j];[s.cut,o.cut]=[o.cut,s.cut];saveShot(s,0);saveShot(o,0);C.forEach(x=>{if(x!==s&&x!==o)saveShot(x,300)});M.i=j}
-  else if(d.dd){const D=mediaD(s);if(D){const[a,b]=trimAB(s),x=+d.dd;let h=s.hold>0?+s.hold:0;
+  else if(d.dd){const D=mediaD(s);if(D){if(ripple){const[a,b]=trimAB(s),x=+d.dd;let h=s.hold>0?+s.hold:0;
       if(x>0){const t=Math.min(D-b,x),nb=b+t;s.tout=nb>=D-0.02?0:nb;h+=x-t}else{const t=Math.min(h,-x);h-=t;const r=-x-t;if(r>0.001){const nb=Math.max(a+0.2,b-r);s.tout=nb>=D-0.02?0:nb}}
-      h=Math.round(h*100)/100;if(h>0.005){s.hold=h;s.holdAt=s.holdAt||'end'}else delete s.hold}else s.clip=Math.max(0.5,Math.round((clipDur(s)+(+d.dd))*10)/10);saveShot(s)}
+      h=Math.round(h*100)/100;if(h>0.005){s.hold=h;s.holdAt=s.holdAt||'end'}else delete s.hold}else{const slot=clipDur(s),[a,b]=trimAB(s),x=+d.dd;if(x>0&&!(s.hold>0))toast(T('Ripple is off: the shot cannot grow past its place. Turn Ripple on to move the others','Ripple выключен: кадр не растёт дальше своего места. Включи Ripple, чтобы сдвигать остальные'),4500);else{const nb=Math.max(a+0.2,Math.min(D,b+x));s.tout=nb>=D-0.02?0:+nb.toFixed(2);fitSlot(s,slot,'r')}}}else s.clip=Math.max(0.5,Math.round((clipDur(s)+(+d.dd))*10)/10);saveShot(s)}
   else if('out' in d){s.inCut=false;delete s.cutGap;saveShot(s,0);toast(T('Hidden. Its place stays empty, the sound and the other shots do not move','Скрыл. Место осталось пустым, звук и остальные кадры не сдвинулись'),4500)}
   else if('gapx' in d){s.cutGap=false;M.sel=null;saveShot(s,0)}
   else if('open' in d){stop();openShot(s.id);return}
@@ -1253,7 +1270,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
   if(view==='cut'&&!document.querySelector('.sheet.open')&&e.target.tagName!=='INPUT'){if(e.key===' '){e.preventDefault();M.playing?stop():play()}if(e.key==='ArrowRight'){$('#mNext')?.click()}if(e.key==='ArrowLeft'){$('#mPrev')?.click()}}});
 
 /* ---------- refresh ---------- */
-const BUILD='12090137';
+const BUILD='12090143';
 async function hardRefresh(){const b=$('#updBtn');b.classList.add('spin');toast(T('Refreshing…','Обновляю…'),8000);
   try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update().catch(()=>{})}}catch(e){}
   try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
