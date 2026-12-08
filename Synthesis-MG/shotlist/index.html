@@ -315,6 +315,14 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
   .shin{padding-top:14px}
 }
 @media(prefers-reduced-motion:no-preference){.card:active .media{transform:scale(.985);transition:transform .12s}}
+.popc{box-sizing:border-box;max-width:100vw;min-width:0;overflow:hidden}.popc>*{min-width:0}.popc label{display:grid;gap:5px;min-width:0}.popc .f{width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.pbar{max-width:860px;margin:0 auto}.pseg{display:flex;gap:2px;background:var(--pan);border-radius:10px;padding:2px;margin:10px 0 6px}.pseg button{flex:1;border:0;background:none;border-radius:8px;padding:7px 8px;font:500 13px var(--f);color:var(--mut)}.pseg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.psum{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12.5px;color:var(--mut);padding:2px 0;font-variant-numeric:tabular-nums}.psum b{color:var(--ink);font-weight:600}.psum b.late{color:var(--rec)}.psum button{border:0;background:none;color:var(--mut);text-decoration:underline;font:inherit;padding:4px 0}.psn{padding-bottom:8px}
+.dsv.adj{grid-template-columns:64px minmax(0,1fr) auto;align-items:center}.dsv.mv{color:var(--ink)}.dsv.end{color:var(--ink);font-weight:600;border-bottom:0}
+.stp{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}.stp button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:500 16px/1 var(--f)}.stp span{min-width:54px;text-align:center}
+.dt .was{text-decoration:line-through;opacity:.75}.dph2 span small{display:inline!important;color:var(--mut);font-size:11px;margin:0 0 0 5px;white-space:nowrap}
+.popalt{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}.popalt .r{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}.popalt .mvb{display:flex;gap:8px}.popalt .mvb button{flex:1}.popalt button:disabled{opacity:.35}
+@media(max-width:700px){.dsv.adj{grid-template-columns:42px minmax(0,1fr) auto;gap:10px}}
 </style>
 </head>
 <body>
@@ -594,11 +602,46 @@ const fhm=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,'0')
 const nowMin=()=>{if(QNOW&&hm(QNOW)!=null)return hm(QNOW);const d=new Date();return d.getHours()*60+d.getMinutes()};
 const tsMin=ts=>{const d=new Date(ts);return d.getHours()*60+d.getMinutes()};
 function isToday(p){if(QNOW)return true;if(!p||!p.date)return false;const d=new Date();return p.date===d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-let SCH=null;
-function schedInfo(){const p=cur();const P=pShots().filter(s=>hm(s.time)!=null).map(s=>({s,a:hm(s.time),b:hm(s.time)+mins(s.dur)}));if(!P.length)return null;
-  for(const x of P)for(const y of P)if(y.a===x.a&&y.b>x.b)x.b=y.b;
-  P.sort((x,y)=>x.a-y.a||(x.s.n||0)-(y.s.n||0));
-  const o={P,map:new Map(P.map(x=>[x.s.id,x])),start:P[0].a,wrap:hm(p&&p.wrap)??Math.max(...P.map(x=>x.b)),live:isToday(p)};o.due=0;o.lag=0;if(!o.live)return o;
+let SCH=null,PLAN=null;const SKIP=['cancelled','moved','replaced'];
+const altOn=p=>!!(p&&p.alt&&p.alt.on);const isMove=r=>/^(move|переезд)/i.test(String(r.t||''));
+function baseInfo(p){const all=pShots(),L=all.filter(s=>hm(s.time)!=null).sort((x,y)=>hm(x.time)-hm(y.time)||(x.n||0)-(y.n||0));
+  const R=(p.rows||[]).map(r=>({a:hm(r.time),d:rdur(r.dur),r})).filter(r=>r.a!=null);const prep={},lab={},mv={},kid={};let end=null,pl='',prev=null;
+  for(const s of L){const a=hm(s.time),loc=(s.loc||'').trim()||pl;if(prev&&!mins(s.dur)&&hm(prev.time)===a){kid[s.id]=prev.id;continue}prev=s;
+    if(end!=null){let gap=Math.max(0,a-end);const W=R.filter(r=>r.a>=end&&r.a<a),m=W.find(r=>isMove(r.r));
+      if(pl&&loc!==pl){const d=m?Math.min(m.d,gap):0;mv[pl+'>'+loc]=d;gap-=d}
+      const o=W.filter(r=>!isMove(r.r)).pop();prep[s.id]=gap;if(o)lab[s.id]=o.r}
+    else prep[s.id]=0;
+    end=Math.max(end??0,a+mins(s.dur));pl=loc}
+  const start=L.length?hm(L[0].time):null,known=Object.values(mv).filter(x=>x>0);
+  return {L,kid,all:[...L,...all.filter(s=>hm(s.time)==null&&!closed(s))],prep,lab,mv,start,def:known.length?Math.max(...known):30,pre:R.filter(r=>start!=null&&r.a<start)}}
+function buildPlan(){const p=cur();PLAN=null;if(!altOn(p))return;const B=baseInfo(p);if(B.start==null)return;const A=p.alt;A.order=A.order||[];A.prep=A.prep||{};A.dur=A.dur||{};A.mv=A.mv||{};
+  const ok=id=>!B.kid[id]&&B.all.some(s=>s.id===id),ids=[...A.order.filter(ok),...B.all.filter(s=>!A.order.includes(s.id)&&!B.kid[s.id]).map(s=>s.id)],seq=[];
+  const kids=(id,a,b,skip)=>{for(const k in B.kid)if(B.kid[k]===id){const s=B.all.find(x=>x.id===k);if(!s)continue;seq.push(k);items.push({k:'s',s,a,b,skip});map.set(k,{a,b,d:0,pr:0,skip,kid:id})}};
+  let t=B.start,loc='';const items=[],map=new Map();
+  for(const id of ids){const s=B.all.find(x=>x.id===id);if(SKIP.includes(stOf(s))){seq.push(id);items.push({k:'s',s,a:t,b:t,skip:1});map.set(id,{a:t,b:t,d:0,pr:0,skip:1});kids(id,t,t,1);continue}
+    const sl=(s.loc||'').trim()||loc;
+    if(loc&&sl!==loc){const k=loc+'>'+sl,kn=A.mv[k]??B.mv[k]??B.mv[sl+'>'+loc],d=kn??B.def;items.push({k:'m',a:t,d,key:k,from:loc,to:sl,guess:kn==null});t+=d}
+    loc=sl;const pr=A.prep[id]??B.prep[id]??0;if(pr>0){items.push({k:'p',a:t,d:pr,id,r:B.lab[id]});t+=pr}
+    const d=A.dur[id]??(mins(s.dur)||(hm(s.time)==null?15:0));seq.push(id);items.push({k:'s',s,a:t,b:t+d});map.set(id,{a:t,b:t+d,d,pr});kids(id,t,t+d,0);t+=d}
+  PLAN={items,map,end:t,B,ids,seq}}
+function locName(n){if(lang!=='ru')return n;const s=shots.find(x=>(x.loc||'').trim()===n&&x.loc_ru);return s?s.loc_ru:n}
+function svName(x){return x.k==='m'?`${T('Move','Переезд')}: ${locName(x.from)} → ${locName(x.to)}`:x.r?(lang==='ru'&&x.r.t_ru?x.r.t_ru:x.r.t):T('Setup','Подготовка')}
+function altAdj(k,d){const p=cur();if(!PLAN||!p)return;const A=p.alt,i=k.indexOf(':'),t=k.slice(0,i),id=k.slice(i+1);
+  if(t==='mv'){const it=PLAN.items.find(x=>x.k==='m'&&x.key===id);A.mv[id]=Math.max(0,(it?it.d:0)+d)}
+  else{const m=PLAN.map.get(id);if(!m)return;if(t==='prep')A.prep[id]=Math.max(0,m.pr+d);else A.dur[id]=Math.max(0,m.d+d)}
+  saveProj(p);renderSched();renderDay();const P=$('#pop');if(P&&P.classList.contains('open'))openPop(P.dataset.id)}
+function altMove(id,dir){const p=cur();if(!PLAN||!p)return;const a=[...PLAN.ids],i=a.indexOf(id),j=i+dir;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];p.alt.order=a;saveProj(p);renderSched();renderDay();openPop(id)}
+function altPop(s){const m=PLAN.map.get(s.id),i=PLAN.ids.indexOf(s.id),n=PLAN.ids.length;if(m.kid){const q=shots.find(x=>x.id===m.kid);return `<div class="popalt"><p class="note">${T('Shot together with','Снимается вместе с кадром')} ${esc(q?q.shotNo:'')}${T(' and moves with it.',' и двигается вместе с ним.')}</p></div>`}const st=(k,v)=>`<span class="stp"><button data-aj="${k}:${esc(s.id)}" data-d="-5">−</button><span>${v} ${T('min','мин')}</span><button data-aj="${k}:${esc(s.id)}" data-d="5">+</button></span>`;
+  return `<div class="popalt"><div class="r"><span>${T('In my plan','В моём плане')}: <b>${m.skip?T('dropped, 0 min','выпал, 0 мин'):fhm(m.a)+'–'+fhm(m.b)}</b></span><span>${i+1}/${n}</span></div><div class="mvb"><button class="ib" data-am="-1" ${i?'':'disabled'}>↑ ${T('Earlier','Раньше')}</button><button class="ib" data-am="1" ${i<n-1?'':'disabled'}>↓ ${T('Later','Позже')}</button></div>${m.skip?'':`<div class="r"><span>${T('Shooting','Съёмка')}</span>${st('dur',m.d)}</div><div class="r"><span>${T('Setup before it','Подготовка перед ним')}</span>${st('prep',m.pr)}</div>`}</div>`}
+document.addEventListener('click',e=>{const P=e.target.closest('#pop');if(!P)return;const a=e.target.closest('[data-aj]');if(a){altAdj(a.dataset.aj,+a.dataset.d);return}const m=e.target.closest('[data-am]');if(m)altMove(P.dataset.id,+m.dataset.am)});
+function planBar(){if(!SCH)return '';const on=!!PLAN;let h=`<div class="pseg"><button data-plan="0" aria-pressed="${!on}">${T('1st AD’s plan','План второго')}</button><button data-plan="1" aria-pressed="${on}">${T('My plan','Мой план')}</button></div>`;
+  if(on){const d=Math.round(PLAN.end-SCH.wrap);h+=`<div class="psum"><span>${T('Wrap','Конец')} <b class="${d>0?'late':''}">${fhm(PLAN.end)}</b> · ${d>0?T('over by ','перебор ')+durF(d):d<0?T('spare ','запас ')+durF(-d):T('exactly on wrap','ровно к концу смены')}</span><button data-planreset>${T('Reset','Сбросить')}</button></div><p class="note psn">${T('Tap the circle on a shot to move it or change its minutes. The 1st AD’s plan stays as it is.','Нажми кружок у кадра, чтобы передвинуть его или поменять минуты. План второго остаётся как был.')}</p>`}
+  return `<div class="pbar">${h}</div>`}
+const phS=s=>{const R=phaseRanges(s,mediaD(s));return R?R.map(r=>(r.b-r.a).toFixed(1)):[]};
+function schedInfo(){const p=cur();buildPlan();const P=PLAN?PLAN.seq.map(id=>{const m=PLAN.map.get(id);return {s:PLAN.B.all.find(x=>x.id===id),a:m.a,b:m.b}}):pShots().filter(s=>hm(s.time)!=null).map(s=>({s,a:hm(s.time),b:hm(s.time)+mins(s.dur)}));if(!P.length)return null;
+  if(!PLAN){for(const x of P)for(const y of P)if(y.a===x.a&&y.b>x.b)x.b=y.b;
+  P.sort((x,y)=>x.a-y.a||(x.s.n||0)-(y.s.n||0))}
+  const o={P,map:new Map(P.map(x=>[x.s.id,x])),start:P[0].a,wrap:hm(p&&p.wrap)??Math.max(...P.map(x=>x.b)),live:isToday(p),end:PLAN?PLAN.end:null};o.due=0;o.lag=0;if(!o.live)return o;
   const now=o.now=nowMin(),E=P.map(x=>x.b).sort((a,b)=>a-b);o.total=P.length;o.done=P.filter(x=>closed(x.s)).length;o.due=E.filter(e=>e<=now).length;
   o.lag=0;const k=o.done;
   if(k<E.length&&now>E[k])o.lag=now-E[k];
@@ -633,7 +676,7 @@ function cardHtml(s){
     <div class="meta"><b>${esc(s.shotNo||'—')}</b>${s.scene?`<span>sc. ${esc(s.scene)}</span>`:''}${s.time?`<span class="${SCH&&SCH.live&&!s.done&&SCH.map.get(s.id)&&SCH.map.get(s.id).b<=SCH.now?'late':''}">${esc(s.time)}</span>`:''}${V(s,'dur')?`<span>${esc(V(s,'dur'))}</span>`:''}${SCH&&SCH.live&&SCH.nowShot&&SCH.nowShot.s.id===s.id?`<span class="pill">${lang==='ru'?'сейчас':'now'}</span>`:''}${s.arch?`<button class="chip" data-restore="${esc(s.id)}">${T('Restore','Вернуть')}</button>`:''}${stOf(s)&&stOf(s)!=='done'?`<span class="pill x">${stLabel(stOf(s))}</span>`:''}${s.pickup?`<span class="pill x">${lang==='ru'?'доп':'extra'}</span>`:''}<button class="chk" data-done="${esc(s.id)}" aria-pressed="${!!s.done}" aria-label="Mark as shot">✓</button></div>
     ${V(s,'about')?`<div class="about">${esc(V(s,'about'))}</div>`:(V(s,'desc')?`<div class="about">${esc(V(s,'desc'))}</div>`:'')}
     ${V(s,'must')?`<div class="must">${esc(V(s,'must'))}</div>`:''}
-    ${ph.length?`<div class="ph">${ph.map((p,i)=>`<span><b>${i+1}</b>${esc(p.t)}${p.sec?` · ${esc(p.sec)}s`:''}</span>`).join('')}</div>`:''}
+    ${ph.length?`<div class="ph">${ph.map((p,i)=>`<span><b>${i+1}</b>${esc(p.t)}${phS(s)[i]?` · ${phS(s)[i]} ${T('s','с')}`:''}</span>`).join('')}</div>`:''}
     ${V(s,'about')&&V(s,'desc')?`<div class="ad">${esc(V(s,'desc'))}</div>`:''}
   </div></article>`}
 function renderList(){
@@ -943,7 +986,7 @@ const rdur=x=>{const m=/^(\d*):(\d{2})$/.exec(String(x||'').trim());return m?(+m
 const durF=m=>{m=Math.max(0,Math.round(m));const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60,ru=lang==='ru';return [d?d+(ru?' д':' d'):'',h?h+(ru?' ч':' h'):'',(!d&&(mm||!h))?mm+(ru?' мин':' min'):''].filter(Boolean).join(' ')};
 function dayRel(p){if(QNOW)return 0;if(!p||!p.date)return 0;const d=new Date(),t=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),q=new Date(p.date+'T00:00:00').getTime();return Math.round((q-t)/864e5)}
 function dayPanel(){const p=cur(),o=SCH,rel=dayRel(p),now=nowMin(),ru=lang==='ru';if(!p)return '';
-  const rows=(p.rows||[]).map(r=>({a:hm(r.time),d:rdur(r.dur),name:ru&&r.t_ru?r.t_ru:r.t})).filter(r=>r.a!=null).sort((x,y)=>x.a-y.a);
+  const rows=PLAN?[...PLAN.B.pre.map(r=>({a:r.a,d:r.d,name:ru&&r.r.t_ru?r.r.t_ru:r.r.t})),...PLAN.items.filter(x=>x.k!=='s').map(x=>({a:x.a,d:x.d,name:svName(x)}))]:(p.rows||[]).map(r=>({a:hm(r.time),d:rdur(r.dur),name:ru&&r.t_ru?r.t_ru:r.t})).filter(r=>r.a!=null).sort((x,y)=>x.a-y.a);
   const P=o?o.P:[],total=P.length,done=P.filter(x=>closed(x.s)).length,open=P.filter(x=>!closed(x.s));
   const dstr=p.date?new Date(p.date+'T00:00:00').toLocaleDateString(ru?'ru-RU':'en-GB',{weekday:'short',day:'numeric',month:'long'}):T('no date','без даты');
   const start=o?o.start:null,first=rows.length?Math.min(rows[0].a,start??1e9):start;
@@ -964,7 +1007,7 @@ function dayPanel(){const p=cur(),o=SCH,rel=dayRel(p),now=nowMin(),ru=lang==='ru
     if(nx)L.push([T('Actually on','На самом деле'),`${esc(nx.s.shotNo)} · ${T('plan','план')} ${fhm(nx.a)}–${fhm(nx.b)}${nx.b<=now?' · '+T('overdue by','просрочен на')+' '+durF(now-nx.b):nx.a<=now?' · '+T('in progress','снимаем'):' · '+T('ahead of plan','раньше плана')}`]);
     const late=open.filter(x=>x.b<=now);if(late.length>1)L.push([T('Overdue','Просрочены'),late.map(x=>esc(x.s.shotNo)).join(', ')]);
     const nr=rows.find(r=>r.a>now);if(nr)L.push([T('Next move','Дальше'),`${esc(nr.name)} · ${fhm(nr.a)} · ${T('in','через')} ${durF(nr.a-now)}`]);
-    L.push([T('Wrap','Конец смены'),`${T('plan','план')} ${fhm(o.wrap)}${l>4||l<-4?' · '+T('forecast','прогноз')+' ≈ '+fhm(o.wrap+l):''}`]);
+    L.push([T('Wrap','Конец смены'),`${T('plan','план')} ${fhm(o.wrap)}${o.end!=null?' · '+T('my plan','мой план')+' '+fhm(o.end):''}${l>4||l<-4?' · '+T('forecast','прогноз')+' ≈ '+fhm((o.end??o.wrap)+l):''}`]);
     body=`<div class="gz" title="${T('Fill: closed shots. Mark: where the plan is now','Заливка: закрытые кадры. Метка: где сейчас план')}"><i style="width:${done/total*100}%"></i><u style="left:${Math.min(100,o.due/total*100)}%"></u></div>
     <div class="gl"><span>${T('Closed','Закрыто')} ${done} ${T('of','из')} ${total}</span><span>${T('Plan by now','По плану к этому времени')}: ${o.due}</span></div>
     <div class="dpl two">${L.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`}
@@ -979,27 +1022,30 @@ function openShiftPop(){const p=cur();if(!p)return;let P=$('#pop2');if(!P){P=doc
    <p class="note">${T('Shift moved? Change the date and the status is counted against the new day. Shot times come from the 1st AD’s plan and are edited in each shot.','Смену перенесли? Поменяй дату, и статус пересчитается под новый день. Время кадров берётся из плана второго и правится в карточке кадра.')}</p>
    <button class="ib pri" data-popx>${T('Done','Готово')}</button></div>`;P.classList.add('open')}
 function renderDay(){renderHeader();const V=$('#vDay'),p=cur();if(!p){V.innerHTML='';return}
-  const L=pShots(),timed=L.filter(s=>hm(s.time)!=null),rest=L.filter(s=>hm(s.time)==null);
-  const rows=[...timed.map(s=>({t:hm(s.time),k:1,n:s.n||0,s})),...(p.rows||[]).map(r=>({t:hm(r.time)??0,k:0,n:0,r}))].sort((a,b)=>a.t-b.t||a.k-b.k||a.n-b.n);
+  const L=pShots(),timed=L.filter(s=>hm(s.time)!=null),rest=PLAN?[]:L.filter(s=>hm(s.time)==null);
+  const dsv=(a,b,c='')=>`<div class="dsv${c}"><span>${a}</span><span>${b}</span></div>`;
+  const adjRow=x=>{const key=x.k==='m'?'mv:'+x.key:'prep:'+x.id;return `<div class="dsv adj${x.k==='m'?' mv':''}"><span>${fhm(x.a)}</span><span>${esc(svName(x))}</span><span class="stp"><button data-aj="${esc(key)}" data-d="-5">−</button><span>${x.guess?'≈ ':''}${x.d} ${T('min','мин')}</span><button data-aj="${esc(key)}" data-d="5">+</button></span></div>`};
+  const dtH=s=>{const m=PLAN&&PLAN.map.get(s.id);if(!m)return `${esc(s.time||'—')}<small>${esc(V_(s,'dur'))}</small>`;if(m.skip)return `—<small class="was">${esc(s.time||'')}</small>`;if(m.kid)return `${fhm(m.a)}<small>${esc(V_(s,'dur'))}</small>`;return `${fhm(m.a)}<small>${m.d} ${T('min','мин')}</small>${s.time&&hm(s.time)!==m.a?`<small class="was">${esc(s.time)}</small>`:''}`};
+  const rows=PLAN?[...PLAN.B.pre.map(r=>({t:r.a,html:dsv(esc(r.r.time||'')+(r.r.dur?' · '+esc(r.r.dur):''),esc(lang==='ru'&&r.r.t_ru?r.r.t_ru:r.r.t))})),...PLAN.items.map(x=>x.k==='s'?{t:x.a,s:x.s}:{t:x.a,html:adjRow(x)}),{t:PLAN.end,html:dsv(fhm(PLAN.end),T('Wrap by my plan','Конец по моему плану')+(SCH?' · '+T('1st AD’s plan','по плану второго')+' '+fhm(SCH.wrap):''),' end')}]:[...timed.map(s=>({t:hm(s.time),k:1,n:s.n||0,s})),...(p.rows||[]).map(r=>({t:hm(r.time)??0,k:0,n:0,r}))].sort((a,b)=>a.t-b.t||a.k-b.k||a.n-b.n);
   const live=SCH&&SCH.live,now=live?SCH.now:-1;let nowPut=false;
   const row=s=>{const st=stOf(s),pl=SCH&&SCH.map.get(s.id),late=live&&!st&&pl&&pl.b<=now,isCur=live&&!st&&SCH.next&&SCH.next.s.id===s.id&&SCH.next.a<=now;
-    const ph=(s.phases||[]).filter(p=>p.t),len=clipDur(s),cast=V_(s,'cast');
-    return `<div class="dr s-${st||'todo'}${late?' late':''}${isCur?' cur':''}" data-id="${esc(s.id)}"><div class="dt">${esc(s.time||'—')}<small>${esc(V_(s,'dur'))}</small></div>
+    const ph=(s.phases||[]).filter(p=>p.t),len=clipDur(s),cast=V_(s,'cast'),PS=phS(s);
+    return `<div class="dr s-${st||'todo'}${late?' late':''}${isCur?' cur':''}" data-id="${esc(s.id)}"><div class="dt">${dtH(s)}</div>
     <div class="media dth" data-play="${esc(s.id)}">${mediaHtml(s,'d')}</div>
     <div class="dm"><div class="dl1"><b>${esc(s.shotNo||'—')}</b><span class="dlen" title="${T('Length in the edit','Длина в монтаже')}">${len.toFixed(1)} ${T('s','с')}</span>${isCur?(pl.b<=now?`<span class="pill red">${T('overdue','просрочен')}</span>`:`<span class="pill">${T('in progress','снимаем')}</span>`):''}</div>
     <div class="dd">${esc(V_(s,'about')||V_(s,'desc'))}</div>
-    ${ph.length?`<div class="dph2">${ph.map((p,i)=>`<span><i>${i+1}</i>${esc(p.t)}</span>`).join('')}</div>`:''}
+    ${ph.length?`<div class="dph2">${ph.map((p,i)=>`<span><i>${i+1}</i>${esc(p.t)}${PS[i]?`<small>${PS[i]} ${T('s','с')}</small>`:''}</span>`).join('')}</div>`:''}
     ${s.sub?`<div class="dsub">“${esc(s.sub)}”</div>`:''}
     ${V_(s,'must')?`<div class="dmust">${T('Must see','Видим')}: ${esc(V_(s,'must'))}</div>`:''}
     ${st&&st!=='done'&&s.stNote?`<div class="dnote">${esc(s.stNote)}</div>`:''}
     ${cast?`<div class="dcast">${esc(cast)}</div>`:''}</div>
     <button class="dstb${st?' on':''}" data-stb="${esc(s.id)}">${st?stLabel(st):`<span class="ring"></span>`}</button></div>`};
   let h='';for(const x of rows){if(live&&!nowPut&&x.t>now){h+=`<div class="dnow">${T('Now','Сейчас')} ${fhm(now)}</div>`;nowPut=true}
-    h+=x.s?row(x.s):`<div class="dsv"><span>${esc(x.r.time||'')}${x.r.dur?' · '+esc(x.r.dur):''}</span><span>${esc(lang==='ru'&&x.r.t_ru?x.r.t_ru:x.r.t)}</span></div>`}
+    h+=x.s?row(x.s):x.html??`<div class="dsv"><span>${esc(x.r.time||'')}${x.r.dur?' · '+esc(x.r.dur):''}</span><span>${esc(lang==='ru'&&x.r.t_ru?x.r.t_ru:x.r.t)}</span></div>`}
   if(rest.length)h+=`<div class="dh">${T('No time in the plan','Без времени в плане')}</div>`+rest.map(row).join('');
   const keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#dp');
   if(keep){const d=V.querySelector('.day');if(d){d.innerHTML=h;bindPlayers(V);return}}
-  V.innerHTML=`<div class="dp" id="dp">${dayPanel()}</div><div class="day">${h||`<p class="emptyst">${T('No shots yet','Кадров пока нет')}</p>`}</div>`;bindPlayers(V)}
+  V.innerHTML=`<div class="dp" id="dp">${dayPanel()}</div>${planBar()}<div class="day">${h||`<p class="emptyst">${T('No shots yet','Кадров пока нет')}</p>`}</div>`;bindPlayers(V)}
 const V_=(s,k)=>V(s,k);
 $('#vDay').addEventListener('change',e=>{const t=e.target;if(t.id==='dpDate'||t.id==='dpWrap'){const p=cur();if(p){if(t.id==='dpDate')p.date=t.value;else p.wrap=t.value.trim();saveProj(p);t.blur();renderAll()}return}if(t.dataset.st==null)return;const s=shots.find(x=>x.id===t.dataset.st);if(!s)return;s.st=t.value;s.done=s.st==='done';s.doneAt=s.st?Date.now():0;saveShot(s,0);renderDay()});
 $('#vDay').addEventListener('input',e=>{const t=e.target;if(t.dataset.stnote==null)return;const s=shots.find(x=>x.id===t.dataset.stnote);if(s){s.stNote=t.value;saveShot(s)}});
@@ -1010,8 +1056,12 @@ function openPop(id){const s=shots.find(x=>x.id===id);if(!s)return;let P=$('#pop
   const st=stOf(s);P.dataset.id=id;
   P.innerHTML=`<div class="popc"><h4>${T('Shot','Кадр')} ${esc(s.shotNo)}</h4><div class="popl">${ST.map(x=>`<button data-pst="${x[0]}" aria-pressed="${x[0]===st}"><i class="k-${x[0]||'todo'}"></i>${T(x[1],x[2])}</button>`).join('')}</div>
   ${['replaced','moved','cancelled'].includes(st)?`<input class="f" id="popNote" value="${esc(s.stNote)}" placeholder="${st==='moved'?T('Moved to… (day, time)','Куда перенесён (день, время)'):st==='replaced'?T('Replaced by… (shot #)','Чем заменён (№ кадра)'):T('Why cancelled','Почему отменён')}">`:''}
+  ${PLAN&&PLAN.map.get(id)?altPop(s):''}
   <button class="ib pri" data-popx>${T('Done','Готово')}</button></div>`;P.classList.add('open')}
-$('#vDay').addEventListener('click',e=>{if(e.target.closest('[data-dset]')){openShiftPop();return}const sb=e.target.closest('[data-stb]');if(sb){openPop(sb.dataset.stb);return}if(e.target.closest('[data-dpt]')){dpOpen=!dpOpen;ls.set('sl.dpOpen',dpOpen);renderDay();return}if(e.target.closest('#dAuto')){autoD=!autoD;ls.set('sl.autoD',autoD);renderDay();return}if(e.target.closest('select,input,.dp'))return;const r=e.target.closest('.dr');if(r)openShot(r.dataset.id)});
+$('#vDay').addEventListener('click',e=>{if(e.target.closest('[data-dset]')){openShiftPop();return}
+  const pb=e.target.closest('[data-plan]');if(pb){const p=cur();if(!p)return;p.alt=p.alt||{order:[],prep:{},dur:{},mv:{}};p.alt.on=pb.dataset.plan==='1';saveProj(p);renderSched();renderDay();return}
+  if(e.target.closest('[data-planreset]')){const p=cur();if(p&&confirm(T('Reset my plan to the 1st AD’s order?','Сбросить мой план к порядку второго?'))){p.alt={on:true,order:[],prep:{},dur:{},mv:{}};saveProj(p);renderSched();renderDay()}return}
+  const aj=e.target.closest('[data-aj]');if(aj){altAdj(aj.dataset.aj,+aj.dataset.d);return}const sb=e.target.closest('[data-stb]');if(sb){openPop(sb.dataset.stb);return}if(e.target.closest('[data-dpt]')){dpOpen=!dpOpen;ls.set('sl.dpOpen',dpOpen);renderDay();return}if(e.target.closest('#dAuto')){autoD=!autoD;ls.set('sl.autoD',autoD);renderDay();return}if(e.target.closest('select,input,.dp'))return;const r=e.target.closest('.dr');if(r)openShot(r.dataset.id)});
 
 /* ---------- views ---------- */
 function setView(v){view=v;stop();$('#vList').hidden=v!=='list';$('#vCut').hidden=v!=='cut';$('#vDay').hidden=v!=='day';$('#addBtn').hidden=v!=='list';$('#impBtn').hidden=v!=='list';$('#xBtn').hidden=v!=='list';
