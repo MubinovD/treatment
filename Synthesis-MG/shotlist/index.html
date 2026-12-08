@@ -180,7 +180,7 @@ table.map select{min-width:150px}
 .dph em{color:inherit!important;opacity:.8}
 .dpb{background:color-mix(in srgb,var(--dc) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--dc) 30%,transparent);border-top:0;border-radius:0 0 14px 14px;padding:14px!important}
 .dinfo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:0 0 10px;border-bottom:1px solid color-mix(in srgb,var(--dc) 22%,transparent);text-align:left;font:600 14px/1.3 var(--f);color:var(--ink);font-variant-numeric:tabular-nums}
-.dinfo em{font:400 12px/1 var(--f);color:var(--mut);font-style:normal;white-space:nowrap}
+.dinfo em{font:400 17px/1 var(--f);color:var(--mut);font-style:normal;white-space:nowrap}
 .popc label{font-size:12.5px}
 .dp{border-bottom:0!important}
 body.v-day header{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
@@ -969,7 +969,7 @@ function dayPanel(){const p=cur(),o=SCH,rel=dayRel(p),now=nowMin(),ru=lang==='ru
     <div class="gl"><span>${T('Closed','Закрыто')} ${done} ${T('of','из')} ${total}</span><span>${T('Plan by now','По плану к этому времени')}: ${o.due}</span></div>
     <div class="dpl two">${L.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`}
   return `<button class="dph ${cls}" data-dpt aria-expanded="${dpOpen}"><i></i><span>${head}</span><em>${dpOpen?'–':'+'}</em></button>
-  <div class="dpb" ${dpOpen?'':'hidden'}><button class="dinfo" data-dset><span>${dstr}${o?` · ${T('roll','мотор')} ${fhm(o.start)} · ${T('wrap','конец')} ${fhm(o.wrap)}`:''}</span><em>${T('Shift settings','Настройки смены')}</em></button>${body}</div>`}
+  <div class="dpb" ${dpOpen?'':'hidden'}><button class="dinfo" data-dset><span>${dstr}${o?` · ${T('roll','мотор')} ${fhm(o.start)} · ${T('wrap','конец')} ${fhm(o.wrap)}`:''}</span><em aria-label="${T('Shift settings','Настройки смены')}">⚙</em></button>${body}</div>`}
 function openShiftPop(){const p=cur();if(!p)return;let P=$('#pop2');if(!P){P=document.createElement('div');P.id='pop2';P.className='pop';document.body.appendChild(P);
     P.addEventListener('click',e=>{if(e.target===P||e.target.closest('[data-popx]')){P.classList.remove('open');renderAll()}});
     P.addEventListener('change',e=>{const p=cur();if(!p)return;if(e.target.id==='spDate')p.date=e.target.value;else if(e.target.id==='spWrap')p.wrap=e.target.value.trim();else return;saveProj(p)})}
