@@ -95,7 +95,7 @@
    "mediaType": "image/gif",
    "mediaMs": 1560,
    "clip": 1.56,
-   "source": "Animatic",
+   "source": "Generation",
    "extra": {
     "Animatic TC (s:fr)": "05:20–07:09"
    },
@@ -107,11 +107,12 @@
    "move": "Car rig / Gold Vision",
    "size": "Medium",
    "desc": "Head-on through the windscreen. Maruf oka drives, elder son beside him. Mother and younger son appear between the seats. Mother leans forward to ask.",
-   "notes": "Mother: Xavfsizmi — MG?",
+   "notes": "",
    "id": "mg2-04",
    "mediaFile": "g/04.gif",
-   "upd": 1796749000000,
-   "sub": "Xavfsizmi — MG?"
+   "upd": 1796749500000,
+   "sub": "Xavfsizmi — MG?",
+   "about": "В поездку с папой и сыном поехали еще и сын с мамой.\nМаму беспокоит безопасность. "
   },
   {
    "projectId": "mg-2nd",
