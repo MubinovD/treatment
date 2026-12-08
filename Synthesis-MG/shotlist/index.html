@@ -146,6 +146,50 @@ input[type=range]{width:100%;accent-color:var(--rec);height:32px}
 .big .subt{font-size:20px;bottom:44px}
 .stage .subt{font-size:clamp(16px,2.4vw,28px);bottom:7%;padding:4px 14px}
 .nb .subt,.clip .subt{display:none}
+.c,.proj b,.slate b,.about,.shbar h3,legend,.emptyst h2,.stage .card0 b,.stage .lab,.phr b,.clip span,.nb small b,.mctl .tc,.selp b{font-family:Inter,system-ui,sans-serif!important;letter-spacing:0}
+body{font-size:14px}
+header{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px}
+.proj{min-height:32px}.proj b{font:600 16px/1.2 Inter,sans-serif}.proj span{font-size:11px}
+.tabs{border-radius:8px;padding:2px}.tabs button{min-height:28px;padding:3px 12px;font-weight:500;font-size:13px;border-radius:6px}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.ib{min-height:32px;min-width:32px;border-radius:8px;font-weight:500;font-size:13px;padding:0 10px}
+.ib.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.meter{height:3px}.stat{font-size:12px}
+.chip{min-height:28px;padding:3px 10px;font-size:12px}
+input.q{min-height:28px;font-size:13px;padding:3px 12px}
+main{padding-top:12px}
+.grid{gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.card{border-radius:10px}
+.slate{padding:3px 7px;border-bottom-right-radius:8px;background:rgba(0,0,0,.55)}
+.slate b{font:600 13px/1 Inter,sans-serif}.slate small{font-size:10px}
+.tm{font-size:11px;padding:1px 6px;background:rgba(0,0,0,.55)}
+.sz{font:500 11px/1.4 Inter,sans-serif;background:rgba(0,0,0,.55);color:#fff;padding:1px 6px}
+.src{display:none}
+.pstrip{height:3px}
+.body{padding:10px 12px 12px;gap:6px}
+.about{font:500 14px/1.35 Inter,sans-serif}
+.must,.ph{font-size:12px}.ad{font-size:12px}
+.done-b{min-height:26px;padding:2px 8px;font-size:12px;font-weight:500;border-radius:6px;background:none}
+.shbar{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}.shbar h3{font:600 15px/1.2 Inter,sans-serif}
+.shin{gap:16px}
+legend{font:600 13px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+label{font-size:12px}
+input.f,textarea.f,select.f{font-size:14px;padding:7px 10px;border-radius:8px}
+.phr{grid-template-columns:20px minmax(0,1fr) 56px 30px 30px 30px}
+.phr b{font:500 12px Inter,sans-serif;color:var(--mut)}.phr button{min-height:32px}
+.box{border-radius:10px;padding:12px}
+.stage{border-radius:10px}
+.stage .lab{font:500 12px/1.3 Inter,sans-serif;padding:2px 8px}
+.stage .card0 b{font:600 28px/1 Inter,sans-serif}
+.mctl{gap:6px}.mctl .tc{font:500 13px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.clip{height:56px;border-width:1px;border-radius:6px}
+.clip span{font:600 11px/1 Inter,sans-serif}.clip em{font-size:10px}
+.nb small{font-size:11px}.nb small b{font:600 11px Inter,sans-serif}
+.selp{padding:8px 10px;border-radius:10px}.selp b{font:600 13px Inter,sans-serif}
+.emptyst h2{font:600 18px Inter,sans-serif}
+.subt{font-weight:500;font-size:12px;bottom:30px}.big .subt{font-size:15px}
+.stage .subt{font-size:clamp(13px,1.8vw,20px)}
+@media(max-width:600px){input.f,textarea.f,input.q{font-size:16px}.proj b{font-size:15px}.tabs button{padding:3px 8px}}
 @media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:active{transform:scale(.985)}}
 </style>
 </head>
@@ -204,12 +248,13 @@ pid=ls.get('sl.pid',null);
 function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',ms)}
 
 /* ---------- store ---------- */
-const queue={},timers={};
+const queue={},timers={},inflight={};
 function write(col,obj){
   if(local){const arr=col==='projects'?projects:shots;ls.set('sl.'+col,arr);return}
   if(!db)return;
   const id=obj.id,data=JSON.parse(JSON.stringify(obj));
-  queue[id]=(queue[id]||Promise.resolve()).then(()=>db.collection(col).doc(id).set(data)).catch(e=>{toast(e&&e.code==='quota_exceeded'?'База переполнена: удали старые проекты':'Не сохранилось, проверь сеть')});
+  if(col==='shots')inflight[id]=(inflight[id]||0)+1;
+  queue[id]=(queue[id]||Promise.resolve()).then(()=>db.collection(col).doc(id).set(data)).finally(()=>{if(col==='shots'&&!--inflight[id])delete inflight[id]}).catch(e=>{toast(e&&e.code==='quota_exceeded'?'База переполнена: удали старые проекты':'Не сохранилось, проверь сеть')});
 }
 function saveShot(s,delay=600){s.upd=Date.now();clearTimeout(timers[s.id]);timers[s.id]=setTimeout(()=>{delete timers[s.id];write('shots',s)},delay)}
 function saveProj(p){write('projects',p)}
@@ -381,7 +426,7 @@ function renderShot(){
     <fieldset><legend>Фазы внутри кадра</legend>
       <div class="phases" id="phs">${ph.map((p,k)=>`<div class="phr"><b>${k+1}</b><input class="f" data-ph="${k}" value="${esc(p.t)}" placeholder="Герой встаёт" aria-label="Фаза ${k+1}"><input class="f" data-ps="${k}" value="${esc(p.sec)}" inputmode="decimal" placeholder="сек" aria-label="Секунд"><button data-pm="${k}" aria-label="Выше">↑</button><button data-pd="${k}" aria-label="Ниже">↓</button><button data-px="${k}" aria-label="Удалить">✕</button></div>`).join('')}</div>
       <button class="ib" data-padd style="justify-self:start">+ Фаза</button>
-      ${ph.some(p=>p.sec)?`<p class="note">Сумма фаз: ${ph.reduce((a,p)=>a+(parseFloat(String(p.sec).replace(',','.'))||0),0).toFixed(1)} с</p>`:''}
+      <p class="note" id="phSum">${phSumT(s)}</p>
     </fieldset>
     <label>Заметки на площадку<textarea class="f" data-k="notes" rows="3" placeholder="Сначала дубль без текста; держать паузу до реакции">${esc(s.notes)}</textarea></label>
     <fieldset class="box"><legend>Из шут-листа второго</legend>
@@ -411,8 +456,8 @@ SH.addEventListener('input',e=>{const s=shots.find(x=>x.id===openId);if(!s)retur
     const[a,b]=trimAB(s);$('#tinV').textContent=a.toFixed(2)+' с';$('#toutV').textContent=b.toFixed(2)+' с';$('#tl').innerHTML=tlHtml(s);$('#tSum').textContent=tSum(s);
     tpShow(s,t.dataset.trim==='tin'?a:b-0.001);saveShot(s);renderList();return}
   if(t.dataset.k){let v=t.value;if(t.dataset.k==='clip')v=parseFloat(v.replace(',','.'))||0;if(t.dataset.k==='n')v=parseFloat(v)||0;s[t.dataset.k]=v;saveShot(s);if(t.tagName==='SELECT')renderShot()}
-  else if(t.dataset.ph!=null){s.phases[+t.dataset.ph].t=t.value;saveShot(s)}
-  else if(t.dataset.ps!=null){s.phases[+t.dataset.ps].sec=t.value;saveShot(s)}
+  else if(t.dataset.ph!=null){s.phases[+t.dataset.ph].t=t.value;s.phOff=[];saveShot(s);phLive(s)}
+  else if(t.dataset.ps!=null){s.phases[+t.dataset.ps].sec=t.value;s.phOff=[];saveShot(s);phLive(s)}
   else if(t.dataset.incut!=null){s.inCut=t.checked;saveShot(s,0)}
   renderList()});
 SH.addEventListener('click',e=>{const s=shots.find(x=>x.id===openId);const t=e.target.closest('button');if(!t||!s)return;const d=t.dataset;
@@ -436,6 +481,8 @@ SH.addEventListener('click',e=>{const s=shots.find(x=>x.id===openId);const t=e.t
   else if('del2' in d){if(local)ls.set('sl.gone',[...ls.get('sl.gone',[]),s.id]);shots=shots.filter(x=>x!==s);delDoc('shots',s.id);if(local)ls.set('sl.shots',shots);closeSheet(SH);openId=null;renderList();return}
   else return;
   renderShot();renderList()});
+const phSumT=s=>{const ph=s.phases||[];return ph.some(p=>p.sec)?'Сумма фаз: '+ph.reduce((a,p)=>a+num(p.sec),0).toFixed(1)+' с':''};
+function phLive(s){const ps=$('#phSum');if(ps)ps.textContent=phSumT(s);const tl=$('#tl');if(tl){tl.innerHTML=tlHtml(s);$('#tSum').textContent=tSum(s)}const L=SH.querySelector('.left');if(L){const old=L.querySelector('.pstrip'),n=phaseStrip(s);if(old)old.outerHTML=n||'';else if(n)L.querySelector('.media.big').insertAdjacentHTML('afterend',n)}}
 function tSum(s){const D=mediaD(s),c=clipDur(s);return `В монтаже ${c.toFixed(2)} с из ${D.toFixed(2)} с`+(c<D-0.01?` · короче на ${(D-c).toFixed(2)} с`:'')}
 function tlHtml(s){const[a,b,D]=trimAB(s);const R=phaseRanges(s,D),off=s.phOff||[];const pc=x=>(x/D*100).toFixed(3)+'%';
   const blocks=R?R.map(r=>`<button class="${off.includes(r.k)?'off':''}" data-phx="${r.k}" style="left:${pc(r.a)};width:${pc(r.b-r.a)}" aria-pressed="${!off.includes(r.k)}" title="${esc(r.name)}">${r.k+1}. ${esc(r.name)}</button>`).join(''):`<button disabled style="left:0;width:100%">Весь кадр</button>`;
@@ -525,7 +572,6 @@ function renderCut(){renderHeader();const C=cutList(),V=$('#vCut');const tot=C.r
   <div class="mctl"><button class="ib" id="mPrev" aria-label="Предыдущий">⏮</button><button class="ib pri" id="mPlay" style="min-width:110px">${M.playing?'Пауза':'▶ Смотреть'}</button><button class="ib" id="mNext" aria-label="Следующий">⏭</button><span class="tc" id="mTc">0:00.0 / ${fmtS(tot)}</span><button class="chip" id="mLoop" aria-pressed="${M.loop}">По кругу</button></div>
   <div class="strip" id="strip">${C.map((s,k)=>{const w=Math.max(56,Math.round(clipDur(s)*34));const u=mediaUrl(s);return `<button class="clip${k===M.i?' cur':''}${s.id===M.sel?' sel':''}" data-ci="${k}" style="width:${w}px" aria-label="Кадр ${esc(s.shotNo)}">${u&&!isVid(s)?`<img src="${u}" alt="" loading="lazy">`:''}<span>${esc(s.shotNo)}</span><em>${clipDur(s).toFixed(1)}с</em></button>`}).join('')}</div>
   ${sel?`<div class="selp"><b>Кадр ${esc(sel.shotNo)}</b><button class="ib" data-mv="-1">← Раньше</button><button class="ib" data-mv="1">Позже →</button><button class="ib" data-dd="-0.5">−0,5 с</button><span class="tc c" style="font-size:22px;min-width:5ch;text-align:center">${clipDur(sel).toFixed(1)} с</span><button class="ib" data-dd="0.5">+0,5 с</button><button class="ib" data-out>Убрать из монтажа</button><button class="ib" data-open>Обрезать фазы</button></div>`:`<p class="note">Нажми на кадр в ленте, чтобы переставить его, укоротить или убрать. Фазы режутся в карточке кадра. Порядок монтажа не трогает порядок съёмки.</p>`}
-  <p class="note" style="margin-top:12px">Скоро: своя аудиодорожка, чтобы собирать монтаж под музыку или диктора.</p>
   ${pShots().some(s=>s.inCut===false)?`<p class="note" style="margin-top:12px">Вне монтажа: ${pShots().filter(s=>s.inCut===false).map(s=>`<button class="chip" data-in="${esc(s.id)}">+ ${esc(s.shotNo)}</button>`).join(' ')}</p>`:''}`;
   showClip(false)}
 async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!st)return;const my=++showClip.n;
@@ -601,7 +647,7 @@ async function bootLocal(){if(booted)return;booted=true;local=true;
   const to=setTimeout(()=>{if(!gotP||!gotS)$('#stat').textContent='данные пока не загрузились, проверь сеть'},10000);
   const ready=()=>{if(gotP&&gotS){clearTimeout(to);if(!projects.find(p=>p.id===pid)){pid=projects.slice().sort((a,b)=>(b.created||0)-(a.created||0))[0]?.id||null;ls.set('sl.pid',pid)}renderAll()}};
   db.collection('projects').onSnapshot(snap=>{projects=snap.docs.map(x=>({...x.data(),id:x.id}));if(!snap.metadata.fromCache||snap.size)gotP=true;ready()},()=>{gotP=true;ready()});
-  db.collection('shots').onSnapshot(snap=>{const pend=new Map(shots.filter(s=>timers[s.id]).map(s=>[s.id,s]));
+  db.collection('shots').onSnapshot(snap=>{const pend=new Map(shots.filter(s=>timers[s.id]||inflight[s.id]).map(s=>[s.id,s]));
     shots=snap.docs.map(x=>pend.get(x.id)||({...x.data(),id:x.id}));for(const s of pend.values())if(!shots.find(x=>x.id===s.id))shots.push(s);
     if(!snap.metadata.fromCache||snap.size)gotS=true;ready()},()=>{gotS=true;ready()});
 })();
