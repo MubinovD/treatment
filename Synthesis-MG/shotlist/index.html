@@ -67,7 +67,9 @@ main{padding:20px max(20px,env(safe-area-inset-right,0px)) 110px max(20px,env(sa
 .media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .media .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:16px}
 canvas.pc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-.media.cv canvas.pc{display:block}.media.cv img{visibility:hidden}
+canvas.pc{display:none!important}
+.media,.media *,.stage,.stage *,.clip,.nb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.media img,.clip img{-webkit-user-drag:none;pointer-events:none}
 .slate,.tm,.sz,.src,.pstrip{display:none}
 .left>.note{margin-top:12px}
 .left .pstrip{display:flex;height:3px;gap:2px;margin-top:6px}.left .pstrip i{background:var(--ink);opacity:.55;border-radius:2px}
@@ -83,7 +85,7 @@ canvas.pc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;disp
 .pb span{position:absolute;right:8px;bottom:16px;background:rgba(0,0,0,.72);color:#fff;border-radius:6px;padding:2px 7px;font:500 12px/1.4 var(--f);font-variant-numeric:tabular-nums;white-space:nowrap;z-index:2}
 .pb span:empty{display:none}
 body.noprog .pb,body.noprog .prog{display:none!important}
-body.noprog .media.cv canvas.pc{display:none}body.noprog .media.cv img{visibility:visible}
+
 .body{padding:10px 2px 0;display:grid;gap:4px}
 .meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;min-height:28px}
 .meta b{font:600 15px/1 var(--f);color:var(--ink)}
@@ -299,6 +301,7 @@ async function bootSB(){const c=window.SBCFG,sb=window.supabase.createClient(c.u
     const a=await sb.from('projects').upsert(P);const b=await sb.from('shots').upsert(S);if(a.error||b.error)throw (a.error||b.error)}
   projects=P.map(r=>({...r.data,id:r.id}));shots=S.map(r=>({...r.data,id:r.id}));remote=sb;
   {const pd=ls.get('sl.pend',{});for(const k in pd){const[col,id]=k.split('/');const arr=col==='shots'?shots:projects;const i=arr.findIndex(x=>x.id===id);const v={...pd[k],id};if(i>=0)arr[i]=v;else arr.push(v)}}
+  if(!off&&!ls.get('sl.migr',0)){for(const o of ls.get('sl.shots',[])||[]){const i=shots.findIndex(x=>x.id===o.id);if(i>=0&&(o.upd||0)>(shots[i].upd||0)){const v={...shots[i],...o,mediaFile:shots[i].mediaFile,poster:shots[i].poster,upd:Date.now()};shots[i]=v;sbPut('shots',v.id,JSON.parse(JSON.stringify(v)))}}ls.set('sl.migr',1)}
   snap();if(off)setTimeout(()=>toast(lang==='ru'?'Нет сети: показываю сохранённую копию, правки отправлю позже':'Offline: showing the saved copy, edits will sync later',5000),300);else sbFlush();
   assets={upload:async f=>{const ext=(f.name.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase();const path=uid()+ext;const r=await sb.storage.from('media').upload(path,f,{contentType:f.type,cacheControl:'31536000'});if(r.error)throw r.error;return {id:'',url:sb.storage.from('media').getPublicUrl(path).data.publicUrl,contentType:f.type}}};
   if(!projects.find(p=>p.id===pid))pid=projects.slice().sort((a,b)=>(b.created||0)-(a.created||0))[0]?.id||null;
@@ -403,6 +406,7 @@ async function decodeGif(buf){const b=new Uint8Array(buf);if(b[0]!==71||b[1]!==7
   return {type:'gif',frames,D:t,w:sw,h:sh}}
 const FR={};
 function loadMedia(s){const u=mediaUrl(s);if(!u)return Promise.resolve(null);
+  if(!FR[u]){const ks=Object.keys(FR);if(ks.length>=4)delete FR[ks[0]]}
   if(!FR[u])FR[u]=fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(async b=>{
     if(isVid(s)||/^video/.test(b.type))return {type:'video',url:URL.createObjectURL(b)};
     if(/gif/.test(b.type+(s.mediaType||'')))return await decodeGif(await b.arrayBuffer());
@@ -433,10 +437,11 @@ document.querySelectorAll('#langSw [data-lang]').forEach(b=>{b.setAttribute('ari
 /* ---------- inline players with progress ---------- */
 let prog=ls.get('sl.prog',true);document.body.classList.toggle('noprog',!prog);
 const PL={vis:new Set(),t0:performance.now()};
-const pio=new IntersectionObserver(es=>{for(const e of es){const el=e.target;if(e.isIntersecting){PL.vis.add(el);if(prog&&!el._req){el._req=1;const s=shots.find(x=>x.id===el.dataset.play);if(s&&hasMedia(s)&&!isVid(s))loadMedia(s).then(F=>{if(F&&F.type==='gif'&&F.D>0&&el.isConnected){el._F=F;el.classList.add('cv')}})}}else PL.vis.delete(el)}},{rootMargin:'200px'});
+const pio=new IntersectionObserver(es=>{for(const e of es){const el=e.target;if(e.isIntersecting){PL.vis.add(el);if(!el._req){el._req=1;const s=shots.find(x=>x.id===el.dataset.play);const D=s?mediaD(s):0;const im=el.querySelector('img,video');
+  if(D&&im){const go=()=>{el._D=D;el._t0=performance.now();el.classList.add('cv')};if(im.tagName==='VIDEO'||(im.complete&&im.naturalWidth))go();else im.addEventListener('load',go,{once:true})}}}else PL.vis.delete(el)}},{rootMargin:'200px'});
 function bindPlayers(root){root.querySelectorAll('[data-play]').forEach(el=>pio.observe(el))}
-function plTick(now){if(prog)for(const el of PL.vis){if(!el.isConnected){PL.vis.delete(el);continue}const F=el._F;if(!F)continue;const t=((now-PL.t0)/1000)%F.D;
-  drawFrame(el.querySelector('canvas.pc'),F,t);const row=el.nextElementSibling;if(row&&row.classList.contains('pb')){row.querySelector('i').style.width=(t/F.D*100)+'%';row.querySelector('span').textContent=t.toFixed(1)+' / '+F.D.toFixed(1)}}
+function plTick(now){if(prog)for(const el of PL.vis){if(!el.isConnected){PL.vis.delete(el);continue}const D=el._D;if(!D)continue;const v=el.querySelector('video');const t=v?v.currentTime%D:((now-el._t0)/1000)%D;
+  const row=el.nextElementSibling;if(row&&row.classList.contains('pb')){row.querySelector('i').style.width=(t/D*100)+'%';row.querySelector('span').textContent=t.toFixed(1)+' / '+D.toFixed(1)}}
   requestAnimationFrame(plTick)}
 requestAnimationFrame(plTick);
 $('#progBtn').setAttribute('aria-pressed',prog);
