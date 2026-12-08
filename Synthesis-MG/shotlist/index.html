@@ -215,6 +215,30 @@ body.v-day header{position:static;backdrop-filter:none;-webkit-backdrop-filter:n
 .dsv{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
 .dnow{display:flex;align-items:center;gap:8px;color:var(--rec);font:600 12px/1 var(--f);padding:6px 0;font-variant-numeric:tabular-nums}.dnow::after{content:"";flex:1;height:1px;background:var(--rec)}
 .dh{font:600 12px/1.2 var(--f);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:22px 0 6px}
+/* day row, director's view */
+.dr{gap:6px 16px!important;padding:14px 0!important}
+.dl1{display:flex;align-items:center;gap:8px;min-height:22px}.dl1 b{font-weight:600;font-size:15px;margin:0}
+.dlen{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;background:var(--pan);border-radius:6px;padding:1px 7px}
+.dm .dd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.4;margin-top:2px}
+.dph2{display:block;font-size:12.5px;line-height:1.5;margin-top:5px;color:var(--ink)}.dph2 span{margin-right:10px}.dph2 i{font-style:normal;color:var(--mut);margin-right:5px;font-variant-numeric:tabular-nums}
+.dsub{font-size:13px;margin-top:5px;font-style:italic}
+.dmust{font-size:12.5px;color:var(--rec);margin-top:4px}
+.dnote{font-size:12.5px;margin-top:4px}
+.dcast{font-size:12px;color:var(--mut);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dstb{border:0;background:none;padding:0;min-width:var(--tap);min-height:var(--tap);display:grid;place-items:center;align-self:start;font-size:12.5px;color:var(--mut)}
+.dstb .ring{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line)}
+.dstb.on{background:var(--pan);border-radius:999px;padding:0 10px;min-height:28px;margin-top:6px;color:var(--ink)}
+.dr.s-done .dstb{background:var(--ok);color:#fff}.dr.s-cancelled .dstb{background:var(--rec);color:#fff}.dr.s-moved .dstb,.dr.s-replaced .dstb{background:var(--ink);color:var(--bg)}
+.pop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center}
+.pop.open{display:flex}
+.popc{background:var(--bg);width:min(100%,420px);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+@media(min-width:701px){.pop{align-items:center}.popc{border-radius:18px}}
+.popc h4{margin:0;font:600 15px var(--f)}
+.popl{display:grid;gap:6px}
+.popl button{display:flex;align-items:center;gap:10px;border:0;background:var(--pan);border-radius:12px;min-height:48px;padding:0 14px;font-size:15px;text-align:left}
+.popl button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.popl i{width:10px;height:10px;border-radius:50%;background:var(--line)}.popl .k-done{background:var(--ok)}.popl .k-cancelled{background:var(--rec)}.popl .k-moved,.popl .k-replaced{background:var(--ink)}
+@media(max-width:700px){.dr{grid-template-columns:42px 84px minmax(0,1fr) 30px!important;gap:6px 10px!important}.dstb{min-width:30px}.dstb.on{grid-column:3!important;justify-self:start;margin-top:0}.dr .dstb{grid-column:auto!important}}
 /* inline editor in Edit */
 .ed{display:grid;gap:12px;margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:14px}
 .ed .srcs,.srcs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -404,7 +428,7 @@ function delDoc(col,id){if(local){ls.set('sl.projects',projects);ls.set('sl.shot
 const cur=()=>projects.find(p=>p.id===pid);
 const T=(e,r)=>lang==='ru'?r:e;
 const stOf=s=>s.st||(s.done?'done':'');const closed=s=>!!stOf(s);
-const ST=[['','To shoot','Снимаем'],['done','Shot','Снято'],['replaced','Replaced','Заменён'],['moved','Moved','Перенесён'],['cancelled','Cancelled','Отменён']];
+const ST=[['','Not shot yet','Не снят'],['done','Shot','Снято'],['replaced','Replaced','Заменён'],['moved','Moved','Перенесён'],['cancelled','Cancelled','Отменён']];
 const stLabel=v=>{const x=ST.find(q=>q[0]===v)||ST[0];return T(x[1],x[2])};
 const pShots=()=>shots.filter(s=>s.projectId===pid&&!s.arch).sort((a,b)=>(a.n??0)-(b.n??0));
 function mins(d){d=String(d||'').trim().toLowerCase();if(!d)return 0;let m;
@@ -950,12 +974,18 @@ function renderDay(){renderHeader();const V=$('#vDay'),p=cur();if(!p){V.innerHTM
   const L=pShots(),timed=L.filter(s=>hm(s.time)!=null),rest=L.filter(s=>hm(s.time)==null);
   const rows=[...timed.map(s=>({t:hm(s.time),k:1,n:s.n||0,s})),...(p.rows||[]).map(r=>({t:hm(r.time)??0,k:0,n:0,r}))].sort((a,b)=>a.t-b.t||a.k-b.k||a.n-b.n);
   const live=SCH&&SCH.live,now=live?SCH.now:-1;let nowPut=false;
-  const row=s=>{const st=stOf(s),pl=SCH&&SCH.map.get(s.id),late=live&&!st&&pl&&pl.b<=now;const sub=[V_(s,'cast'),V_(s,'move'),V_(s,'loc')].filter(Boolean).join(' · ');
-    return `<div class="dr s-${st||'todo'}${late?' late':''}${live&&!st&&SCH.next&&SCH.next.s.id===s.id&&SCH.next.a<=now?' cur':''}" data-id="${esc(s.id)}"><div class="dt">${esc(s.time||'—')}<small>${esc(V_(s,'dur'))}</small></div>
+  const row=s=>{const st=stOf(s),pl=SCH&&SCH.map.get(s.id),late=live&&!st&&pl&&pl.b<=now,isCur=live&&!st&&SCH.next&&SCH.next.s.id===s.id&&SCH.next.a<=now;
+    const ph=(s.phases||[]).filter(p=>p.t),len=clipDur(s),cast=V_(s,'cast');
+    return `<div class="dr s-${st||'todo'}${late?' late':''}${isCur?' cur':''}" data-id="${esc(s.id)}"><div class="dt">${esc(s.time||'—')}<small>${esc(V_(s,'dur'))}</small></div>
     <div class="media dth" data-play="${esc(s.id)}">${mediaHtml(s,'d')}</div>
-    <div class="dm"><b>${esc(s.shotNo||'—')}</b>${live&&!st&&SCH.next&&SCH.next.s.id===s.id&&SCH.next.a<=now?(SCH.next.b<=now?`<span class="pill red">${T('overdue','просрочен')}</span>`:`<span class="pill">${T('in progress','снимаем')}</span>`):''}<span class="dd">${esc(V_(s,'about')||V_(s,'desc'))}</span>${V_(s,'must')?`<small style="color:var(--rec)">${T('Must see','Видим')}: ${esc(V_(s,'must'))}</small>`:''}${sub?`<small>${esc(sub)}</small>`:''}
-    ${st&&st!=='done'?`<input class="f" data-stnote="${esc(s.id)}" value="${esc(s.stNote)}" placeholder="${st==='moved'?T('Moved to… (day, time)','Куда перенесён (день, время)'):st==='replaced'?T('Replaced by… (shot #)','Чем заменён (№ кадра)'):T('Why cancelled','Почему отменён')}">`:''}</div>
-    <select class="dst" data-st="${esc(s.id)}" aria-label="Status">${ST.map(x=>`<option value="${x[0]}" ${x[0]===st?'selected':''}>${T(x[1],x[2])}</option>`).join('')}</select></div>`};
+    <div class="dm"><div class="dl1"><b>${esc(s.shotNo||'—')}</b><span class="dlen" title="${T('Length in the edit','Длина в монтаже')}">${len.toFixed(1)} ${T('s','с')}</span>${isCur?(pl.b<=now?`<span class="pill red">${T('overdue','просрочен')}</span>`:`<span class="pill">${T('in progress','снимаем')}</span>`):''}</div>
+    <div class="dd">${esc(V_(s,'about')||V_(s,'desc'))}</div>
+    ${ph.length?`<div class="dph2">${ph.map((p,i)=>`<span><i>${i+1}</i>${esc(p.t)}</span>`).join('')}</div>`:''}
+    ${s.sub?`<div class="dsub">“${esc(s.sub)}”</div>`:''}
+    ${V_(s,'must')?`<div class="dmust">${T('Must see','Видим')}: ${esc(V_(s,'must'))}</div>`:''}
+    ${st&&st!=='done'&&s.stNote?`<div class="dnote">${esc(s.stNote)}</div>`:''}
+    ${cast?`<div class="dcast">${esc(cast)}</div>`:''}</div>
+    <button class="dstb${st?' on':''}" data-stb="${esc(s.id)}">${st?stLabel(st):`<span class="ring"></span>`}</button></div>`};
   let h='';for(const x of rows){if(live&&!nowPut&&x.t>now){h+=`<div class="dnow">${T('Now','Сейчас')} ${fhm(now)}</div>`;nowPut=true}
     h+=x.s?row(x.s):`<div class="dsv"><span>${esc(x.r.time||'')}${x.r.dur?' · '+esc(x.r.dur):''}</span><span>${esc(lang==='ru'&&x.r.t_ru?x.r.t_ru:x.r.t)}</span></div>`}
   if(rest.length)h+=`<div class="dh">${T('No time in the plan','Без времени в плане')}</div>`+rest.map(row).join('');
@@ -965,7 +995,15 @@ function renderDay(){renderHeader();const V=$('#vDay'),p=cur();if(!p){V.innerHTM
 const V_=(s,k)=>V(s,k);
 $('#vDay').addEventListener('change',e=>{const t=e.target;if(t.id==='dpDate'||t.id==='dpWrap'){const p=cur();if(p){if(t.id==='dpDate')p.date=t.value;else p.wrap=t.value.trim();saveProj(p);t.blur();renderAll()}return}if(t.dataset.st==null)return;const s=shots.find(x=>x.id===t.dataset.st);if(!s)return;s.st=t.value;s.done=s.st==='done';s.doneAt=s.st?Date.now():0;saveShot(s,0);renderDay()});
 $('#vDay').addEventListener('input',e=>{const t=e.target;if(t.dataset.stnote==null)return;const s=shots.find(x=>x.id===t.dataset.stnote);if(s){s.stNote=t.value;saveShot(s)}});
-$('#vDay').addEventListener('click',e=>{if(e.target.closest('[data-dpt]')){dpOpen=!dpOpen;ls.set('sl.dpOpen',dpOpen);renderDay();return}if(e.target.closest('#dAuto')){autoD=!autoD;ls.set('sl.autoD',autoD);renderDay();return}if(e.target.closest('select,input,.dp'))return;const r=e.target.closest('.dr');if(r)openShot(r.dataset.id)});
+function openPop(id){const s=shots.find(x=>x.id===id);if(!s)return;let P=$('#pop');if(!P){P=document.createElement('div');P.id='pop';P.className='pop';document.body.appendChild(P);
+    P.addEventListener('click',e=>{const s=shots.find(x=>x.id===P.dataset.id);if(e.target===P||e.target.closest('[data-popx]')){P.classList.remove('open');renderAll();return}const b=e.target.closest('[data-pst]');if(!b||!s)return;
+      s.st=b.dataset.pst;s.done=s.st==='done';s.doneAt=s.st?Date.now():0;saveShot(s,0);if(['replaced','moved','cancelled'].includes(s.st)){openPop(s.id);setTimeout(()=>$('#popNote')?.focus(),50)}else{P.classList.remove('open');renderAll()}});
+    P.addEventListener('input',e=>{if(e.target.id!=='popNote')return;const s=shots.find(x=>x.id===P.dataset.id);if(s){s.stNote=e.target.value;saveShot(s)}})}
+  const st=stOf(s);P.dataset.id=id;
+  P.innerHTML=`<div class="popc"><h4>${T('Shot','Кадр')} ${esc(s.shotNo)}</h4><div class="popl">${ST.map(x=>`<button data-pst="${x[0]}" aria-pressed="${x[0]===st}"><i class="k-${x[0]||'todo'}"></i>${T(x[1],x[2])}</button>`).join('')}</div>
+  ${['replaced','moved','cancelled'].includes(st)?`<input class="f" id="popNote" value="${esc(s.stNote)}" placeholder="${st==='moved'?T('Moved to… (day, time)','Куда перенесён (день, время)'):st==='replaced'?T('Replaced by… (shot #)','Чем заменён (№ кадра)'):T('Why cancelled','Почему отменён')}">`:''}
+  <button class="ib pri" data-popx>${T('Done','Готово')}</button></div>`;P.classList.add('open')}
+$('#vDay').addEventListener('click',e=>{const sb=e.target.closest('[data-stb]');if(sb){openPop(sb.dataset.stb);return}if(e.target.closest('[data-dpt]')){dpOpen=!dpOpen;ls.set('sl.dpOpen',dpOpen);renderDay();return}if(e.target.closest('#dAuto')){autoD=!autoD;ls.set('sl.autoD',autoD);renderDay();return}if(e.target.closest('select,input,.dp'))return;const r=e.target.closest('.dr');if(r)openShot(r.dataset.id)});
 
 /* ---------- views ---------- */
 function setView(v){view=v;stop();$('#vList').hidden=v!=='list';$('#vCut').hidden=v!=='cut';$('#vDay').hidden=v!=='day';$('#addBtn').hidden=v!=='list';$('#impBtn').hidden=v!=='list';$('#xBtn').hidden=v!=='list';
