@@ -362,7 +362,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 .ib.sq{display:inline-grid;place-items:center}.mctl #mPlay{min-width:64px;width:64px}.mctl #mPrev,.mctl #mNext{width:44px}.ib.upd{display:inline-grid;place-items:center;line-height:1}
 #tlph{top:0}#tlph{z-index:5}#tlph::before{content:"";position:absolute;left:-8px;top:0;border:9px solid transparent;border-top:13px solid var(--rec)}
 #tlrul{position:absolute;left:0;right:0;top:0;height:26px;cursor:ew-resize;z-index:4;background-color:var(--pan);border-radius:6px}#wave{touch-action:none;cursor:ew-resize}
-.slvw{position:relative}
+.slvw{position:relative}.vld{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;z-index:3;pointer-events:none}
 #rtg{position:relative;height:210px;background:var(--pan);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--ink);background-image:linear-gradient(var(--line,#ddd) 1px,transparent 1px),linear-gradient(90deg,var(--line,#ddd) 1px,transparent 1px);background-size:100% 25%,25% 100%}#rtg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#rth b{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--bg);border:3px solid var(--ink);box-sizing:border-box;pointer-events:none}#rth b.on{background:var(--rec);border-color:var(--rec)}#rth em{position:absolute;transform:translate(-50%,-150%);font:600 11px/1 var(--f);font-style:normal;background:var(--bg);border-radius:6px;padding:2px 5px;pointer-events:none;white-space:nowrap}#rtc{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--rec);pointer-events:none}.rtax{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.slld{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;font-size:14px;text-align:center;padding:12px}.slld[hidden]{display:none}
 .slth{display:grid;grid-template-columns:1fr 1fr;gap:8px}.slth figure{margin:0}.slth video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block;object-fit:cover}.slth figcaption{font-size:11.5px;color:var(--mut);margin-top:3px}
 .clip.gp::before{background:repeating-linear-gradient(45deg,var(--pan),var(--pan) 6px,var(--line) 6px,var(--line) 12px)}
@@ -1178,7 +1178,7 @@ function renderCut(){initMaster();renderHeader();const C=cutList(),V=$('#vCut');
   <div class="mrow"><button class="ib" data-anreset>↺ ${T('Back to the animatic','Вернуть аниматик')}</button><span class="note"></span>${pShots().some(q=>q.fx||(q.srcs||[]).some(x=>x.fx))?`<button class="lnk" data-fxall>${T('Reset all framing','Сбросить все анимации')}</button>`:''}<button class="lnk" data-arch>${T('File archive','Архив файлов')}${archItems().length?' · '+archItems().length:''}</button></div></div>
   <p class="note hint" style="margin-top:8px">${T('“Back to the animatic” restores order and lengths. Locked takes stay; the edit before the reset is kept in Versions.','«Вернуть аниматик» возвращает порядок и длины. Закреплённые дубли остаются, монтаж до сброса лежит в «Версиях».')}</p>
   ${pShots().some(s=>s.inCut===false&&s.cutGap===false)?`<p class="note" style="margin-top:12px">Out of the cut: ${pShots().filter(s=>s.inCut===false&&s.cutGap===false).map(s=>`<button class="chip" data-in="${esc(s.id)}">+ ${esc(s.shotNo)}</button>`).join(' ')}</p>`:''}`;
-  {const w=$('#tlw');if(w){w.scrollLeft=tlSc;w.addEventListener('scroll',navUpd,{passive:true})}navUpd()}drawWave();showClip(false)}
+  {const w=$('#tlw');if(w){w.scrollLeft=tlSc;w.addEventListener('scroll',navUpd,{passive:true})}navUpd()}drawWave();setTimeout(warmAll,900);showClip(false)}
 async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!st)return;const my=++showClip.n;if(!M.playing&&M.scr==null)tlHead(C.slice(0,M.i).reduce((a,x)=>a+clipDur(x),0));
   document.querySelectorAll('.clip').forEach((c,k)=>c.classList.toggle('cur',k===M.i));
   const nb=(el,x,w)=>{if(!el)return;el.classList.toggle('none',!x);el.innerHTML=x?`<div class="media">${mediaHtml(x,'s')}</div><small><b>${esc(x.shotNo)}</b>${w}</small>`:''};
@@ -1195,7 +1195,7 @@ async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!
     if(old&&old!==v){old.classList.remove('cur');old.pause();v.style.opacity='0';if(v.parentNode!==st)st.prepend(v);let dn=false;const sw=()=>{if(dn)return;dn=true;v.style.opacity='';if(old.parentNode===st&&!old.classList.contains('cur'))old.remove()};
       const ck=()=>{if(v.readyState>=2&&!v.seeking)sw()};['seeked','loadeddata','playing','canplay','timeupdate'].forEach(e=>v.addEventListener(e,ck,{once:true}));setTimeout(sw,500);M.ck=ck}
     else if(!old){v.style.opacity='';if(v.parentNode!==st)st.prepend(v)}
-    v.classList.add('cur');
+    v.classList.add('cur');if(v.readyState<2&&F.off==null){const l=document.createElement('div');l.className='vld';l.textContent=T('Loading the take…','Гружу дубль…');st.appendChild(l);const rm=()=>{if(v.readyState>=2)l.remove()};['loadeddata','canplay','playing','seeked','timeupdate'].forEach(e=>v.addEventListener(e,rm));setTimeout(()=>{if(l.isConnected&&v.readyState<2&&!v._pr){v._pr=1;try{const p=v.play();if(p&&p.then)p.then(()=>{if(!M.playing)v.pause()}).catch(()=>{})}catch(e){}}},300)}
     const nx=C[(M.i+1)%C.length];if(nx&&nx!==s&&nx.inCut!==false){const u=msOff(nx)!=null?MS.url:(nx.preview||(isVid(nx)?mediaUrl(nx):''));if(u){const nv=getVid(u,nx.poster);if(nv!==v&&nv!==old){nv.classList.remove('cur');nv.style.opacity='0';if(nv.parentNode!==st)st.appendChild(nv);warm(nv,nx)}}}}
   else st.innerHTML=`<canvas></canvas>`+lab;
   M.F=F;M.t0=performance.now();renderAt(s,0);if(!M.playing&&M.pos!=null&&M.sel===s.id)stageAt(s,M.pos);
@@ -1316,7 +1316,11 @@ function fxHtml(s){const f=s.fx||{},k=M.fxk==='b'&&f.mo?'b':'a',c=f[k]||{};const
   return `<div class="erow"><button class="chip" data-fxflip aria-pressed="${!!f.flip}">${T('Mirror','Отразить')}</button><button class="chip" data-fxmo aria-pressed="${!!f.mo}">${T('Move','Движение')}</button>${f.mo?`<button class="chip" data-fxk="a" aria-pressed="${k==='a'}">${T('Start','Начало')}</button><button class="chip" data-fxk="b" aria-pressed="${k==='b'}">${T('End','Конец')}</button>`:''}<button class="ib ic" data-fxreset aria-label="${T('Reset the framing','Сбросить кадрирование')}">↺</button></div>
   ${sl(T('Zoom','Масштаб'),'z',1,3,c.z||1)}${sl(T('Left–right','Влево-вправо'),'x',-1,1,c.x||0)}${sl(T('Up–down','Вверх-вниз'),'y',-1,1,c.y||0)}
   <p class="note hint">${T('The file is not changed: the picture is only zoomed and shifted in the edit and in the export. With Move on, set the framing for the start and for the end, the shot travels between them.','Файл не меняется: картинка только увеличивается и сдвигается в монтаже и в экспорте. С «Движением» задаёшь кадрирование для начала и для конца, кадр плавно идёт от одного к другому.')}</p>`}
-function warm(v,x){const S=segs(x),t=(S?S[0][0]:0)+(msOff(x)||0),go=()=>{try{if(Math.abs(v.currentTime-t)>0.05)v.currentTime=t}catch(e){}};if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true});
+const WD=new Set();let WQ=Promise.resolve();
+function warmAll(){if(M.playing||M.rec)return;for(const x of cutList()){if(x.inCut===false||!isVid(x)||msOff(x)!=null||x.preview)continue;const u=mediaUrl(x);if(!u||WD.has(u))continue;WD.add(u);WQ=WQ.then(()=>new Promise(ok=>{const v=getVid(u,x.poster);let dn=false;const fin=()=>{if(!dn){dn=true;ok()}};setTimeout(fin,6000);if(v.readyState>=2){fin();return}['loadeddata','canplay','error'].forEach(e=>v.addEventListener(e,fin,{once:true}));warm(v,x)}))}}
+function warm(v,x){const S=segs(x),t=(rtOk(x)?x.rt[0][1]:(S?S[0][0]:0))+(msOff(x)||0),go=()=>{try{if(Math.abs(v.currentTime-t)>0.05)v.currentTime=t}catch(e){}};
+  if(v.readyState<2&&!v._pr&&msOff(x)==null){v._pr=1;try{v.muted=true;const p=v.play();if(p&&p.then)p.then(()=>{if(!(v.classList.contains('cur')&&M.playing)){v.pause();go()}}).catch(()=>{})}catch(e){}}
+  if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true});
   if(v.paused&&v.readyState<2){const p=v.play();if(p&&p.then)p.then(()=>{if(!v.classList.contains('cur'))v.pause()}).catch(()=>{})}}
 const loopLbl=()=>M.loop==='one'?T('Loop: shot','По кругу: кадр'):T('Loop','По кругу');
 const befT=(C,k)=>C.slice(0,k).reduce((a,x)=>a+clipDur(x),0);
@@ -1540,7 +1544,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12091110';
+const BUILD='12091156';
 function offList(){const o=new Set(),add=u=>{if(!u||typeof u!=='string'||/^(blob:|data:|\/_blob\/)/.test(u))return;try{o.add(new URL(u,location.href).href)}catch(_){}};
   for(const s of shots){for(const k of ['mediaFile','poster','preview'])add(s[k]);for(const q of s.srcs||[])for(const k of ['mediaFile','poster','preview'])add(q[k]);for(const a of s.fbA||[])add(a.url)}
   const au=audioUrl(cur());add(au);if(/(^|\/)a\/animatic\.mp4$/.test(au)){add(au.replace(/animatic\.mp4$/,'master.mp4'));add(au+'.wave.json')}return [...o]}
