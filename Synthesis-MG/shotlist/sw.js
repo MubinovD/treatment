@@ -1,5 +1,5 @@
 const C='shotlist-v3';
-const SHELL=['./','data.json','manifest.webmanifest','icon-192.png','a/master.mp4','a/animatic.mp4.wave.json','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
+const SHELL=['./','data.json','manifest.webmanifest','icon-192.png','a/master.mp4','lib/mp4-muxer.js','a/animatic.mp4.wave.json','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{const c=await caches.open(C);const add=async u=>{if(u!=='./'&&u!=='data.json'&&await c.match(new URL(u,self.registration.scope).href))return;return c.add(u)};await Promise.allSettled(SHELL.map(add));
   try{const d=await (await fetch('data.json',{cache:'no-cache'})).json();const m=[];for(const s of d.shots){if(s.mediaFile)m.push(s.mediaFile);if(s.poster)m.push(s.poster);if(s.preview)m.push(s.preview)}for(const p of d.projects)if(p.audioFile)m.push(p.audioFile);await Promise.allSettled(m.map(add))}catch(e){}})())});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==C)await caches.delete(k);await self.clients.claim()})()));
