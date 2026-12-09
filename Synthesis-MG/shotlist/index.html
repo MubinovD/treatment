@@ -146,6 +146,7 @@ textarea.f{min-height:64px;resize:vertical;line-height:1.45}
 .kv dt{color:var(--mut)}.kv dd{margin:0}
 .warn{color:var(--rec)}
 .note{font-size:12.5px;color:var(--mut);margin:0}
+#tapx{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:95;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line,#ccc);border-radius:16px;padding:12px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}#tapx span{flex-basis:100%}#tapx .ib{flex:1}
 #upx{position:fixed;left:50%;bottom:calc(134px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:91;display:none;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line,#ccc);border-radius:14px;padding:6px 8px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.18);white-space:nowrap}#upx span{padding:0 6px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:90;font-size:14px;display:none;max-width:90vw}
 details.fs{border-top:1px solid var(--line);padding-top:6px}
@@ -679,19 +680,22 @@ let addFor=null,addKind='take';
 function pickSrc(s,kind){addFor=s.id;addKind=kind;const i=$('#tfile');i.accept=kind==='take'?'video/*':'image/gif,image/webp,image/png,image/jpeg,video/*';i.click()}
 function rmSrc(s){ensureSrcs(s);if(s.srcs.length<2||s.act==='ref')return;const old=s.act;const next=s.srcs.find(x=>x.id!==old);useSrc(s,next.id);const k=s.srcs.findIndex(x=>x.id===old);(s.gone=s.gone||[]).push({...s.srcs[k],at:Date.now()});s.srcs.splice(k,1)}
 function srcClick(s,d){if(d.src){useSrc(s,d.src);M.pos=null;saveShot(s,0);return true}if('addtake' in d){pickSrc(s,'take');return 'wait'}if('addref' in d){pickSrc(s,'ref');return 'wait'}if('rmsrc' in d){rmSrc(s);M.pos=null;saveShot(s,0);toast(T('Removed from the shot. The file is kept in the shot’s archive','Убрал из кадра. Файл остался в архиве кадра'));return true}return false}
+function tapPlay(v){return v._tp||v.play().catch(()=>v._tp=tapAsk(v))}
+function tapAsk(v){return Promise.reject().catch(()=>new Promise((ok,no)=>{const b=document.createElement('div');b.id='tapx';b.innerHTML=`<span>${T('The phone blocked autoplay (power saving). Tap to compress the take','Телефон не дал запустить видео сам (режим энергосбережения). Нажми, чтобы сжать дубль')}</span><button class="ib pri" data-t="go">${T('Compress','Сжать')}</button><button class="ib" data-t="no">${T('Upload as is','Загрузить как есть')}</button>`;document.body.appendChild(b);const t=$('#toast');if(t)t.style.display='none';
+  const end=()=>{clearTimeout(tm);b.remove()},tm=setTimeout(()=>{end();no(new Error('play blocked'))},90000);b.addEventListener('click',e=>{const d=e.target.closest('[data-t]');if(!d)return;end();if(d.dataset.t==='go'){toast(T('Compressing…','Сжимаю…'),180000);v.play().then(ok,()=>no(new Error('play blocked')))}else no(new Error('skipped'))})})).finally(()=>{v._tp=null})}
 async function shrinkVideo(f,prog){const MR=window.MediaRecorder;if(!MR||!HTMLCanvasElement.prototype.captureStream)return null;const mime=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4'].find(m=>{try{return MR.isTypeSupported(m)}catch(e){return false}});if(!mime)return null;
   const v=document.createElement('video'),c=document.createElement('canvas'),url=URL.createObjectURL(f);v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
   const box=document.createElement('div');box.style.cssText='position:fixed;left:0;bottom:0;width:4px;height:4px;overflow:hidden;opacity:.01;pointer-events:none';box.append(v,c);document.body.appendChild(box);v.src=url;
   let rec;try{await new Promise((ok,no)=>{if(v.readyState>=1)return ok();v.onloadedmetadata=ok;v.onerror=()=>no(new Error('decode'));setTimeout(()=>no(new Error('no metadata')),20000);try{v.load()}catch(_){}});
     const D=v.duration;if(!(D>0)||D>120)return null;
-    await new Promise((ok,no)=>{let dn=false;const go=()=>{if(dn||!(v.videoWidth>0)||v.readyState<2)return;dn=true;ok()};['playing','timeupdate','loadeddata','canplay'].forEach(e=>v.addEventListener(e,go));setTimeout(()=>no(new Error('no first frame')),20000);const p=v.play();if(p&&p.catch)p.catch(()=>no(new Error('play blocked')))});
+    await new Promise((ok,no)=>{let dn=false;const go=()=>{if(dn||!(v.videoWidth>0)||v.readyState<2)return;dn=true;ok()};['playing','timeupdate','loadeddata','canplay'].forEach(e=>v.addEventListener(e,go));setTimeout(()=>no(new Error('no first frame')),110000);tapPlay(v).catch(e=>no(e))});
     v.pause();await new Promise(ok=>{let dn=false;const f=()=>{if(!dn){dn=true;ok()}};v.addEventListener('seeked',f,{once:true});setTimeout(f,3000);try{v.currentTime=0}catch(_){f()}});
     const k=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*k/2)*2,h=Math.round(v.videoHeight*k/2)*2;
     c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(v,0,0,w,h);const poster=await new Promise(r=>c.toBlob(r,'image/jpeg',.7));
     rec=new MR(c.captureStream(25),{mimeType:mime,videoBitsPerSecond:650000});const ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
     const done=new Promise((ok,no)=>{rec.onstop=ok;rec.onerror=()=>no(new Error('rec'))});
     let on=true;const draw=()=>{if(!on)return;x.drawImage(v,0,0,w,h);if(prog)prog(Math.min(1,v.currentTime/D));if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(draw);else requestAnimationFrame(draw)};
-    rec.start(250);draw();await v.play();await Promise.race([new Promise(r=>{v.onended=r}),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),D*2000+15000))]);
+    rec.start(250);draw();await tapPlay(v);await Promise.race([new Promise(r=>{v.onended=r}),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),D*2000+15000))]);
     on=false;await new Promise(r=>setTimeout(r,150));rec.stop();await done;
     const b=new Blob(ch,{type:'video/mp4'});if(b.size<8000)throw new Error('empty recording');if(b.size>=f.size)return {poster,ms:Math.round(D*1000)};
     return {file:new File([b],f.name.replace(/\.[^.]+$/,'')+'_s.mp4',{type:'video/mp4'}),poster,ms:Math.round(D*1000)}}
@@ -699,9 +703,10 @@ async function shrinkVideo(f,prog){const MR=window.MediaRecorder;if(!MR||!HTMLCa
 let UP=null;
 function upBar(on){let b=$('#upx');if(!b){b=document.createElement('div');b.id='upx';document.body.appendChild(b);b.addEventListener('click',e=>{const d=e.target.closest('[data-u]');if(!d)return;if(d.dataset.u==='ask')b.innerHTML=`<span>${T('Cancel this upload?','Отменить загрузку дубля?')}</span><button class="ib pri" data-u="yes">${T('Yes','Да')}</button><button class="ib" data-u="no">${T('No','Нет')}</button>`;else if(d.dataset.u==='no')upBar(true);else{if(UP)UP.x=true;upBar(false);toast(T('Upload cancelled','Загрузка отменена'))}})}
   b.innerHTML=`<button class="ib" data-u="ask">✕ ${T('Cancel','Отменить')}</button>`;b.style.display=on?'flex':'none'}
-$('#tfile').onchange=async e=>{let f=e.target.files[0];e.target.value='';let s=shots.find(x=>x.id===addFor);if(!f||!s)return;const oname=f.name||'';window.__busy=(window.__busy||0)+1;setTimeout(()=>{window.__busy=Math.max(0,(window.__busy||1)-1)},240000);const G=addKind==='take'?grpOf(s):[s];if(G.length>1)s=G[0];
+$('#tfile').onchange=e=>upRun(e).finally(()=>{if(e._b)window.__busy=Math.max(0,(window.__busy||1)-1);if(e._u===UP)upBar(false)});
+async function upRun(e){let f=e.target.files[0];e.target.value='';let s=shots.find(x=>x.id===addFor);if(!f||!s)return;const oname=f.name||'';window.__busy=(window.__busy||0)+1;e._b=1;const G=addKind==='take'?grpOf(s):[s];if(G.length>1)s=G[0];
   if(!assets){toast(T('Uploads are not available here','Загрузка здесь недоступна'));return}
-  const U=UP={x:false};upBar(true);
+  const U=UP=e._u={x:false};upBar(true);
   let pBlob=null,ms0=0,why='';const big=f.size;if(/^video/.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){toast(T('Compressing…','Сжимаю…'),180000);
     try{const r=await shrinkVideo(f,p=>{if(U.x)return;const t=document.querySelector('.toast');if(t)t.textContent=T('Compressing ','Сжимаю ')+Math.round(p*100)+'%'});if(r){pBlob=r.poster||null;ms0=r.ms||0;if(r.file)f=r.file}else why='no recorder'}catch(err){why=(err&&err.message)||'error'}}
   if(U.x)return;
@@ -1493,11 +1498,11 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
   rec.ondataavailable=ev=>{if(ev.data&&ev.data.size)ch.push(ev.data)};
   rec.onstop=async()=>{R=null;st.getTracks().forEach(t=>t.stop());const type=(rec.mimeType||mime||'audio/mp4').split(';')[0],blob=new Blob(ch,{type});if(blob.size<800){toast(T('Nothing was recorded','Ничего не записалось'));renderShot();return}
     toast(T('Saving the voice note…','Сохраняю запись…'),20000);try{const a=await assets.upload(new File([blob],'voice'+(/mp4/.test(type)?'.m4a':'.webm'),{type}));const q=shots.find(x=>x.id===sid);if(q){(q.fbA=q.fbA||[]).push({url:a.url||'',id:a.id||'',at:Date.now(),s:Math.round((Date.now()-t0)/1000)});saveShot(q,0)}toast(T('Voice note saved','Запись сохранена'));if(openId===sid)renderShot()}catch(err){toast(T('Could not save: ','Не сохранилось: ')+(err&&err.message||''),5000)}};
-  window.__busy=(window.__busy||0)+1;setTimeout(()=>{window.__busy=Math.max(0,(window.__busy||1)-1)},600000);R={rec};rec.start();b.textContent='■ '+T('Stop and save','Стоп и сохранить');b.style.background='var(--rec)';b.style.color='#fff'})}
+  window.__busy=(window.__busy||0)+1;{let d=0;const fr=()=>{if(!d){d=1;window.__busy=Math.max(0,(window.__busy||1)-1)}};rec.addEventListener('stop',fr);rec.addEventListener('error',fr);setTimeout(fr,600000)}R={rec};rec.start();b.textContent='■ '+T('Stop and save','Стоп и сохранить');b.style.background='var(--rec)';b.style.color='#fff'})}
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12090900';
+const BUILD='12090909';
 async function hardRefresh(){const b=$('#updBtn');if(!navigator.onLine){toast(T('No network: staying on this version','Нет сети: остаюсь на этой версии'),4000);return}
   if(window.__busy>0||M.rec){toast(T('Wait until the upload or recording finishes','Дождись конца загрузки или записи'),4000);return}
   b.classList.add('spin');toast(T('Refreshing…','Обновляю…'),8000);
