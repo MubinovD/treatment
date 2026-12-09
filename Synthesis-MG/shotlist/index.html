@@ -362,7 +362,8 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 .ib.sq{display:inline-grid;place-items:center}.mctl #mPlay{min-width:64px;width:64px}.mctl #mPrev,.mctl #mNext{width:44px}.ib.upd{display:inline-grid;place-items:center;line-height:1}
 #tlph{top:0}#tlph{z-index:5}#tlph::before{content:"";position:absolute;left:-8px;top:0;border:9px solid transparent;border-top:13px solid var(--rec)}
 #tlrul{position:absolute;left:0;right:0;top:0;height:26px;cursor:ew-resize;z-index:4;background-color:var(--pan);border-radius:6px}#wave{touch-action:none;cursor:ew-resize}
-.slvw{position:relative}.slld{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;font-size:14px;text-align:center;padding:12px}.slld[hidden]{display:none}
+.slvw{position:relative}
+#rtg{position:relative;height:210px;background:var(--pan);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--ink);background-image:linear-gradient(var(--line,#ddd) 1px,transparent 1px),linear-gradient(90deg,var(--line,#ddd) 1px,transparent 1px);background-size:100% 25%,25% 100%}#rtg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#rth b{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--bg);border:3px solid var(--ink);box-sizing:border-box;pointer-events:none}#rth b.on{background:var(--rec);border-color:var(--rec)}#rth em{position:absolute;transform:translate(-50%,-150%);font:600 11px/1 var(--f);font-style:normal;background:var(--bg);border-radius:6px;padding:2px 5px;pointer-events:none;white-space:nowrap}#rtc{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--rec);pointer-events:none}.rtax{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.slld{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;font-size:14px;text-align:center;padding:12px}.slld[hidden]{display:none}
 .slth{display:grid;grid-template-columns:1fr 1fr;gap:8px}.slth figure{margin:0}.slth video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block;object-fit:cover}.slth figcaption{font-size:11.5px;color:var(--mut);margin-top:3px}
 .clip.gp::before{background:repeating-linear-gradient(45deg,var(--pan),var(--pan) 6px,var(--line) 6px,var(--line) 12px)}
 .plan1{margin-top:12px;background:var(--pan);border-radius:10px;padding:9px 12px;font-size:13.5px;font-variant-numeric:tabular-nums;line-height:1.4}.plan1 span{display:block;font-size:11.5px;color:var(--mut)}.plan1 b{font-weight:600}
@@ -669,7 +670,7 @@ $('#autoBtn').setAttribute('aria-pressed',auto);$('#autoBtn').onclick=()=>{auto=
 $('#progBtn').onclick=()=>{prog=!prog;ls.set('sl.prog',prog);document.body.classList.toggle('noprog',!prog);$('#progBtn').setAttribute('aria-pressed',prog);if(prog)document.querySelectorAll('[data-play]').forEach(el=>{el._req=0;pio.unobserve(el);pio.observe(el)})};
 
 /* ---------- sources: references and takes ---------- */
-const SF=['mediaFile','mediaId','mediaType','mediaMs','tin','tout','phOff','pm','poster','preview','source','clip','hold','holdAt','orig','span','fx'];
+const SF=['mediaFile','mediaId','mediaType','mediaMs','tin','tout','phOff','pm','poster','preview','source','clip','hold','holdAt','orig','span','fx','rt'];
 function ensureSrcs(s){if(!Array.isArray(s.srcs)||!s.srcs.length){s.srcs=[{id:'ref',kind:'ref'}];s.act='ref'}if(!s.act)s.act=s.srcs[0].id}
 function stash(s){const c=s.srcs.find(x=>x.id===s.act);if(c)for(const k of SF)c[k]=s[k]===undefined?null:JSON.parse(JSON.stringify(s[k]))}
 function useSrc(s,id){ensureSrcs(s);stash(s);const n=s.srcs.find(x=>x.id===id);if(!n)return;for(const k of SF){if(n[k]==null)delete s[k];else s[k]=JSON.parse(JSON.stringify(n[k]))}s.act=id}
@@ -1080,7 +1081,7 @@ function edHtml(s,fine=''){const D=mediaD(s);const R=D?phaseRanges(s,D):null;con
   return `<div class="ed"><div class="srcs">${srcChips(s)}</div>
   ${D?`${isVid(s)?`<div class="erow"><button class="ib" data-eslip>${T('Choose the part of the take','Выбрать кусок дубля')}</button></div>`:''}
   ${s.hold>0?`<div class="erow"><span class="note">${T('The picture is','Картинка короче места на')} ${(+s.hold).toFixed(2)} ${T('s shorter than its place. Fill it with:','с. Чем добрать:')}</span>${[[/^gap/.test(s.holdAt||'')?s.holdAt:'gapE',T('Leave it empty','Оставить пусто')],['end',T('Freeze at the end','Стоп-кадр в конце')],['start',T('Freeze at the start','Стоп-кадр в начале')],['slow',T('Slow it down','Замедлить')]].map(x=>`<button class="chip" data-ehold="${x[0]}" aria-pressed="${(s.holdAt||'end')===x[0]}">${x[1]}</button>`).join('')}</div>`:''}
-  <div class="erow"><button class="ib it" data-fxopen><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg><span>${T('Framing and animation','Кадрирование и анимация')}${s.fx?' ●':''}</span></button></div>
+  <div class="erow"><button class="ib it" data-fxopen><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg><span>${T('Framing and animation','Кадрирование и анимация')}${s.fx?' ●':''}</span></button>${isVid(s)&&(s.srcs||[]).some(x=>x.id===s.act&&x.kind==='take')?`<button class="ib it" data-rtopen><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20 9 14 14 11 21 3"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="14" cy="11" r="1.6" fill="currentColor"/></svg><span>${T('Retime','Ретайм')}${rtOk(s)?' ●':''}</span></button>`:''}</div>
   <details class="adv"${M.adv?' open':''}><summary>${T('Fine trim and phases','Точная подрезка и фазы')}</summary>${fine}
   <div class="tl" id="etl">${tlHtml(s)}</div>
   <input type="range" id="escrub" min="0" max="${D}" step="0.02" value="${pos}" aria-label="Position">
@@ -1202,13 +1203,15 @@ async function showClip(play){const C=cutList(),s=C[M.i],st=$('#stage');if(!s||!
   if(!play&&F.type==='video'){const v=st.querySelector('video.cur');if(v&&v.readyState<2&&!v._pr){v._pr=1;const S=segs(s),t0=((M.sel===s.id&&M.pos!=null)?M.pos:(S?S[0][0]:0))+(F.off||0),p=v.play();if(p&&p.then)p.then(()=>{if(!M.playing){v.pause();try{v.currentTime=t0}catch(e){}if(M.scr!=null)scrubTo(M.scr)}}).catch(()=>{v._pr=0})}}
   if(M.ck)M.ck()}
 showClip.n=0;
+function rtAt(P,u){u=Math.max(0,Math.min(1,u));for(let i=1;i<P.length;i++){if(u<=P[i][0]||i===P.length-1){const a=P[i-1],b=P[i],w=Math.max(1e-6,b[0]-a[0]),k=Math.max(0,Math.min(1,(u-a[0])/w));return [a[1]+(b[1]-a[1])*k,(b[1]-a[1])/w]}}return [P[0][1],0]}
+const rtOk=s=>s.rt&&Array.isArray(s.rt)&&s.rt.length>=2&&isVid(s);
 function renderAt(s,lt){const F=M.F,st=$('#stage');if(!F||!st)return;const S=segs(s);
   const md=S?S.reduce((t,[x,y])=>t+y-x,0):0,h=s.hold>0?+s.hold:0,at=s.holdAt||'end';let l2=lt,fr=false,rate=1;
   const gap=at==='gapS'||at==='gapE';if(h&&md){if(at==='start'||at==='gapS'){fr=lt<h;l2=Math.max(0,lt-h)}else if(at==='slow'){rate=md/(md+h);l2=lt*rate}else{fr=lt>=md-0.03;l2=Math.min(lt,md-0.03)}}
-  const m0=S?localToMedia(S,l2):0,mt=m0+(F.off||0);M.m0=m0;M.mAbs=mt;
-  if(F.type==='video'){const v=st.querySelector('video.cur');if(v){{const dd=clipDur(s);applyFx(v,s,dd?lt/dd:0)}const dr=mt-v.currentTime,pr=fr?1:rate,hide=gap&&fr&&h>0?'hidden':'';if(v.style.visibility!==hide)v.style.visibility=hide;if(Math.abs(v.playbackRate-pr)>0.01){try{v.playbackRate=pr}catch(e){}}
+  let m0=S?localToMedia(S,l2):0;const RT=rtOk(s)&&F.type==='video';if(RT){const dd=clipDur(s)||1,q=rtAt(s.rt,lt/dd),D=mediaD(s);m0=Math.max(0,Math.min(D?D-0.03:q[0],q[0]));rate=q[1]/dd;fr=rate<0.06;rate=Math.max(0.1,Math.min(8,rate))}const mt=m0+(F.off||0);M.m0=m0;M.mAbs=mt;
+  if(F.type==='video'){const v=st.querySelector('video.cur');if(v){{const dd=clipDur(s);applyFx(v,s,dd?lt/dd:0)}const dr=mt-v.currentTime,pr=fr?1:rate,hide=!RT&&gap&&fr&&h>0?'hidden':'';if(v.style.visibility!==hide)v.style.visibility=hide;if(Math.abs(v.playbackRate-pr)>0.01){try{v.playbackRate=pr}catch(e){}}
     if(fr){if(!v.paused)v.pause();if(Math.abs(v.currentTime-mt)>0.06&&!v.seeking){try{v.currentTime=mt}catch(e){}}}
-    else{const fast=M.scrubbing&&!M.playing&&F.off!=null&&v.fastSeek;if(!v.seeking&&(Math.abs(dr)>0.5||(!M.playing&&Math.abs(dr)>(fast?0.21:0.05)))){try{if(fast)v.fastSeek(mt);else v.currentTime=mt}catch(e){}}if(M.playing&&v.paused&&!v.ended)v.play().catch(()=>{})}}}else drawFrame(st.querySelector('canvas'),F,m0);
+    else{const fast=M.scrubbing&&!M.playing&&F.off!=null&&v.fastSeek;if(!v.seeking&&(Math.abs(dr)>(RT?0.22:0.5)||(!M.playing&&Math.abs(dr)>(fast?0.21:0.05)))){try{if(fast)v.fastSeek(mt);else v.currentTime=mt}catch(e){}}if(M.playing&&v.paused&&!v.ended)v.play().catch(()=>{})}}}else drawFrame(st.querySelector('canvas'),F,m0);
   const ph=$('#mPh');if(ph)ph.textContent=phaseName(s,m0)}
 const R1={z:1,cx:.5,cy:.5},EASE={lin:p=>p,in:p=>p*p,out:p=>1-(1-p)*(1-p),io:p=>p*p*(3-2*p)};
 function fxNorm(f){if(!f)return null;if(f.c||f.A||f.B)return {flip:!!f.flip,c:f.c||R1,mo:!!f.mo,A:f.A||R1,B:f.B||R1,ease:f.ease||'lin'};
@@ -1220,6 +1223,37 @@ function fxAt(s,p){return fxOf(fxNorm(s&&s.fx),p)}
 const fxCss=t=>t&&(Math.abs(t.z-1)>0.001||t.flip||Math.abs(t.cx-.5)>0.001||Math.abs(t.cy-.5)>0.001)?`translate(${((.5-t.cx)*t.z*100).toFixed(3)}%,${((.5-t.cy)*t.z*100).toFixed(3)}%) scale(${(t.flip?-t.z:t.z).toFixed(4)},${t.z.toFixed(4)})`:'';
 function applyFx(v,s,p){const tr=fxCss(fxAt(s,p));if(v.style.transform!==tr)v.style.transform=tr}
 const fxClamp=r=>{r.z=Math.max(1,Math.min(4,r.z));const h=.5/r.z;r.cx=Math.max(h,Math.min(1-h,r.cx));r.cy=Math.max(h,Math.min(1-h,r.cy));return r};
+function openRt(id){const s=shots.find(x=>x.id===id);if(!s||!isVid(s))return;stop();const D=mediaD(s),dd=clipDur(s)||1,S=segs(s);if(!D)return;
+  const a0=S?localToMedia(S,0):0,b0=Math.min(D,a0+(S?S.reduce((t,[x,y])=>t+y-x,0):dd));let P=rtOk(s)?JSON.parse(JSON.stringify(s.rt)):[[0,a0],[1,b0]],sel=-1,drag=-1,t0=performance.now();
+  let W=$('#pop11');if(!W){W=document.createElement('div');W.id='pop11';W.className='pop';document.body.appendChild(W)}
+  W.innerHTML=`<div class="popc"><h4>${T('Shot','Кадр')} ${esc(s.shotNo)} · ${T('retime','ретайм')}</h4><div class="slvw"><video class="slipv" id="rtv" muted playsinline preload="auto" ${s.poster?`poster="${esc(s.poster)}"`:''} src="${esc(locU(mediaUrl(s)))}"></video></div>
+   <div id="rtg"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="rtl" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><i id="rtc"></i><div id="rth"></div></div>
+   <div class="rtax"><span>${T('time in the edit','время в монтаже')} · ${dd.toFixed(1)} ${T('s','с')} →</span><span>↑ ${T('take','дубль')} · ${D.toFixed(1)} ${T('s','с')}</span></div>
+   <div class="tc" id="rtT"></div>
+   <p class="note">${T('Tap the graph to add a point, drag it. Steeper line is faster, flat line is a freeze. The length in the edit does not change.','Тапни по графику — появится точка, тяни её. Чем круче линия, тем быстрее, ровная линия — стоп-кадр. Длина в монтаже не меняется.')}</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ib" id="rtDel" disabled>${T('Delete point','Удалить точку')}</button><button class="ib" id="rtRst">${T('Reset retime','Сбросить ретайм')}</button><button class="ib pri" style="flex:1" id="rtOk">${T('Done','Готово')}</button></div></div>`;
+  const g=W.querySelector('#rtg'),hl=W.querySelector('#rth'),ln=W.querySelector('#rtl'),cu=W.querySelector('#rtc'),tx=W.querySelector('#rtT'),v=W.querySelector('#rtv'),del=W.querySelector('#rtDel');
+  const draw=()=>{ln.setAttribute('points',P.map(p=>(p[0]*100).toFixed(2)+','+((1-p[1]/D)*100).toFixed(2)).join(' '));
+    hl.innerHTML=P.map((p,i)=>`<b data-i="${i}" class="${i===sel?'on':''}" style="left:${p[0]*100}%;top:${(1-p[1]/D)*100}%"></b>`).join('')+P.slice(1).map((p,i)=>{const a=P[i],sp=(p[1]-a[1])/((p[0]-a[0])*dd);return `<em style="left:${(a[0]+p[0])*50}%;top:${(1-(a[1]+p[1])/2/D)*100}%">${sp<0.06?T('freeze','стоп'):'×'+(sp>=10?sp.toFixed(0):sp.toFixed(sp<1?2:1))}</em>`}).join('');
+    tx.textContent=T('From ','С ')+P[0][1].toFixed(2)+T(' to ',' по ')+P[P.length-1][1].toFixed(2)+T(' s of the take',' с дубля')+' · '+T('points: ','точек: ')+(P.length-2);del.disabled=!(sel>0&&sel<P.length-1)};
+  const pos=e=>{const r=g.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height))*D]};
+  const put=(i,u,m)=>{const a=P[i-1],b=P[i+1];if(i>0&&i<P.length-1)P[i][0]=Math.max(a[0]+0.04,Math.min(b[0]-0.04,u));m=Math.max(0,Math.min(D,m));P[i][1]=m;for(let j=0;j<P.length;j++){if(j<i&&P[j][1]>m)P[j][1]=m;if(j>i&&P[j][1]<m)P[j][1]=m}};
+  const show=m=>{try{v.pause();if(Math.abs(v.currentTime-m)>0.03)v.currentTime=m}catch(_){}};
+  g.addEventListener('pointerdown',e=>{e.preventDefault();const [u,m]=pos(e),r=g.getBoundingClientRect();let hit=-1,best=30;P.forEach((p,i)=>{const dx=(p[0]-u)*r.width,dy=(p[1]-m)/D*r.height,q=Math.hypot(dx,dy);if(q<best){best=q;hit=i}});
+    if(hit<0){if(P.length>=8){toast(T('Six points at most','Максимум шесть точек'));return}let i=P.findIndex(p=>p[0]>u);if(i<1)return;if(u-P[i-1][0]<0.04||P[i][0]-u<0.04)return;P.splice(i,0,[u,rtAt(P,u)[0]]);hit=i}
+    sel=drag=hit;try{g.setPointerCapture(e.pointerId)}catch(_){}draw();show(P[hit][1])});
+  g.addEventListener('pointermove',e=>{if(drag<0)return;const [u,m]=pos(e);put(drag,u,m);draw();show(P[drag][1])});
+  const up=()=>{if(drag>=0){drag=-1;t0=performance.now()}};g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+  del.onclick=()=>{if(sel>0&&sel<P.length-1){P.splice(sel,1);sel=-1;draw()}};
+  const close=()=>{W.classList.remove('open');try{v.pause()}catch(_){}};
+  const save=val=>{ensureSrcs(s);if(val)s.rt=val;else delete s.rt;stash(s);saveShot(s,0);histMark();close();M.pos=null;renderAll()};
+  W.querySelector('#rtRst').onclick=()=>save(null);W.querySelector('#rtOk').onclick=()=>{const flat=P.length===2&&Math.abs(P[0][1]-a0)<0.01&&Math.abs(P[1][1]-b0)<0.01&&!rtOk(s);save(flat?null:P.map(p=>[+p[0].toFixed(4),+p[1].toFixed(3)]))};
+  W.onclick=e=>{if(e.target===W)close()};
+  const loop=()=>{if(!W.classList.contains('open')||!v.isConnected)return;if(drag<0){const u=((performance.now()-t0)/1000%dd)/dd,q=rtAt(P,u),r=q[1]/dd;cu.style.left=u*100+'%';
+      if(r<0.06){if(!v.paused)v.pause();if(Math.abs(v.currentTime-q[0])>0.05&&!v.seeking){try{v.currentTime=q[0]}catch(_){}}}
+      else{const pr=Math.max(0.1,Math.min(8,r));if(Math.abs(v.playbackRate-pr)>0.01){try{v.playbackRate=pr}catch(_){}}if(Math.abs(v.currentTime-q[0])>0.22&&!v.seeking){try{v.currentTime=q[0]}catch(_){}}if(v.paused)v.play().catch(()=>{})}}
+    requestAnimationFrame(loop)};
+  draw();W.classList.add('open');requestAnimationFrame(loop)}
 function openFx(id){const s=shots.find(x=>x.id===id);if(!s)return;stop();let P=$('#pop9');
   if(!P){P=document.createElement('div');P.id='pop9';P.className='pop';document.body.appendChild(P);const pts=new Map();let g=null;
     const box=()=>P.querySelector('#fxv').getBoundingClientRect();
@@ -1368,6 +1402,7 @@ $('#vCut').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   if(d.eset){const D=mediaD(s),p=M.pos??0;if(d.eset==='in'){const[,b]=trimAB(s);const v=Math.min(p,b-0.1);s.tin=v>0.02?v:0}else{const[a]=trimAB(s);const v=Math.max(p,a+0.1);s.tout=v<D-0.02?v:0}saveShot(s);renderCut();return}
   if(d.emark!=null){const D=mediaD(s),R=phaseRanges(s,D)||[],k=+d.emark,p=M.pos??0;const pm=R.slice(0,-1).map(r=>r.b);const lo=k>0?pm[k-1]:0,hi=k<pm.length-1?pm[k+1]:D;if(!(p>lo+0.04&&p<hi-0.04)){toast(T('Keep phases in order: move the slider between the neighbouring phases','Фазы идут по порядку: поставь ползунок между соседними фазами'),4000);return}pm[k]=p;s.pm=pm;saveShot(s);renderCut();return}
   if('fxopen' in d){openFx(s.id);return}
+  if('rtopen' in d){openRt(s.id);return}
   if('fxflip' in d){const f=s.fx=s.fx||{};f.flip=!f.flip;saveShot(s,0);renderCut();return}
   if('fxmo' in d){const f=s.fx=s.fx||{};f.mo=!f.mo;f.a=f.a||{z:1,x:0,y:0};if(f.mo&&!f.b)f.b={z:Math.min(3,+((f.a.z||1)+0.15).toFixed(2)),x:f.a.x||0,y:f.a.y||0};M.fxk=f.mo?'b':'a';saveShot(s,0);renderCut();return}
   if(d.fxk){M.fxk=d.fxk;renderCut();return}
@@ -1505,7 +1540,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12091032';
+const BUILD='12091110';
 function offList(){const o=new Set(),add=u=>{if(!u||typeof u!=='string'||/^(blob:|data:|\/_blob\/)/.test(u))return;try{o.add(new URL(u,location.href).href)}catch(_){}};
   for(const s of shots){for(const k of ['mediaFile','poster','preview'])add(s[k]);for(const q of s.srcs||[])for(const k of ['mediaFile','poster','preview'])add(q[k]);for(const a of s.fbA||[])add(a.url)}
   const au=audioUrl(cur());add(au);if(/(^|\/)a\/animatic\.mp4$/.test(au)){add(au.replace(/animatic\.mp4$/,'master.mp4'));add(au+'.wave.json')}return [...o]}
