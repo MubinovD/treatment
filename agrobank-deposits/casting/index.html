@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agrobank · Вклады — кастинг</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: рабочий стол режиссёра на отборе, быстро и без шума
+   IDEA: контактный лист кастинга с пометками маркером
+   PICTURE: сама сетка фото, отмеченные обведены красным; полноэкранная галерея с видео
+   COLOUR and TYPE: белый лист, чёрная тушь, красный MG как маркер; Archivo
+   LAYOUT: шапка с фильтрами, роли лентой, карточки сеткой */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#141414,#eeeeea);--mute:light-dark(#6b6b66,#9a9a94);--line:light-dark(#e2e0da,#2e2e2e);--red:#0b8a3e;--redsoft:light-dark(#e4f4ea,#12301e);--gold:#e8a400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,textarea,input{font:inherit;color:inherit}
+header{padding:20px max(4vw,14px) 10px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+h1 b{color:var(--red)}
+.sub{color:var(--mute);margin-top:6px;font-size:14px}
+#save{font-size:13px;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,14px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grp{display:flex;gap:4px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:38px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.st:focus-visible,.pk:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.sp{flex:1}
+.go{background:var(--red);color:#fff;border:0;border-radius:999px;padding:0 18px;min-height:40px;font-weight:700;cursor:pointer}
+.roles{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,14px);scrollbar-width:thin}
+.roles a{flex:none;text-decoration:none;color:var(--ink);font-size:13px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card);white-space:nowrap}
+.roles a i{font-style:normal;color:var(--red);font-weight:700;margin-left:4px}
+section{padding:18px max(4vw,14px) 8px}
+.rh{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.rh img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ink);flex:none}
+.rh h2{margin:0;font-size:24px;line-height:1.1}
+.rh .m{color:var(--mute);font-size:13px}
+.note{background:var(--redsoft);border-left:3px solid var(--red);padding:8px 12px;margin:0 0 10px;font-size:14px;border-radius:0 6px 6px 0}
+.rn{margin:0 0 14px;max-width:760px}
+.rn label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .15s}
+.c.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.ph{position:relative;aspect-ratio:3/4;background:var(--line)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.bd{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:#fff;color:#111}
+.bd.pro{background:var(--red);color:#fff}.bd.new{background:#ffd100;color:#111}
+.ds{position:absolute;left:8px;top:36px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:#e11;color:#fff;pointer-events:none}
+.nwb{font-size:11px;font-weight:700;color:#fff;background:#351c75;border-radius:4px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.vb{position:absolute;right:8px;bottom:8px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:0 14px;min-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.ag{position:absolute;left:8px;top:68px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:#351c75;color:#fff;pointer-events:none}
+.mv{font-size:12px;color:var(--mute);margin-top:2px}
+.nwh{margin:28px max(4vw,14px) 0;padding:14px 16px;border-radius:10px;background:#351c75;color:#fff}
+.nwh h2{margin:0;font-size:22px}.nwh p{margin:4px 0 0;font-size:13px;opacity:.85}
+section.nw .rh h2:before{content:'Новые · ';color:#351c75}
+.hlv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;pointer-events:none}.hlv.on{opacity:1}
+.cnt{position:absolute;left:8px;top:36px;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;pointer-events:none}
+.pk{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center}
+.on .pk,.gp.on .pk{background:var(--red);border-color:var(--red)}
+.bo{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nm{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.nm b{font-size:17px}
+.nm a{font-size:13px;color:var(--red);white-space:nowrap}
+.mt{color:var(--mute);font-size:13px}
+.stars{display:flex;gap:2px}
+.st{background:none;border:0;cursor:pointer;font-size:24px;line-height:1;padding:4px 3px;color:var(--line);min-width:36px;min-height:36px}
+.st.f{color:var(--gold)}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:transparent;padding:7px 9px;font-size:16px;resize:vertical;min-height:40px}
+.empty{color:var(--mute);padding:40px max(4vw,14px)}
+dialog{border:0;border-radius:14px;padding:0;width:min(720px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dl{padding:18px}
+.dl h3{margin:0 0 10px}
+.dl textarea{min-height:50vh;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+
+/* gallery */
+#gal{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#0b0b0b;color:#eee}
+#gal::backdrop{background:#000}
+.gw{display:flex;flex-direction:column;height:100%;position:relative}
+.gt{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+.gt b{font-size:16px;flex:1}
+.gt span{font-size:13px;color:#aaa}
+.gx{width:44px;height:44px;border-radius:50%;border:0;background:#222;color:#fff;font-size:22px;cursor:pointer}
+.strip{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:center;position:relative;overflow:hidden;min-height:0}
+.sl img,.sl video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}.sl video{background:#000}
+.sl video{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.spd{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-weight:700;font-size:15px;padding:6px 14px;border-radius:999px;pointer-events:none;display:none;z-index:2}
+.spd.on{display:block}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;cursor:pointer;border-radius:8px}
+.nav.l{left:8px}.nav.r{right:8px}
+.thumbs{display:flex;gap:6px;overflow-x:auto;padding:6px 10px}
+.thumbs button{flex:none;width:52px;height:52px;border-radius:6px;border:2px solid transparent;padding:0;overflow:hidden;background:#222;cursor:pointer;position:relative}
+.thumbs button.cur{border-color:var(--red)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-size:18px;text-shadow:0 1px 3px #000}
+.gp{padding:8px 12px max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto 1fr;gap:8px 12px;align-items:center;background:#141414}
+.gp .pk{position:static;border-color:#555}
+.gp textarea{grid-column:1/-1;color:#eee;border-color:#333;min-height:44px}
+.gp .st{color:#3a3a3a}.gp .st.f{color:var(--gold)}
+.gp .mt{color:#999}
+footer{color:var(--mute);font-size:13px;padding:24px max(4vw,14px) 40px}
+@media(max-width:600px){.bar{position:static}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.st{font-size:20px;min-width:30px}.bo{padding:8px}.nm b{font-size:15px}.nav{display:none}.gp{grid-template-columns:auto 1fr}.gp .mt{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.c{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Agrobank <b>·</b> Вклады — кастинг</h1>
+    <div class="sub">Дек Casting Agency Tashkent, 29 актёров, 5 ролей, добор от 10.12. «★ Director» – звезда, которую продакшн поставил в деке. Тап по фото — галерея, видео первыми. «▶ видео» — сразу к видео. Удержание пальца на видео — 2×. </div>
+  </div>
+  <div><div id="save">Загружаю…</div><button class="chip" id="gh" style="margin-top:6px">Сохранение</button></div>
+</header>
+<div class="bar">
+    <div class="grp"><button class="chip" id="fo" aria-pressed="false">Только отобранные</button><button class="chip" id="fn" aria-pressed="false">Новые 10.12</button></div>
+  <span class="sp"></span>
+  <button class="go" id="ex">Экспорт выборки</button>
+</div>
+<nav class="roles" id="nav"></nav>
+<main id="main"><p class="empty">Расшифровываю кастинг…</p></main>
+<footer>Файлы на сервере зашифрованы, ключ – в ссылке после #. Без полной ссылки сайт не откроется. Отметки сохраняются в браузере и, если подключено, в зашифрованный лог в репозитории.</footer>
+
+<dialog id="dlg"><div class="dl"><h3>Выборка</h3><textarea id="out" readonly></textarea>
+<div class="row"><button class="chip" id="cl">Закрыть</button><button class="go" id="cp">Скопировать</button></div></div></dialog>
+<dialog id="ghd"><div class="dl"><h3>Сохранение в лог</h3>
+<p class="mt" style="font-size:14px">Отметки пишутся в зашифрованный файл <b>agrobank-deposits/casting/log.json</b> на ветке <b>casting-log</b> репозитория MubinovD/treatment. Для записи нужен GitHub-токен (fine-grained, только этот репозиторий, Contents: Read and write) – тот же, что для кастинга MG. Вставить его нужно один раз на любом устройстве: он сохранится в лог в зашифрованном виде, и все устройства с этой ссылкой начнут сохранять отметки сами.</p>
+<label for="tok" class="mt">Токен</label>
+<input id="tok" type="password" autocomplete="off" style="width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;margin-top:4px" placeholder="github_pat_…">
+<p class="mt" id="ghs" style="font-size:13px"></p>
+<div class="row"><button class="chip" id="ghx">Отключить</button><button class="chip" id="ghc">Закрыть</button><button class="go" id="ghok">Сохранить и проверить</button></div></div></dialog>
+<dialog id="gal"><div class="gw">
+  <div class="gt"><b id="gn"></b><span id="gi"></span><button class="gx" id="gc" aria-label="Закрыть">×</button></div>
+  <div class="strip" id="strip"></div><div class="spd" id="spd">2× ▶▶</div>
+  <div class="thumbs" id="thumbs"></div>
+  <div id="gpw"></div>
+</div></dialog>
+
+<script>
+{
+const ROLE={"muzh":"Муж","zhena":"Жена","rahmat":"Рахматбой","trader":"Трейдер","perekup":"Перекупщик"};
+const REPO="MubinovD/treatment",BR="casting-log",LOGP="agrobank-deposits/casting/log.json",API="https://api.github.com/repos/"+REPO+"/contents/"+LOGP,TAPI="https://api.github.com/repos/"+REPO+"/contents/agrobank-deposits/casting/t.bin";
+const b64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const toB64=u8=>{let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+let KEY=null,CARDS={};
+async function initKey(){const h=location.hash.replace(/^#/,"");if(h.length<40)throw new Error("nokey");KEY=await crypto.subtle.importKey("raw",b64u(h),"AES-GCM",false,["encrypt","decrypt"])}
+async function dec(buf){const u=new Uint8Array(buf);return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},KEY,u.slice(12)))}
+async function encB(u8){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},KEY,u8));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o}
+async function getBin(p){const r=await fetch(p);if(!r.ok)throw new Error(p);return dec(await r.arrayBuffer())}
+async function getJSON(p){return JSON.parse(new TextDecoder().decode(await getBin(p)))}
+let STOK="";
+function tok(){try{return localStorage.getItem("agc_tok")||STOK}catch(e){return STOK}}
+async function loadSharedTok(){try{const r=await fetch(TAPI+"?ref="+BR+"&_="+Date.now(),{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"});if(!r.ok)return;const j=await r.json();
+  const u=Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0));STOK=new TextDecoder().decode(await dec(u))}catch(e){}}
+async function saveSharedTok(t){const h={"Accept":"application/vnd.github+json","Authorization":"Bearer "+t,"Content-Type":"application/json"};let sha=null;
+  const g=await fetch(TAPI+"?ref="+BR+"&_="+Date.now(),{headers:h,cache:"no-store"});if(g.ok)sha=(await g.json()).sha;
+  const body={message:"agrobank casting log: shared access",content:toB64(await encB(new TextEncoder().encode(t))),branch:BR};if(sha)body.sha=sha;
+  const r=await fetch(TAPI,{method:"PUT",headers:h,body:JSON.stringify(body)});return r.ok}
+
+const ST={pro:"Профи",exp:"Опыт",new:"Новичок",none:""};
+const RANGE={"muzh":"40–50","zhena":"35–40","rahmat":"40–50","trader":"25–35","perekup":"40–50"};
+const NOTES={"muzh": "Анвар Салимов: ссылка в деке ведёт на папку Мухаммада Бобожонова – своих фото и видео нет, только фото со слайда. Алишер Отабоев (68) старше брифа 40–50. Добора по мужьям пока нет.", "zhena": "Добор 10.12: четыре жены 43–51 – под мужей 47–68. У Ферузы Мелибоевой в названии папки возраст 65, в деке 43.", "rahmat": "Добор 10.12: четыре новых. Моложе брифа 40–50: Аброр (35), Закир, Лазиз, Азиз (все 38).", "trader": "Звезда Director Selection в деке стоит на Рустаме Насриддинове, а в резюме был Руслан Бердиев.", "perekup": "Звёзды Director Selection в деке стоят на Отабеке и Алишере Саидрасулове – в резюме по перекупщику отметок не было. Шухрат, Шахзод, Алишер – 37–39, моложе брифа 40–50. У Шахзода в названии папки возраст 32."};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nice=n=>n;
+const rkey=k=>k;
+let A=[],M={},P={},RN={},db=null,F={only:false},G=null;
+const $=id=>document.getElementById(id);
+const saveEl=$("save");
+
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return{}}}
+function lsSet(){try{localStorage.setItem("agc_p",JSON.stringify(P));localStorage.setItem("agc_r",JSON.stringify(RN))}catch(e){}}
+
+function chips(){$("fo").setAttribute("aria-pressed",F.only);$("fn").setAttribute("aria-pressed",!!F.nw)}
+function groups(){const g=[],m={};for(const a of A){if(!m[a.role]){m[a.role]={k:a.role,role:a.role,list:[]};g.push(m[a.role])}m[a.role].list.push(a)}return g}
+function vis(a){const p=P[a.id]||{};return (!F.only||p.pick||p.stars>0)&&(!F.nw||a.nw)}
+const PK={},VB={};
+async function media(a){if(!PK[a.id]){try{PK[a.id]=await getJSON("d/p/"+a.id+".bin")}catch(e){return [{t:"i",d:CARDS[a.id]}]}}return PK[a.id]}
+async function loadVideo(i){const it=GM[i];if(!it||it.t!=="v")return;const v=document.querySelector(`#strip .sl[data-i="${i}"] video`);if(!v||v.src)return;
+  const w=v.parentElement.querySelector(".vload");if(w)w.textContent="Загружаю видео…";
+  try{if(!VB[it.src]){const u=await getBin("d/"+it.src);VB[it.src]=URL.createObjectURL(new Blob([u],{type:"video/mp4"}))}v.src=VB[it.src];if(w)w.remove()}catch(e){if(w)w.textContent="Видео не загрузилось"}}
+function cnt(a){const m=M[a.id];if(!m)return "";return m.i?m.i+" фото":""}
+const okSrc=u=>/^data:image\/jpeg;base64,/.test(u||"");
+function starsH(s){return `<div class="stars">${[1,2,3].map(i=>`<button class="st${i<=s?" f":""}" data-st="${i}" aria-label="${i} из 3">★</button>`).join("")}</div>`}
+function card(a){
+  const p=P[a.id]||{};const c=cnt(a);
+  return `<article class="c${p.pick?" on":""}" data-id="${a.id}"${a.hl?" data-hl":""}>
+  <div class="ph">${okSrc(CARDS[a.id])?`<img src="${CARDS[a.id]}" alt="${esc(a.name)}" data-g="1">`:`<img alt="" data-g="1">`}
+  ${a.status!=="none"?`<span class="bd ${a.status}">${ST[a.status]}</span>`:""}${a.ds?`<span class="ds">★ Director</span>`:""}${c?`<span class="cnt" style="top:${a.ds?64:36}px">${c}</span>`:""}${(M[a.id]||{}).v?`<button class="vb" data-g="1" aria-label="Смотреть видео">▶ ${(M[a.id]||{}).v} видео</button>`:""}
+  <button class="pk" data-pk="1" aria-label="В шорт-лист" aria-pressed="${!!p.pick}">${p.pick?"✓":"+"}</button></div>
+  <div class="bo"><div class="nm"><b>${esc(nice(a.name))}${a.nw?`<span class="nwb">Новый</span>`:""}</b>${/^https:\/\//.test(a.drive)?`<a href="${esc(a.drive)}" target="_blank" rel="noopener">Я.Диск ↗</a>`:""}</div>
+  <div class="mt">${a.age} лет · ${a.height??"—"} см</div>${a.warn?`<div class="mv" style="color:var(--red)">${esc(a.warn)}</div>`:""}
+  ${starsH(p.stars||0)}
+  <textarea rows="1" placeholder="Комментарий" data-nt="1">${esc(p.note||"")}</textarea></div></article>`;
+}
+function panel(a){
+  const p=P[a.id]||{};
+  return `<div class="gp${p.pick?" on":""}" data-id="${a.id}"><button class="pk" data-pk="1" aria-label="В шорт-лист" aria-pressed="${!!p.pick}">${p.pick?"✓":"+"}</button>${starsH(p.stars||0)}<span class="mt">${a.age} лет · ${a.height??"—"} см${ST[a.status]?" · "+ST[a.status]:""}</span><textarea rows="1" placeholder="Комментарий к актёру" data-nt="1">${esc(p.note||"")}</textarea></div>`;
+}
+function render(){
+  chips();
+  const g=groups();let html="",nav="",any=false;
+  let nwDone=false;
+  for(const x of g){
+    const L=x.list.filter(vis);if(!L.length)continue;any=true;
+    if(x.nw&&!nwDone){nwDone=true;html+=`<div class="nwh" id="new"><h2>Новые кандидаты · 02.12</h2><p>Abstract добавили 50 актёров. Фиолетовая плашка — выбор агентства.</p></div>`}
+    const id="r-"+rkey(x.k);
+    const picked=x.list.filter(a=>(P[a.id]||{}).pick).length;
+    const ages=x.list.map(a=>a.age);
+    nav+=`<a href="#${id}">${ROLE[x.role]}${picked?`<i>${picked}</i>`:""}</a>`;
+    html+=`<section id="${id}"${x.nw?` class="nw"`:""}><div class="rh"><div><div class="m">По брифу ${RANGE[x.role]} лет</div><h2>${ROLE[x.role]}</h2><div class="m" data-pc="1">${x.list.length} канд. · ${Math.min(...ages)}–${Math.max(...ages)} лет · в шорте ${picked}</div></div></div>
+    ${NOTES[x.k]?`<p class="note">${NOTES[x.k]}</p>`:""}
+    ${x.nw?"":`<div class="rn"><label for="rn-${id}">Комментарий к роли</label><textarea id="rn-${id}" rows="2" placeholder="Что нужно от роли, кого ещё искать, что не так с подборкой" data-rn="${rkey(x.k)}">${esc((RN[rkey(x.k)]||{}).note||"")}</textarea></div>`}
+    <div class="grid">${L.map(card).join("")}</div></section>`;
+  }
+  $("main").innerHTML=any?html:`<p class="empty">Ничего не подходит под фильтры.</p>`;
+  $("nav").innerHTML=nav;
+}
+function upd(id){
+  const a=A.find(x=>x.id===id);if(!a)return;
+  const el=document.querySelector(`.c[data-id="${id}"]`);
+  if(el){el.outerHTML=card(a)}
+  if(G===id){$("gpw").innerHTML=panel(a)}
+}
+function refreshCounts(){
+  const g=groups();
+  document.querySelectorAll("section").forEach(s=>{const x=g.find(q=>"r-"+rkey(q.k)===s.id);if(!x)return;const n=x.list.filter(a=>(P[a.id]||{}).pick).length;const m=s.querySelector("[data-pc]");if(m)m.textContent=m.textContent.replace(/в шорте \d+/,"в шорте "+n)});
+  $("nav").innerHTML=g.filter(x=>x.list.some(vis)).map(x=>{const n=x.list.filter(a=>(P[a.id]||{}).pick).length;return `<a href="#r-${rkey(x.k)}">${ROLE[x.role]}${n?`<i>${n}</i>`:""}</a>`}).join("");
+}
+let dirty=false,syncT=null,syncing=false;
+function persist(path,obj){obj.t=Date.now();schedule()}
+function lsMerge(dst,src){let ch=false;for(const k in src||{}){const s=src[k],d=dst[k];if(!d||(s.t||0)>(d.t||0)){dst[k]=s;ch=true}}return ch}
+async function ghGet(){const h={"Accept":"application/vnd.github+json"};const t=tok();if(t)h.Authorization="Bearer "+t;
+  const r=await fetch(API+"?ref="+BR+"&_="+Date.now(),{headers:h,cache:"no-store"});if(r.status===404)return {sha:null,state:{picks:{},roles:{},events:[]}};if(!r.ok)throw new Error("get "+r.status);
+  const j=await r.json();const raw=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0))));
+  const st=JSON.parse(new TextDecoder().decode(await dec(Uint8Array.from(atob(raw.data),c=>c.charCodeAt(0)))));return {sha:j.sha,state:st}}
+function schedule(){dirty=true;lsSet();try{localStorage.setItem("agc_dirty","1")}catch(_){}if(!tok()){saveEl.textContent="Сохранено в этом браузере · лог не подключён";return}saveEl.textContent="Изменения…";clearTimeout(syncT);syncT=setTimeout(sync,2500)}
+async function sync(){
+  if(syncing){clearTimeout(syncT);syncT=setTimeout(sync,1500);return}
+  if(!tok()||!dirty)return;syncing=true;saveEl.textContent="Сохраняю в лог…";
+  try{
+    for(let attempt=0;attempt<3;attempt++){
+      const {sha,state}=await ghGet();
+      const ch=lsMerge(P,state.picks)|lsMerge(RN,state.roles);
+      const st={updated:new Date().toISOString(),picks:P,roles:RN,events:(state.events||[]).slice(-1000)};
+      const data=toB64(await encB(new TextEncoder().encode(JSON.stringify(st))));
+      const body={message:`agrobank casting log: ${Object.values(P).filter(p=>p.pick).length} в шорте`,content:toB64(new TextEncoder().encode(JSON.stringify({updated:st.updated,note:"encrypted, key = casting link hash",data},null,1)+"\n")),branch:BR};
+      if(sha)body.sha=sha;
+      const r=await fetch(API,{method:"PUT",headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+tok(),"Content-Type":"application/json"},body:JSON.stringify(body)});
+      if(r.ok){dirty=false;lsSet();try{localStorage.removeItem("agc_dirty")}catch(_){}if(ch)render();saveEl.textContent="Сохранено в лог · "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});syncing=false;return}
+      if(r.status===401||r.status===403){saveEl.textContent="Токен не подходит – отметки только в браузере";break}
+      if(r.status!==409&&r.status!==422)throw new Error("put "+r.status);
+    }
+  }catch(e){saveEl.textContent="Лог недоступен, сохранено в браузере – повторю";clearTimeout(syncT);syncT=setTimeout(sync,15000)}
+  syncing=false;
+}
+async function pull(){try{const {state}=await ghGet();const ch=lsMerge(P,state.picks)|lsMerge(RN,state.roles);if(ch){lsSet();render()}saveEl.textContent=tok()?"Синхронизировано с логом":"Отметки из лога загружены · запись не подключена"}catch(e){saveEl.textContent=tok()?"Лог недоступен, работаю в браузере":"Сохранено в этом браузере · лог не подключён"}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&dirty)sync()});
+/* highlight loops */
+const HLU={};let hlIO=null;
+function hlStop(ph){const v=ph&&ph.querySelector(".hlv");if(v){v.pause();v.classList.remove("on")}}
+async function hlStart(ph){if($("gal").open)return;const id=ph.closest("[data-id]").dataset.id;let v=ph.querySelector(".hlv");
+  if(!v){const u=await hlURL(id);if(!u)return;v=document.createElement("video");v.className="hlv";v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");v.src=u;ph.insertBefore(v,ph.querySelector("img").nextSibling)}
+  v.play().then(()=>v.classList.add("on")).catch(()=>{})}
+function hlBind(){const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
+  document.querySelectorAll(".c[data-hl] .ph:not([data-hb])").forEach(ph=>{ph.dataset.hb=1;
+    if(fine){ph.addEventListener("mouseenter",()=>hlStart(ph));ph.addEventListener("mouseleave",()=>hlStop(ph))}
+    else{if(!hlIO)hlIO=new IntersectionObserver(es=>es.forEach(e=>e.intersectionRatio>=.6?hlStart(e.target):hlStop(e.target)),{threshold:[0,.6]});hlIO.observe(ph)}})}
+new MutationObserver(()=>hlBind()).observe(document.getElementById("main"),{childList:true,subtree:true});
+async function hlURL(id){if(!HLU[id]){try{HLU[id]=URL.createObjectURL(new Blob([await getBin("d/hl/"+id+".bin")],{type:"video/mp4"}))}catch(e){return null}}return HLU[id]}
+
+/* gallery */
+let GM=[];
+async function openGal(id,start){
+  const a=A.find(x=>x.id===id);if(!a)return;G=id;
+  $("gn").textContent=nice(a.name);$("gi").textContent="Загружаю…";
+  $("strip").innerHTML=`<div class="sl">${okSrc(CARDS[id])?`<img src="${CARDS[id]}" alt="">`:""}</div>`;$("thumbs").innerHTML="";
+  $("gpw").innerHTML=panel(a);
+  if(!$("gal").open){document.querySelectorAll(".c .ph").forEach(hlStop);$("gal").showModal()}
+  const m0=await media(a);if(G!==id)return;const m=[...m0.filter(x=>x.t==="v"),...m0.filter(x=>x.t!=="v")];GM=m;
+  $("strip").innerHTML=m.map((it,i)=>`<div class="sl" data-i="${i}">${it.t==="v"?`<video poster="${okSrc(it.p)?it.p:""}" controls playsinline preload="none"></video><span class="vload" style="position:absolute;bottom:70px;left:50%;transform:translateX(-50%);color:#ccc;font-size:13px"></span>`:`<img src="${okSrc(it.d)?esc(it.d):""}" alt="">`}${m.length>1?`<button class="nav l" data-nv="-1" aria-label="Назад">‹</button><button class="nav r" data-nv="1" aria-label="Вперёд">›</button>`:""}</div>`).join("");
+  $("thumbs").innerHTML=m.length>1?m.map((it,i)=>`<button data-th="${i}" aria-label="${it.t==="v"?"Видео":"Фото"} ${i+1}">${okSrc(it.t==="v"?it.p:it.d)?`<img src="${it.t==="v"?it.p:it.d}" alt="">`:""}${it.t==="v"?"<i>▶</i>":""}</button>`).join(""):"";
+  go(start||0,false);
+}
+function cur(){const s=$("strip");return Math.round(s.scrollLeft/Math.max(1,s.clientWidth))}
+function go(i,smooth=true){const s=$("strip");const n=s.children.length;i=Math.max(0,Math.min(n-1,i));s.scrollTo({left:i*s.clientWidth,behavior:smooth?"smooth":"auto"});mark(i)}
+function mark(i){loadVideo(i);loadVideo(i+1);const m=GM;$("gi").textContent=m.length>1?`${i+1} / ${m.length}`:"";document.querySelectorAll("#thumbs button").forEach((b,j)=>b.classList.toggle("cur",j===i))}
+
+/* hold to speed up */
+{let ht=null,hv=null,sx=0,sy=0,fast=false;
+const strip=$("strip"),spd=$("spd");
+const stop=()=>{clearTimeout(ht);ht=null;if(hv&&fast){hv.playbackRate=1}fast=false;hv=null;spd.classList.remove("on")};
+strip.addEventListener("pointerdown",e=>{const v=e.target.closest("video");if(!v)return;
+  const r=v.getBoundingClientRect();if(e.clientY>r.bottom-56)return; /* не трогаем панель контролов */
+  hv=v;sx=e.clientX;sy=e.clientY;
+  ht=setTimeout(()=>{fast=true;if(v.paused)v.play().catch(()=>{});v.playbackRate=2;spd.classList.add("on");if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}} ,350)});
+strip.addEventListener("pointermove",e=>{if(ht&&!fast&&(Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12))stop()});
+["pointerup","pointercancel","pointerleave"].forEach(t=>strip.addEventListener(t,e=>{if(fast){e.preventDefault();e.stopPropagation()}stop()},true));
+strip.addEventListener("click",e=>{if(e.target.closest("video")&&strip.dataset.fastClick){e.preventDefault();e.stopPropagation();delete strip.dataset.fastClick}},true);
+strip.addEventListener("contextmenu",e=>{if(e.target.closest("video"))e.preventDefault()});
+}
+let st;$("strip").addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{const i=cur();mark(i);document.querySelectorAll("#strip video").forEach((v,j)=>{if(+v.parentElement.dataset.i!==i&&!v.paused)v.pause()})},80)});
+function closeGal(){document.querySelectorAll("#strip video").forEach(v=>v.pause());$("gal").close();}
+$("gal").addEventListener("close",()=>{document.querySelectorAll("#strip video").forEach(v=>v.pause());$("strip").innerHTML="";G=null;GM=[]});
+document.addEventListener("keydown",e=>{if(!$("gal").open||e.target.tagName==="TEXTAREA")return;if(e.key==="ArrowRight")go(cur()+1);if(e.key==="ArrowLeft")go(cur()-1)});
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,img[data-g]");if(!b)return;
+    if(b.id==="fo"){F.only=!F.only;render();return}
+  if(b.id==="fn"){F.nw=!F.nw;render();return}
+  if(b.id==="ex"){$("out").value=exportText();$("dlg").showModal();return}
+  if(b.id==="cl"){$("dlg").close();return}
+  if(b.id==="gc"){closeGal();return}
+  if(b.id==="gh"){$("tok").value=tok();$("ghs").textContent=tok()?"Лог подключён.":"Лог не подключён: отметки хранятся только в этом браузере.";$("ghd").showModal();return}
+  if(b.id==="ghc"){$("ghd").close();return}
+  if(b.id==="ghx"){try{localStorage.removeItem("agc_tok")}catch(_){}STOK="";$("tok").value="";$("ghs").textContent="Отключено.";saveEl.textContent="Сохранено в этом браузере · лог не подключён";return}
+  if(b.id==="ghok"){const t=$("tok").value.trim();try{localStorage.setItem("agc_tok",t)}catch(_){}$("ghs").textContent="Проверяю…";
+    fetch("https://api.github.com/repos/"+REPO,{headers:{"Authorization":"Bearer "+t,"Accept":"application/vnd.github+json"}}).then(r=>r.json()).then(j=>{if(j.permissions&&j.permissions.push){$("ghs").textContent="Подключаю для всех устройств…";saveSharedTok(t).then(ok=>{STOK=t;$("ghs").textContent=ok?"Готово: лог подключён для всех устройств с этой ссылкой.":"Запись работает на этом устройстве, но общий доступ сохранить не удалось.";dirty=true;sync()})}else $("ghs").textContent="Токен не даёт записи в репозиторий. Нужен доступ Contents: Read and write."}).catch(()=>$("ghs").textContent="Не удалось проверить токен.");return}
+  if(b.id==="cp"){navigator.clipboard.writeText($("out").value).then(()=>b.textContent="Скопировано",()=>{$("out").select();b.textContent="Выделено — скопируйте"});return}
+  if(b.dataset.nv){go(cur()+ +b.dataset.nv);return}
+  if(b.dataset.th){go(+b.dataset.th);return}
+  if(b.dataset.g){openGal(b.closest(".c").dataset.id,0);return}
+  const c=b.closest("[data-id]");if(!c)return;const id=c.dataset.id;P[id]=P[id]||{};
+  if(b.dataset.pk){P[id].pick=!P[id].pick}
+  else if(b.dataset.st){const v=+b.dataset.st;P[id].stars=P[id].stars===v?0:v}
+  else return;
+  upd(id);refreshCounts();persist("picks/"+id,P[id]);
+});
+document.addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.nt){const id=t.closest("[data-id]").dataset.id;P[id]=P[id]||{};P[id].note=t.value;
+    const twin=[...document.querySelectorAll(`[data-id="${id}"] textarea`)].filter(x=>x!==t);twin.forEach(x=>x.value=t.value);
+    persist("picks/"+id,P[id])}
+  if(t.dataset.rn){const k=t.dataset.rn;RN[k]=RN[k]||{};RN[k].note=t.value;persist("roles/"+k,RN[k])}
+});
+function exportText(){
+  const out=["Agrobank · Вклады — кастинг, выборка режиссёра",""];
+  for(const x of groups()){
+    const rn=((RN[rkey(x.k)]||{}).note||"").trim();
+    const L=x.list.filter(a=>{const p=P[a.id]||{};return p.pick||p.stars>0||(p.note||"").trim()}).sort((a,b)=>((P[b.id]||{}).pick?1:0)-((P[a.id]||{}).pick?1:0)||(((P[b.id]||{}).stars||0)-((P[a.id]||{}).stars||0)));
+    if(!L.length&&!rn)continue;
+    out.push(ROLE[x.role]);
+    if(rn)out.push(`  - ${rn}`);
+    for(const a of L){const p=P[a.id]||{};out.push(`  ${p.pick?"✓":"·"} ${a.name}, ${a.age}, ${a.height} см${ST[a.status]?", "+ST[a.status]:""} ${"★".repeat(p.stars||0)}${p.note?" - "+p.note.trim():""}\n    ${a.drive}`)}
+    out.push("");
+  }
+  return out.length>2?out.join("\n"):"Пока ничего не отмечено.";
+}
+(async()=>{
+  try{await initKey()}catch(e){$("main").innerHTML='<p class="empty">Нужна полная ссылка с ключом после #.</p>';saveEl.textContent="";return}
+  try{const meta=await getJSON("d/meta.bin");A=meta.actors;M=meta.media}catch(e){$("main").innerHTML='<p class="empty">Не удалось расшифровать: проверь, что ссылка скопирована целиком.</p>';return}
+  P=lsGet("agc_p");RN=lsGet("agc_r");render();
+  getJSON("d/cards.bin").then(c=>{CARDS=c;render()}).catch(()=>{});
+  await loadSharedTok();await pull();try{if(localStorage.getItem("agc_dirty"))schedule()}catch(_){}
+})();
+}
+</script>
+</body>
+</html>
