@@ -216,7 +216,7 @@ SCENES.dvor2.houses=[["villa","Вилла"],["annex","Пристройка"],["n
 SCENES.choyxona.houses=[["hall","Чайхана, зал"],["blockA","Чайхана, блок A"],["W_service","Подсобка"],["E_bld","Дом справа"]].concat([...Array(13)].map((_,i)=>["S_bld"+i,"Юг "+(i+1)]),[...Array(10)].map((_,i)=>["N_bld"+i,"Север "+(i+1)]));
 SCENES.chorsu.houses=[];
 // варианты длины дома: короче со стороны улицы, окна равномерно, дверь на торце (к гаражу)
-SCENES.dvor1.sizes={house_right:{full:9.5,v:{"9.0": "/_blob/80d6773041695611570e191e7242b749", "8.5": "/_blob/687750a3a0e6206844cf12af8a473bea", "8.0": "/_blob/82e555de8b581cdd4150c5dbb5f26e27", "7.5": "/_blob/be9045f8818a3afc23adbae92a1de8d6", "7.0": "/_blob/f0601d518d0748c58a83ea3d6d810f4f", "6.5": "/_blob/4dfa8a53645050ae882262888a96b861", "6.0": "/_blob/cf58d0426c3de1599190b00323b4dbf9", "5.5": "/_blob/b5704cced3e7a5af33adccb72940c3e1", "5.0": "/_blob/47fe9ea86d045e8b0cb9558b51be0cf9"}}};
+SCENES.dvor1.sizes={house_right:{full:9.5,v:{"9.0": "/_blob/6667b4b759ea37dc7010b7f1e311026b", "8.5": "/_blob/2f9f8b2c180db1f97fe1b5111ba6cc01", "8.0": "/_blob/b4dd6c95fd16ca6c1a1dec9a54eb4db6", "7.5": "/_blob/0b478401ec0711aef1caef29eee386dd", "7.0": "/_blob/1725c4753102ec042b6ea79448d56023", "6.5": "/_blob/e19ace85310755bab3807cf7949a9cdf", "6.0": "/_blob/21827351f901930dfb12788002699a14", "5.5": "/_blob/34d139425f202aac3cb3f7c2c52d117a", "5.0": "/_blob/4845eb2dcc74845255fc91795f9c8c66"}}};
 const LOCAL=typeof claude==="undefined";
 if(LOCAL){for(const k in SCENES)SCENES[k].glb="glb/"+k+".glb";for(const L in SCENES.dvor1.sizes.house_right.v)SCENES.dvor1.sizes.house_right.v[L]="rhv/rh_"+L+".glb"}
 const BODIES={a35og:["Alexa 35 · Open Gate 3:2",28.0,19.2],a35_46:["Alexa 35 · 4.6K 16:9",28.0,15.7],a35_4k:["Alexa 35 · 4K 16:9",24.9,14.0],r4d_ff:["Ronin 4D · Full Frame 16:9",36,20.25],r4d_og:["Ronin 4D · Full Frame 3:2",36,24],r4d_s35:["Ronin 4D · Super 35 16:9",23.8,13.4],ff:["Полный кадр 16:9",36,20.25],iph:["iPhone 17 Pro 16:9 (экв.)",36,20.25]};
@@ -297,15 +297,17 @@ function buildHouses(k){HG={};const L=SCENES[k].houses||[];if(!world)return;
 const varCache=new Map();
 function sizeOf(pre){const sz=(SCENES[sceneKey].sizes||{})[pre];if(!sz)return null;const L=SCS().sizes[pre];return L&&sz.v[(+L).toFixed(1)]?(+L).toFixed(1):null}
 function applySizes(){if(!cur)return;for(const pre in HG){const sz=(SCENES[sceneKey].sizes||{})[pre];if(!sz)continue;const h=HG[pre],L=sizeOf(pre);
-  if(!L){if(h.var){h.g.remove(h.var.o);h.var=null}h.g.children.forEach(o=>{if(o.userData.orig)o.visible=true});Object.assign(h,h.full);continue}
+  if(!L){if(h.var){h.g.remove(h.var.o);if(h.var.wall)world.remove(h.var.wall);h.var=null}h.g.children.forEach(o=>{if(o.userData.orig)o.visible=true});Object.assign(h,h.full);continue}
   if(h.var&&h.var.L===L)continue;
   const ent=varCache.get(sz.v[L]);
   if(!ent){varCache.set(sz.v[L],"loading");loader.load(sz.v[L],gl=>{varCache.set(sz.v[L],gl.scene);draw();renderTopSoon()},undefined,()=>{varCache.delete(sz.v[L]);st("вариант дома не загрузился")});continue}
   if(ent==="loading")continue;
-  if(h.var)h.g.remove(h.var.o);
+  if(h.var){h.g.remove(h.var.o);if(h.var.wall)world.remove(h.var.wall)}
   const o=new THREE.Group();const sc=ent.clone(true);sc.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});o.add(sc);
-  o.position.set(-h.base.x,0,-h.base.z);h.g.add(o);h.var={L,o};h.g.children.forEach(c=>{if(c.userData.orig)c.visible=false});
-  const bx=new THREE.Box3().setFromObject(ent);const c=bx.getCenter(new THREE.Vector3());
+  // забор по улице не едет вместе с домом: он стоит на линии улицы
+  const wall=new THREE.Group();[...sc.children].filter(c=>c.name.startsWith("streetwall_R")).forEach(c=>wall.add(c));world.add(wall);
+  o.position.set(-h.base.x,0,-h.base.z);h.g.add(o);h.var={L,o,wall};h.g.children.forEach(c=>{if(c.userData.orig)c.visible=false});
+  const bx=new THREE.Box3();ent.children.forEach(c=>{if(!c.name.startsWith("streetwall_R"))bx.expandByObject(c)});const c=bx.getCenter(new THREE.Vector3());
   Object.assign(h,{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2})}}
 function mvOf(pre){return (SCS().moves&&SCS().moves[pre])||{dx:0,dy:0,rot:0}}
 function applyMoves(){if(!cur)return;applySizes();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180}}
