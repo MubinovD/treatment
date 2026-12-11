@@ -112,6 +112,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
         <tr><td>, / .</td><td>солнце по кругу; Shift — выше / ниже</td></tr>
         <tr><td>R</td><td>вернуть стартовую точку сцены</td></tr>
         <tr><td>Ctrl+Z</td><td>отменить движение камеры</td></tr>
+        <tr><td>Двойной клик</td><td>по любому полю — вернуть значение по умолчанию</td></tr>
         <tr><td>Esc</td><td>выйти из поля ввода</td></tr>
       </table>
     </div>
@@ -383,6 +384,10 @@ for(const k in P){const el=$(P[k][0]);
   el.addEventListener("change",()=>syncUI());
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key==="Escape"){el.blur();$("vf").focus()}});
   el.closest(".sc").addEventListener("wheel",e=>{e.preventDefault();if(!cur)return;pushUndoSoft();const m=e.shiftKey?5:e.altKey?0.2:1;P[k][2](P[k][1]()-Math.sign(e.deltaY)*P[k][3]*4*m);changed()},{passive:false})}
+function defOf(k){const p=SCENES[sceneKey].cams[+$("preset").value||0],sd=SUN0[sceneKey]||[135,35];
+  return {lens:p[7],z:p[3],yaw:p[4],tilt:p[5]-90,roll:0,x:p[1],y:p[2],op:100,thr:30,sunaz:sd[0],sunel:sd[1],sh:1.75,syaw:90}[k]}
+document.querySelectorAll(".sc").forEach(sc=>{const b=sc.querySelector("b");if(!b)return;const k=b.dataset.k;
+  sc.addEventListener("dblclick",e=>{if(!cur)return;e.preventDefault();if(!["sh","syaw","sunaz","sunel","op","thr"].includes(k))pushUndo();P[k][2](defOf(k));changed();st("сброшено: "+b.textContent);const inp=sc.querySelector("input");inp.blur()})});
 document.querySelectorAll(".sc b").forEach(b=>{const k=b.dataset.k;let sx=0,sv=0;
   b.addEventListener("click",e=>e.preventDefault());
   b.addEventListener("pointerdown",e=>{if(!cur)return;e.preventDefault();pushUndo();sx=e.clientX;sv=P[k][1]();b.setPointerCapture(e.pointerId);b.dataset.on=1});
