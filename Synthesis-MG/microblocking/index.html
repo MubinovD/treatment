@@ -125,7 +125,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
         <tr><td>H / C / T</td><td>добавить героя / машину / траву перед камерой</td></tr>
         <tr><td>U</td><td>режим домов: двигать и крутить дома на плане</td></tr>
         <tr><td>, / .</td><td>солнце по кругу; Shift — выше / ниже</td></tr>
-        <tr><td>R</td><td>вернуть стартовую точку сцены</td></tr>
+        <tr><td>Shift+R</td><td>вернуть стартовую точку сцены</td></tr>
         <tr><td>Ctrl+C / Ctrl+V</td><td>скопировать камеру шота / вставить в другой (Ctrl+Shift+V — с солнцем)</td></tr>
         <tr><td>Ctrl+Z / Ctrl+Shift+Z</td><td>отменить / повторить: камера, солнце, маски, герои, машины, ключ</td></tr>
         <tr><td>M / K</td><td>маска полигоном: вырезать / оставить только обведённое</td></tr>
@@ -198,7 +198,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 </main>
 </div>
 
-<div class="lb" id="lb" hidden><div class="lbw"><img id="lbImg" alt=""><img id="lbPlan" alt="План сверху на момент снимка"></div><div class="cap" id="lbCap"></div><div class="row"><button class="btn" id="lbPrev">←</button><button class="btn" id="lbDl">Скачать</button><button class="btn" id="lbPdf">PDF</button><button class="btn" id="lbDel">Удалить</button><button class="btn" id="lbX">Закрыть</button><button class="btn" id="lbNext">→</button></div></div>
+<div class="lb" id="lb" hidden><div class="lbw"><img id="lbImg" alt=""><img id="lbPlan" alt="План сверху на момент снимка"></div><div class="cap" id="lbCap"></div><div class="row"><button class="btn" id="lbPrev">←</button><button class="btn" id="lbDl">Скачать</button><button class="btn" id="lbPdf">PDF</button><button class="btn acc" id="lbCam" title="Поставить камеру, солнце и фон как в этом снимке">Вернуть ракурс</button><button class="btn" id="lbDel">Удалить</button><button class="btn" id="lbX">Закрыть</button><button class="btn" id="lbNext">→</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -206,7 +206,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 {
 const $=id=>document.getElementById(id);
 const SCENES={
- dvor1:{name:"Двор 1 — ховли (без огорода)",glb:"/_blob/65b077d4e9c6749923c8f4a75001f49f",map:[5,4,46],cams:[["cam_set_match",3.47,-7.12,4.11,36.6,55.4,0,14,"a35_46"],["cam_01_F",4.7,-9.1,2.25,6,80,0,16,"ff"],["cam_02_B",3.8,11.2,1.55,-180,88,0,18,"ff"],["cam_03_C1",12,4.6,1.6,92,88,0,22,"ff"]]},
+ dvor1:{name:"Двор 1 — ховли (без огорода)",glb:"/_blob/6e173632723ac3c878634ae80ab4106d",map:[5,4,46],cams:[["cam_set_match",3.47,-7.12,4.11,36.6,55.4,0,14,"a35_46"],["cam_01_F",4.7,-9.1,2.25,6,80,0,16,"ff"],["cam_02_B",3.8,11.2,1.55,-180,88,0,18,"ff"],["cam_03_C1",12,4.6,1.6,92,88,0,22,"ff"]]},
  dvor2:{name:"Двор 2 — вилла",glb:"/_blob/131498c87158414cf8906896c4a6af5a",map:[0,-1,56],cams:[["cam_07_H",-2,-5.3,1.5,-22,88,0,20,"ff"],["cam_08_G",0.4,-0.3,1.6,-180,89,0,22,"ff"]]},
  choyxona:{name:"Чайхана 360°",glb:"/_blob/7c763d70cdcdf2415de6eaa29039f425",map:[-3,2,80],cams:[["cam_09_shot18",-1.5,-2.5,1.6,30,91,0,24,"ff"],["cam_10_shot21",-10.5,-2,1.6,-46,92,0,26,"ff"],["cam_10b_opposite",-10.5,-2,1.6,150,92,0,24,"ff"]]},
  chorsu:{name:"Чорсу",glb:"/_blob/86ec33360c35f73a6bc2680920530491",map:[2,-4,100],cams:[["boot_cam",4.7,-41.55,1.18,0,90,0,21,"ff"],["side_cam",5.2,-34,1.7,-40,89,0,28,"ff"]]}};
@@ -503,7 +503,7 @@ for(const k in P){const el=$(P[k][0]);
 function defOf(k){const p=SCENES[sceneKey].cams[+$("preset").value||0],sd=SUN0[sceneKey]||[135,35];
   return {lens:p[7],z:p[3],yaw:p[4],tilt:p[5]-90,roll:0,x:p[1],y:p[2],op:100,thr:30,kmix:0,dim:0,blur:0,sunaz:sd[0],sunel:sd[1],sunhard:70,sh:1.75,syaw:90,sr:1.5,srot:0}[k]}
 document.querySelectorAll(".sc").forEach(sc=>{const b=sc.querySelector("b");if(!b)return;const k=b.dataset.k;
-  sc.addEventListener("dblclick",e=>{if(!cur)return;e.preventDefault();if(!["sh","syaw","sunaz","sunel","sunhard","op","thr","kmix","dim","blur"].includes(k))pushUndo();P[k][2](defOf(k));changed();st("сброшено: "+b.textContent);const inp=sc.querySelector("input");inp.blur()})});
+  b.addEventListener("dblclick",e=>{if(!cur)return;e.preventDefault();if(!["sh","syaw","sunaz","sunel","sunhard","op","thr","kmix","dim","blur"].includes(k))pushUndo();P[k][2](defOf(k));changed();st("сброшено: "+b.textContent);const inp=sc.querySelector("input");inp.blur()})});
 document.querySelectorAll(".sc b").forEach(b=>{const k=b.dataset.k;let sx=0,sv=0;
   b.addEventListener("click",e=>e.preventDefault());
   b.addEventListener("pointerdown",e=>{if(!cur)return;e.preventDefault();pushUndo();sx=e.clientX;sv=P[k][1]();b.setPointerCapture(e.pointerId);b.dataset.on=1});
@@ -574,7 +574,7 @@ addEventListener("keydown",e=>{
     case "KeyT":addGrass();break;
     case "KeyU":setHouseMode(!houseMode);break;
     case "KeyV":pushUndo();c.roll=0;changed();break;
-    case "KeyR":pushUndo();$("preset").dispatchEvent(new Event("change"));break;
+    case "KeyR":if(!e.shiftKey){st("стартовая точка сцены — Shift+R");break}pushUndo();$("preset").dispatchEvent(new Event("change"));break;
     case "Comma":case "Period":{const sn=sunOf(),d=e.code==="Comma"?-1:1;if(e.shiftKey)sn.el=Math.round(clamp(sn.el+d*3,1,89));else sn.az=Math.round(((sn.az+d*10)%360+360)%360);changed();break}
     case "Slash":$("help").hidden=!$("help").hidden;break;
     default:return}
@@ -648,12 +648,14 @@ function queueSave(){if(!cur)return;cur.updated=Date.now();clearTimeout(saveT);c
 async function save(s){if(!db){st("сохранено в этом браузере");return}try{await db.doc("shots/"+s.id).set(JSON.parse(JSON.stringify(s)));st("сохранено")}catch(e){st("не сохранилось: "+(e.message||e))}}
 
 // ---------- uploads ----------
-async function useFile(f){if(!f||!cur)return;st("загружаю кадр…");let url=URL.createObjectURL(f),id=null;
+async function useFile(f,keepMasks){if(!f||!cur)return;st("загружаю кадр…");let url=URL.createObjectURL(f),id=null;
   if(assets)try{const a=await assets.upload(f);url=a.url;id=a.id}catch(e){st("кадр только на этом устройстве: "+(e.message||e))}
   else try{const key="frame_"+cur.id+"_"+Date.now();await IDB.put("files",f,key);url="idb:"+key}catch(e){st("кадр не сохранился в браузере")}
-  cur.frame={url,id,name:f.name};cur.masks=[];setFrame(url,f);cur.key=true;cur.opacity=1;changed();renderList();st("кадр загружен")}
+  cur.frame={url,id,name:f.name};if(!keepMasks)cur.masks=[];setFrame(url,f);cur.key=true;cur.opacity=1;changed();renderList();st("кадр загружен")}
 async function useFiles(list,replace){const fs=[...list].filter(f=>f.type.startsWith("image/"));if(!fs.length||!cur)return;
-  for(let i=0;i<fs.length;i++){const f=fs[i];
+  for(let i=0;i<fs.length;i++){const f=fs[i],base=f.name.replace(/\.[^.]+$/,"");
+    const same=[...shots.values()].filter(x=>x.name===base).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+    if(same&&!replace){if(same!==cur)openShot(same);await useFile(f,true);st("кадр «"+base+"» обновлён в своём шоте, ракурс сохранён");continue}
     if(!replace&&(cur.frame||i>0)){const s=JSON.parse(JSON.stringify(cur));s.id="s"+Date.now().toString(36)+i;s.name=f.name.replace(/\.[^.]+$/,"");s.created=Date.now()+i;s.frame=null;s.masks=[];s.people=[];s.props=[];shots.set(s.id,s);openShot(s)}
     else if(!cur.frame&&/^Шот \d+$/.test(cur.name))cur.name=f.name.replace(/\.[^.]+$/,"");
     await useFile(f)}
@@ -720,6 +722,9 @@ function openLb(i){const V=viewSnaps();if(!V.length){$("lb").hidden=true;return}
 $("lbX").onclick=()=>$("lb").hidden=true;$("lb").addEventListener("click",e=>{if(e.target.id==="lb")$("lb").hidden=true});
 $("lbPrev").onclick=()=>openLb(lbI-1);$("lbNext").onclick=()=>openLb(lbI+1);
 $("snapAll").onchange=renderSnaps;
+$("lbCam").onclick=()=>{const p=viewSnaps()[lbI];if(!p||!p.cam)return;let tgt=shots.get(p.shotId);if(tgt&&tgt!==cur)openShot(tgt);
+  commitHist();cur.cam=JSON.parse(JSON.stringify(p.cam));if(p.sun)cur.sun=JSON.parse(JSON.stringify(p.sun));const lk=p.look||{};for(const k of ["kmix","dim","blur"])if(lk[k]!=null)cur[k]=lk[k];if(lk.thr!=null)cur.thr=lk.thr;
+  commitHist();changed();$("lb").hidden=true;st("ракурс возвращён из снимка "+new Date(p.t).toLocaleTimeString("ru-RU")+" — Ctrl+Z отменит")};
 $("lbPdf").onclick=async()=>{const p=viewSnaps()[lbI];if(!p.guide)p.guide=p.cap;st("собираю PDF…");try{await snapPdf(p);st("PDF готов")}catch(e){st("PDF не собрался: "+(e.message||e))}};
 $("lbDl").onclick=async()=>{const p=viewSnaps()[lbI],nm=p.shot+"_"+new Date(p.t).toISOString().slice(11,19).replace(/:/g,"");give(nm+".jpg",await (await fetch(p.url)).blob());
   if(p.plan){await new Promise(r=>setTimeout(r,400));give(nm+"_plan.jpg",await (await fetch(p.plan)).blob())}};
