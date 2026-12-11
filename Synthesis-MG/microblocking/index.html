@@ -125,7 +125,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
         <tr><td>H / C</td><td>добавить героя / машину перед камерой</td></tr>
         <tr><td>, / .</td><td>солнце по кругу; Shift — выше / ниже</td></tr>
         <tr><td>R</td><td>вернуть стартовую точку сцены</td></tr>
-        <tr><td>Ctrl+Z</td><td>отменить движение камеры</td></tr>
+        <tr><td>Ctrl+Z / Ctrl+Shift+Z</td><td>отменить / повторить: камера, солнце, маски, герои, машины, ключ</td></tr>
         <tr><td>M / K</td><td>маска полигоном: вырезать / оставить только обведённое</td></tr>
         <tr><td>P</td><td>снимок в галерею: кадр + схема сверху, застывают как есть</td></tr>
         <tr><td>Двойной клик</td><td>по любому полю — вернуть значение по умолчанию</td></tr>
@@ -154,7 +154,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <label class="sc" title="Сила ключа: больше — уходит больше светлого"><b data-k="thr">Ключ</b><input type="number" id="thr" step="1"></label>
     <label class="sc" title="Сколько белого фона оставить: 0 — убран полностью, 100 — как в кадре"><b data-k="kmix">Фон</b><input type="number" id="kmix" step="5"><i>%</i></label>
     <button class="btn ic" id="gridB" title="Сетка третей (G)">#</button>
-    <button class="btn ic" id="undoB" title="Отменить (Ctrl+Z)">↶</button>
+    <button class="btn ic" id="undoB" title="Отменить (Ctrl+Z)">↶</button><button class="btn ic" id="redoB" title="Повторить (Ctrl+Shift+Z)">↷</button>
     <button class="btn ic" id="helpB" title="Клавиши (?)">?</button>
     <button class="btn acc" id="snapB" title="Снимок в галерею (P)">📷 Снимок</button>
   </div>
@@ -300,11 +300,11 @@ function drawMasks(x){if(!frameImg||(!maskMode&&!(cur.masks||[]).length))return;
     x.fillStyle="#f2c230";mPts.forEach((p,i)=>{const q=P(p);x.beginPath();x.arc(q[0],q[1],i?4:7,0,7);x.fill()})}
   x.restore()}
 function setMask(m){maskMode=m;mPts=[];$("vf").classList.toggle("mask",!!m);$("mCut").classList.toggle("on",m==="cut");$("mKeep").classList.toggle("on",m==="keep");
-  $("mhint").hidden=!m;if(m)$("mhint").textContent=(m==="cut"?"Вырезать":"Оставить")+": клик — точка · клик по первой точке / Enter — замкнуть · Backspace — назад · Esc — выйти";
+  $("mhint").hidden=!m;if(m)$("mhint").textContent=(m==="cut"?"Вырезать":"Оставить")+": клик — точка · клик по первой точке / Enter — замкнуть · Ctrl+Z — назад · правый клик по маске — убрать · Esc — выйти";
   if(m&&!frameImg)st("сначала загрузи кадр");drawFrame()}
-function closeMask(){if(mPts.length>=3){cur.masks=cur.masks||[];cur.masks.push({mode:maskMode,pts:mPts.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])});queueSave();st("маска добавлена")}mPts=[];drawFrame()}
+function closeMask(){if(mPts.length>=3){commitHist();cur.masks=cur.masks||[];cur.masks.push({mode:maskMode,pts:mPts.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])});masked=null;commitHist();queueSave();st("маска добавлена")}mPts=[];drawFrame()}
 $("mCut").onclick=()=>setMask(maskMode==="cut"?null:"cut");$("mKeep").onclick=()=>setMask(maskMode==="keep"?null:"keep");
-let clrArm=0;$("mClr").onclick=()=>{if(!cur||!(cur.masks||[]).length)return;if(Date.now()-clrArm>2500){clrArm=Date.now();st("нажми ⌫ ещё раз — убрать все маски шота");return}cur.masks=[];mPts=[];queueSave();drawFrame();st("маски убраны")};
+let clrArm=0;$("mClr").onclick=()=>{if(!cur||!(cur.masks||[]).length)return;if(Date.now()-clrArm>2500){clrArm=Date.now();st("нажми ⌫ ещё раз — убрать все маски шота");return}commitHist();cur.masks=[];mPts=[];masked=null;commitHist();queueSave();drawFrame();st("маски убраны — Ctrl+Z вернёт")};
 function fitDraw(x,im,W,H){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=W*ih/iw;x.drawImage(im,0,(H-h)/2,W,h)}
 function keyedCanvas(){
   const km=Math.round(clamp(cur.kmix||0,0,100)*2.55),k=cur.thr+"|"+km+"|"+frameImg.src;if(keyed&&keyed.k===k)return keyed.c;
@@ -450,17 +450,26 @@ document.querySelectorAll(".sc b").forEach(b=>{const k=b.dataset.k;let sx=0,sv=0
   b.addEventListener("pointerup",()=>{delete b.dataset.on})});
 
 // ---------- undo ----------
-const undo=[];let softT=0;
-function pushUndo(){if(!cur)return;undo.push(JSON.stringify(cur.cam));if(undo.length>100)undo.shift()}
-function pushUndoSoft(){if(!softT)pushUndo();clearTimeout(softT);softT=setTimeout(()=>softT=0,700)}
-function doUndo(){const s=undo.pop();if(!s||!cur)return;Object.assign(cur.cam,JSON.parse(s));changed();st("отменено")}
-$("undoB").onclick=doUndo;
+// история: всё, что правится в шоте (камера, солнце, маски, герои, машины, ключ) — отмена и повтор
+const HK=["cam","sun","masks","people","props","kmix","thr","opacity","key","bg3d"];
+const undo=[],redo=[];let hbase=null;
+function snapState(){const o={};for(const k of HK)o[k]=cur[k];return JSON.stringify(o)}
+function commitHist(){if(!cur)return;const sn=snapState();if(hbase!==null&&sn!==hbase){undo.push(hbase);if(undo.length>200)undo.shift();redo.length=0}hbase=sn;updUR()}
+function resetHist(){undo.length=0;redo.length=0;hbase=cur?snapState():null;updUR()}
+function applyState(sn){const o=JSON.parse(sn);for(const k of HK){if(o[k]===undefined)delete cur[k];else cur[k]=o[k]}sel=null;$("sel").hidden=true;masked=null;keyed=null;hbase=sn;changed();updUR()}
+function doUndo(){if(!cur)return;if(maskMode&&mPts.length){mPts.pop();drawFrame();return}commitHist();if(!undo.length){st("отменять нечего");return}redo.push(hbase);applyState(undo.pop());st("отменено")}
+function doRedo(){if(!cur||!redo.length){st("повторять нечего");return}undo.push(hbase);applyState(redo.pop());st("повторено")}
+function updUR(){$("undoB").disabled=!undo.length&&!(maskMode&&mPts.length);$("redoB").disabled=!redo.length}
+const pushUndo=commitHist,pushUndoSoft=commitHist;
+$("undoB").onclick=doUndo;$("redoB").onclick=doRedo;
 
 // ---------- viewport mouse ----------
 const vf=$("vf");let vd=null;
 vf.addEventListener("contextmenu",e=>e.preventDefault());
 vf.addEventListener("pointerdown",e=>{if(!cur)return;vf.focus();
-  if(maskMode&&frameImg&&e.button===0){const uv=toUV(e);if(mPts.length>=3){const fr=frameRect(),a=mPts[0];if(Math.hypot((uv[0]-a[0])*fr.W,(uv[1]-a[1])*fr.h)<12){closeMask();return}}mPts.push(uv);drawFrame();return}pushUndo();vd={b:e.button,x:e.clientX,y:e.clientY,sh:e.shiftKey};vf.setPointerCapture(e.pointerId);vf.classList.add("drag")});
+  if(maskMode&&frameImg&&(e.button===2||(e.button===0&&e.altKey))){const uv=toUV(e),M=cur.masks||[];const inP=(pt,ps)=>{let c=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const a=ps[i],b2=ps[j];if((a[1]>pt[1])!==(b2[1]>pt[1])&&pt[0]<(b2[0]-a[0])*(pt[1]-a[1])/(b2[1]-a[1])+a[0])c=!c}return c};
+    for(let i=M.length-1;i>=0;i--)if(inP(uv,M[i].pts)){commitHist();M.splice(i,1);masked=null;commitHist();queueSave();drawFrame();st("маска убрана — Ctrl+Z вернёт");return}return}
+  if(maskMode&&frameImg&&e.button===0){const uv=toUV(e);if(mPts.length>=3){const fr=frameRect(),a=mPts[0];if(Math.hypot((uv[0]-a[0])*fr.W,(uv[1]-a[1])*fr.h)<12){closeMask();return}}mPts.push(uv);drawFrame();updUR();return}pushUndo();vd={b:e.button,x:e.clientX,y:e.clientY,sh:e.shiftKey};vf.setPointerCapture(e.pointerId);vf.classList.add("drag")});
 vf.addEventListener("pointermove",e=>{if(!vd)return;const dx=e.clientX-vd.x,dy=e.clientY-vd.y;vd.x=e.clientX;vd.y=e.clientY;
   const c=cur.cam,m=e.altKey?0.25:1;
   if(vd.b===0&&!e.shiftKey){const k=C.fov/vf.clientHeight*m;c.yaw=wrap(c.yaw-dx*k);c.tilt=r1(clamp(c.tilt-dy*k,-89,89))}
@@ -483,6 +492,7 @@ addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(typing())document.activeElement.blur();$("help").hidden=true;if(maskMode){mPts.length?(mPts=[],drawFrame()):setMask(null)}return}
   if(maskMode&&!typing()){if(e.key==="Enter"){e.preventDefault();closeMask();return}if(e.key==="Backspace"){e.preventDefault();mPts.pop();drawFrame();return}}
   if(typing()||!cur)return;
+  if((e.ctrlKey||e.metaKey)&&(e.code==="KeyY"||(e.code==="KeyZ"&&e.shiftKey))){e.preventDefault();doRedo();return}
   if((e.ctrlKey||e.metaKey)&&e.code==="KeyZ"){e.preventDefault();doUndo();return}
   if(e.ctrlKey||e.metaKey)return;
   if(MOVE.has(e.code)){e.preventDefault();if(!held.size)pushUndo();held.add(e.code);if(!moving){moving=true;last=performance.now();requestAnimationFrame(tick)}return}
@@ -537,7 +547,7 @@ $("preset").onchange=e=>{const p=SCENES[sceneKey].cams[+e.target.value];pushUndo
 
 function blankShot(){const p=SCENES[sceneKey].cams[0];return{id:"s"+Date.now().toString(36),name:"Шот "+(shots.size+1),scene:sceneKey,note:"",
   cam:{x:p[1],y:p[2],z:p[3],yaw:p[4],tilt:p[5]-90,roll:p[6],lens:p[7],body:p[8]},frame:null,opacity:1,key:true,thr:30,people:[],props:[],created:Date.now()}}
-function openShot(s){if(maskMode)setMask(null);masked=null;try{localStorage.setItem("mblk_last",s.id)}catch(e){}if(!(s.thr<=120))s.thr=30;cur=s;sel=null;undo.length=0;$("sel").hidden=true;if(s.scene!==sceneKey||!world){mapZoom=1;mapC=null;loadScene(s.scene)}setFrame(s.frame&&s.frame.url);syncUI();renderList();draw();if(world)sunChanged();if(typeof renderSnaps==="function")renderSnaps()}
+function openShot(s){if(cur)commitHist();if(maskMode)setMask(null);masked=null;try{localStorage.setItem("mblk_last",s.id)}catch(e){}if(!(s.thr<=120))s.thr=30;cur=s;sel=null;$("sel").hidden=true;if(s.scene!==sceneKey||!world){mapZoom=1;mapC=null;loadScene(s.scene)}setFrame(s.frame&&s.frame.url);syncUI();renderList();draw();if(world)sunChanged();if(typeof renderSnaps==="function")renderSnaps();resetHist()}
 function renderList(){const L=[...shots.values()].sort((a,b)=>(a.created||0)-(b.created||0));
   $("shots").innerHTML=L.map(s=>`<button class="btn${cur&&s.id===cur.id?" on":""}" data-id="${s.id}"></button>`).join("");
   [...$("shots").children].forEach((el,i)=>{el.textContent=L[i].name;el.title=SCENES[L[i].scene]?SCENES[L[i].scene].name:"";el.onclick=()=>openShot(shots.get(el.dataset.id))})}
@@ -553,7 +563,7 @@ const IDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r
   del(store,k){return this.tx(store,"readwrite",o=>o.delete(k))},all(store){return this.tx(store,"readonly",o=>o.getAll())}};
 
 // ---------- storage ----------
-function queueSave(){if(!cur)return;cur.updated=Date.now();clearTimeout(saveT);const s=cur;saveT=setTimeout(()=>{save(s);try{localStorage.setItem("mblk_"+s.id,JSON.stringify(s))}catch(e){}},700)}
+function queueSave(){if(!cur)return;cur.updated=Date.now();clearTimeout(saveT);const s=cur;saveT=setTimeout(()=>{if(s===cur)commitHist();save(s);try{localStorage.setItem("mblk_"+s.id,JSON.stringify(s))}catch(e){}},700)}
 async function save(s){if(!db){st("сохранено в этом браузере");return}try{await db.doc("shots/"+s.id).set(JSON.parse(JSON.stringify(s)));st("сохранено")}catch(e){st("не сохранилось: "+(e.message||e))}}
 
 // ---------- uploads ----------
