@@ -179,6 +179,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <label class="sc" id="sHL"><b data-k="sh">Рост</b><input type="number" id="sH" step="0.01"><i>м</i></label>
     <label class="sc" id="sYawR"><b data-k="syaw">Нос</b><input type="number" id="sYaw" step="1"><i>°</i></label>
     <label class="sc" id="sRR"><b data-k="sr">Радиус</b><input type="number" id="sR" step="0.1"><i>м</i></label>
+    <select id="sLen" aria-label="Длина дома" title="Длина дома: короче со стороны улицы, окна равномерно, дверь на торце"></select>
     <label class="sc" id="sRotR"><b data-k="srot">Поворот</b><input type="number" id="sRot" step="1"><i>°</i></label>
     <span class="legend" id="sInfo"></span>
     <button class="btn" id="sDel">Убрать</button>
@@ -214,8 +215,10 @@ SCENES.dvor1.houses=[["house_left","Дом героев (слева)"],["house_r
 SCENES.dvor2.houses=[["villa","Вилла"],["annex","Пристройка"],["nb_house0","Сосед 1"],["nb_house15","Сосед 2"],["nb_house-16","Сосед 3"]];
 SCENES.choyxona.houses=[["hall","Чайхана, зал"],["blockA","Чайхана, блок A"],["W_service","Подсобка"],["E_bld","Дом справа"]].concat([...Array(13)].map((_,i)=>["S_bld"+i,"Юг "+(i+1)]),[...Array(10)].map((_,i)=>["N_bld"+i,"Север "+(i+1)]));
 SCENES.chorsu.houses=[];
+// варианты длины дома: короче со стороны улицы, окна равномерно, дверь на торце (к гаражу)
+SCENES.dvor1.sizes={house_right:{full:9.5,v:{"9.0": "/_blob/80d6773041695611570e191e7242b749", "8.5": "/_blob/687750a3a0e6206844cf12af8a473bea", "8.0": "/_blob/82e555de8b581cdd4150c5dbb5f26e27", "7.5": "/_blob/be9045f8818a3afc23adbae92a1de8d6", "7.0": "/_blob/f0601d518d0748c58a83ea3d6d810f4f", "6.5": "/_blob/4dfa8a53645050ae882262888a96b861", "6.0": "/_blob/cf58d0426c3de1599190b00323b4dbf9", "5.5": "/_blob/b5704cced3e7a5af33adccb72940c3e1", "5.0": "/_blob/47fe9ea86d045e8b0cb9558b51be0cf9"}}};
 const LOCAL=typeof claude==="undefined";
-if(LOCAL)for(const k in SCENES)SCENES[k].glb="glb/"+k+".glb";
+if(LOCAL){for(const k in SCENES)SCENES[k].glb="glb/"+k+".glb";for(const L in SCENES.dvor1.sizes.house_right.v)SCENES.dvor1.sizes.house_right.v[L]="rhv/rh_"+L+".glb"}
 const BODIES={a35og:["Alexa 35 · Open Gate 3:2",28.0,19.2],a35_46:["Alexa 35 · 4.6K 16:9",28.0,15.7],a35_4k:["Alexa 35 · 4K 16:9",24.9,14.0],r4d_ff:["Ronin 4D · Full Frame 16:9",36,20.25],r4d_og:["Ronin 4D · Full Frame 3:2",36,24],r4d_s35:["Ronin 4D · Super 35 16:9",23.8,13.4],ff:["Полный кадр 16:9",36,20.25],iph:["iPhone 17 Pro 16:9 (экв.)",36,20.25]};
 const CARS={zs:["MG ZS",4.32,1.81,1.65],hs:["MG HS",4.66,1.89,1.66],mg5:["MG5",4.72,1.84,1.47],car:["Машина",4.5,1.8,1.5]};
 const LENSES=[14,18,21,25,32,40,50];
@@ -275,16 +278,29 @@ function sunSetup(){const sn=sunOf(),m=SCENES[sceneKey].map,az=sn.az*Math.PI/180
   sun.intensity=(0.9+1.1*t)*(0.25+0.75*hd);hemi.intensity=(0.55+0.4*t)+(1-hd)*0.75;sun.shadow.radius=1+(1-hd)*14;
   if(sun.shadow.map&&sun.__hd!==hd){sun.__hd=hd}
   $("sunTxt").textContent=`со стороны ${sunSide(sn.az)}, ${sn.el<8?"очень низко":sn.el<20?"низко, длинные тени":sn.el<45?"средне":"высоко, короткие тени"}, ${sn.hard>=75?"жёсткий свет":sn.hard>=40?"полужёсткий":sn.hard>=15?"мягкий":"облачно, без теней"}`}
-let sunKey="";function sunChanged(){const k=JSON.stringify(cur.sun)+JSON.stringify(cur.moves||{})+JSON.stringify(cur.grass||[])+sceneKey;if(k!==sunKey){sunKey=k;renderTopSoon()}}
+let sunKey="";function sunChanged(){const k=JSON.stringify(cur.sun)+JSON.stringify(cur.sizes||{})+JSON.stringify(cur.moves||{})+JSON.stringify(cur.grass||[])+sceneKey;if(k!==sunKey){sunKey=k;renderTopSoon()}}
 // ---------- дома: группы из GLB по имени, сдвиг и поворот на шот ----------
 let HG={};
 function buildHouses(k){HG={};const L=SCENES[k].houses||[];if(!world)return;
   for(const [pre,label] of L){const mem=world.children.filter(o=>o.name===pre||o.name.startsWith(pre+"_"));if(!mem.length)continue;
     const bx=new THREE.Box3();mem.forEach(o=>bx.expandByObject(o));const c=bx.getCenter(new THREE.Vector3());
-    const g=new THREE.Group();g.name="B:"+pre;g.position.set(c.x,0,c.z);world.add(g);g.updateMatrixWorld(true);mem.forEach(o=>g.attach(o));
-    HG[pre]={g,label,base:g.position.clone(),cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2}}}
+    const g=new THREE.Group();g.name="B:"+pre;g.position.set(c.x,0,c.z);world.add(g);g.updateMatrixWorld(true);mem.forEach(o=>{o.userData.orig=true;g.attach(o)});
+    HG[pre]={g,label,base:g.position.clone(),cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2,full:{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2},var:null}}}
+const varCache=new Map();
+function sizeOf(pre){const sz=(SCENES[sceneKey].sizes||{})[pre];if(!sz)return null;const L=cur&&cur.sizes&&cur.sizes[pre];return L&&sz.v[(+L).toFixed(1)]?(+L).toFixed(1):null}
+function applySizes(){if(!cur)return;for(const pre in HG){const sz=(SCENES[sceneKey].sizes||{})[pre];if(!sz)continue;const h=HG[pre],L=sizeOf(pre);
+  if(!L){if(h.var){h.g.remove(h.var.o);h.var=null}h.g.children.forEach(o=>{if(o.userData.orig)o.visible=true});Object.assign(h,h.full);continue}
+  if(h.var&&h.var.L===L)continue;
+  const ent=varCache.get(sz.v[L]);
+  if(!ent){varCache.set(sz.v[L],"loading");loader.load(sz.v[L],gl=>{varCache.set(sz.v[L],gl.scene);draw();renderTopSoon()},undefined,()=>{varCache.delete(sz.v[L]);st("вариант дома не загрузился")});continue}
+  if(ent==="loading")continue;
+  if(h.var)h.g.remove(h.var.o);
+  const o=new THREE.Group();const sc=ent.clone(true);sc.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});o.add(sc);
+  o.position.set(-h.base.x,0,-h.base.z);h.g.add(o);h.var={L,o};h.g.children.forEach(c=>{if(c.userData.orig)c.visible=false});
+  const bx=new THREE.Box3().setFromObject(ent);const c=bx.getCenter(new THREE.Vector3());
+  Object.assign(h,{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2})}}
 function mvOf(pre){return (cur.moves&&cur.moves[pre])||{dx:0,dy:0,rot:0}}
-function applyMoves(){if(!cur)return;for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180}}
+function applyMoves(){if(!cur)return;applySizes();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180}}
 function houseAt(wx,wy){let best=null,bd=1e9;for(const pre in HG){const h=HG[pre],m=mvOf(pre),cx=h.cx+m.dx,cy=h.cy+m.dy,a=-(m.rot||0)*Math.PI/180,
     lx=(wx-cx)*Math.cos(a)-(wy-cy)*Math.sin(a),ly=(wx-cx)*Math.sin(a)+(wy-cy)*Math.cos(a);if(Math.abs(lx)<=h.hw&&Math.abs(ly)<=h.hd){const d=h.hw*h.hd;if(d<bd){bd=d;best=pre}}}return best}
 // ---------- трава ----------
@@ -441,12 +457,14 @@ function select(o){sel=o;$("sel").hidden=!o;if(!o){drawMap();return}const kd=kin
   $("sHL").hidden=kd!=="hero";$("sYawR").hidden=kd!=="car";$("sType").hidden=kd!=="car";$("sRR").hidden=kd!=="grass";$("sRotR").hidden=kd!=="house";
   $("sDel").textContent=kd==="house"?"Вернуть на место":"Убрать";
   if(kd==="hero")$("sH").value=o.h;if(kd==="car"){$("sYaw").value=o.yaw;$("sType").value=o.type}if(kd==="grass")$("sR").value=o.r;
+  {const sz=kd==="house"&&(SCENES[sceneKey].sizes||{})[o.house];$("sLen").hidden=!sz;if(sz){$("sLen").innerHTML=`<option value="">${sz.full} м — как было</option>`+Object.keys(sz.v).sort((a,b)=>b-a).map(L=>`<option value="${L}">${L} м${+L<7.5?" · дверь на торце":""}</option>`).join("");$("sLen").value=sizeOf(o.house)||""}}
   if(kd==="house"){const m=mvOf(o.house);$("sRot").value=m.rot||0;$("sInfo").textContent=`сдвиг X ${m.dx} м, Y ${m.dy} м`}else $("sInfo").textContent="";drawMap()}
+$("sLen").onchange=e=>{if(!sel||!sel.house)return;commitHist();cur.sizes=cur.sizes||{};if(e.target.value)cur.sizes[sel.house]=+e.target.value;else delete cur.sizes[sel.house];commitHist();changed();e.target.blur()};
 $("sType").innerHTML=Object.entries(CARS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
 $("sType").onchange=e=>{const old=CARS[sel.type][0];sel.type=e.target.value;if(!sel.name||sel.name===old)sel.name=CARS[sel.type][0];$("sName").value=sel.name;changed()};
 $("sName").oninput=e=>{sel.name=e.target.value;changed()};$("sH").oninput=e=>{sel.h=+e.target.value||1.75;changed()};
 $("sYaw").oninput=e=>{sel.yaw=+e.target.value;changed()};
-$("sDel").onclick=()=>{commitHist();if(sel&&sel.house){if(cur.moves)delete cur.moves[sel.house];select(sel);changed();return}
+$("sDel").onclick=()=>{commitHist();if(sel&&sel.house){if(cur.moves)delete cur.moves[sel.house];if(cur.sizes)delete cur.sizes[sel.house];select(sel);changed();return}
   cur.people=cur.people.filter(h=>h!==sel);cur.props=cur.props.filter(c=>c!==sel);cur.grass=(cur.grass||[]).filter(g=>g!==sel);select(null);changed()};
 const uid=()=>Math.random().toString(36).slice(2,9);
 function ahead(d){const c=cur.cam,yw=c.yaw*Math.PI/180;return[r2(c.x-Math.sin(yw)*d),r2(c.y+Math.cos(yw)*d)]}
@@ -467,6 +485,7 @@ function guide(){const c=cur.cam,b=body();
   if(cur.people.length)L.push("Герои: "+cur.people.map(h=>`${h.name} (X ${h.x}, Y ${h.y}, ${Math.hypot(h.x-c.x,h.y-c.y).toFixed(1)} м от камеры)`).join("; ")+".");
   if(cur.props.length)L.push("Машины: "+cur.props.map(o=>`${o.name||CARS[o.type][0]} (X ${o.x}, Y ${o.y}, нос ${o.yaw}°)`).join("; ")+".");
   {const mv=Object.entries(cur.moves||{}).filter(([p,m])=>m.dx||m.dy||m.rot);if(mv.length)L.push("Сдвинуты дома: "+mv.map(([p,m])=>`${HG[p]?HG[p].label:p} (X ${m.dx>0?"+":""}${m.dx} м, Y ${m.dy>0?"+":""}${m.dy} м${m.rot?", поворот "+m.rot+"°":""})`).join("; ")+".")}
+  {const sz=Object.entries(cur.sizes||{});if(sz.length)L.push("Длина домов: "+sz.map(([p,v])=>`${HG[p]?HG[p].label:p} — ${v} м`).join("; ")+".")}
   if((cur.grass||[]).length)L.push("Трава: "+cur.grass.map(g=>`X ${g.x}, Y ${g.y}, радиус ${g.r} м`).join("; ")+".");
   if(cur.note)L.push("Комментарий: "+cur.note);
   $("guide").textContent=L.join("\n")}
@@ -514,7 +533,7 @@ document.querySelectorAll(".sc b").forEach(b=>{const k=b.dataset.k;let sx=0,sv=0
 
 // ---------- undo ----------
 // история: всё, что правится в шоте (камера, солнце, маски, герои, машины, ключ) — отмена и повтор
-const HK=["cam","sun","masks","people","props","kmix","thr","opacity","key","bg3d","dim","blur","moves","grass"];
+const HK=["cam","sun","masks","people","props","kmix","thr","opacity","key","bg3d","dim","blur","moves","grass","sizes"];
 const undo=[],redo=[];let hbase=null;
 function snapState(){const o={};for(const k of HK)o[k]=cur[k];return JSON.stringify(o)}
 function commitHist(){if(!cur)return;const sn=snapState();if(hbase!==null&&sn!==hbase){undo.push(hbase);if(undo.length>200)undo.shift();redo.length=0}hbase=sn;updUR()}
@@ -627,7 +646,7 @@ function takeFrom(src,what){if(!src||!cur)return;commitHist();const J=o=>JSON.pa
   if(src.scene!==cur.scene){cur.scene=src.scene;mapZoom=1;mapC=null;loadScene(src.scene)}
   cur.cam=J(src.cam);
   if(what!=="cam"&&src.sun)cur.sun=J(src.sun);
-  if(what==="all"){cur.people=J(src.people||[]);cur.props=J(src.props||[]);for(const k of ["dim","blur","bg3d"])if(src[k]!==undefined)cur[k]=src[k];cur.moves=J(src.moves||{});cur.grass=J(src.grass||[]);sel=null;$("sel").hidden=true}
+  if(what==="all"){cur.people=J(src.people||[]);cur.props=J(src.props||[]);for(const k of ["dim","blur","bg3d"])if(src[k]!==undefined)cur[k]=src[k];cur.moves=J(src.moves||{});cur.grass=J(src.grass||[]);cur.sizes=J(src.sizes||{});sel=null;$("sel").hidden=true}
   commitHist();changed();if(world)sunChanged();st("взято из «"+src.name+"»: "+TAKE[what]+" — Ctrl+Z отменит")}
 $("fromShot").onchange=e=>{const [id,what]=e.target.value.split("|");e.target.value="";e.target.blur();takeFrom(shots.get(id),what)};
 let camClip=null;
