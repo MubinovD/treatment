@@ -102,14 +102,14 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <div class="vf" id="vf" tabindex="0" aria-label="Вид из камеры. Мышь крутит камеру, WASD ходить">
       <canvas id="view"></canvas><canvas id="frameC"></canvas><div class="thirds" id="thirds" hidden></div>
       <div class="hud"><span id="hudL"></span><span id="hudR"></span></div><div class="mhint" id="mhint" hidden></div>
-      <div class="drop" id="drop">Перетащи сюда кадры с камеры (белый фон) — каждый станет своим шотом<br>Мышь — крутить камеру · WASD — ходить · колесо — фокусное · ? — все клавиши</div>
+      <div class="drop" id="drop">Перетащи сюда кадры с камеры (белый фон) — каждый станет своим шотом<br>Мышь — крутить камеру · WASD — ходить · Ctrl+колесо — фокусное · ? — все клавиши</div>
     </div>
     <div class="help" id="help" hidden>
       <table>
         <tr><td>Мышь, левая</td><td>крутить луч камеры (поворот и наклон)</td></tr>
         <tr><td>Мышь, правая</td><td>двигать камеру: в стороны и вперёд-назад</td></tr>
         <tr><td>Shift + правая</td><td>камера вверх-вниз</td></tr>
-        <tr><td>Колесо</td><td>фокусное расстояние</td></tr>
+        <tr><td>Ctrl + колесо</td><td>фокусное расстояние (просто колесо ничего не меняет)</td></tr>
         <tr><td>Shift + колесо</td><td>наехать / отъехать</td></tr>
         <tr><td>W A S D</td><td>ходить вперёд, влево, назад, вправо</td></tr>
         <tr><td>Q / E</td><td>камера ниже / выше</td></tr>
@@ -199,7 +199,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 </main>
 </div>
 
-<div class="lb" id="lb" hidden><div class="lbw"><img id="lbImg" alt=""><img id="lbPlan" alt="План сверху на момент снимка"></div><div class="cap" id="lbCap"></div><div class="row"><button class="btn" id="lbPrev">←</button><button class="btn" id="lbDl">Скачать</button><button class="btn" id="lbPdf">PDF</button><button class="btn acc" id="lbCam" title="Поставить камеру, солнце и фон как в этом снимке">Вернуть ракурс</button><button class="btn" id="lbDel">Удалить</button><button class="btn" id="lbX">Закрыть</button><button class="btn" id="lbNext">→</button></div></div>
+<div class="lb" id="lb" hidden><div class="lbw"><img id="lbImg" alt=""><img id="lbPlan" alt="План сверху на момент снимка"></div><div class="cap" id="lbCap"></div><div class="row"><button class="btn" id="lbPrev">←</button><button class="btn" id="lbDl">Скачать</button><button class="btn" id="lbPdf">PDF</button><button class="btn acc" id="lbCam" title="Вернуть шот целиком таким, каким он был в момент снимка: камера, солнце, ключ, маски, фон, герои, машины, трава">Вернуть эту версию</button><button class="btn" id="lbCamH" title="То же + дома как в момент снимка (дома общие — поменяются во всех шотах)">+ дома</button><button class="btn" id="lbDel">Удалить</button><button class="btn" id="lbX">Закрыть</button><button class="btn" id="lbNext">→</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -290,7 +290,8 @@ function adoptOldHouseEdits(){for(const k in SCENES){const o=SCS(k);if(Object.ke
 // ---------- дома: группы из GLB по имени, сдвиг и поворот (общие для всей локации) ----------
 let HG={};
 function buildHouses(k){HG={};const L=SCENES[k].houses||[];if(!world)return;
-  for(const [pre,label] of L){const mem=world.children.filter(o=>o.name===pre||o.name.startsWith(pre+"_"));if(!mem.length)continue;
+  const EX={house_right:["hose_reel","lantern_r","lantern_rg"]};
+  for(const [pre,label] of L){const mem=world.children.filter(o=>o.name===pre||o.name.startsWith(pre+"_")||(EX[pre]||[]).includes(o.name));if(!mem.length)continue;
     const bx=new THREE.Box3();mem.forEach(o=>bx.expandByObject(o));const c=bx.getCenter(new THREE.Vector3());
     const g=new THREE.Group();g.name="B:"+pre;g.position.set(c.x,0,c.z);world.add(g);g.updateMatrixWorld(true);mem.forEach(o=>{o.userData.orig=true;g.attach(o)});
     HG[pre]={g,label,base:g.position.clone(),cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2,full:{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2},var:null}}}
@@ -570,10 +571,13 @@ vf.addEventListener("pointermove",e=>{if(!vd)return;const dx=e.clientX-vd.x,dy=e
       c.x=r2(c.x+Math.cos(yw)*dx*sp+Math.sin(yw)*dy*sp);c.y=r2(c.y+Math.sin(yw)*dx*sp-Math.cos(yw)*dy*sp)}}
   changed()});
 vf.addEventListener("pointerup",()=>{vd=null;vf.classList.remove("drag")});
-vf.addEventListener("wheel",e=>{e.preventDefault();if(!cur)return;pushUndoSoft();const c=cur.cam;
+vf.addEventListener("wheel",e=>{e.preventDefault();if(!cur)return;
+  if(!e.shiftKey&&!e.ctrlKey&&!e.metaKey){wheelHint();return}
+  pushUndoSoft();const c=cur.cam;
   if(e.shiftKey){const yw=c.yaw*Math.PI/180,d=-Math.sign(e.deltaY||e.deltaX)*0.25;c.x=r2(c.x-Math.sin(yw)*d);c.y=r2(c.y+Math.cos(yw)*d)}
   else{const f=e.altKey?1.01:1.05;c.lens=r1(clamp(c.lens*(e.deltaY>0?1/f:f),6,300))}
   changed()},{passive:false});
+let wheelT=0;function wheelHint(){if(Date.now()-wheelT>4000){wheelT=Date.now();st("фокусное — Ctrl + колесо, наезд — Shift + колесо")}}
 vf.addEventListener("dragover",e=>e.preventDefault());vf.addEventListener("drop",e=>{e.preventDefault();useFiles(e.dataTransfer.files,e.shiftKey)});
 
 // ---------- keyboard ----------
@@ -717,7 +721,8 @@ async function snap(){if(!cur)return;
     cap:`${cur.name} · ${b[0]} ${cm.lens} мм · h ${cm.z} м · пан ${cm.yaw}° · наклон ${cm.tilt}° · солнце ${sunSide(sn.az)} ${sn.el}° жёсткость ${sn.hard}%`,
     cam:JSON.parse(JSON.stringify(cm)),sun:JSON.parse(JSON.stringify(sn)),guide:$("guide").textContent,
     look:{key:cur.key,thr:cur.thr,kmix:cur.kmix||0,dim:cur.dim||0,blur:cur.blur||0,bg3d:cur.bg3d!==false,masks:(cur.masks||[]).length},
-    people:JSON.parse(JSON.stringify(cur.people||[])),props:JSON.parse(JSON.stringify(cur.props||[]))};
+    people:JSON.parse(JSON.stringify(cur.people||[])),props:JSON.parse(JSON.stringify(cur.props||[])),
+    version:(()=>{const v=JSON.parse(JSON.stringify(cur));delete v.updated;return v})(),houses:JSON.parse(JSON.stringify(SCS()))};
   st("сохраняю снимок…");
   try{if(db&&assets){const a=await assets.upload(new File([blob],meta.id+".jpg",{type:"image/jpeg"}));meta.url=a.url;
       try{const a2=await assets.upload(new File([pblob],meta.id+"_plan.jpg",{type:"image/jpeg"}));meta.plan=a2.url}catch(e){}await db.doc("snaps/"+meta.id).set(meta);if(!snaps.find(x=>x.id===meta.id))snaps.unshift(meta)}
@@ -749,13 +754,20 @@ function renderSnaps(){snaps.sort((a,b)=>b.t-a.t);const V=viewSnaps();$("snapN")
   $("snaps").innerHTML=snaps.length?"":'<span class="empty">Нажми «📷 Снимок» или P — кадр и схема сверху застынут здесь и не поменяются, даже если потом двигать камеру и солнце.</span>';
   if(snaps.length&&!V.length)$("snaps").innerHTML='<span class="empty">У этого шота снимков нет. Поставь галочку «все шоты» или нажми P.</span>';
   V.forEach((p,i)=>{const b=document.createElement("button");b.title=p.cap;const im=document.createElement("img");im.src=p.url;im.loading="lazy";im.alt=p.shot;const sp=document.createElement("span");sp.textContent=p.shot;b.append(im,sp);b.onclick=()=>openLb(i);$("snaps").append(b)})}
-function openLb(i){const V=viewSnaps();if(!V.length){$("lb").hidden=true;return}lbI=(i+V.length)%V.length;const p=V[lbI];$("lbImg").src=p.url;$("lbPlan").hidden=!p.plan;if(p.plan)$("lbPlan").src=p.plan;$("lbCap").textContent=p.cap+" · "+new Date(p.t).toLocaleString("ru-RU");$("lb").hidden=false}
+function openLb(i){const V=viewSnaps();if(!V.length){$("lb").hidden=true;return}lbI=(i+V.length)%V.length;const p=V[lbI];$("lbImg").src=p.url;$("lbPlan").hidden=!p.plan;$("lbCamH").hidden=!p.houses;$("lbCam").textContent=p.version?"Вернуть эту версию":"Вернуть ракурс";if(p.plan)$("lbPlan").src=p.plan;$("lbCap").textContent=p.cap+" · "+new Date(p.t).toLocaleString("ru-RU");$("lb").hidden=false}
 $("lbX").onclick=()=>$("lb").hidden=true;$("lb").addEventListener("click",e=>{if(e.target.id==="lb")$("lb").hidden=true});
 $("lbPrev").onclick=()=>openLb(lbI-1);$("lbNext").onclick=()=>openLb(lbI+1);
 $("snapAll").onchange=renderSnaps;
-$("lbCam").onclick=()=>{const p=viewSnaps()[lbI];if(!p||!p.cam)return;let tgt=shots.get(p.shotId);if(tgt&&tgt!==cur)openShot(tgt);
-  commitHist();cur.cam=JSON.parse(JSON.stringify(p.cam));if(p.sun)cur.sun=JSON.parse(JSON.stringify(p.sun));const lk=p.look||{};for(const k of ["kmix","dim","blur"])if(lk[k]!=null)cur[k]=lk[k];if(lk.thr!=null)cur.thr=lk.thr;
-  commitHist();changed();$("lb").hidden=true;st("ракурс возвращён из снимка "+new Date(p.t).toLocaleTimeString("ru-RU")+" — Ctrl+Z отменит")};
+function restoreSnap(withHouses){const p=viewSnaps()[lbI];if(!p||!p.cam)return;let tgt=shots.get(p.shotId);
+  if(!tgt&&p.version){tgt=JSON.parse(JSON.stringify(p.version));shots.set(tgt.id,tgt)}
+  if(tgt&&tgt!==cur)openShot(tgt);
+  commitHist();const J=o=>JSON.parse(JSON.stringify(o));
+  if(p.version){const v=J(p.version),keep={id:cur.id,name:cur.name,created:cur.created,frame:cur.frame};for(const k of Object.keys(cur))if(!(k in keep))delete cur[k];Object.assign(cur,v,keep);if(v.scene&&v.scene!==sceneKey){mapZoom=1;mapC=null;loadScene(v.scene)}}
+  else{cur.cam=J(p.cam);if(p.sun)cur.sun=J(p.sun);const lk=p.look||{};for(const k of ["kmix","dim","blur"])if(lk[k]!=null)cur[k]=lk[k];if(lk.thr!=null)cur.thr=lk.thr}
+  if(withHouses&&p.houses){sceneState[cur.scene]=J(p.houses);queueSceneSave()}
+  masked=null;keyed=null;sel=null;$("sel").hidden=true;commitHist();changed();if(world)sunChanged();$("lb").hidden=true;
+  st((p.version?"шот возвращён к версии ":"ракурс возвращён из снимка ")+new Date(p.t).toLocaleTimeString("ru-RU")+(withHouses&&p.houses?" вместе с домами":"")+" — Ctrl+Z отменит")}
+$("lbCam").onclick=()=>restoreSnap(false);$("lbCamH").onclick=()=>restoreSnap(true);
 $("lbPdf").onclick=async()=>{const p=viewSnaps()[lbI];if(!p.guide)p.guide=p.cap;st("собираю PDF…");try{await snapPdf(p);st("PDF готов")}catch(e){st("PDF не собрался: "+(e.message||e))}};
 $("lbDl").onclick=async()=>{const p=viewSnaps()[lbI],nm=p.shot+"_"+new Date(p.t).toISOString().slice(11,19).replace(/:/g,"");give(nm+".jpg",await (await fetch(p.url)).blob());
   if(p.plan){await new Promise(r=>setTimeout(r,400));give(nm+"_plan.jpg",await (await fetch(p.plan)).blob())}};
