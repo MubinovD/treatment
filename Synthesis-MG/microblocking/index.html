@@ -79,7 +79,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 .snaps .empty{grid-column:1/-1;font-size:12px;color:var(--mute)}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
 .lb[hidden]{display:none}.lbw{display:flex;gap:10px;align-items:center;justify-content:center;max-width:100%}
-.lb img{max-width:100%;max-height:calc(100vh - 120px);border-radius:4px;min-width:0}#lbImg{flex:3 1 0}#lbPlan{flex:1 1 0;max-width:30%}#lbPlan[hidden]{display:none}
+.lb img{max-width:100%;max-height:calc(100vh - 120px);border-radius:4px;min-width:0}#lbImg{flex:3 1 0}#lbPlan{flex:1 1 0;max-width:30%}#fromShot{max-width:170px}#lbPlan[hidden]{display:none}
 @media(max-width:900px){.lbw{flex-direction:column}#lbPlan{max-width:60%}}
 .lb .cap{font-size:13px;color:var(--ink);text-align:center;max-width:900px}
 .flash{animation:fl .35s}@keyframes fl{0%{filter:brightness(2.2)}100%{filter:none}}
@@ -125,6 +125,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
         <tr><td>H / C</td><td>добавить героя / машину перед камерой</td></tr>
         <tr><td>, / .</td><td>солнце по кругу; Shift — выше / ниже</td></tr>
         <tr><td>R</td><td>вернуть стартовую точку сцены</td></tr>
+        <tr><td>Ctrl+C / Ctrl+V</td><td>скопировать камеру шота / вставить в другой (Ctrl+Shift+V — с солнцем)</td></tr>
         <tr><td>Ctrl+Z / Ctrl+Shift+Z</td><td>отменить / повторить: камера, солнце, маски, герои, машины, ключ</td></tr>
         <tr><td>M / K</td><td>маска полигоном: вырезать / оставить только обведённое</td></tr>
         <tr><td>P</td><td>снимок в галерею: кадр + схема сверху, застывают как есть</td></tr>
@@ -143,6 +144,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <label class="sc" title="X от origin"><b data-k="x">X</b><input type="number" id="camX" step="0.05"><i>м</i></label>
     <label class="sc" title="Y от origin"><b data-k="y">Y</b><input type="number" id="camY" step="0.05"><i>м</i></label>
     <select id="preset" aria-label="Стартовая точка" title="Стартовая точка из сцены (R)"></select>
+    <select id="fromShot" aria-label="Взять из другого шота" title="Применить координаты другого шота к этому (Ctrl+C / Ctrl+V — копировать и вставить камеру)"></select>
     <span class="sep"></span>
     <label class="btn" title="Каждая картинка — свой шот. Можно выбрать несколько">Кадр…<input type="file" id="file" accept="image/*" multiple hidden></label>
     <button class="btn ic" id="mCut" title="Маска: обвести и вырезать (M). Клик — точка, клик по первой точке или Enter — замкнуть">✂</button>
@@ -500,6 +502,8 @@ addEventListener("keydown",e=>{
   if(typing()||!cur)return;
   if((e.ctrlKey||e.metaKey)&&(e.code==="KeyY"||(e.code==="KeyZ"&&e.shiftKey))){e.preventDefault();doRedo();return}
   if((e.ctrlKey||e.metaKey)&&e.code==="KeyZ"){e.preventDefault();doUndo();return}
+  if((e.ctrlKey||e.metaKey)&&e.code==="KeyC"&&!String(getSelection())){camClip={name:cur.name,cam:JSON.parse(JSON.stringify(cur.cam)),sun:JSON.parse(JSON.stringify(sunOf())),scene:cur.scene};try{localStorage.setItem("mblk_clip",JSON.stringify(camClip))}catch(_){}st("камера «"+cur.name+"» скопирована — Ctrl+V в другом шоте");return}
+  if((e.ctrlKey||e.metaKey)&&e.code==="KeyV"){let c=camClip;try{c=c||JSON.parse(localStorage.getItem("mblk_clip"))}catch(_){}if(c){e.preventDefault();takeFrom(c,e.shiftKey?"camsun":"cam")}return}
   if(e.ctrlKey||e.metaKey)return;
   if(MOVE.has(e.code)){e.preventDefault();if(!held.size)pushUndo();held.add(e.code);if(!moving){moving=true;last=performance.now();requestAnimationFrame(tick)}return}
   const c=cur.cam;
@@ -554,7 +558,23 @@ $("preset").onchange=e=>{const p=SCENES[sceneKey].cams[+e.target.value];pushUndo
 function blankShot(){const p=SCENES[sceneKey].cams[0];return{id:"s"+Date.now().toString(36),name:"Шот "+(shots.size+1),scene:sceneKey,note:"",
   cam:{x:p[1],y:p[2],z:p[3],yaw:p[4],tilt:p[5]-90,roll:p[6],lens:p[7],body:p[8]},frame:null,opacity:1,key:true,thr:30,people:[],props:[],created:Date.now()}}
 function openShot(s){if(cur)commitHist();if(maskMode)setMask(null);masked=null;try{localStorage.setItem("mblk_last",s.id)}catch(e){}if(!(s.thr<=120))s.thr=30;cur=s;sel=null;$("sel").hidden=true;if(s.scene!==sceneKey||!world){mapZoom=1;mapC=null;loadScene(s.scene)}setFrame(s.frame&&s.frame.url);syncUI();renderList();draw();if(world)sunChanged();if(typeof renderSnaps==="function")renderSnaps();resetHist()}
-function renderList(){const L=[...shots.values()].sort((a,b)=>(a.created||0)-(b.created||0));
+// координаты из другого шота
+const TAKE={cam:"камеру",camsun:"камеру + солнце",all:"всё: камеру, солнце, героев, машины, фон"};
+function fillFrom(){const sel=$("fromShot");if(!cur){sel.innerHTML="";return}
+  const L=[...shots.values()].filter(x=>x.id!==cur.id).sort((a,b)=>(a.created||0)-(b.created||0));
+  let h='<option value="">⇢ Взять из шота…</option>';
+  for(const x of L){const other=x.scene!==cur.scene;h+=`<optgroup label="${(x.name||"").replace(/[<&"]/g,"")}${other?" · "+(SCENES[x.scene]?SCENES[x.scene].name.split(" —")[0]:x.scene):""}">`;
+    for(const k in TAKE)h+=`<option value="${x.id}|${k}">${TAKE[k]}</option>`;h+="</optgroup>"}
+  if(!L.length)h='<option value="">⇢ других шотов нет</option>';sel.innerHTML=h}
+function takeFrom(src,what){if(!src||!cur)return;commitHist();const J=o=>JSON.parse(JSON.stringify(o));
+  if(src.scene!==cur.scene){cur.scene=src.scene;mapZoom=1;mapC=null;loadScene(src.scene)}
+  cur.cam=J(src.cam);
+  if(what!=="cam"&&src.sun)cur.sun=J(src.sun);
+  if(what==="all"){cur.people=J(src.people||[]);cur.props=J(src.props||[]);for(const k of ["dim","blur","bg3d"])if(src[k]!==undefined)cur[k]=src[k];sel=null;$("sel").hidden=true}
+  commitHist();changed();if(world)sunChanged();st("взято из «"+src.name+"»: "+TAKE[what]+" — Ctrl+Z отменит")}
+$("fromShot").onchange=e=>{const [id,what]=e.target.value.split("|");e.target.value="";e.target.blur();takeFrom(shots.get(id),what)};
+let camClip=null;
+function renderList(){fillFrom();const L=[...shots.values()].sort((a,b)=>(a.created||0)-(b.created||0));
   $("shots").innerHTML=L.map(s=>`<button class="btn${cur&&s.id===cur.id?" on":""}" data-id="${s.id}"></button>`).join("");
   [...$("shots").children].forEach((el,i)=>{el.textContent=L[i].name;el.title=SCENES[L[i].scene]?SCENES[L[i].scene].name:"";el.onclick=()=>openShot(shots.get(el.dataset.id))})}
 $("newShot").onclick=()=>{const s=blankShot();shots.set(s.id,s);openShot(s);queueSave()};
