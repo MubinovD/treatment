@@ -75,7 +75,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 .snaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .snaps button{padding:0;border:1px solid var(--line);border-radius:5px;background:#000;cursor:pointer;position:relative;aspect-ratio:16/9;overflow:hidden}
 .snaps img{width:100%;height:100%;object-fit:cover;display:block}
-.snaps span{position:absolute;left:3px;bottom:2px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000}
+.snaps button span{position:absolute;left:3px;bottom:2px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000}
 .snaps .empty{grid-column:1/-1;font-size:12px;color:var(--mute)}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
 .lb[hidden]{display:none}.lbw{display:flex;gap:10px;align-items:center;justify-content:center;max-width:100%}
@@ -152,6 +152,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <label class="chk" title="Убрать белую циклораму с кадра (F)"><input type="checkbox" id="key"> убрать белый</label>
     <label class="chk" title="Показывать 3D-локацию за кадром (B). Выключи — кадр на сером, без локации"><input type="checkbox" id="bg3d"> 3D-фон</label>
     <label class="sc" title="Сила ключа: больше — уходит больше светлого"><b data-k="thr">Ключ</b><input type="number" id="thr" step="1"></label>
+    <label class="sc" title="Сколько белого фона оставить: 0 — убран полностью, 100 — как в кадре"><b data-k="kmix">Фон</b><input type="number" id="kmix" step="5"><i>%</i></label>
     <button class="btn ic" id="gridB" title="Сетка третей (G)">#</button>
     <button class="btn ic" id="undoB" title="Отменить (Ctrl+Z)">↶</button>
     <button class="btn ic" id="helpB" title="Клавиши (?)">?</button>
@@ -284,7 +285,7 @@ function drawFrame(){
 }
 let maskMode=null,mPts=[],masked=null;
 function frameOut(){const base=cur.key?keyedCanvas():frameImg,M=cur.masks||[];if(!M.length)return base;
-  const k=(cur.key?cur.thr:"raw")+"|"+frameImg.src+"|"+JSON.stringify(M);if(masked&&masked.k===k)return masked.c;
+  const k=(cur.key?cur.thr+"_"+(cur.kmix||0):"raw")+"|"+frameImg.src+"|"+JSON.stringify(M);if(masked&&masked.k===k)return masked.c;
   const iw=base.naturalWidth||base.width,ih=base.naturalHeight||base.height,c=document.createElement("canvas");c.width=iw;c.height=ih;const x=c.getContext("2d");x.drawImage(base,0,0,iw,ih);
   const path=ps=>{x.beginPath();ps.forEach((p,i)=>i?x.lineTo(p[0]*iw,p[1]*ih):x.moveTo(p[0]*iw,p[1]*ih));x.closePath()};
   const keep=M.filter(m=>m.mode==="keep");if(keep.length){x.globalCompositeOperation="destination-in";x.beginPath();for(const m of keep){m.pts.forEach((p,i)=>i?x.lineTo(p[0]*iw,p[1]*ih):x.moveTo(p[0]*iw,p[1]*ih));x.closePath()}x.fill()}
@@ -306,7 +307,7 @@ $("mCut").onclick=()=>setMask(maskMode==="cut"?null:"cut");$("mKeep").onclick=()
 let clrArm=0;$("mClr").onclick=()=>{if(!cur||!(cur.masks||[]).length)return;if(Date.now()-clrArm>2500){clrArm=Date.now();st("нажми ⌫ ещё раз — убрать все маски шота");return}cur.masks=[];mPts=[];queueSave();drawFrame();st("маски убраны")};
 function fitDraw(x,im,W,H){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=W*ih/iw;x.drawImage(im,0,(H-h)/2,W,h)}
 function keyedCanvas(){
-  const k=cur.thr+"|"+frameImg.src;if(keyed&&keyed.k===k)return keyed.c;
+  const km=Math.round(clamp(cur.kmix||0,0,100)*2.55),k=cur.thr+"|"+km+"|"+frameImg.src;if(keyed&&keyed.k===k)return keyed.c;
   const c=document.createElement("canvas"),sc=Math.min(1,1800/frameImg.naturalWidth);c.width=Math.round(frameImg.naturalWidth*sc);c.height=Math.round(frameImg.naturalHeight*sc);
   const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(frameImg,0,0,c.width,c.height);
   let d;try{d=x.getImageData(0,0,c.width,c.height)}catch(e){st("браузер не дал прочитать кадр — загрузи его ещё раз");return frameImg}
@@ -321,7 +322,7 @@ function keyedCanvas(){
     const r=p[i],g=p[i+1],b=p[i+2],L=(r+g+b)/3;
     const ch=Math.hypot(r-L-(R0-L0),g-L-(G0-L0),b-L-(B0-L0))*2.2;
     const dist=ch+(L>L0?0:(L0-L)*0.8);
-    if(dist<tol)p[i+3]=0;else if(dist<tol+soft)p[i+3]=Math.round(255*(dist-tol)/soft);
+    if(dist<tol)p[i+3]=km;else if(dist<tol+soft)p[i+3]=Math.max(km,Math.round(255*(dist-tol)/soft));
   }
   x.putImageData(d,0,0);keyed={k,c};return c;
 }
@@ -423,6 +424,7 @@ const P={ // key: [input id, get, set, step per px, min, max]
  y:["camY",()=>cur.cam.y,v=>cur.cam.y=r2(v),0.02],
  op:["op",()=>Math.round(cur.opacity*100),v=>cur.opacity=clamp(Math.round(v),0,100)/100,0.5],
  thr:["thr",()=>cur.thr,v=>cur.thr=Math.round(clamp(v,2,120)),0.25],
+ kmix:["kmix",()=>cur.kmix||0,v=>cur.kmix=Math.round(clamp(v,0,100)),0.5],
  sunaz:["sunAz",()=>sunOf().az,v=>sunOf().az=Math.round(((v%360)+360)%360),0.5],
  sunel:["sunEl",()=>sunOf().el,v=>sunOf().el=Math.round(clamp(v,1,89)),0.2],
  sunhard:["sunHard",()=>sunOf().hard,v=>sunOf().hard=Math.round(clamp(v,0,100)),0.5],
@@ -433,14 +435,14 @@ function syncUI(){if(!cur)return;for(const k in P){const el=$(P[k][0]);if(docume
   if(document.activeElement!==$("shotNote"))$("shotNote").value=cur.note||""}
 function changed(){syncUI();draw();queueSave();if(cur)sunChanged()}
 for(const k in P){const el=$(P[k][0]);
-  el.addEventListener("input",()=>{if(el.value==="")return;if(!["sh","syaw","sunaz","sunel","sunhard"].includes(k))pushUndoSoft();P[k][2](+el.value);draw();queueSave();sunChanged()});
+  el.addEventListener("input",()=>{if(el.value==="")return;if(!["sh","syaw","sunaz","sunel","sunhard","op","thr","kmix"].includes(k))pushUndoSoft();P[k][2](+el.value);draw();queueSave();sunChanged()});
   el.addEventListener("change",()=>syncUI());
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key==="Escape"){el.blur();$("vf").focus()}});
   el.closest(".sc").addEventListener("wheel",e=>{e.preventDefault();if(!cur)return;pushUndoSoft();const m=e.shiftKey?5:e.altKey?0.2:1;P[k][2](P[k][1]()-Math.sign(e.deltaY)*P[k][3]*4*m);changed()},{passive:false})}
 function defOf(k){const p=SCENES[sceneKey].cams[+$("preset").value||0],sd=SUN0[sceneKey]||[135,35];
-  return {lens:p[7],z:p[3],yaw:p[4],tilt:p[5]-90,roll:0,x:p[1],y:p[2],op:100,thr:30,sunaz:sd[0],sunel:sd[1],sunhard:70,sh:1.75,syaw:90}[k]}
+  return {lens:p[7],z:p[3],yaw:p[4],tilt:p[5]-90,roll:0,x:p[1],y:p[2],op:100,thr:30,kmix:0,sunaz:sd[0],sunel:sd[1],sunhard:70,sh:1.75,syaw:90}[k]}
 document.querySelectorAll(".sc").forEach(sc=>{const b=sc.querySelector("b");if(!b)return;const k=b.dataset.k;
-  sc.addEventListener("dblclick",e=>{if(!cur)return;e.preventDefault();if(!["sh","syaw","sunaz","sunel","sunhard","op","thr"].includes(k))pushUndo();P[k][2](defOf(k));changed();st("сброшено: "+b.textContent);const inp=sc.querySelector("input");inp.blur()})});
+  sc.addEventListener("dblclick",e=>{if(!cur)return;e.preventDefault();if(!["sh","syaw","sunaz","sunel","sunhard","op","thr","kmix"].includes(k))pushUndo();P[k][2](defOf(k));changed();st("сброшено: "+b.textContent);const inp=sc.querySelector("input");inp.blur()})});
 document.querySelectorAll(".sc b").forEach(b=>{const k=b.dataset.k;let sx=0,sv=0;
   b.addEventListener("click",e=>e.preventDefault());
   b.addEventListener("pointerdown",e=>{if(!cur)return;e.preventDefault();pushUndo();sx=e.clientX;sv=P[k][1]();b.setPointerCapture(e.pointerId);b.dataset.on=1});
