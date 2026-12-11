@@ -112,12 +112,12 @@ footer{color:var(--mute);font-size:13px;padding:24px max(4vw,14px) 40px}
 <header>
   <div>
     <h1>Agrobank <b>·</b> Вклады — кастинг</h1>
-    <div class="sub">Дек Casting Agency Tashkent, 29 актёров, 5 ролей, добор от 10.12. «★ Director» – звезда, которую продакшн поставил в деке. Тап по фото — галерея, видео первыми. «▶ видео» — сразу к видео. Удержание пальца на видео — 2×. </div>
+    <div class="sub">Дек Casting Agency Tashkent, 32 актёра, 5 ролей, добор 10.12 и 11.12. «★ Director» – звезда, которую продакшн поставил в деке. Тап по фото — галерея, видео первыми. «▶ видео» — сразу к видео. Удержание пальца на видео — 2×. </div>
   </div>
   <div><div id="save">Загружаю…</div><button class="chip" id="gh" style="margin-top:6px">Сохранение</button></div>
 </header>
 <div class="bar">
-    <div class="grp"><button class="chip" id="fo" aria-pressed="false">Только отобранные</button><button class="chip" id="fn" aria-pressed="false">Новые 10.12</button></div>
+    <div class="grp"><button class="chip" id="fo" aria-pressed="false">Только отобранные</button><button class="chip" id="fn" aria-pressed="false">Новые 11.12</button></div>
   <span class="sp"></span>
   <button class="go" id="ex">Экспорт выборки</button>
 </div>
@@ -163,7 +163,7 @@ async function saveSharedTok(t){const h={"Accept":"application/vnd.github+json",
 
 const ST={pro:"Профи",exp:"Опыт",new:"Новичок",none:""};
 const RANGE={"muzh":"40–50","zhena":"35–40","rahmat":"40–50","trader":"25–35","perekup":"40–50"};
-const NOTES={"muzh": "Анвар Салимов: ссылка в деке ведёт на папку Мухаммада Бобожонова – своих фото и видео нет, только фото со слайда. Алишер Отабоев (68) старше брифа 40–50. Добора по мужьям пока нет.", "zhena": "Добор 10.12: четыре жены 43–51 – под мужей 47–68. У Ферузы Мелибоевой в названии папки возраст 65, в деке 43.", "rahmat": "Добор 10.12: четыре новых. Моложе брифа 40–50: Аброр (35), Закир, Лазиз, Азиз (все 38).", "trader": "Звезда Director Selection в деке стоит на Рустаме Насриддинове, а в резюме был Руслан Бердиев.", "perekup": "Звёзды Director Selection в деке стоят на Отабеке и Алишере Саидрасулове – в резюме по перекупщику отметок не было. Шухрат, Шахзод, Алишер – 37–39, моложе брифа 40–50. У Шахзода в названии папки возраст 32."};
+const NOTES={"muzh": "Анвар Салимов: ссылка в деке ведёт на папку Мухаммада Бобожонова – своих фото и видео нет, только фото со слайда. Алишер Отабоев (68) старше брифа 40–50. Добора по мужьям пока нет.", "zhena": "Добор 10.12: четыре жены 43–51 – под мужей 47–68. У Ферузы Мелибоевой в названии папки возраст 65, в деке 43.", "rahmat": "Добор 10.12: четыре новых. Моложе брифа 40–50: Аброр (35), Закир, Лазиз, Азиз (все 38).", "trader": "Добор 11.12: Абдуллох Маъсудов 27, Бобур Кобилов 29, Шохнур Саидахмадов 30 – статус в деке не указан. Звезда Director Selection в деке стоит на Рустаме Насриддинове, а в резюме был Руслан Бердиев.", "perekup": "Звёзды Director Selection в деке стоят на Отабеке и Алишере Саидрасулове – в резюме по перекупщику отметок не было. Шухрат, Шахзод, Алишер – 37–39, моложе брифа 40–50. У Шахзода в названии папки возраст 32."};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nice=n=>n;
 const rkey=k=>k;
@@ -176,7 +176,7 @@ function lsSet(){try{localStorage.setItem("agc_p",JSON.stringify(P));localStorag
 
 function chips(){$("fo").setAttribute("aria-pressed",F.only);$("fn").setAttribute("aria-pressed",!!F.nw)}
 function groups(){const g=[],m={};for(const a of A){if(!m[a.role]){m[a.role]={k:a.role,role:a.role,list:[]};g.push(m[a.role])}m[a.role].list.push(a)}return g}
-function vis(a){const p=P[a.id]||{};return (!F.only||p.pick||p.stars>0)&&(!F.nw||a.nw)}
+function vis(a){const p=P[a.id]||{};return (!F.only||p.pick||p.stars>0)&&(!F.nw||a.nw==="11.12")}
 const PK={},VB={};
 async function media(a){if(!PK[a.id]){try{PK[a.id]=await getJSON("d/p/"+a.id+".bin")}catch(e){return [{t:"i",d:CARDS[a.id]}]}}return PK[a.id]}
 async function loadVideo(i){const it=GM[i];if(!it||it.t!=="v")return;const v=document.querySelector(`#strip .sl[data-i="${i}"] video`);if(!v||v.src)return;
@@ -191,7 +191,7 @@ function card(a){
   <div class="ph">${okSrc(CARDS[a.id])?`<img src="${CARDS[a.id]}" alt="${esc(a.name)}" data-g="1">`:`<img alt="" data-g="1">`}
   ${a.status!=="none"?`<span class="bd ${a.status}">${ST[a.status]}</span>`:""}${a.ds?`<span class="ds">★ Director</span>`:""}${c?`<span class="cnt" style="top:${a.ds?64:36}px">${c}</span>`:""}${(M[a.id]||{}).v?`<button class="vb" data-g="1" aria-label="Смотреть видео">▶ ${(M[a.id]||{}).v} видео</button>`:""}
   <button class="pk" data-pk="1" aria-label="В шорт-лист" aria-pressed="${!!p.pick}">${p.pick?"✓":"+"}</button></div>
-  <div class="bo"><div class="nm"><b>${esc(nice(a.name))}${a.nw?`<span class="nwb">Новый</span>`:""}</b>${/^https:\/\//.test(a.drive)?`<a href="${esc(a.drive)}" target="_blank" rel="noopener">Я.Диск ↗</a>`:""}</div>
+  <div class="bo"><div class="nm"><b>${esc(nice(a.name))}${a.nw?`<span class="nwb">Новый ${a.nw}</span>`:""}</b>${/^https:\/\//.test(a.drive)?`<a href="${esc(a.drive)}" target="_blank" rel="noopener">Я.Диск ↗</a>`:""}</div>
   <div class="mt">${a.age} лет · ${a.height??"—"} см</div>${a.warn?`<div class="mv" style="color:var(--red)">${esc(a.warn)}</div>`:""}
   ${starsH(p.stars||0)}
   <textarea rows="1" placeholder="Комментарий" data-nt="1">${esc(p.note||"")}</textarea></div></article>`;
