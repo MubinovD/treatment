@@ -203,7 +203,7 @@ const SCENES={
  chorsu:{name:"Чорсу",glb:"/_blob/86ec33360c35f73a6bc2680920530491",map:[2,-4,100],cams:[["boot_cam",4.7,-41.55,1.18,0,90,0,21,"ff"],["side_cam",5.2,-34,1.7,-40,89,0,28,"ff"]]}};
 const LOCAL=typeof claude==="undefined";
 if(LOCAL)for(const k in SCENES)SCENES[k].glb="glb/"+k+".glb";
-const BODIES={a35og:["Alexa 35 · Open Gate 3:2",28.0,19.2],a35_46:["Alexa 35 · 4.6K 16:9",28.0,15.7],a35_4k:["Alexa 35 · 4K 16:9",24.9,14.0],ff:["Полный кадр 16:9",36,20.25],iph:["iPhone 17 Pro 16:9 (экв.)",36,20.25]};
+const BODIES={a35og:["Alexa 35 · Open Gate 3:2",28.0,19.2],a35_46:["Alexa 35 · 4.6K 16:9",28.0,15.7],a35_4k:["Alexa 35 · 4K 16:9",24.9,14.0],r4d_ff:["Ronin 4D · Full Frame 16:9",36,20.25],r4d_og:["Ronin 4D · Full Frame 3:2",36,24],r4d_s35:["Ronin 4D · Super 35 16:9",23.8,13.4],ff:["Полный кадр 16:9",36,20.25],iph:["iPhone 17 Pro 16:9 (экв.)",36,20.25]};
 const CARS={zs:["MG ZS",4.32,1.81,1.65],hs:["MG HS",4.66,1.89,1.66],mg5:["MG5",4.72,1.84,1.47],car:["Машина",4.5,1.8,1.5]};
 const LENSES=[14,18,21,25,32,40,50];
 let db=null,assets=null,downloads=null,shots=new Map(),cur=null,sceneKey="dvor1",saveT=null,sel=null,frameImg=null;
