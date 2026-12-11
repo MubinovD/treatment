@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мубинов 3D — микроблокинг</title>
+<meta name="claude:search" content="Микроблокинг для съёмки на белом фоне: загружаешь кадр с камеры, ставишь его в 3D-локацию, на карте сверху показываешь, куда смотрит камера и где стоят герои и машины. Камера управляется мышью и клавишами, как в игре: WASD ходить, мышь крутит луч, колесо меняет фокусное.">
+<style>
+/* VOICE: рабочий монитор на площадке, тихий и точный
+   IDEA: видоискатель камеры + план сверху на планшете второго режиссёра
+   PICTURE: вид из камеры с наложенным кадром и живой план сверху
+   COLOUR and TYPE: тёмный графит, белый текст, жёлтый «тейп» как акцент; IBM Plex Sans
+   LAYOUT: всё на одном экране без прокрутки: сверху шоты, по центру камера с панелью параметров прямо под ней, справа план */
+:root{color-scheme:dark;--bg:#121314;--panel:#1b1d1f;--line:#2c2f33;--ink:#eceae4;--mute:#9a9790;--tape:#f2c230;--hero:#ff6b5a;--car:#7fc8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+</head>
+<body>
+<style>
+.app{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:16px;margin:0 6px 0 0;font-weight:600;white-space:nowrap}header h1 b{color:var(--tape);font-weight:600}
+.st{color:var(--mute);font-size:12px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 200px;scrollbar-width:thin;padding:2px 0}
+.btn{background:#26292d;border:1px solid var(--line);border-radius:7px;padding:6px 10px;min-height:34px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#4a4e54}.btn.acc{background:var(--tape);color:#1a1a1a;border-color:var(--tape);font-weight:600}
+.btn.on{border-color:var(--tape);color:var(--tape)}
+.btn.ic{padding:6px 9px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--tape);outline-offset:1px}
+select,input[type=text],textarea{background:#101112;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:14px}
+select{min-height:34px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+@media(max-width:980px){body{overflow:auto}.app{height:auto}main{grid-template-columns:1fr}.stage{height:56vw}}
+.center{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;border-right:1px solid var(--line)}
+.stage{position:relative;display:grid;place-items:center;min-height:0;padding:10px;overflow:hidden}
+.vf{position:relative;background:#000;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px var(--line);cursor:grab;touch-action:none;outline:none}
+.vf.drag{cursor:grabbing}
+.vf:focus-visible{box-shadow:0 0 0 2px var(--tape)}
+.vf canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.hud{position:absolute;left:8px;top:6px;right:8px;display:flex;justify-content:space-between;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+.drop{position:absolute;inset:0;display:grid;place-items:center;color:#c9c6bf;font-size:14px;pointer-events:none;text-align:center;padding:20px;text-shadow:0 1px 2px #000}
+.drop[hidden],.sel[hidden],.help[hidden],.thirds[hidden]{display:none}
+.thirds{position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% + .5px),transparent calc(66.66% + .5px)),
+ linear-gradient(180deg,transparent calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+.help{position:absolute;right:12px;bottom:12px;background:rgba(14,15,16,.94);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px;z-index:3;max-width:360px}
+.help table{border-collapse:collapse}.help td{padding:2px 6px;vertical-align:top}.help td:first-child{color:var(--tape);white-space:nowrap;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-top:1px solid var(--line);background:var(--panel)}
+.bar .sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+.sc{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:7px;background:#101112;height:34px;overflow:hidden}
+.sc b{font-weight:400;color:var(--mute);font-size:12px;padding:0 6px 0 8px;cursor:ew-resize;user-select:none;height:100%;display:flex;align-items:center}
+.sc b:hover{color:var(--tape)}
+.sc input{width:50px;border:0;background:transparent;padding:0 6px 0 0;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.sc input:focus{outline:none}.sc:focus-within{border-color:var(--tape)}
+.sc i{font-style:normal;color:var(--mute);font-size:12px;padding-right:8px}
+.sc input::-webkit-inner-spin-button{display:none}.sc input{-moz-appearance:textfield}
+.side{display:flex;flex-direction:column;gap:8px;padding:10px;overflow:auto;min-height:0}
+.mapw{position:relative;width:100%;aspect-ratio:1;flex-shrink:0;background:#0b0c0d;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--line);touch-action:none}
+.mapw canvas{position:absolute;inset:0;width:100%;height:100%}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sel input[type=text]{flex:1 1 120px}
+details{border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+summary{cursor:pointer;padding:7px 10px;font-size:13px;color:var(--mute)}
+details>div{padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
+pre.guide{white-space:pre-wrap;background:#0e0f10;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.5 "IBM Plex Sans",sans-serif;margin:0;max-height:200px;overflow:auto}
+textarea{min-height:56px;resize:vertical;width:100%}
+.legend{font-size:11px;color:var(--mute);margin:0}
+.chk{display:inline-flex;gap:5px;align-items:center;font-size:13px;color:var(--mute);cursor:pointer}
+</style>
+<div class="app">
+<header>
+  <h1><b>Мубинов 3D</b> · микроблокинг</h1>
+  <select id="scene" aria-label="Локация"></select>
+  <div class="chips" id="shots" aria-label="Шоты"></div>
+  <button class="btn acc" id="newShot" title="Новый шот">+ Шот</button>
+  <button class="btn ic" id="dupShot" title="Копия шота">⧉</button>
+  <button class="btn ic" id="delShot" title="Удалить шот">✕</button>
+  <span class="st" id="status">загружаю…</span>
+</header>
+<main>
+<section class="center">
+  <div class="stage" id="stage">
+    <div class="vf" id="vf" tabindex="0" aria-label="Вид из камеры. Мышь крутит камеру, WASD ходить">
+      <canvas id="view"></canvas><canvas id="frameC"></canvas><div class="thirds" id="thirds" hidden></div>
+      <div class="hud"><span id="hudL"></span><span id="hudR"></span></div>
+      <div class="drop" id="drop">Перетащи сюда кадр с камеры (белый фон) или нажми «Кадр…»<br>Мышь — крутить камеру · WASD — ходить · колесо — фокусное · ? — все клавиши</div>
+    </div>
+    <div class="help" id="help" hidden>
+      <table>
+        <tr><td>Мышь, левая</td><td>крутить луч камеры (поворот и наклон)</td></tr>
+        <tr><td>Мышь, правая</td><td>двигать камеру: в стороны и вперёд-назад</td></tr>
+        <tr><td>Shift + правая</td><td>камера вверх-вниз</td></tr>
+        <tr><td>Колесо</td><td>фокусное расстояние</td></tr>
+        <tr><td>Shift + колесо</td><td>наехать / отъехать</td></tr>
+        <tr><td>W A S D</td><td>ходить вперёд, влево, назад, вправо</td></tr>
+        <tr><td>Q / E</td><td>камера ниже / выше</td></tr>
+        <tr><td>← → ↑ ↓</td><td>панорама и наклон</td></tr>
+        <tr><td>Z / X</td><td>завал влево / вправо, V — сбросить завал</td></tr>
+        <tr><td>[ / ]</td><td>фокусное меньше / больше</td></tr>
+        <tr><td>1–7</td><td>фокусное 14 · 18 · 21 · 25 · 32 · 40 · 50</td></tr>
+        <tr><td>Shift / Alt</td><td>быстрее / точнее (с любой клавишей)</td></tr>
+        <tr><td>F</td><td>убрать белый фон вкл/выкл</td></tr>
+        <tr><td>O</td><td>кадр поверх: 100 → 50 → 0%</td></tr>
+        <tr><td>G</td><td>сетка третей</td></tr>
+        <tr><td>H / C</td><td>добавить героя / машину перед камерой</td></tr>
+        <tr><td>, / .</td><td>солнце по кругу; Shift — выше / ниже</td></tr>
+        <tr><td>R</td><td>вернуть стартовую точку сцены</td></tr>
+        <tr><td>Ctrl+Z</td><td>отменить движение камеры</td></tr>
+        <tr><td>Esc</td><td>выйти из поля ввода</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="bar">
+    <select id="body" aria-label="Камера и режим" title="Камера и режим"></select>
+    <label class="sc" title="Фокусное. Тяни подпись или крути колесо"><b data-k="lens">Фокус</b><input type="number" id="lens" step="0.5"><i>мм</i></label>
+    <label class="sc" title="Высота камеры"><b data-k="z">Высота</b><input type="number" id="camZ" step="0.05"><i>м</i></label>
+    <label class="sc" title="Поворот (панорама)"><b data-k="yaw">Пан</b><input type="number" id="yaw" step="0.5"><i>°</i></label>
+    <label class="sc" title="Наклон"><b data-k="tilt">Наклон</b><input type="number" id="tilt" step="0.5"><i>°</i></label>
+    <label class="sc" title="Завал горизонта"><b data-k="roll">Завал</b><input type="number" id="roll" step="0.5"><i>°</i></label>
+    <label class="sc" title="X от origin"><b data-k="x">X</b><input type="number" id="camX" step="0.05"><i>м</i></label>
+    <label class="sc" title="Y от origin"><b data-k="y">Y</b><input type="number" id="camY" step="0.05"><i>м</i></label>
+    <select id="preset" aria-label="Стартовая точка" title="Стартовая точка из сцены (R)"></select>
+    <span class="sep"></span>
+    <label class="btn">Кадр…<input type="file" id="file" accept="image/*" hidden></label>
+    <label class="sc" title="Прозрачность кадра (O)"><b data-k="op">Поверх</b><input type="number" id="op" step="5"><i>%</i></label>
+    <label class="chk" title="F"><input type="checkbox" id="key"> без фона</label>
+    <label class="sc" title="Сила ключа: больше — уходит больше светлого"><b data-k="thr">Ключ</b><input type="number" id="thr" step="1"></label>
+    <button class="btn ic" id="gridB" title="Сетка третей (G)">#</button>
+    <button class="btn ic" id="undoB" title="Отменить (Ctrl+Z)">↶</button>
+    <button class="btn ic" id="helpB" title="Клавиши (?)">?</button>
+  </div>
+</section>
+<aside class="side">
+  <div class="mapw" id="mapw" title="Тащи камеру, жёлтую точку луча, героев и машины. Колесо — масштаб"><canvas id="mapImg"></canvas><canvas id="mapOv"></canvas></div>
+  <div class="row"><button class="btn" id="addHero">+ Герой</button><button class="btn" id="addCar">+ Машина</button><button class="btn ic" id="zin" title="Ближе">＋</button><button class="btn ic" id="zout" title="Дальше">－</button><button class="btn ic" id="zcam" title="Карта к камере">◎</button></div>
+  <div class="row" title="Солнце: тащи жёлтое солнце по краю плана или крути значения">
+    <label class="sc"><b data-k="sunaz">☀ Сторона</b><input type="number" id="sunAz" step="1"><i>°</i></label>
+    <label class="sc"><b data-k="sunel">Высота</b><input type="number" id="sunEl" step="1"><i>°</i></label>
+    <span class="legend" id="sunTxt"></span>
+  </div>
+  <div class="sel" id="sel" hidden>
+    <input type="text" id="sName" aria-label="Имя">
+    <select id="sType" aria-label="Модель машины"></select>
+    <label class="sc" id="sHL"><b data-k="sh">Рост</b><input type="number" id="sH" step="0.01"><i>м</i></label>
+    <label class="sc" id="sYawR"><b data-k="syaw">Нос</b><input type="number" id="sYaw" step="1"><i>°</i></label>
+    <button class="btn" id="sDel">Убрать</button>
+  </div>
+  <p class="legend">A — улица/ворота, B — справа, C — глубина, D — слева. X вправо, Y вглубь, метры от origin.</p>
+  <details open><summary>Шот и гайд</summary><div>
+    <input type="text" id="shotName" aria-label="Название шота">
+    <textarea id="shotNote" placeholder="Комментарий: что за кадр, что должно быть за героями"></textarea>
+    <pre class="guide" id="guide"></pre>
+    <button class="btn" id="copyGuide">Копировать гайд</button>
+  </div></details>
+  <details><summary>Выгрузка</summary><div class="row">
+    <button class="btn" id="exBg">Фон из 3D</button><button class="btn" id="exComp">Композит</button><button class="btn" id="exMap">Карта</button><button class="btn" id="exJson">JSON</button>
+  </div></details>
+</aside>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SCENES={
+ dvor1:{name:"Двор 1 — ховли (без огорода)",glb:"/_blob/7233abac28e6f86045ca764a620f2b4b",map:[5,4,46],cams:[["cam_set_match",3.47,-7.12,4.11,36.6,55.4,0,14,"a35_46"],["cam_01_F",4.7,-9.1,2.25,6,80,0,16,"ff"],["cam_02_B",3.8,11.2,1.55,-180,88,0,18,"ff"],["cam_03_C1",12,4.6,1.6,92,88,0,22,"ff"]]},
+ dvor2:{name:"Двор 2 — вилла",glb:"/_blob/131498c87158414cf8906896c4a6af5a",map:[0,-1,56],cams:[["cam_07_H",-2,-5.3,1.5,-22,88,0,20,"ff"],["cam_08_G",0.4,-0.3,1.6,-180,89,0,22,"ff"]]},
+ choyxona:{name:"Чайхана 360°",glb:"/_blob/7c763d70cdcdf2415de6eaa29039f425",map:[-3,2,80],cams:[["cam_09_shot18",-1.5,-2.5,1.6,30,91,0,24,"ff"],["cam_10_shot21",-10.5,-2,1.6,-46,92,0,26,"ff"],["cam_10b_opposite",-10.5,-2,1.6,150,92,0,24,"ff"]]},
+ chorsu:{name:"Чорсу",glb:"/_blob/86ec33360c35f73a6bc2680920530491",map:[2,-4,100],cams:[["boot_cam",4.7,-41.55,1.18,0,90,0,21,"ff"],["side_cam",5.2,-34,1.7,-40,89,0,28,"ff"]]}};
+const LOCAL=typeof claude==="undefined";
+if(LOCAL)for(const k in SCENES)SCENES[k].glb="glb/"+k+".glb";
+const BODIES={a35og:["Alexa 35 · Open Gate 3:2",28.0,19.2],a35_46:["Alexa 35 · 4.6K 16:9",28.0,15.7],a35_4k:["Alexa 35 · 4K 16:9",24.9,14.0],ff:["Полный кадр 16:9",36,20.25],iph:["iPhone 17 Pro 16:9 (экв.)",36,20.25]};
+const CARS={zs:["MG ZS",4.32,1.81,1.65],hs:["MG HS",4.66,1.89,1.66],mg5:["MG5",4.72,1.84,1.47],car:["Машина",4.5,1.8,1.5]};
+const LENSES=[14,18,21,25,32,40,50];
+let db=null,assets=null,downloads=null,shots=new Map(),cur=null,sceneKey="dvor1",saveT=null,sel=null,frameImg=null;
+const st=t=>$("status").textContent=t;
+const r2=v=>Math.round(v*100)/100,r1=v=>Math.round(v*10)/10;
+const wrap=a=>{a=((a+180)%360+360)%360-180;return r1(a)};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+// ---------- three ----------
+const R=new THREE.WebGLRenderer({canvas:$("view"),antialias:true,preserveDrawingBuffer:true});
+R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(2,devicePixelRatio));
+const S=new THREE.Scene();S.background=new THREE.Color(0xcfd6dc);
+S.add(new THREE.HemisphereLight(0xffffff,0x6b6355,0.9));const sun=new THREE.DirectionalLight(0xfff1dd,1.6);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;S.add(sun);S.add(sun.target);
+const hemi=S.children.find(o=>o.isHemisphereLight);
+const C=new THREE.PerspectiveCamera(50,16/9,0.05,2000);
+const W2T=(x,y,z)=>new THREE.Vector3(x,z,-y);
+let world=null;const marks=new THREE.Group();S.add(marks);
+const loader=new THREE.GLTFLoader();
+let loadTok=0,loadingKey=null;
+function loadScene(k){
+  if(loadingKey===k&&!world)return;           // этот же двор уже грузится
+  const tok=++loadTok;loadingKey=k;
+  sceneKey=k;$("scene").value=k;
+  for(const o of [...S.children])if(o.userData.isWorld)S.remove(o);world=null;
+  st("загружаю "+SCENES[k].name+"…");
+  loader.load(SCENES[k].glb,g=>{if(tok!==loadTok)return;for(const o of [...S.children])if(o.userData.isWorld)S.remove(o);world=g.scene;world.userData.isWorld=true;loadingKey=null;world.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});S.add(world);st(SCENES[k].name+" · готово");renderTop();draw()},
+    e=>{if(e.total)st("загружаю · "+Math.round(e.loaded/e.total*100)+"%");else st("загружаю · "+Math.round(e.loaded/1e6)+" МБ")},
+    ()=>st("не удалось загрузить сцену"));
+  $("preset").innerHTML=SCENES[k].cams.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");
+}
+const body=()=>BODIES[cur.cam.body]||BODIES.ff;
+function layout(){
+  const b=body(),asp=b[1]/b[2],stg=$("stage"),aw=stg.clientWidth-20,ah=stg.clientHeight-20;
+  let w=Math.max(200,Math.min(aw,ah*asp)),h=w/asp;const vf=$("vf");vf.style.width=w+"px";vf.style.height=h+"px";
+  R.setSize(Math.round(w),Math.round(h),false);
+}
+function camSetup(){if(cur)sunSetup();
+  const c=cur.cam,b=body(),asp=b[1]/b[2];
+  C.aspect=asp;const hf=2*Math.atan(b[1]/(2*c.lens));C.fov=2*Math.atan(Math.tan(hf/2)/asp)*180/Math.PI;C.updateProjectionMatrix();
+  const yw=c.yaw*Math.PI/180,p=(90+c.tilt)*Math.PI/180;
+  const f=[-Math.sin(yw)*Math.sin(p),Math.cos(yw)*Math.sin(p),-Math.cos(p)];
+  C.position.copy(W2T(c.x,c.y,c.z));C.up.set(0,1,0);C.lookAt(W2T(c.x+f[0],c.y+f[1],c.z+f[2]));C.rotateZ(-c.roll*Math.PI/180);
+  $("hudL").textContent=`${b[0]} · ${c.lens} мм · ${(2*Math.atan(b[1]/(2*c.lens))*180/Math.PI).toFixed(0)}° по горизонтали`;
+  $("hudR").textContent=`h ${c.z.toFixed(2)} м · пан ${c.yaw}° · наклон ${c.tilt}°${c.roll?` · завал ${c.roll}°`:""}`;
+}
+const SUN0={dvor1:[135,35],dvor2:[135,35],choyxona:[90,7],chorsu:[135,35]};
+function sunOf(){if(!cur.sun){const d=SUN0[cur.scene]||[135,35];cur.sun={az:d[0],el:d[1]}}return cur.sun}
+function sunSide(az){const a=((az%360)+360)%360;return a<45||a>=315?"C":a<135?"B":a<225?"A":"D"}
+function sunSetup(){const sn=sunOf(),m=SCENES[sceneKey].map,az=sn.az*Math.PI/180,el=sn.el*Math.PI/180,D=150;
+  const cx=m[0],cy=m[1],dir=[Math.sin(az)*Math.cos(el),Math.cos(az)*Math.cos(el),Math.sin(el)];
+  sun.target.position.copy(W2T(cx,cy,0));sun.position.copy(W2T(cx+dir[0]*D,cy+dir[1]*D,dir[2]*D));
+  const h=m[2]*0.75+10,sc=sun.shadow.camera;sc.left=-h;sc.right=h;sc.top=h;sc.bottom=-h;sc.near=1;sc.far=D*2+60;sc.updateProjectionMatrix();
+  const t=clamp(sn.el/50,0,1);sun.color.setRGB(1,0.62+0.33*t,0.38+0.5*t);sun.intensity=0.9+1.1*t;hemi.intensity=0.55+0.4*t;
+  $("sunTxt").textContent=`со стороны ${sunSide(sn.az)}, ${sn.el<8?"очень низко":sn.el<20?"низко, длинные тени":sn.el<45?"средне":"высоко, короткие тени"}`}
+let sunKey="";function sunChanged(){const k=JSON.stringify(cur.sun)+sceneKey;if(k!==sunKey){sunKey=k;renderTopSoon()}}
+function buildMarks(){
+  marks.clear();if(!cur)return;
+  for(const h of cur.people){const g=new THREE.Group();const m=new THREE.MeshLambertMaterial({color:0xff6b5a});
+    const bd=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.24,h.h-0.25,12),m);bd.position.y=(h.h-0.25)/2;g.add(bd);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,10),m);head.position.y=h.h-0.12;g.add(head);
+    g.position.copy(W2T(h.x,h.y,0));marks.add(g)}
+  for(const c of cur.props){const d=CARS[c.type]||CARS.car;const m=new THREE.Mesh(new THREE.BoxGeometry(d[1],d[3],d[2]),new THREE.MeshLambertMaterial({color:0x7fc8ff,transparent:true,opacity:0.75}));
+    m.position.copy(W2T(c.x,c.y,d[3]/2));m.rotation.y=c.yaw*Math.PI/180;marks.add(m)}
+}
+let raf=0;
+function draw(){if(!cur||raf)return;raf=requestAnimationFrame(()=>{raf=0;layout();sunSetup();camSetup();buildMarks();R.render(S,C);drawFrame();drawMap();guide()})}
+
+// ---------- frame overlay ----------
+let keyed=null;
+function drawFrame(){
+  const cv=$("frameC"),vf=$("vf");cv.width=vf.clientWidth;cv.height=vf.clientHeight;const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);
+  $("drop").hidden=!!frameImg;if(!frameImg)return;
+  x.globalAlpha=cur.opacity;fitDraw(x,cur.key?keyedCanvas():frameImg,cv.width,cv.height);x.globalAlpha=1;
+}
+function fitDraw(x,im,W,H){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=W*ih/iw;x.drawImage(im,0,(H-h)/2,W,h)}
+function keyedCanvas(){
+  const k=cur.thr+"|"+frameImg.src;if(keyed&&keyed.k===k)return keyed.c;
+  const c=document.createElement("canvas"),sc=Math.min(1,1800/frameImg.naturalWidth);c.width=Math.round(frameImg.naturalWidth*sc);c.height=Math.round(frameImg.naturalHeight*sc);
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(frameImg,0,0,c.width,c.height);
+  let d;try{d=x.getImageData(0,0,c.width,c.height)}catch(e){st("браузер не дал прочитать кадр — загрузи его ещё раз");return frameImg}
+  const p=d.data,W=c.width,H=c.height;
+  // цвет циклорамы: медиана по краям кадра (белый на площадке обычно серый, а не 255)
+  const rs=[],gs=[],bs=[],pick=(X,Y)=>{const i=(Y*W+X)*4;rs.push(p[i]);gs.push(p[i+1]);bs.push(p[i+2])};
+  for(let X=0;X<W;X+=4){pick(X,2);pick(X,Math.floor(H*0.06))}
+  for(let Y=0;Y<H*0.7;Y+=4){pick(2,Y);pick(W-3,Y)}
+  const med=a=>{a.sort((m,n)=>m-n);return a[a.length>>1]},R0=med(rs),G0=med(gs),B0=med(bs),L0=(R0+G0+B0)/3;
+  const tol=cur.thr,soft=tol*0.7;
+  for(let i=0;i<p.length;i+=4){
+    const r=p[i],g=p[i+1],b=p[i+2],L=(r+g+b)/3;
+    const ch=Math.hypot(r-L-(R0-L0),g-L-(G0-L0),b-L-(B0-L0))*2.2;
+    const dist=ch+(L>L0?0:(L0-L)*0.8);
+    if(dist<tol)p[i+3]=0;else if(dist<tol+soft)p[i+3]=Math.round(255*(dist-tol)/soft);
+  }
+  x.putImageData(d,0,0);keyed={k,c};return c;
+}
+async function setFrame(url,file){
+  if(!url&&!file){frameImg=null;draw();return}
+  let src=null;
+  try{if(file)src=URL.createObjectURL(file);else{const r=await fetch(url);if(!r.ok)throw 0;src=URL.createObjectURL(await r.blob())}}catch(e){src=url}
+  const im=new Image();im.onload=()=>{frameImg=im;keyed=null;draw()};im.onerror=()=>st("кадр не загрузился");im.src=src}
+
+// ---------- top map ----------
+let mapZoom=1,mapC=null;
+function mapView(){const m=SCENES[sceneKey].map;const c=mapC||[m[0],m[1]];return{cx:c[0],cy:c[1],sz:m[2]*mapZoom}}
+let topT=0;function renderTopSoon(){clearTimeout(topT);topT=setTimeout(renderTop,120);drawMap()}
+function renderTop(){
+  const cv=$("mapImg"),N=cv.width=cv.height=1000;$("mapOv").width=$("mapOv").height=N;if(!world){drawMap();return}
+  if(cur)sunSetup();const v=mapView(),oc=new THREE.OrthographicCamera(-v.sz/2,v.sz/2,v.sz/2,-v.sz/2,1,2000);
+  oc.position.set(v.cx,600,-v.cy);oc.up.set(0,0,-1);oc.lookAt(v.cx,0,-v.cy);
+  const keep=R.getSize(new THREE.Vector2()),mv=marks.visible;marks.visible=false;R.setPixelRatio(1);R.setSize(N,N,false);R.render(S,oc);
+  cv.getContext("2d").drawImage(R.domElement,0,0,N,N);marks.visible=mv;R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(keep.x,keep.y,false);draw();
+}
+const toPx=(x,y)=>{const v=mapView(),N=1000;return[(x-v.cx)/v.sz*N+N/2,N/2-(y-v.cy)/v.sz*N]};
+const toW=(px,py)=>{const v=mapView(),N=1000;return[(px-N/2)/N*v.sz+v.cx,(N/2-py)/N*v.sz+v.cy]};
+function drawMap(){
+  const x=$("mapOv").getContext("2d"),N=1000;x.clearRect(0,0,N,N);if(!cur)return;
+  x.font="600 30px IBM Plex Sans,sans-serif";x.fillStyle="#f2c230";x.textAlign="center";x.textBaseline="middle";
+  [["A",500,970],["B",970,500],["C",500,30],["D",30,500]].forEach(s=>x.fillText(s[0],s[1],s[2]));
+  {const sn=sunOf(),a=sn.az*Math.PI/180,R0=430,sx=500+Math.sin(a)*R0,sy=500-Math.cos(a)*R0,L2=(1-sn.el/90)*150+40;
+   x.save();x.setLineDash([10,10]);x.strokeStyle="rgba(255,214,90,.7)";x.lineWidth=3;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx-Math.sin(a)*L2,sy+Math.cos(a)*L2);x.stroke();x.restore();
+   x.fillStyle="#ffd65a";x.beginPath();x.arc(sx,sy,20,0,7);x.fill();x.strokeStyle="#ffd65a";x.lineWidth=4;
+   for(let i=0;i<8;i++){const b=i*Math.PI/4;x.beginPath();x.moveTo(sx+Math.cos(b)*26,sy+Math.sin(b)*26);x.lineTo(sx+Math.cos(b)*36,sy+Math.sin(b)*36);x.stroke()}
+   x.fillStyle="#1a1a1a";x.font="600 20px IBM Plex Sans,sans-serif";x.fillText(Math.round(sn.el)+"°",sx,sy+1)}
+  const o=toPx(0,0);x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();x.arc(o[0],o[1],7,0,7);x.stroke();
+  const k=1000/mapView().sz;
+  for(const c of cur.props){const d=CARS[c.type]||CARS.car,p=toPx(c.x,c.y);x.save();x.translate(p[0],p[1]);x.rotate(-c.yaw*Math.PI/180);
+    x.fillStyle=sel===c?"#bfe6ff":"rgba(127,200,255,.85)";x.fillRect(-d[1]*k/2,-d[2]*k/2,d[1]*k,d[2]*k);x.fillStyle="#123";x.fillRect(d[1]*k/2-6,-d[2]*k/2,6,d[2]*k);x.restore();
+    x.fillStyle="#fff";x.font="600 22px IBM Plex Sans,sans-serif";x.fillText(c.name||d[0],p[0],p[1]-d[2]*k/2-16)}
+  for(const h of cur.people){const p=toPx(h.x,h.y);x.fillStyle=sel===h?"#fff":"#ff6b5a";x.beginPath();x.arc(p[0],p[1],11,0,7);x.fill();
+    x.fillStyle="#fff";x.font="600 22px IBM Plex Sans,sans-serif";x.fillText(h.name,p[0],p[1]-24)}
+  const c=cur.cam,b=body(),hf=Math.atan(b[1]/(2*c.lens)),yw=c.yaw*Math.PI/180,p=toPx(c.x,c.y),L=260;
+  const dir=a=>[p[0]-Math.sin(yw+a)*L,p[1]-Math.cos(yw+a)*L];const l=dir(hf),rr=dir(-hf);
+  x.fillStyle="rgba(242,194,48,.18)";x.strokeStyle="#f2c230";x.lineWidth=3;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(l[0],l[1]);x.lineTo(rr[0],rr[1]);x.closePath();x.fill();x.stroke();
+  const hd=dir(0);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(hd[0],hd[1]);x.stroke();x.fillStyle="#f2c230";x.beginPath();x.arc(hd[0],hd[1],12,0,7);x.fill();
+  x.fillStyle="#111";x.beginPath();x.arc(p[0],p[1],14,0,7);x.fill();x.strokeStyle="#f2c230";x.beginPath();x.arc(p[0],p[1],14,0,7);x.stroke();
+}
+let mdrag=null;
+function hit(px,py){{const a=sunOf().az*Math.PI/180;if(Math.hypot(px-(500+Math.sin(a)*430),py-(500-Math.cos(a)*430))<44)return{k:"sun"}}const c=cur.cam,yw=c.yaw*Math.PI/180,p=toPx(c.x,c.y),hd=[p[0]-Math.sin(yw)*260,p[1]-Math.cos(yw)*260];
+  if(Math.hypot(px-hd[0],py-hd[1])<34)return{k:"yaw"};if(Math.hypot(px-p[0],py-p[1])<34)return{k:"cam"};
+  for(const h of cur.people){const q=toPx(h.x,h.y);if(Math.hypot(px-q[0],py-q[1])<28)return{k:"obj",o:h}}
+  for(const c2 of cur.props){const q=toPx(c2.x,c2.y);if(Math.hypot(px-q[0],py-q[1])<45)return{k:"obj",o:c2}}return null}
+function evPx(e){const r=$("mapOv").getBoundingClientRect();return[(e.clientX-r.left)/r.width*1000,(e.clientY-r.top)/r.height*1000]}
+$("mapOv").addEventListener("pointerdown",e=>{if(!cur)return;const [px,py]=evPx(e);mdrag=hit(px,py);
+  if(mdrag){if(mdrag.k!=="sun")pushUndo();if(mdrag.k==="obj")select(mdrag.o)}else{select(null);mdrag={k:"pan",s:[px,py],c:[mapView().cx,mapView().cy]}}
+  $("mapOv").setPointerCapture(e.pointerId)});
+$("mapOv").addEventListener("pointermove",e=>{if(!mdrag)return;const [px,py]=evPx(e);
+  if(mdrag.k==="pan"){const v=mapView();mapC=[mdrag.c[0]-(px-mdrag.s[0])/1000*v.sz,mdrag.c[1]+(py-mdrag.s[1])/1000*v.sz];renderTopSoon();return}
+  if(mdrag.k==="sun"){sunOf().az=Math.round((Math.atan2(px-500,500-py)*180/Math.PI+360)%360);changed();return}
+  const [wx,wy]=toW(px,py),c=cur.cam;
+  if(mdrag.k==="cam"){c.x=r2(wx);c.y=r2(wy)}else if(mdrag.k==="yaw"){c.yaw=r1(Math.atan2(-(wx-c.x),wy-c.y)*180/Math.PI)}else{mdrag.o.x=r2(wx);mdrag.o.y=r2(wy)}
+  changed()});
+$("mapOv").addEventListener("pointerup",()=>mdrag=null);
+$("mapOv").addEventListener("wheel",e=>{e.preventDefault();mapZoom=clamp(mapZoom*(e.deltaY>0?1.15:1/1.15),0.15,4);renderTopSoon()},{passive:false});
+$("zin").onclick=()=>{mapZoom=Math.max(0.15,mapZoom/1.4);renderTop()};$("zout").onclick=()=>{mapZoom=Math.min(4,mapZoom*1.4);renderTop()};
+$("zcam").onclick=()=>{mapC=[cur.cam.x,cur.cam.y];renderTop()};
+function select(o){sel=o;$("sel").hidden=!o;if(!o){drawMap();return}const isCar=!!o.type;$("sName").value=o.name||"";$("sHL").hidden=isCar;$("sYawR").hidden=!isCar;$("sType").hidden=!isCar;
+  if(!isCar)$("sH").value=o.h;else{$("sYaw").value=o.yaw;$("sType").value=o.type}drawMap()}
+$("sType").innerHTML=Object.entries(CARS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
+$("sType").onchange=e=>{const old=CARS[sel.type][0];sel.type=e.target.value;if(!sel.name||sel.name===old)sel.name=CARS[sel.type][0];$("sName").value=sel.name;changed()};
+$("sName").oninput=e=>{sel.name=e.target.value;changed()};$("sH").oninput=e=>{sel.h=+e.target.value||1.75;changed()};
+$("sYaw").oninput=e=>{sel.yaw=+e.target.value;changed()};
+$("sDel").onclick=()=>{cur.people=cur.people.filter(h=>h!==sel);cur.props=cur.props.filter(c=>c!==sel);select(null);changed()};
+const uid=()=>Math.random().toString(36).slice(2,9);
+function ahead(d){const c=cur.cam,yw=c.yaw*Math.PI/180;return[r2(c.x-Math.sin(yw)*d),r2(c.y+Math.cos(yw)*d)]}
+function addHero(){const [x,y]=ahead(5);const h={id:uid(),name:"Герой "+(cur.people.length+1),x,y,h:1.75};cur.people.push(h);select(h);changed()}
+function addCar(){const [x,y]=ahead(7);const o={id:uid(),type:"zs",name:"MG ZS",x,y,yaw:90};cur.props.push(o);select(o);changed()}
+$("addHero").onclick=addHero;$("addCar").onclick=addCar;
+
+// ---------- guide ----------
+function side(yawDeg){const a=((yawDeg%360)+360)%360;return a<45||a>=315?"C (вглубь, от ворот)":a<135?"D (влево)":a<225?"A (к улице, воротам)":"B (вправо)"}
+function guide(){const c=cur.cam,b=body();
+  const L=[`${cur.name} — ${SCENES[cur.scene].name}`,`Камера: ${b[0]}, ${c.lens} мм. Стоит в X ${c.x} м, Y ${c.y} м от origin, высота ${c.z} м.`,
+  `Смотрит на сторону ${side(c.yaw)} — поворот ${c.yaw}°, наклон ${c.tilt>0?"вверх":"вниз"} ${Math.abs(c.tilt)}°${c.roll?`, завал ${c.roll}°`:""}.`,
+  `За героями в кадре фон стороны ${side(c.yaw).split(" ")[0]}.`];
+  {const sn=sunOf();L.push(`Солнце: со стороны ${sunSide(sn.az)} (азимут ${sn.az}°), высота ${sn.el}° — ${$("sunTxt").textContent.split(", ").slice(1).join(", ")}.`)}
+  if(cur.people.length)L.push("Герои: "+cur.people.map(h=>`${h.name} (X ${h.x}, Y ${h.y}, ${Math.hypot(h.x-c.x,h.y-c.y).toFixed(1)} м от камеры)`).join("; ")+".");
+  if(cur.props.length)L.push("Машины: "+cur.props.map(o=>`${o.name||CARS[o.type][0]} (X ${o.x}, Y ${o.y}, нос ${o.yaw}°)`).join("; ")+".");
+  if(cur.note)L.push("Комментарий: "+cur.note);
+  $("guide").textContent=L.join("\n")}
+$("copyGuide").onclick=async()=>{try{await navigator.clipboard.writeText($("guide").textContent);st("гайд скопирован")}catch(e){st("не удалось скопировать — выдели текст вручную")}};
+
+// ---------- params: inputs + scrub labels ----------
+const P={ // key: [input id, get, set, step per px, min, max]
+ lens:["lens",()=>cur.cam.lens,v=>cur.cam.lens=r1(clamp(v,6,300)),0.1],
+ z:["camZ",()=>cur.cam.z,v=>cur.cam.z=r2(clamp(v,0.05,60)),0.01],
+ yaw:["yaw",()=>cur.cam.yaw,v=>cur.cam.yaw=wrap(v),0.25],
+ tilt:["tilt",()=>cur.cam.tilt,v=>cur.cam.tilt=r1(clamp(v,-89,89)),0.2],
+ roll:["roll",()=>cur.cam.roll,v=>cur.cam.roll=r1(clamp(v,-45,45)),0.1],
+ x:["camX",()=>cur.cam.x,v=>cur.cam.x=r2(v),0.02],
+ y:["camY",()=>cur.cam.y,v=>cur.cam.y=r2(v),0.02],
+ op:["op",()=>Math.round(cur.opacity*100),v=>cur.opacity=clamp(Math.round(v),0,100)/100,0.5],
+ thr:["thr",()=>cur.thr,v=>cur.thr=Math.round(clamp(v,2,120)),0.25],
+ sunaz:["sunAz",()=>sunOf().az,v=>sunOf().az=Math.round(((v%360)+360)%360),0.5],
+ sunel:["sunEl",()=>sunOf().el,v=>sunOf().el=Math.round(clamp(v,1,89)),0.2],
+ sh:["sH",()=>sel&&sel.h!=null?sel.h:"",v=>{if(sel)sel.h=r2(clamp(v,0.5,2.3))},0.005],
+ syaw:["sYaw",()=>sel&&sel.yaw!=null?sel.yaw:"",v=>{if(sel)sel.yaw=Math.round(wrap(v))},0.5]};
+function syncUI(){if(!cur)return;for(const k in P){const el=$(P[k][0]);if(document.activeElement!==el)el.value=P[k][1]()}
+  $("body").value=cur.cam.body;$("key").checked=cur.key;if(document.activeElement!==$("shotName"))$("shotName").value=cur.name;
+  if(document.activeElement!==$("shotNote"))$("shotNote").value=cur.note||""}
+function changed(){syncUI();draw();queueSave();if(cur)sunChanged()}
+for(const k in P){const el=$(P[k][0]);
+  el.addEventListener("input",()=>{if(el.value==="")return;if(!["sh","syaw","sunaz","sunel"].includes(k))pushUndoSoft();P[k][2](+el.value);draw();queueSave();sunChanged()});
+  el.addEventListener("change",()=>syncUI());
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key==="Escape"){el.blur();$("vf").focus()}});
+  el.closest(".sc").addEventListener("wheel",e=>{e.preventDefault();if(!cur)return;pushUndoSoft();const m=e.shiftKey?5:e.altKey?0.2:1;P[k][2](P[k][1]()-Math.sign(e.deltaY)*P[k][3]*4*m);changed()},{passive:false})}
+document.querySelectorAll(".sc b").forEach(b=>{const k=b.dataset.k;let sx=0,sv=0;
+  b.addEventListener("click",e=>e.preventDefault());
+  b.addEventListener("pointerdown",e=>{if(!cur)return;e.preventDefault();pushUndo();sx=e.clientX;sv=P[k][1]();b.setPointerCapture(e.pointerId);b.dataset.on=1});
+  b.addEventListener("pointermove",e=>{if(!b.dataset.on)return;const m=e.shiftKey?5:e.altKey?0.2:1;P[k][2](sv+(e.clientX-sx)*P[k][3]*m);changed()});
+  b.addEventListener("pointerup",()=>{delete b.dataset.on})});
+
+// ---------- undo ----------
+const undo=[];let softT=0;
+function pushUndo(){if(!cur)return;undo.push(JSON.stringify(cur.cam));if(undo.length>100)undo.shift()}
+function pushUndoSoft(){if(!softT)pushUndo();clearTimeout(softT);softT=setTimeout(()=>softT=0,700)}
+function doUndo(){const s=undo.pop();if(!s||!cur)return;Object.assign(cur.cam,JSON.parse(s));changed();st("отменено")}
+$("undoB").onclick=doUndo;
+
+// ---------- viewport mouse ----------
+const vf=$("vf");let vd=null;
+vf.addEventListener("contextmenu",e=>e.preventDefault());
+vf.addEventListener("pointerdown",e=>{if(!cur)return;vf.focus();pushUndo();vd={b:e.button,x:e.clientX,y:e.clientY,sh:e.shiftKey};vf.setPointerCapture(e.pointerId);vf.classList.add("drag")});
+vf.addEventListener("pointermove",e=>{if(!vd)return;const dx=e.clientX-vd.x,dy=e.clientY-vd.y;vd.x=e.clientX;vd.y=e.clientY;
+  const c=cur.cam,m=e.altKey?0.25:1;
+  if(vd.b===0&&!e.shiftKey){const k=C.fov/vf.clientHeight*m;c.yaw=wrap(c.yaw-dx*k);c.tilt=r1(clamp(c.tilt-dy*k,-89,89))}
+  else{const sp=0.01*m*(e.ctrlKey?5:1);
+    if(e.shiftKey)c.z=r2(clamp(c.z-dy*sp,0.05,60));else{const yw=c.yaw*Math.PI/180;
+      c.x=r2(c.x+Math.cos(yw)*dx*sp+Math.sin(yw)*dy*sp);c.y=r2(c.y+Math.sin(yw)*dx*sp-Math.cos(yw)*dy*sp)}}
+  changed()});
+vf.addEventListener("pointerup",()=>{vd=null;vf.classList.remove("drag")});
+vf.addEventListener("wheel",e=>{e.preventDefault();if(!cur)return;pushUndoSoft();const c=cur.cam;
+  if(e.shiftKey){const yw=c.yaw*Math.PI/180,d=-Math.sign(e.deltaY||e.deltaX)*0.25;c.x=r2(c.x-Math.sin(yw)*d);c.y=r2(c.y+Math.cos(yw)*d)}
+  else{const f=e.altKey?1.01:1.05;c.lens=r1(clamp(c.lens*(e.deltaY>0?1/f:f),6,300))}
+  changed()},{passive:false});
+vf.addEventListener("dragover",e=>e.preventDefault());vf.addEventListener("drop",e=>{e.preventDefault();useFile(e.dataTransfer.files[0])});
+
+// ---------- keyboard ----------
+const held=new Set();let last=0,moving=false;
+const typing=()=>{const a=document.activeElement;return a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type!=="checkbox"&&a.type!=="file")||a.tagName==="SELECT")};
+const MOVE=new Set(["KeyW","KeyA","KeyS","KeyD","KeyQ","KeyE","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","KeyZ","KeyX","BracketLeft","BracketRight"]);
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if(typing())document.activeElement.blur();$("help").hidden=true;return}
+  if(typing()||!cur)return;
+  if((e.ctrlKey||e.metaKey)&&e.code==="KeyZ"){e.preventDefault();doUndo();return}
+  if(e.ctrlKey||e.metaKey)return;
+  if(MOVE.has(e.code)){e.preventDefault();if(!held.size)pushUndo();held.add(e.code);if(!moving){moving=true;last=performance.now();requestAnimationFrame(tick)}return}
+  const c=cur.cam;
+  if(/^Digit[1-7]$/.test(e.code)){pushUndo();c.lens=LENSES[+e.code.slice(5)-1];changed();return}
+  switch(e.code){
+    case "KeyF":cur.key=!cur.key;changed();break;
+    case "KeyO":cur.opacity=cur.opacity>0.75?0.5:cur.opacity>0.25?0:1;changed();break;
+    case "KeyG":$("thirds").hidden=!$("thirds").hidden;$("gridB").classList.toggle("on",!$("thirds").hidden);break;
+    case "KeyH":addHero();break;
+    case "KeyC":addCar();break;
+    case "KeyV":pushUndo();c.roll=0;changed();break;
+    case "KeyR":pushUndo();$("preset").dispatchEvent(new Event("change"));break;
+    case "Comma":case "Period":{const sn=sunOf(),d=e.code==="Comma"?-1:1;if(e.shiftKey)sn.el=Math.round(clamp(sn.el+d*3,1,89));else sn.az=Math.round(((sn.az+d*10)%360+360)%360);changed();break}
+    case "Slash":$("help").hidden=!$("help").hidden;break;
+    default:return}
+  e.preventDefault()});
+addEventListener("keyup",e=>held.delete(e.code));
+addEventListener("blur",()=>held.clear());
+function tick(t){
+  if(!held.size||!cur){moving=false;return}
+  const dt=Math.min(0.05,(t-last)/1000);last=t;
+  const c=cur.cam,m=(kb.shift?4:1)*(kb.alt?0.2:1);
+  const v=2.0*m*dt,rot=40*m*dt,yw=c.yaw*Math.PI/180;
+  let f=0,s=0;if(held.has("KeyW"))f+=v;if(held.has("KeyS"))f-=v;if(held.has("KeyD"))s+=v;if(held.has("KeyA"))s-=v;
+  if(f||s){c.x=r2(c.x-Math.sin(yw)*f+Math.cos(yw)*s);c.y=r2(c.y+Math.cos(yw)*f+Math.sin(yw)*s)}
+  if(held.has("KeyE"))c.z=r2(clamp(c.z+v*0.6,0.05,60));if(held.has("KeyQ"))c.z=r2(clamp(c.z-v*0.6,0.05,60));
+  if(held.has("ArrowLeft"))c.yaw=wrap(c.yaw+rot);if(held.has("ArrowRight"))c.yaw=wrap(c.yaw-rot);
+  if(held.has("ArrowUp"))c.tilt=r1(clamp(c.tilt+rot*0.6,-89,89));if(held.has("ArrowDown"))c.tilt=r1(clamp(c.tilt-rot*0.6,-89,89));
+  if(held.has("KeyZ"))c.roll=r1(clamp(c.roll-rot*0.3,-45,45));if(held.has("KeyX"))c.roll=r1(clamp(c.roll+rot*0.3,-45,45));
+  if(held.has("BracketLeft"))c.lens=r1(clamp(c.lens*(1-0.6*m*dt),6,300));if(held.has("BracketRight"))c.lens=r1(clamp(c.lens*(1+0.6*m*dt),6,300));
+  changed();requestAnimationFrame(tick)}
+const kb={shift:false,alt:false};
+addEventListener("keydown",e=>{kb.shift=e.shiftKey;kb.alt=e.altKey});addEventListener("keyup",e=>{kb.shift=e.shiftKey;kb.alt=e.altKey});
+
+// ---------- UI binding ----------
+$("body").innerHTML=Object.entries(BODIES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
+$("scene").innerHTML=Object.entries(SCENES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("");
+$("body").onchange=e=>{cur.cam.body=e.target.value;changed()};
+$("key").onchange=e=>{cur.key=e.target.checked;changed()};
+$("gridB").onclick=()=>{$("thirds").hidden=!$("thirds").hidden;$("gridB").classList.toggle("on",!$("thirds").hidden)};
+$("helpB").onclick=()=>$("help").hidden=!$("help").hidden;
+$("shotName").oninput=e=>{cur.name=e.target.value;renderList();guide();queueSave()};
+$("shotNote").oninput=e=>{cur.note=e.target.value;guide();queueSave()};
+$("scene").onchange=e=>{const k=e.target.value;if(cur){cur.scene=k;const p=SCENES[k].cams[0];pushUndo();Object.assign(cur.cam,{x:p[1],y:p[2],z:p[3],yaw:p[4],tilt:p[5]-90,roll:p[6],lens:p[7],body:p[8]});delete cur.sun;queueSave()}mapZoom=1;mapC=null;loadScene(k);if(cur)syncUI();$("scene").blur()};
+$("preset").onchange=e=>{const p=SCENES[sceneKey].cams[+e.target.value];pushUndo();Object.assign(cur.cam,{x:p[1],y:p[2],z:p[3],yaw:p[4],tilt:p[5]-90,roll:p[6],lens:p[7],body:p[8]});changed();$("preset").blur()};
+
+function blankShot(){const p=SCENES[sceneKey].cams[0];return{id:"s"+Date.now().toString(36),name:"Шот "+(shots.size+1),scene:sceneKey,note:"",
+  cam:{x:p[1],y:p[2],z:p[3],yaw:p[4],tilt:p[5]-90,roll:p[6],lens:p[7],body:p[8]},frame:null,opacity:1,key:true,thr:30,people:[],props:[],created:Date.now()}}
+function openShot(s){if(!(s.thr<=120))s.thr=30;cur=s;sel=null;undo.length=0;$("sel").hidden=true;if(s.scene!==sceneKey||!world){mapZoom=1;mapC=null;loadScene(s.scene)}setFrame(s.frame&&s.frame.url);syncUI();renderList();draw();if(world)sunChanged()}
+function renderList(){const L=[...shots.values()].sort((a,b)=>(a.created||0)-(b.created||0));
+  $("shots").innerHTML=L.map(s=>`<button class="btn${cur&&s.id===cur.id?" on":""}" data-id="${s.id}"></button>`).join("");
+  [...$("shots").children].forEach((el,i)=>{el.textContent=L[i].name;el.title=SCENES[L[i].scene]?SCENES[L[i].scene].name:"";el.onclick=()=>openShot(shots.get(el.dataset.id))})}
+$("newShot").onclick=()=>{const s=blankShot();shots.set(s.id,s);openShot(s);queueSave()};
+$("dupShot").onclick=()=>{if(!cur)return;const s=JSON.parse(JSON.stringify(cur));s.id="s"+Date.now().toString(36);s.name=cur.name+" копия";s.created=Date.now();shots.set(s.id,s);openShot(s);queueSave()};
+$("delShot").onclick=async()=>{if(!cur||!confirmDel())return;const id=cur.id;shots.delete(id);try{localStorage.removeItem("mblk_"+id)}catch(e){}if(db)try{await db.doc("shots/"+id).delete()}catch(e){}cur=null;const f=[...shots.values()][0];if(f)openShot(f);else{renderList();$("guide").textContent=""}};
+let delArm=0;function confirmDel(){if(Date.now()-delArm<2500){delArm=0;return true}delArm=Date.now();st("нажми ✕ ещё раз, чтобы удалить «"+cur.name+"»");return false}
+
+// ---------- storage ----------
+function queueSave(){if(!cur)return;cur.updated=Date.now();clearTimeout(saveT);const s=cur;saveT=setTimeout(()=>{save(s);try{localStorage.setItem("mblk_"+s.id,JSON.stringify(s))}catch(e){}},700)}
+async function save(s){if(!db){st("сохранено только в этом браузере");return}try{await db.doc("shots/"+s.id).set(JSON.parse(JSON.stringify(s)));st("сохранено")}catch(e){st("не сохранилось: "+(e.message||e))}}
+
+// ---------- uploads ----------
+async function useFile(f){if(!f||!cur)return;st("загружаю кадр…");let url=URL.createObjectURL(f),id=null;
+  if(assets)try{const a=await assets.upload(f);url=a.url;id=a.id}catch(e){st("кадр только на этом устройстве: "+(e.message||e))}
+  cur.frame={url,id,name:f.name};setFrame(url,f);cur.key=true;cur.opacity=1;changed();st("кадр загружен")}
+$("file").onchange=e=>useFile(e.target.files[0]);
+
+// ---------- exports ----------
+async function give(name,blob){try{if(downloads){await downloads.save({filename:name,data:blob});return}}catch(e){st("скачивание отменено");return}
+  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function rendered(w){const b=body(),h=Math.round(w*b[2]/b[1]);const keep=R.getSize(new THREE.Vector2());R.setPixelRatio(1);R.setSize(w,h,false);camSetup();R.render(S,C);
+  const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(R.domElement,0,0);R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(keep.x,keep.y,false);draw();return c}
+const blobOf=c=>new Promise(r=>c.toBlob(r,"image/png"));
+$("exBg").onclick=async()=>{marks.visible=false;const c=rendered(2400);marks.visible=true;give(cur.name+"_fon.png",await blobOf(c))};
+$("exComp").onclick=async()=>{const c=rendered(2400);if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,cur.key?keyedCanvas():frameImg,c.width,c.height)}give(cur.name+"_kompozit.png",await blobOf(c))};
+$("exMap").onclick=async()=>{const c=document.createElement("canvas");c.width=c.height=1000;const x=c.getContext("2d");x.drawImage($("mapImg"),0,0);x.drawImage($("mapOv"),0,0);give(cur.name+"_plan.png",await blobOf(c))};
+$("exJson").onclick=()=>give(cur.name+".json",new Blob([JSON.stringify(cur,null,1)],{type:"application/json"}));
+new ResizeObserver(()=>cur&&draw()).observe($("stage"));
+
+// ---------- start ----------
+loadScene("dvor1");renderList();
+(async()=>{
+  const use=n=>(typeof claude!=="undefined"&&claude.use)?Promise.resolve(claude.use(n)).catch(()=>null):Promise.resolve(null);
+  [db,assets,downloads]=await Promise.all([use("db"),use("assets"),use("downloads")]);
+  if(!db){
+    let seed=[];try{seed=await (await fetch("shots.json",{cache:"no-store"})).json()}catch(e){}
+    for(const v of seed)shots.set(v.id,v);
+    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("mblk_")){const v=JSON.parse(localStorage.getItem(k));if(v&&v.id&&!(v.frame&&String(v.frame.url).startsWith("blob:")&&shots.has(v.id)&&shots.get(v.id).frame))shots.set(v.id,v)}}}catch(e){}
+    const f=[...shots.values()].sort((a,b)=>(a.created||0)-(b.created||0))[0];
+    if(f)openShot(f);else{const s=blankShot();shots.set(s.id,s);openShot(s)}
+    st("правки сохраняются в этом браузере");return}
+  const t=setTimeout(()=>{if(!shots.size){const s=blankShot();shots.set(s.id,s);openShot(s)}},10000);
+  db.collection("shots").onSnapshot(q=>{clearTimeout(t);for(const d of q.docs){const v=d.data();if(!cur||v.id!==cur.id)shots.set(v.id,JSON.parse(JSON.stringify(v)))}
+    if(!cur){const f=[...shots.values()].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];if(f)openShot(f);else if(!q.metadata||!q.metadata.fromCache){const s=blankShot();shots.set(s.id,s);openShot(s)}}
+    renderList()},e=>{clearTimeout(t);st("база: "+(e.message||e))});
+})();
+}
+</script>
+</body>
+</html>
