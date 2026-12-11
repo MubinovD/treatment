@@ -362,7 +362,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 .ib.sq{display:inline-grid;place-items:center}.mctl #mPlay{min-width:64px;width:64px}.mctl #mPrev,.mctl #mNext{width:44px}.ib.upd{display:inline-grid;place-items:center;line-height:1}
 #tlph{top:0}#tlph{z-index:5}#tlph::before{content:"";position:absolute;left:-8px;top:0;border:9px solid transparent;border-top:13px solid var(--rec)}
 #tlrul{position:absolute;left:0;right:0;top:0;height:26px;cursor:ew-resize;z-index:4;background-color:var(--pan);border-radius:6px}#wave{touch-action:none;cursor:ew-resize}
-.slvw{position:relative}.brand{font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--mut);padding:0 0 2px;line-height:1}.vld{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;z-index:3;pointer-events:none}
+.slvw{position:relative}.madeby{text-align:center;font-size:11px;letter-spacing:.14em;color:var(--mut);opacity:.75;padding:22px 0 100px}.brand{font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--mut);padding:0 0 2px;line-height:1}.vld{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;z-index:3;pointer-events:none}
 #rtg{position:relative;height:210px;background:var(--pan);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--ink);background-image:linear-gradient(var(--line,#ddd) 1px,transparent 1px),linear-gradient(90deg,var(--line,#ddd) 1px,transparent 1px);background-size:100% 25%,25% 100%}#rtg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#rth b{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--bg);border:3px solid var(--ink);box-sizing:border-box;pointer-events:none}#rth b.on{background:var(--rec);border-color:var(--rec)}#rth em{position:absolute;transform:translate(-50%,-150%);font:600 11px/1 var(--f);font-style:normal;background:var(--bg);border-radius:6px;padding:2px 5px;pointer-events:none;white-space:nowrap}#rtc{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--rec);pointer-events:none}.rtax{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.slld{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;font-size:14px;text-align:center;padding:12px}.slld[hidden]{display:none}
 .slth{display:grid;grid-template-columns:1fr 1fr;gap:8px}.slth figure{margin:0}.slth video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block;object-fit:cover}.slth figcaption{font-size:11.5px;color:var(--mut);margin-top:3px}
 .clip.gp::before{background:repeating-linear-gradient(45deg,var(--pan),var(--pan) 6px,var(--line) 6px,var(--line) 12px)}
@@ -435,6 +435,7 @@ body:not(.hints) .ib.it .tx{display:none}body:not(.hints) .hint{display:none!imp
   <section id="vList"><div class="grid" id="grid"></div></section>
   <section id="vDay" hidden></section>
   <section id="vCut" hidden></section>
+<footer class="madeby">Mubinov Software</footer>
 </main>
 
 <div class="sheet" id="shot" role="dialog" aria-modal="true" aria-label="Shot"></div>
@@ -1568,7 +1569,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12112322';
+const BUILD='12112328';
 function offList(){const o=new Set(),add=u=>{if(!u||typeof u!=='string'||/^(blob:|data:|\/_blob\/)/.test(u))return;try{o.add(new URL(u,location.href).href)}catch(_){}};
   for(const s of shots){for(const k of ['mediaFile','poster','preview'])add(s[k]);for(const q of s.srcs||[])for(const k of ['mediaFile','poster','preview'])add(q[k]);for(const a of s.fbA||[])add(a.url)}
   const au=audioUrl(cur());add(au);if(/(^|\/)a\/animatic\.mp4$/.test(au)){add(au.replace(/animatic\.mp4$/,'master.mp4'));add(au+'.wave.json')}return [...o]}
