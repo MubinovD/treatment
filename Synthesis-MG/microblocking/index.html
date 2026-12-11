@@ -147,7 +147,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <label class="btn" title="Каждая картинка — свой шот. Можно выбрать несколько">Кадр…<input type="file" id="file" accept="image/*" multiple hidden></label>
     <button class="btn ic" id="mCut" title="Маска: обвести и вырезать (M). Клик — точка, клик по первой точке или Enter — замкнуть">✂</button>
     <button class="btn ic" id="mKeep" title="Маска: обвести и оставить только это (K)">⬚</button>
-    <button class="btn ic" id="mClr" title="Убрать все маски шота">⌫</button>
+    <button class="btn ic" id="mClr" title="Убрать все маски шота (Ctrl+Z вернёт)">⌫</button>
     <label class="sc" title="Прозрачность кадра (O)"><b data-k="op">Поверх</b><input type="number" id="op" step="5"><i>%</i></label>
     <label class="chk" title="Убрать белую циклораму с кадра (F)"><input type="checkbox" id="key"> убрать белый</label>
     <label class="chk" title="Показывать 3D-локацию за кадром (B). Выключи — кадр на сером, без локации"><input type="checkbox" id="bg3d"> 3D-фон</label>
@@ -304,7 +304,7 @@ function setMask(m){maskMode=m;mPts=[];$("vf").classList.toggle("mask",!!m);$("m
   if(m&&!frameImg)st("сначала загрузи кадр");drawFrame()}
 function closeMask(){if(mPts.length>=3){commitHist();cur.masks=cur.masks||[];cur.masks.push({mode:maskMode,pts:mPts.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])});masked=null;commitHist();queueSave();st("маска добавлена")}mPts=[];drawFrame()}
 $("mCut").onclick=()=>setMask(maskMode==="cut"?null:"cut");$("mKeep").onclick=()=>setMask(maskMode==="keep"?null:"keep");
-let clrArm=0;$("mClr").onclick=()=>{if(!cur||!(cur.masks||[]).length)return;if(Date.now()-clrArm>2500){clrArm=Date.now();st("нажми ⌫ ещё раз — убрать все маски шота");return}commitHist();cur.masks=[];mPts=[];masked=null;commitHist();queueSave();drawFrame();st("маски убраны — Ctrl+Z вернёт")};
+$("mClr").onclick=()=>{if(!cur||!(cur.masks||[]).length){st("масок нет");return}commitHist();cur.masks=[];mPts=[];masked=null;commitHist();queueSave();drawFrame();st("маски убраны — Ctrl+Z вернёт")};
 function fitDraw(x,im,W,H){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=W*ih/iw;x.drawImage(im,0,(H-h)/2,W,h)}
 function keyedCanvas(){
   const km=Math.round(clamp(cur.kmix||0,0,100)*2.55),k=cur.thr+"|"+km+"|"+frameImg.src;if(keyed&&keyed.k===k)return keyed.c;
