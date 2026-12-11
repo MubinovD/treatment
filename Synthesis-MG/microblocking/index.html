@@ -235,16 +235,18 @@ const C=new THREE.PerspectiveCamera(50,16/9,0.05,2000);
 const W2T=(x,y,z)=>new THREE.Vector3(x,z,-y);
 let world=null;const marks=new THREE.Group();S.add(marks);const dress=new THREE.Group();S.add(dress);
 const loader=new THREE.GLTFLoader();
-let loadTok=0,loadingKey=null;
+let loadTok=0,loadingKey=null,lastProg=0,loadWatch=0,retries=0;
+function retryLoad(k,why){if(retries>=3){st("3D не загрузилось ("+why+") — обнови страницу");return}retries++;st("3D "+why+", пробую ещё раз ("+retries+")…");setTimeout(()=>{if(sceneKey===k&&!world)loadScene(k)},1500)}
 function loadScene(k){
   if(loadingKey===k&&!world)return;           // этот же двор уже грузится
   const tok=++loadTok;loadingKey=k;
   sceneKey=k;$("scene").value=k;
   for(const o of [...S.children])if(o.userData.isWorld)S.remove(o);world=null;
   st("загружаю "+SCENES[k].name+"…");
-  loader.load(SCENES[k].glb,g=>{if(tok!==loadTok)return;for(const o of [...S.children])if(o.userData.isWorld)S.remove(o);world=g.scene;world.userData.isWorld=true;loadingKey=null;buildHouses(k);world.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});S.add(world);st(SCENES[k].name+" · готово");renderTop();draw()},
-    e=>{if(e.total)st("загружаю · "+Math.round(e.loaded/e.total*100)+"%");else st("загружаю · "+Math.round(e.loaded/1e6)+" МБ")},
-    ()=>st("не удалось загрузить сцену"));
+  loader.load(SCENES[k].glb,g=>{if(tok!==loadTok)return;for(const o of [...S.children])if(o.userData.isWorld)S.remove(o);world=g.scene;world.userData.isWorld=true;loadingKey=null;retries=0;clearInterval(loadWatch);buildHouses(k);world.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});S.add(world);st(SCENES[k].name+" · готово");renderTop();draw()},
+    e=>{if(tok!==loadTok)return;lastProg=Date.now();if(e.total)st("загружаю 3D · "+Math.round(e.loaded/e.total*100)+"%");else st("загружаю 3D · "+Math.round(e.loaded/1e6)+" МБ")},
+    ()=>{if(tok!==loadTok)return;loadingKey=null;retryLoad(k,"не загрузилось")});
+  lastProg=Date.now();clearInterval(loadWatch);loadWatch=setInterval(()=>{if(tok!==loadTok||world){clearInterval(loadWatch);return}if(Date.now()-lastProg>20000){clearInterval(loadWatch);loadingKey=null;retryLoad(k,"зависло")}},3000);
   $("preset").innerHTML=SCENES[k].cams.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");
 }
 const body=()=>BODIES[cur.cam.body]||BODIES.ff;
