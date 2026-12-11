@@ -278,8 +278,16 @@ function sunSetup(){const sn=sunOf(),m=SCENES[sceneKey].map,az=sn.az*Math.PI/180
   sun.intensity=(0.9+1.1*t)*(0.25+0.75*hd);hemi.intensity=(0.55+0.4*t)+(1-hd)*0.75;sun.shadow.radius=1+(1-hd)*14;
   if(sun.shadow.map&&sun.__hd!==hd){sun.__hd=hd}
   $("sunTxt").textContent=`со стороны ${sunSide(sn.az)}, ${sn.el<8?"очень низко":sn.el<20?"низко, длинные тени":sn.el<45?"средне":"высоко, короткие тени"}, ${sn.hard>=75?"жёсткий свет":sn.hard>=40?"полужёсткий":sn.hard>=15?"мягкий":"облачно, без теней"}`}
-let sunKey="";function sunChanged(){const k=JSON.stringify(cur.sun)+JSON.stringify(cur.sizes||{})+JSON.stringify(cur.moves||{})+JSON.stringify(cur.grass||[])+sceneKey;if(k!==sunKey){sunKey=k;renderTopSoon()}}
-// ---------- дома: группы из GLB по имени, сдвиг и поворот на шот ----------
+let sunKey="";function sunChanged(){const k=JSON.stringify(cur.sun)+JSON.stringify(SCS().sizes||{})+JSON.stringify(SCS().moves||{})+JSON.stringify(cur.grass||[])+sceneKey;if(k!==sunKey){sunKey=k;renderTopSoon()}}
+// ---------- состояние локации (общие для всех шотов): сдвиги и длина домов ----------
+const sceneState={};let sceneSaveT=0,sceneSaved={};
+function SCS(k){k=k||(cur?cur.scene:sceneKey);const o=sceneState[k]||(sceneState[k]={});o.moves=o.moves||{};o.sizes=o.sizes||{};return o}
+function queueSceneSave(){const k=cur?cur.scene:sceneKey,js=JSON.stringify(SCS(k));if(sceneSaved[k]===js)return;clearTimeout(sceneSaveT);sceneSaveT=setTimeout(async()=>{sceneSaved[k]=js;
+  try{localStorage.setItem("mblk_scene_"+k,js)}catch(e){}if(db)try{await db.doc("scenes/"+k).set(JSON.parse(js))}catch(e){st("дома не сохранились: "+(e.message||e))}},600)}
+function adoptOldHouseEdits(){for(const k in SCENES){const o=SCS(k);if(Object.keys(o.moves).length||Object.keys(o.sizes).length)continue;
+  const src=[...shots.values()].filter(x=>x.scene===k&&((x.moves&&Object.keys(x.moves).length)||(x.sizes&&Object.keys(x.sizes).length))).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+  if(src){o.moves=JSON.parse(JSON.stringify(src.moves||{}));o.sizes=JSON.parse(JSON.stringify(src.sizes||{}));sceneSaved[k]=null}}}
+// ---------- дома: группы из GLB по имени, сдвиг и поворот (общие для всей локации) ----------
 let HG={};
 function buildHouses(k){HG={};const L=SCENES[k].houses||[];if(!world)return;
   for(const [pre,label] of L){const mem=world.children.filter(o=>o.name===pre||o.name.startsWith(pre+"_"));if(!mem.length)continue;
@@ -287,7 +295,7 @@ function buildHouses(k){HG={};const L=SCENES[k].houses||[];if(!world)return;
     const g=new THREE.Group();g.name="B:"+pre;g.position.set(c.x,0,c.z);world.add(g);g.updateMatrixWorld(true);mem.forEach(o=>{o.userData.orig=true;g.attach(o)});
     HG[pre]={g,label,base:g.position.clone(),cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2,full:{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2},var:null}}}
 const varCache=new Map();
-function sizeOf(pre){const sz=(SCENES[sceneKey].sizes||{})[pre];if(!sz)return null;const L=cur&&cur.sizes&&cur.sizes[pre];return L&&sz.v[(+L).toFixed(1)]?(+L).toFixed(1):null}
+function sizeOf(pre){const sz=(SCENES[sceneKey].sizes||{})[pre];if(!sz)return null;const L=SCS().sizes[pre];return L&&sz.v[(+L).toFixed(1)]?(+L).toFixed(1):null}
 function applySizes(){if(!cur)return;for(const pre in HG){const sz=(SCENES[sceneKey].sizes||{})[pre];if(!sz)continue;const h=HG[pre],L=sizeOf(pre);
   if(!L){if(h.var){h.g.remove(h.var.o);h.var=null}h.g.children.forEach(o=>{if(o.userData.orig)o.visible=true});Object.assign(h,h.full);continue}
   if(h.var&&h.var.L===L)continue;
@@ -299,7 +307,7 @@ function applySizes(){if(!cur)return;for(const pre in HG){const sz=(SCENES[scene
   o.position.set(-h.base.x,0,-h.base.z);h.g.add(o);h.var={L,o};h.g.children.forEach(c=>{if(c.userData.orig)c.visible=false});
   const bx=new THREE.Box3().setFromObject(ent);const c=bx.getCenter(new THREE.Vector3());
   Object.assign(h,{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2})}}
-function mvOf(pre){return (cur.moves&&cur.moves[pre])||{dx:0,dy:0,rot:0}}
+function mvOf(pre){return (SCS().moves&&SCS().moves[pre])||{dx:0,dy:0,rot:0}}
 function applyMoves(){if(!cur)return;applySizes();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180}}
 function houseAt(wx,wy){let best=null,bd=1e9;for(const pre in HG){const h=HG[pre],m=mvOf(pre),cx=h.cx+m.dx,cy=h.cy+m.dy,a=-(m.rot||0)*Math.PI/180,
     lx=(wx-cx)*Math.cos(a)-(wy-cy)*Math.sin(a),ly=(wx-cx)*Math.sin(a)+(wy-cy)*Math.cos(a);if(Math.abs(lx)<=h.hw&&Math.abs(ly)<=h.hd){const d=h.hw*h.hd;if(d<bd){bd=d;best=pre}}}return best}
@@ -444,7 +452,7 @@ $("mapOv").addEventListener("pointermove",e=>{if(!mdrag)return;const [px,py]=evP
   if(mdrag.k==="pan"){const v=mapView();mapC=[mdrag.c[0]-(px-mdrag.s[0])/1000*v.sz,mdrag.c[1]+(py-mdrag.s[1])/1000*v.sz];renderTopSoon();return}
   if(mdrag.k==="sun"){sunOf().az=Math.round((Math.atan2(px-500,500-py)*180/Math.PI+360)%360);changed();return}
   const [wx,wy]=toW(px,py),c=cur.cam;
-  if(mdrag.k==="house"){cur.moves=cur.moves||{};const pre=mdrag.o.house,m=Object.assign({dx:0,dy:0,rot:0},cur.moves[pre]);m.dx=r2(mdrag.m0[0]+wx-mdrag.s[0]);m.dy=r2(mdrag.m0[1]+wy-mdrag.s[1]);cur.moves[pre]=m;changed();return}
+  if(mdrag.k==="house"){SCS().moves=SCS().moves||{};const pre=mdrag.o.house,m=Object.assign({dx:0,dy:0,rot:0},SCS().moves[pre]);m.dx=r2(mdrag.m0[0]+wx-mdrag.s[0]);m.dy=r2(mdrag.m0[1]+wy-mdrag.s[1]);SCS().moves[pre]=m;changed();return}
   if(mdrag.k==="cam"){c.x=r2(wx);c.y=r2(wy)}else if(mdrag.k==="yaw"){c.yaw=r1(Math.atan2(-(wx-c.x),wy-c.y)*180/Math.PI)}else{mdrag.o.x=r2(wx);mdrag.o.y=r2(wy)}
   changed()});
 $("mapOv").addEventListener("pointerup",()=>mdrag=null);
@@ -458,13 +466,13 @@ function select(o){sel=o;$("sel").hidden=!o;if(!o){drawMap();return}const kd=kin
   $("sDel").textContent=kd==="house"?"Вернуть на место":"Убрать";
   if(kd==="hero")$("sH").value=o.h;if(kd==="car"){$("sYaw").value=o.yaw;$("sType").value=o.type}if(kd==="grass")$("sR").value=o.r;
   {const sz=kd==="house"&&(SCENES[sceneKey].sizes||{})[o.house];$("sLen").hidden=!sz;if(sz){$("sLen").innerHTML=`<option value="">${sz.full} м — как было</option>`+Object.keys(sz.v).sort((a,b)=>b-a).map(L=>`<option value="${L}">${L} м${+L<7.5?" · дверь на торце":""}</option>`).join("");$("sLen").value=sizeOf(o.house)||""}}
-  if(kd==="house"){const m=mvOf(o.house);$("sRot").value=m.rot||0;$("sInfo").textContent=`сдвиг X ${m.dx} м, Y ${m.dy} м`}else $("sInfo").textContent="";drawMap()}
-$("sLen").onchange=e=>{if(!sel||!sel.house)return;commitHist();cur.sizes=cur.sizes||{};if(e.target.value)cur.sizes[sel.house]=+e.target.value;else delete cur.sizes[sel.house];commitHist();changed();e.target.blur()};
+  if(kd==="house"){const m=mvOf(o.house);$("sRot").value=m.rot||0;$("sInfo").textContent=`сдвиг X ${m.dx} м, Y ${m.dy} м · во всех шотах`}else $("sInfo").textContent="";drawMap()}
+$("sLen").onchange=e=>{if(!sel||!sel.house)return;commitHist();SCS().sizes=SCS().sizes||{};if(e.target.value)SCS().sizes[sel.house]=+e.target.value;else delete SCS().sizes[sel.house];commitHist();changed();e.target.blur()};
 $("sType").innerHTML=Object.entries(CARS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
 $("sType").onchange=e=>{const old=CARS[sel.type][0];sel.type=e.target.value;if(!sel.name||sel.name===old)sel.name=CARS[sel.type][0];$("sName").value=sel.name;changed()};
 $("sName").oninput=e=>{sel.name=e.target.value;changed()};$("sH").oninput=e=>{sel.h=+e.target.value||1.75;changed()};
 $("sYaw").oninput=e=>{sel.yaw=+e.target.value;changed()};
-$("sDel").onclick=()=>{commitHist();if(sel&&sel.house){if(cur.moves)delete cur.moves[sel.house];if(cur.sizes)delete cur.sizes[sel.house];select(sel);changed();return}
+$("sDel").onclick=()=>{commitHist();if(sel&&sel.house){if(SCS().moves)delete SCS().moves[sel.house];if(SCS().sizes)delete SCS().sizes[sel.house];select(sel);changed();return}
   cur.people=cur.people.filter(h=>h!==sel);cur.props=cur.props.filter(c=>c!==sel);cur.grass=(cur.grass||[]).filter(g=>g!==sel);select(null);changed()};
 const uid=()=>Math.random().toString(36).slice(2,9);
 function ahead(d){const c=cur.cam,yw=c.yaw*Math.PI/180;return[r2(c.x-Math.sin(yw)*d),r2(c.y+Math.cos(yw)*d)]}
@@ -472,7 +480,7 @@ function addHero(){const [x,y]=ahead(5);const h={id:uid(),name:"Герой "+(cu
 function addCar(){const [x,y]=ahead(7);const o={id:uid(),type:"zs",name:"MG ZS",x,y,yaw:90};cur.props.push(o);select(o);changed()}
 $("addHero").onclick=addHero;$("addCar").onclick=addCar;
 function addGrass(){commitHist();const [x,y]=ahead(4);const g={id:uid(),name:"Трава",x,y,r:1.5};cur.grass=cur.grass||[];cur.grass.push(g);select(g);changed()}
-let houseMode=false;function setHouseMode(v){houseMode=v;$("houseB").classList.toggle("on",v);if(!v&&sel&&sel.house)select(null);drawMap();st(v?"режим домов: тащи дом на плане, поворот — в панели снизу":"режим домов выключен")}
+let houseMode=false;function setHouseMode(v){houseMode=v;$("houseB").classList.toggle("on",v);if(!v&&sel&&sel.house)select(null);drawMap();st(v?"режим домов: дом меняется сразу во всех шотах этой локации":"режим домов выключен")}
 $("addGrass").onclick=addGrass;$("houseB").onclick=()=>setHouseMode(!houseMode);
 
 // ---------- guide ----------
@@ -484,8 +492,8 @@ function guide(){const c=cur.cam,b=body();
   {const sn=sunOf();L.push(`Солнце: со стороны ${sunSide(sn.az)} (азимут ${sn.az}°), высота ${sn.el}° — ${$("sunTxt").textContent.split(", ").slice(1).join(", ")}.`)}
   if(cur.people.length)L.push("Герои: "+cur.people.map(h=>`${h.name} (X ${h.x}, Y ${h.y}, ${Math.hypot(h.x-c.x,h.y-c.y).toFixed(1)} м от камеры)`).join("; ")+".");
   if(cur.props.length)L.push("Машины: "+cur.props.map(o=>`${o.name||CARS[o.type][0]} (X ${o.x}, Y ${o.y}, нос ${o.yaw}°)`).join("; ")+".");
-  {const mv=Object.entries(cur.moves||{}).filter(([p,m])=>m.dx||m.dy||m.rot);if(mv.length)L.push("Сдвинуты дома: "+mv.map(([p,m])=>`${HG[p]?HG[p].label:p} (X ${m.dx>0?"+":""}${m.dx} м, Y ${m.dy>0?"+":""}${m.dy} м${m.rot?", поворот "+m.rot+"°":""})`).join("; ")+".")}
-  {const sz=Object.entries(cur.sizes||{});if(sz.length)L.push("Длина домов: "+sz.map(([p,v])=>`${HG[p]?HG[p].label:p} — ${v} м`).join("; ")+".")}
+  {const mv=Object.entries(SCS().moves||{}).filter(([p,m])=>m.dx||m.dy||m.rot);if(mv.length)L.push("Сдвинуты дома: "+mv.map(([p,m])=>`${HG[p]?HG[p].label:p} (X ${m.dx>0?"+":""}${m.dx} м, Y ${m.dy>0?"+":""}${m.dy} м${m.rot?", поворот "+m.rot+"°":""})`).join("; ")+".")}
+  {const sz=Object.entries(SCS().sizes||{});if(sz.length)L.push("Длина домов: "+sz.map(([p,v])=>`${HG[p]?HG[p].label:p} — ${v} м`).join("; ")+".")}
   if((cur.grass||[]).length)L.push("Трава: "+cur.grass.map(g=>`X ${g.x}, Y ${g.y}, радиус ${g.r} м`).join("; ")+".");
   if(cur.note)L.push("Комментарий: "+cur.note);
   $("guide").textContent=L.join("\n")}
@@ -510,12 +518,12 @@ const P={ // key: [input id, get, set, step per px, min, max]
  sunhard:["sunHard",()=>sunOf().hard,v=>sunOf().hard=Math.round(clamp(v,0,100)),0.5],
  sh:["sH",()=>sel&&sel.h!=null?sel.h:"",v=>{if(sel)sel.h=r2(clamp(v,0.5,2.3))},0.005],
  sr:["sR",()=>sel&&sel.r!=null?sel.r:"",v=>{if(sel&&sel.r!=null)sel.r=r1(clamp(v,0.2,15))},0.02],
- srot:["sRot",()=>sel&&sel.house?(mvOf(sel.house).rot||0):"",v=>{if(sel&&sel.house){cur.moves=cur.moves||{};const m=Object.assign({dx:0,dy:0,rot:0},cur.moves[sel.house]);m.rot=Math.round(wrap(v));cur.moves[sel.house]=m}},0.3],
+ srot:["sRot",()=>sel&&sel.house?(mvOf(sel.house).rot||0):"",v=>{if(sel&&sel.house){SCS().moves=SCS().moves||{};const m=Object.assign({dx:0,dy:0,rot:0},SCS().moves[sel.house]);m.rot=Math.round(wrap(v));SCS().moves[sel.house]=m}},0.3],
  syaw:["sYaw",()=>sel&&sel.yaw!=null?sel.yaw:"",v=>{if(sel)sel.yaw=Math.round(wrap(v))},0.5]};
 function syncUI(){if(!cur)return;for(const k in P){const el=$(P[k][0]);if(document.activeElement!==el)el.value=P[k][1]()}
   $("body").value=cur.cam.body;$("key").checked=cur.key;$("bg3d").checked=cur.bg3d!==false;if(document.activeElement!==$("shotName"))$("shotName").value=cur.name;
   if(document.activeElement!==$("shotNote"))$("shotNote").value=cur.note||""}
-function changed(){if(sel&&sel.house){const m=mvOf(sel.house);$("sInfo").textContent=`сдвиг X ${m.dx} м, Y ${m.dy} м`}syncUI();draw();queueSave();if(cur)sunChanged()}
+function changed(){if(cur)queueSceneSave();if(sel&&sel.house){const m=mvOf(sel.house);$("sInfo").textContent=`сдвиг X ${m.dx} м, Y ${m.dy} м · во всех шотах`}syncUI();draw();queueSave();if(cur)sunChanged()}
 for(const k in P){const el=$(P[k][0]);
   el.addEventListener("input",()=>{if(el.value==="")return;if(!["sh","syaw","sunaz","sunel","sunhard","op","thr","kmix","dim","blur"].includes(k))pushUndoSoft();P[k][2](+el.value);draw();queueSave();sunChanged()});
   el.addEventListener("change",()=>syncUI());
@@ -533,12 +541,12 @@ document.querySelectorAll(".sc b").forEach(b=>{const k=b.dataset.k;let sx=0,sv=0
 
 // ---------- undo ----------
 // история: всё, что правится в шоте (камера, солнце, маски, герои, машины, ключ) — отмена и повтор
-const HK=["cam","sun","masks","people","props","kmix","thr","opacity","key","bg3d","dim","blur","moves","grass","sizes"];
+const HK=["cam","sun","masks","people","props","kmix","thr","opacity","key","bg3d","dim","blur","grass"];
 const undo=[],redo=[];let hbase=null;
-function snapState(){const o={};for(const k of HK)o[k]=cur[k];return JSON.stringify(o)}
+function snapState(){const o={};for(const k of HK)o[k]=cur[k];o.__scene=SCS();return JSON.stringify(o)}
 function commitHist(){if(!cur)return;const sn=snapState();if(hbase!==null&&sn!==hbase){undo.push(hbase);if(undo.length>200)undo.shift();redo.length=0}hbase=sn;updUR()}
 function resetHist(){undo.length=0;redo.length=0;hbase=cur?snapState():null;updUR()}
-function applyState(sn){const o=JSON.parse(sn);for(const k of HK){if(o[k]===undefined)delete cur[k];else cur[k]=o[k]}sel=null;$("sel").hidden=true;masked=null;keyed=null;hbase=sn;changed();updUR()}
+function applyState(sn){const o=JSON.parse(sn);for(const k of HK){if(o[k]===undefined)delete cur[k];else cur[k]=o[k]}if(o.__scene){sceneState[cur.scene]=o.__scene;queueSceneSave()}sel=null;$("sel").hidden=true;masked=null;keyed=null;hbase=sn;changed();updUR()}
 function doUndo(){if(!cur)return;if(maskMode&&mPts.length){mPts.pop();drawFrame();return}commitHist();if(!undo.length){st("отменять нечего");return}redo.push(hbase);applyState(undo.pop());st("отменено")}
 function doRedo(){if(!cur||!redo.length){st("повторять нечего");return}undo.push(hbase);applyState(redo.pop());st("повторено")}
 function updUR(){$("undoB").disabled=!undo.length&&!(maskMode&&mPts.length);$("redoB").disabled=!redo.length}
@@ -646,7 +654,7 @@ function takeFrom(src,what){if(!src||!cur)return;commitHist();const J=o=>JSON.pa
   if(src.scene!==cur.scene){cur.scene=src.scene;mapZoom=1;mapC=null;loadScene(src.scene)}
   cur.cam=J(src.cam);
   if(what!=="cam"&&src.sun)cur.sun=J(src.sun);
-  if(what==="all"){cur.people=J(src.people||[]);cur.props=J(src.props||[]);for(const k of ["dim","blur","bg3d"])if(src[k]!==undefined)cur[k]=src[k];cur.moves=J(src.moves||{});cur.grass=J(src.grass||[]);cur.sizes=J(src.sizes||{});sel=null;$("sel").hidden=true}
+  if(what==="all"){cur.people=J(src.people||[]);cur.props=J(src.props||[]);for(const k of ["dim","blur","bg3d"])if(src[k]!==undefined)cur[k]=src[k];cur.grass=J(src.grass||[]);sel=null;$("sel").hidden=true}
   commitHist();changed();if(world)sunChanged();st("взято из «"+src.name+"»: "+TAKE[what]+" — Ctrl+Z отменит")}
 $("fromShot").onchange=e=>{const [id,what]=e.target.value.split("|");e.target.value="";e.target.blur();takeFrom(shots.get(id),what)};
 let camClip=null;
@@ -768,14 +776,19 @@ loadScene("dvor1");renderList();
     for(const v of seed)shots.set(v.id,v);
     try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith("mblk_")||k==="mblk_last")continue;
       try{const v=JSON.parse(localStorage.getItem(k));if(v&&v.id){if(v.frame&&String(v.frame.url).startsWith("blob:")){const o=shots.get(v.id);v.frame=o?o.frame:null}shots.set(v.id,v)}}catch(e){}}}catch(e){}
+    for(const k in SCENES){try{const v=localStorage.getItem("mblk_scene_"+k);if(v){sceneState[k]=JSON.parse(v);sceneSaved[k]=v}}catch(e){}}
+    adoptOldHouseEdits();
     let last=null;try{last=shots.get(localStorage.getItem("mblk_last"))}catch(e){}
     const f=last||[...shots.values()].sort((a,b)=>(a.created||0)-(b.created||0))[0];
     if(f)openShot(f);else{const s=blankShot();shots.set(s.id,s);openShot(s)}
     st("правки сохраняются в этом браузере");return}
   const t=setTimeout(()=>{if(!shots.size){const s=blankShot();shots.set(s.id,s);openShot(s)}},10000);
+  let scenesReady=false;
+  db.collection("scenes").onSnapshot(q=>{for(const d of q.docs){const v=d.data(),js=JSON.stringify(v);if(sceneSaved[d.id]!==js&&!(mdrag&&mdrag.k==="house")){sceneState[d.id]=v;sceneSaved[d.id]=js}}
+    if(!scenesReady){scenesReady=true;adoptOldHouseEdits()}if(cur){draw();sunChanged()}},()=>{});
   db.collection("shots").onSnapshot(q=>{clearTimeout(t);for(const d of q.docs){const v=d.data();if(!cur||v.id!==cur.id)shots.set(v.id,JSON.parse(JSON.stringify(v)))}
     if(!cur){let f=null;try{f=shots.get(localStorage.getItem("mblk_last"))}catch(e){}f=f||[...shots.values()].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];if(f)openShot(f);else if(!q.metadata||!q.metadata.fromCache){const s=blankShot();shots.set(s.id,s);openShot(s)}}
-    renderList()},e=>{clearTimeout(t);st("база: "+(e.message||e))});
+    adoptOldHouseEdits();renderList()},e=>{clearTimeout(t);st("база: "+(e.message||e))});
 })();
 }
 </script>
