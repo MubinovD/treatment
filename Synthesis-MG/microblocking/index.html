@@ -69,7 +69,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .sel input[type=text]{flex:1 1 120px}.sel [hidden],.fbar[hidden],.hid[hidden]{display:none!important}
-.cols{display:flex;flex-wrap:wrap;gap:6px;width:100%;align-items:center}.cpb{cursor:pointer;font:inherit;color:inherit}.cdot{display:inline-block;width:26px;height:18px;border-radius:4px;border:1px solid rgba(255,255,255,.4);margin-left:6px;vertical-align:middle}.cdot.big{width:34px;height:26px;margin:0}#cpop{position:fixed;z-index:60;width:236px;padding:8px;background:#1d1f22;border:1px solid #444;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px}#cpop[hidden]{display:none}#cpop canvas{width:220px;border-radius:6px;cursor:crosshair;touch-action:none}#cpop .cprow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#cpop .cprow .btn{flex:1}#cpHex{width:80px;background:#111;color:#eee;border:1px solid #444;border-radius:5px;padding:4px 6px;font:12px monospace}.cols .sc input[type=color]{width:34px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.cols{display:flex;flex-wrap:wrap;gap:6px;width:100%;align-items:center}.cpb{cursor:pointer;font:inherit;color:inherit}.cdot{display:inline-block;width:26px;height:18px;border-radius:4px;border:1px solid rgba(255,255,255,.4);margin-left:6px;vertical-align:middle}.cdot.big{width:34px;height:26px;margin:0}.mapbig #facW{display:none!important}#bk{position:fixed;z-index:56;right:16px;top:64px;width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow:auto;background:#1d1f22;border:1px solid #444;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);padding:12px;display:flex;flex-direction:column;gap:10px}#bk[hidden]{display:none}#bk .invh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bkName{flex:1;min-width:140px;background:#111;color:#eee;border:1px solid #444;border-radius:6px;padding:6px 8px;font:inherit}.bkr{display:flex;gap:6px;align-items:center;padding:7px 0;border-top:1px solid #33363a}.bkr>div{flex:1;min-width:0}.bkr b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkr i{font-size:11px;opacity:.6;font-style:normal}.btn.arm{border-color:#e05545;color:#fff;background:#b23a2e}#inv{position:fixed;z-index:55;right:16px;top:64px;bottom:16px;width:min(760px,calc(100vw - 32px));background:#1d1f22;border:1px solid #444;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);padding:12px;display:flex;flex-direction:column;gap:8px}#inv[hidden]{display:none}#inv .invh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#invQ{flex:1;min-width:160px;background:#111;color:#eee;border:1px solid #444;border-radius:6px;padding:6px 8px;font:inherit}#invL{overflow:auto;flex:1}#invL h4{margin:10px 0 6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.7}.invg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.invt{display:flex;flex-direction:column;gap:3px;align-items:stretch;background:#26292d;border:1px solid #3a3d42;border-radius:8px;padding:5px;cursor:pointer;color:inherit;font:inherit;text-align:left}.invt:hover{border-color:#f2c230}.invt img{width:100%;aspect-ratio:1;border-radius:5px;display:block;background:#2a2d31}.invt span{font-size:12px;line-height:1.2}.invt i{font-size:10px;opacity:.55;font-style:normal}select#addObj[hidden]{display:none}#cpop{position:fixed;z-index:60;width:236px;padding:8px;background:#1d1f22;border:1px solid #444;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px}#cpop[hidden]{display:none}#cpop canvas{width:220px;border-radius:6px;cursor:crosshair;touch-action:none}#cpop .cprow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#cpop .cprow .btn{flex:1}#cpHex{width:80px;background:#111;color:#eee;border:1px solid #444;border-radius:5px;padding:4px 6px;font:12px monospace}.cols .sc input[type=color]{width:34px;height:26px;border:0;padding:0;background:none;cursor:pointer}
 .sw{width:22px;height:22px;border-radius:5px;border:1px solid rgba(255,255,255,.35);cursor:pointer;padding:0}.sw:hover{outline:2px solid #f2c230}
 .hid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
 .fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fbar select{flex:1 1 160px}.facb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;border-top:1px solid var(--line);padding-top:6px}.facb .legend{width:100%}
@@ -99,7 +99,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
   <select id="scene" aria-label="Локация"></select>
   <div class="chips" id="shots" aria-label="Шоты"></div>
   <button class="btn acc" id="newShot" title="Новый шот">+ Шот</button>
-  <button class="btn ic" id="dupShot" title="Копия шота">⧉</button>
+  <button class="btn ic" id="dupShot" title="Копия шота">⧉</button><button class="btn ic" id="bkB" title="Бэкапы проекта: сохранить копию, вернуть, скачать">💾</button>
   <button class="btn ic" id="delShot" title="Удалить текущий шот (нажать два раза)">✕</button><button class="btn" id="undoDel" hidden></button>
   <span class="st" id="status">загружаю…</span>
 </header>
@@ -173,7 +173,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 </section>
 <aside class="side">
   <div class="mapw" id="mapw" title="Тащи камеру, жёлтую точку луча, героев и машины. Колесо — масштаб"><canvas id="mapImg"></canvas><canvas id="mapOv"></canvas></div>
-  <div class="row"><button class="btn" id="addHero">+ Герой</button><button class="btn" id="addCar">+ Машина</button><button class="btn" id="addGrass" title="Трава (T)">+ Трава</button><button class="btn" id="houseB" title="Дома и объекты локации: тащи дом на плане, клик по дому или предмету в кадре — цвет, убрать (U)">🏠 Дома</button><button class="btn" id="floorB" title="Пол: брусчатка, бетон, газон — рисуй зоны на плане (L)">▦ Пол</button><button class="btn ic" id="mapBig" title="План на весь экран (N)">⛶</button><select id="addObj" aria-label="Добавить объект" title="Добавить объект перед камерой (общий для всей локации)"><option value="">+ Объект</option></select><button class="btn ic" id="zin" title="Ближе">＋</button><button class="btn ic" id="zout" title="Дальше">－</button><button class="btn ic" id="zcam" title="Карта к камере">◎</button></div>
+  <div class="row"><button class="btn" id="addHero">+ Герой</button><button class="btn" id="addCar">+ Машина</button><button class="btn" id="addGrass" title="Трава (T)">+ Трава</button><button class="btn" id="houseB" title="Дома и объекты локации: тащи дом на плане, клик по дому или предмету в кадре — цвет, убрать (U)">🏠 Дома</button><button class="btn" id="floorB" title="Пол: брусчатка, бетон, газон — рисуй зоны на плане (L)">▦ Пол</button><button class="btn ic" id="mapBig" title="План на весь экран (N)">⛶</button><button class="btn ic" id="mapGridB" title="Сетка на плане: 1 м и 5 м, красные линии — origin">#</button><button class="btn" id="invB" title="Объекты: деревья, мебель, быт, еда — картинками">＋ Объект</button><select id="addObj" hidden aria-label="Добавить объект" title="Добавить объект перед камерой (общий для всей локации)"><option value="">+ Объект</option></select><button class="btn ic" id="zin" title="Ближе">＋</button><button class="btn ic" id="zout" title="Дальше">－</button><button class="btn ic" id="zcam" title="Карта к камере">◎</button></div>
   <div class="row" title="Солнце: тащи жёлтое солнце по краю плана или крути значения">
     <label class="sc"><b data-k="sunaz">☀ Сторона</b><input type="number" id="sunAz" step="1"><i>°</i></label>
     <label class="sc"><b data-k="sunel">Высота</b><input type="number" id="sunEl" step="1"><i>°</i></label>
@@ -191,7 +191,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <label class="sc" id="sScR"><b data-k="ssc">Размер</b><input type="number" id="sSc" step="5"><i>%</i></label><label class="sc" id="sLiftR" title="Поднять предмет: на стол, топчан, стену"><b data-k="slift">Поднять</b><input type="number" id="sLift" step="0.05"><i>м</i></label>
     <select id="sFloor" aria-label="Покрытие зоны" hidden></select><label class="chk" id="sG3" hidden><input type="checkbox" id="sG3c"> 3D-трава/растения</label><select id="sCurb" aria-label="Бордюр по краю зоны" title="Бордюр по краю зоны (газон, клумба, огород)" hidden></select><span id="sCurbE" class="hid" hidden></span><button class="btn" id="sUp" hidden title="Поверх других зон">Поверх</button>
     <label class="sc" id="sWdxR" hidden><b data-k="wdx">Вдоль стены</b><input type="number" id="sWdx" step="0.05"><i>м</i></label><label class="sc" id="sWdzR" hidden><b data-k="wdz">Выше</b><input type="number" id="sWdz" step="0.05"><i>м</i></label><button class="btn" id="sWcopy" hidden>Копия рядом</button>
-    <div class="cols" id="sCol" hidden></div><div class="facb" id="sFac" hidden></div>
+    <div class="cols" id="sCol" hidden></div><div class="hid" id="sWinSt" hidden></div><div class="facb" id="sFac" hidden></div>
     <span class="legend" id="sInfo"></span>
     <button class="btn" id="sDel">Убрать</button><button class="btn" id="sDelAll" hidden></button>
   </div>
@@ -216,6 +216,8 @@ textarea{min-height:56px;resize:vertical;width:100%}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<div id="inv" hidden></div>
+<div id="bk" hidden></div>
 <div id="cpop" hidden></div>
 <div id="facW" hidden><div class="fh"><b id="facT">Фасад</b><span id="facB" class="fh"></span><button class="btn ic" id="facBig" title="Крупнее">⛶</button><button class="btn ic" id="facX" title="Закрыть">✕</button></div><div class="fw"><canvas id="facC"></canvas><canvas id="facO"></canvas></div><i class="hint">Фронтально, без перспективы. Клик по стене — место для выступа/окна, окно тащи мышью (Shift — шаг 10 см).</i></div>
 <script>
@@ -293,11 +295,13 @@ function sunSetup(){const sn=sunOf(),m=SCENES[sceneKey].map,az=sn.az*Math.PI/180
   sun.intensity=(0.9+1.1*t)*(0.25+0.75*hd);hemi.intensity=(0.55+0.4*t)+(1-hd)*0.75;sun.shadow.radius=1+(1-hd)*14;
   if(sun.shadow.map&&sun.__hd!==hd){sun.__hd=hd}
   $("sunTxt").textContent=`со стороны ${sunSide(sn.az)}, ${sn.el<8?"очень низко":sn.el<20?"низко, длинные тени":sn.el<45?"средне":"высоко, короткие тени"}, ${sn.hard>=75?"жёсткий свет":sn.hard>=40?"полужёсткий":sn.hard>=15?"мягкий":"облачно, без теней"}`}
-let sunKey="";function sunChanged(){const k=JSON.stringify(cur.sun)+JSON.stringify(SCS().sizes||{})+JSON.stringify(SCS().moves||{})+JSON.stringify(SCS().colors||{})+JSON.stringify(SCS().hide||[])+JSON.stringify(SCS().objs||[])+JSON.stringify(SCS().floors||[])+JSON.stringify([SCS().win,SCS().winAdd,SCS().segs])+JSON.stringify(cur.grass||[])+sceneKey;if(k!==sunKey){sunKey=k;renderTopSoon()}}
+let sunKey="";function sunChanged(){const k=JSON.stringify(cur.sun)+JSON.stringify(SCS().sizes||{})+JSON.stringify(SCS().moves||{})+JSON.stringify(SCS().colors||{})+JSON.stringify(SCS().hide||[])+JSON.stringify(SCS().objs||[])+JSON.stringify(SCS().floors||[])+JSON.stringify([SCS().win,SCS().winAdd,SCS().segs,SCS().wst])+JSON.stringify(cur.grass||[])+sceneKey;if(k!==sunKey){sunKey=k;renderTopSoon()}}
 // ---------- состояние локации (общие для всех шотов): сдвиги и длина домов ----------
 const sceneState={};let sceneSaveT=0,sceneSaved={};
-function SCS(k){k=k||(cur?cur.scene:sceneKey);const o=sceneState[k]||(sceneState[k]={});o.moves=o.moves||{};o.sizes=o.sizes||{};o.colors=o.colors||{};o.hide=o.hide||[];o.objs=o.objs||[];o.floors=o.floors||[];o.win=o.win||{};o.winAdd=o.winAdd||[];o.segs=o.segs||[];return o}
-function queueSceneSave(){const k=cur?cur.scene:sceneKey,js=JSON.stringify(SCS(k));if(sceneSaved[k]===js)return;clearTimeout(sceneSaveT);sceneSaveT=setTimeout(async()=>{sceneSaved[k]=js;
+function SCS(k){k=k||(cur?cur.scene:sceneKey);if(sceneState[k]&&Object.isFrozen(sceneState[k]))sceneState[k]=JSON.parse(JSON.stringify(sceneState[k]));const o=sceneState[k]||(sceneState[k]={});o.moves=o.moves||{};o.sizes=o.sizes||{};o.colors=o.colors||{};o.hide=o.hide||[];o.objs=o.objs||[];o.floors=o.floors||[];o.win=o.win||{};o.wst=o.wst||{};o.winAdd=o.winAdd||[];o.segs=o.segs||[];return o}
+const canon=v=>JSON.stringify(v,(k2,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
+const sceneSent={},sceneEditAt={};
+function queueSceneSave(){const k=cur?cur.scene:sceneKey;sceneEditAt[k]=Date.now();const js0=JSON.stringify(SCS(k));if(sceneSaved[k]===js0)return;clearTimeout(sceneSaveT);sceneSaveT=setTimeout(async()=>{const js=JSON.stringify(SCS(k));sceneSaved[k]=js;(sceneSent[k]=sceneSent[k]||new Set()).add(canon(SCS(k)));if(sceneSent[k].size>40)sceneSent[k].delete(sceneSent[k].values().next().value);sceneEditAt[k]=Date.now();
   try{localStorage.setItem("mblk_scene_"+k,js)}catch(e){}if(db)try{await db.doc("scenes/"+k).set(JSON.parse(js))}catch(e){st("дома не сохранились: "+(e.message||e))}},600)}
 function adoptOldHouseEdits(){for(const k in SCENES){const o=SCS(k);if(Object.keys(o.moves).length||Object.keys(o.sizes).length)continue;
   const src=[...shots.values()].filter(x=>x.scene===k&&((x.moves&&Object.keys(x.moves).length)||(x.sizes&&Object.keys(x.sizes).length))).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
@@ -327,7 +331,7 @@ function applySizes(){if(!cur)return;for(const pre in HG){const sz=(SCENES[scene
   const bx=new THREE.Box3();ent.children.forEach(c=>{if(!c.name.startsWith("streetwall_R"))bx.expandByObject(c)});const c=bx.getCenter(new THREE.Vector3());
   Object.assign(h,{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2})}}
 function mvOf(pre){return (SCS().moves&&SCS().moves[pre])||{dx:0,dy:0,rot:0}}
-function applyMoves(){if(!cur)return;applySizes();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180;h.g.updateMatrixWorld(true)}applyFacades();applyColors();applyHidden()}
+function applyMoves(){if(!cur)return;applySizes();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180;h.g.updateMatrixWorld(true)}applyFacades();applyWinStyles();applyColors();applyHidden()}
 function houseAt(wx,wy){let best=null,bd=1e9;for(const pre in HG){const h=HG[pre],m=mvOf(pre),cx=h.cx+m.dx,cy=h.cy+m.dy,a=-(m.rot||0)*Math.PI/180,
     lx=(wx-cx)*Math.cos(a)-(wy-cy)*Math.sin(a),ly=(wx-cx)*Math.sin(a)+(wy-cy)*Math.cos(a);if(Math.abs(lx)<=h.hw&&Math.abs(ly)<=h.hd){const d=h.hw*h.hd;if(d<bd){bd=d;best=pre}}}return best}
 
@@ -573,6 +577,33 @@ function facKeyOf(pre,F){return pre+"|"+F}
 function facEdits(pre,F){const S0=SCS(),re=new RegExp("^"+pre+"_"+F+"o\\d+$");const win={};for(const k in S0.win||{})if(re.test(k))win[k]=S0.win[k];
   return{win,add:(S0.winAdd||[]).filter(w=>w.house===pre&&w.fac===F),segs:(S0.segs||[]).filter(q=>q.house===pre&&q.fac===F)}}
 const facState=new Map();
+// ---------- стили окон: наличник (каёмка), подоконник, цветы, шторы, переплёт ----------
+const WST=[["sur","Наличник",/_(sL|sR|sT)$/],["sill","Подоконник",/_sill$/],["fb","Цветы",/_(fb|fl\d+|fr\d+)$/],["cu","Шторы",/_cu$/],["mul","Переплёт",/_(m\d+|tr)$/]];
+function wsCat(name){for(const c of WST)if(c[2].test(name))return c[0];return null}
+function wsOps(pre){const g=HG[pre].g,re=new RegExp("^("+pre.replace(/[-]/g,"\\-")+"_[NESW]o\\d+)_"),M={};g.traverse(o=>{if(o===g||o.userData.gen||o.userData.addWin)return;for(let a=o.parent;a&&a!==g;a=a.parent)if(a.userData.gen)return;const m=(o.name||"").match(re);if(m)(M[m[1]]=M[m[1]]||[]).push(o)});return M}
+function wsHas(nodes,cat){const re=WST.find(c=>c[0]===cat)[2];return nodes.some(o=>re.test(o.name))}
+const wsMatC=new Map(),wsMat=(nm,col)=>{let m=wsMatC.get(nm);if(!m){m=new THREE.MeshLambertMaterial({color:col});m.name=nm;wsMatC.set(nm,m)}return m};
+function applyWinStyles(){if(!cur)return;const W=SCS().wst||{};for(const pre in HG){const h=HG[pre],g=h.g,M=wsOps(pre);let need=false;
+    for(const op in M){const st=W[op]||{};for(const o of M[op]){const c=wsCat(o.name);if(!c)continue;if(st[c]===false){if(o.visible||o.userData.wsOff){o.visible=false;o.userData.wsOff=true}}else if(o.userData.wsOff){o.visible=true;delete o.userData.wsOff}}
+      if(st.sur===true&&!wsHas(M[op],"sur")||st.sill===true&&!wsHas(M[op],"sill")||st.fb===true&&!wsHas(M[op],"fb"))need=true}
+    const sig=need?JSON.stringify([Object.keys(M).map(op=>[op,W[op]||0]),SCS().win,SCS().segs,sizeOf(pre)||"",g.uuid]):"";if(h.wsSig===sig)continue;h.wsSig=sig;if(h.wsGen){if(h.wsGen.parent)h.wsGen.parent.remove(h.wsGen);h.wsGen=null}if(!need)continue;
+    const gen=new THREE.Group();gen.userData.gen=true;gen.userData.ws=true;g.add(gen);h.wsGen=gen;g.updateMatrixWorld(true);
+    for(const op in M){const st=W[op]||{};if(((SCS().win||{})[op]||{}).hide)continue;const F=op.match(/_([NESW])o\d+$/)[1],fi=facInfo(pre,F);if(!fi)continue;const {n,a,s}=fi;
+      const body=M[op].filter(o=>!HOLE_EX.test(o.name)&&o.visible!==false||/_gl$/.test(o.name)),B=localBox(body.length?body:M[op],g),a0=B.min[a],a1=B.max[a],y0=B.min.y,y1=B.max.y,face=s>0?B.max[n]:B.min[n],w=a1-a0;
+      const og=new THREE.Group();og.name=op+"_wsgen";gen.add(og);const put=(len,hh,dp,mat,ac,yc,nc)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(a==="x"?len:dp,hh,a==="x"?dp:len),mat);me.position[a]=ac;me.position.y=yc;me.position[n]=nc;me.castShadow=true;me.receiveShadow=true;og.add(me);return me};
+      const sm=wsMat("surround_gen",0xefe9dc);
+      if(st.sur===true&&!wsHas(M[op],"sur")){const t=.12,dp=.07,nc=face+s*dp/2;put(t,y1-y0+t,dp,sm,a0-t/2,(y0+y1)/2+t/2,nc);put(t,y1-y0+t,dp,sm,a1+t/2,(y0+y1)/2+t/2,nc);put(w+2*t+.08,t*1.2,dp+.03,sm,(a0+a1)/2,y1+t*.6,nc+s*.015)}
+      if(st.sill===true&&!wsHas(M[op],"sill"))put(w+.3,.06,.2,wsMat("sill_gen",0xf2efe8),(a0+a1)/2,y0-.03,face+s*.1);
+      if(st.fb===true&&!wsHas(M[op],"fb")){const L=Math.max(.5,w*.85),nc=face+s*.2,yb=y0-.02;put(L,.16,.2,BM.clay,(a0+a1)/2,yb+.08,nc);const cnt=Math.max(4,Math.round(L/.14));
+        for(let i=0;i<cnt;i++){const ac=(a0+a1)/2-L/2+.07+i*(L-.14)/(cnt-1);const lf=sph(.075,i%2?SM.leaf:SM.leaf2,0,0,0);lf.position[a]=ac;lf.position.y=yb+.2;lf.position[n]=nc;og.add(lf);const fl=sph(.045,[SM.red,SM.pink,SM.red,BM.yellow][i%4],0,0,0);fl.position[a]=ac+.02;fl.position.y=yb+.27;fl.position[n]=nc+s*.03;og.add(fl)}}}}}
+function wsState(pre,op){const M=wsOps(pre)[op]||[],st=(SCS().wst||{})[op]||{};const o={};for(const c of WST){const has=wsHas(M,c[0]);o[c[0]]={on:st[c[0]]===undefined?has:st[c[0]],has,can:has||["sur","sill","fb"].includes(c[0])}}return o}
+function renderWinSt(o){const el=$("sWinSt");if(!o||!o.op||!HG[o.house]){el.hidden=true;el.innerHTML="";return}el.hidden=false;const stt=wsState(o.house,o.op);
+  el.innerHTML='<span class="legend">Окно:</span>'+WST.filter(c=>stt[c[0]].can).map(c=>`<button class="btn${stt[c[0]].on?" on":""}" data-ws="${c[0]}" title="${c[1]}: ${stt[c[0]].on?"есть — нажми, чтобы убрать":"нет — нажми, чтобы добавить"}">${c[1]}</button>`).join("")+
+   '<button class="btn" id="wsHouse" title="Такой же вид всем окнам этого дома">Всем окнам дома</button><button class="btn" id="wsFac" title="Такой же вид окнам на этой стене">Окнам этой стены</button>';
+  el.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>{commitHist();const S0=SCS(),c=b.dataset.ws,cur0=wsState(o.house,o.op)[c];(S0.wst[o.op]=S0.wst[o.op]||{})[c]=!cur0.on;if(S0.wst[o.op][c]===cur0.has)delete S0.wst[o.op][c];if(!Object.keys(S0.wst[o.op]).length)delete S0.wst[o.op];commitHist();changed();renderWinSt(o)});
+  const spread=same=>{commitHist();const S0=SCS(),me=wsState(o.house,o.op),M=wsOps(o.house),F=o.op.match(/_([NESW])o\d+$/)[1];let n=0;for(const op in M){if(op===o.op)continue;if(same&&op.match(/_([NESW])o\d+$/)[1]!==F)continue;if(localBox(M[op],HG[o.house].g).min.y<.6)continue;
+      const t=wsState(o.house,op),rec={};for(const c of WST){if(!t[c[0]].can&&!me[c[0]].on)continue;if(me[c[0]].on!==t[c[0]].has&&(t[c[0]].can||!me[c[0]].on))rec[c[0]]=me[c[0]].on}if(Object.keys(rec).length)S0.wst[op]=rec;else delete S0.wst[op];n++}commitHist();changed();st("вид окна перенесён на "+n+" окон")};
+  el.querySelector("#wsHouse").onclick=()=>spread(false);el.querySelector("#wsFac").onclick=()=>spread(true)}
 function roofMatOf(pre){let m=null;HG[pre].g.traverse(o=>{if(!m&&o.isMesh&&/^roof/.test(((o.userData.m0||o.material)||{}).name||""))m=o.userData.m0||o.material});return m||SM.metal}
 function applyFacades(){if(!cur)return;const want=new Set();
   for(const q of SCS().segs||[])want.add(facKeyOf(q.house,q.fac));for(const w of SCS().winAdd||[])want.add(facKeyOf(w.house,w.fac));
@@ -636,7 +667,7 @@ function facRender(){if(!facV.pre||$("facW").hidden||!HG[facV.pre])return;const 
   const x=$("facO"),c=x.getContext("2d");x.width=W;x.height=H;c.clearRect(0,0,W,H);const fi=f.fi;c.strokeStyle="rgba(255,190,40,.95)";c.lineWidth=2;c.font="11px system-ui";c.fillStyle="#333";
   const toS=v=>{const p=v.clone().project(FC);return[(p.x+1)/2*W,(1-p.y)/2*H]},g=HG[facV.pre].g;
   const l0=new THREE.Vector3();l0[fi.a]=fi.a0;l0[fi.n]=fi.outer;const l1=l0.clone();l1[fi.a]=fi.a1;const p0=toS(g.localToWorld(l0)),p1=toS(g.localToWorld(l1));c.fillText("◀ "+(fi.a1-fi.a0).toFixed(1)+" м ▶",(p0[0]+p1[0])/2-28,H-6);
-  if(sel&&(sel.op||sel.addWin)&&sel.house===facV.pre){let box=null;if(sel.op&&fi.ops[sel.op]){const h=fi.ops[sel.op].h,r=winRec(sel)||{};box=[h[0]+(r.dx||0),h[1]+(r.dx||0),h[2]+(r.dz||0),h[3]+(r.dz||0)]}
+  if(sel&&(sel.op||sel.addWin)&&sel.house===facV.pre){let box=null;if(sel.op&&fi.ops[sel.op]){const h=fi.ops[sel.op].h,r=winRec(sel)||{};box=[h[0],h[1],h[2],h[3]]}
     if(box){const a=new THREE.Vector3(),b=new THREE.Vector3();a[fi.a]=box[0];a.y=box[2];a[fi.n]=fi.outer;b[fi.a]=box[1];b.y=box[3];b[fi.n]=fi.outer;const A=toS(g.localToWorld(a)),B=toS(g.localToWorld(b));c.strokeRect(Math.min(A[0],B[0])-2,Math.min(A[1],B[1])-2,Math.abs(B[0]-A[0])+4,Math.abs(B[1]-A[1])+4)}}
   if(sel&&sel.fac===facV.F&&sel.house===facV.pre&&sel.at!=null){const q=new THREE.Vector3();q[fi.a]=sel.at;q[fi.n]=fi.outer;const P=toS(g.localToWorld(q));c.strokeStyle="rgba(255,90,60,.95)";c.beginPath();c.moveTo(P[0],0);c.lineTo(P[0],H);c.stroke()}}
 function facAxisSign(){const f=facFrame(facV.pre,facV.F);if(!f)return 1;const g=HG[facV.pre].g,rt=new THREE.Vector3(1,0,0).applyQuaternion(FC.quaternion);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();const rl=rt.clone().transformDirection(inv);return rl[f.fi.a]>=0?1:-1}
@@ -773,6 +804,24 @@ async function setFrame(url,file){
 
 // ---------- top map ----------
 let mapZoom=1,mapC=null;
+// ---------- линейка: расстояния от выбранного дома/предмета до соседей ----------
+let mapGrid=false;try{mapGrid=localStorage.getItem("mblkgrid")==="1"}catch(e){}
+function drawGrid(x){if(!mapGrid)return;const v=mapView(),k=1000/v.sz,x0=v.cx-v.sz/2,x1=v.cx+v.sz/2,y0=v.cy-v.sz/2,y1=v.cy+v.sz/2,fine=k>=9;x.save();x.setLineDash([]);x.font="600 16px IBM Plex Sans,sans-serif";x.textAlign="left";x.textBaseline="top";
+  for(let i=Math.ceil(x0);i<=x1;i++){const big=i%5===0;if(!big&&!fine)continue;const p=toPx(i,0)[0];x.strokeStyle=i===0?"rgba(255,90,70,.9)":big?"rgba(255,255,255,.55)":"rgba(255,255,255,.18)";x.lineWidth=i===0?3:big?2:1;x.beginPath();x.moveTo(p,0);x.lineTo(p,1000);x.stroke();if(big){x.fillStyle="rgba(0,0,0,.6)";x.fillRect(p+3,3,34,20);x.fillStyle="#fff";x.fillText(i,p+6,5)}}
+  for(let j=Math.ceil(y0);j<=y1;j++){const big=j%5===0;if(!big&&!fine)continue;const p=toPx(0,j)[1];x.strokeStyle=j===0?"rgba(255,90,70,.9)":big?"rgba(255,255,255,.55)":"rgba(255,255,255,.18)";x.lineWidth=j===0?3:big?2:1;x.beginPath();x.moveTo(0,p);x.lineTo(1000,p);x.stroke();if(big){x.fillStyle="rgba(0,0,0,.6)";x.fillRect(3,p+3,34,20);x.fillStyle="#fff";x.fillText(j,6,p+5)}}
+  x.fillStyle="rgba(0,0,0,.65)";x.fillRect(820,968,176,28);x.fillStyle="#fff";x.fillText(fine?"сетка 1 м · жирная 5 м":"сетка 5 м",828,973);x.restore()}
+function rectOfHouse(pre){const h=HG[pre],m=mvOf(pre),a=(m.rot||0)*Math.PI/180,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),hw=h.hw*ca+h.hd*sa,hd=h.hw*sa+h.hd*ca,cx=h.cx+m.dx,cy=h.cy+m.dy;return{x0:cx-hw,x1:cx+hw,y0:cy-hd,y1:cy+hd,n:h.label}}
+function rectOfObj(o){const d=SOBJ[o.kind],s2=o.s||1,a=(o.rot||0)*Math.PI/180,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),w=d[1]*s2/2,h=d[2]*s2/2,hw=w*ca+h*sa,hd=w*sa+h*ca;return{x0:o.x-hw,x1:o.x+hw,y0:o.y-hd,y1:o.y+hd,n:d[0]}}
+function drawRuler(x){if(!sel||!cur)return;let me=null,skip=null;if(sel.house&&HG[sel.house]&&houseMode){me=rectOfHouse(sel.house);skip=sel.house}else if(sel.kind&&SOBJ[sel.kind])me=rectOfObj(sel);else return;
+  const O=[];for(const pre in HG){if(pre===skip||!HG[pre].g.visible)continue;O.push(rectOfHouse(pre))}for(const o of SCS().objs||[])if(o!==sel&&SOBJ[o.kind]&&!(BYT[o.kind]&&BYT[o.kind][3]==="f"&&o.kind!=="longt"))O.push(rectOfObj(o));
+  const dim=(a,b,g,bad)=>{const A=toPx(a[0],a[1]),B=toPx(b[0],b[1]);x.save();x.strokeStyle=bad?"#ff5a4a":"#ffd23a";x.fillStyle=x.strokeStyle;x.lineWidth=3;x.setLineDash([]);x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();
+    const vx=B[0]-A[0],vy=B[1]-A[1],L=Math.hypot(vx,vy)||1,nx=-vy/L*9,ny=vx/L*9;for(const P of[A,B]){x.beginPath();x.moveTo(P[0]-nx,P[1]-ny);x.lineTo(P[0]+nx,P[1]+ny);x.stroke()}
+    const t=(bad?"внахлёст ":"")+Math.abs(g).toFixed(2)+" м";x.font="700 22px IBM Plex Sans,sans-serif";const tw=x.measureText(t).width,mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;x.fillStyle="rgba(15,15,15,.85)";x.fillRect(mx-tw/2-6,my-15,tw+12,28);x.fillStyle=bad?"#ff8a7a":"#ffd23a";x.textAlign="center";x.textBaseline="middle";x.fillText(t,mx,my);x.restore()};
+  const ov=(a0,a1,b0,b1)=>Math.min(a1,b1)-Math.max(a0,b0);
+  for(const dir of["E","W","N","S"]){let best=null;for(const r of O){const horiz=dir==="E"||dir==="W",o2=horiz?ov(me.y0,me.y1,r.y0,r.y1):ov(me.x0,me.x1,r.x0,r.x1);if(o2<=0.05)continue;
+      const g=dir==="E"?r.x0-me.x1:dir==="W"?me.x0-r.x1:dir==="N"?r.y0-me.y1:me.y0-r.y1,far=dir==="E"?r.x1>me.x1:dir==="W"?r.x0<me.x0:dir==="N"?r.y1>me.y1:r.y0<me.y0;if(!far||g>40)continue;if(g<-Math.min(me.x1-me.x0,me.y1-me.y0))continue;
+      if(!best||g<best.g)best={g,r,mid:horiz?(Math.max(me.y0,r.y0)+Math.min(me.y1,r.y1))/2:(Math.max(me.x0,r.x0)+Math.min(me.x1,r.x1))/2}}
+    if(!best)continue;const {g,r,mid}=best;if(dir==="E")dim([me.x1,mid],[r.x0,mid],g,g<0);if(dir==="W")dim([r.x1,mid],[me.x0,mid],g,g<0);if(dir==="N")dim([mid,me.y1],[mid,r.y0],g,g<0);if(dir==="S")dim([mid,r.y1],[mid,me.y0],g,g<0)}}
 function mapView(){const m=SCENES[sceneKey].map;const c=mapC||[m[0],m[1]];return{cx:c[0],cy:c[1],sz:m[2]*mapZoom}}
 let topT=0;function renderTopSoon(){clearTimeout(topT);topT=setTimeout(renderTop,120);drawMap()}
 function renderTop(){
@@ -807,6 +856,7 @@ function drawMap(){
     x.fillStyle=on?"rgba(150,230,110,.6)":"rgba(90,170,80,.45)";x.strokeStyle=on?"#fff":"#9be27a";x.lineWidth=on?4:2;
     if(d[1]===d[2]){x.beginPath();x.arc(0,0,d[1]*s*k/2,0,7);x.fill();x.stroke()}else{x.fillRect(-d[1]*s*k/2,-d[2]*s*k/2,d[1]*s*k,d[2]*s*k);x.strokeRect(-d[1]*s*k/2,-d[2]*s*k/2,d[1]*s*k,d[2]*s*k)}x.restore();
     x.fillStyle="#fff";x.font="600 18px IBM Plex Sans,sans-serif";x.fillText(d[0],p[0],p[1]-Math.max(d[2],d[1])*s*k/2-12)}
+  drawRuler(x);drawGrid(x);
   if(sel&&sel.wobj){for(const n of [sel.wobj]){const w=WB.find(q=>q.n===n);if(!w)continue;const a=toPx(w.x0,w.y1),b2=toPx(w.x1,w.y0);x.strokeStyle="#f2c230";x.lineWidth=4;x.setLineDash([]);x.strokeRect(a[0],a[1],b2[0]-a[0],b2[1]-a[1])}}
   if(houseMode)for(const pre in HG){const h=HG[pre],m=mvOf(pre),p=toPx(h.cx+m.dx,h.cy+m.dy),on=sel&&sel.house===pre,moved=m.dx||m.dy||m.rot;
     x.save();x.translate(p[0],p[1]);x.rotate(-(m.rot||0)*Math.PI/180);x.fillStyle=on?"rgba(242,194,48,.28)":moved?"rgba(242,194,48,.12)":"rgba(255,255,255,.06)";x.strokeStyle=on?"#f2c230":moved?"#d9b44a":"rgba(255,255,255,.7)";x.lineWidth=on?4:2;x.setLineDash(on?[]:[8,6]);
@@ -869,7 +919,7 @@ function select(o){sel=o;$("sel").hidden=!o;if(o&&o.house)facShow(o.house);else 
   renderFac(kd==="house"&&o.fac?o:null);
   $("sDel").textContent=kd==="house"?"Вернуть на место":kd==="wobj"?"Убрать из локации":kd==="win"?"Убрать окно":kd==="floor"?"Убрать зону":"Убрать";
   {const sim=kd==="wobj"?similarNear(o.wobj):[];$("sDelAll").hidden=sim.length<2;if(sim.length>1)$("sDelAll").textContent="Убрать все такие рядом ("+sim.length+")"}
-  renderCols(kd==="house"?o.house:null);if(kd==="sobj"){$("sRot").value=o.rot||0;$("sSc").value=Math.round((o.s||1)*100);$("sInfo").textContent="общий для всех шотов локации"}
+  renderWinSt(kd==="win"?o:null);renderCols(kd==="house"?o.house:null);if(kd==="sobj"){$("sRot").value=o.rot||0;$("sSc").value=Math.round((o.s||1)*100);$("sInfo").textContent="общий для всех шотов локации"}
   if(kd==="hero")$("sH").value=o.h;if(kd==="car"){$("sYaw").value=o.yaw;$("sType").value=o.type}if(kd==="grass")$("sR").value=o.r;
   {const sz=kd==="house"&&(SCENES[sceneKey].sizes||{})[o.house];$("sLen").hidden=!sz;if(sz){$("sLen").innerHTML=`<option value="">${sz.full} м — как было</option>`+Object.keys(sz.v).sort((a,b)=>b-a).map(L=>`<option value="${L}">${L} м${+L<7.5?" · дверь на торце":""}</option>`).join("");$("sLen").value=sizeOf(o.house)||""}}
   if(kd==="house"){const m=mvOf(o.house);$("sRot").value=m.rot||0;$("sInfo").textContent=`сдвиг X ${m.dx} м, Y ${m.dy} м · во всех шотах`}else if(kd==="wobj")$("sInfo").textContent="уберётся во всех шотах этой локации";else if(kd!=="sobj"&&kd!=="floor"&&kd!=="win")$("sInfo").textContent="";drawMap()}
@@ -899,6 +949,51 @@ $("fPoly").onclick=()=>{fpoly=fpoly?null:[];$("fPoly").classList.toggle("on",!!f
 $("floorB").onclick=()=>setFloorMode(!floorMode);$("mapBig").onclick=()=>bigMap(!document.body.classList.contains("mapbig"));
 $("sWcopy").onclick=()=>{if(!sel)return;const r=winRec(sel);let pre=sel.house,F,c;if(sel.addWin){F=r.fac;c=r.c+1.6}else{const m=sel.op.match(/^(.*)_([NESW])o\d+$/);F=m[2];const fi=facInfo(pre,F);c=(fi&&fi.ops[sel.op]?fi.ops[sel.op].c:0)+(r.dx||0)+1.6}
   commitHist();const S0=SCS();const w={id:uid(),house:pre,fac:F,src:sel.addWin?r.src:sel.op,c:r2(c),z:r.z||r.dz||0};S0.winAdd.push(w);commitHist();changed();select({house:pre,addWin:w.id,label:HG[pre].label})};
+// ---------- бэкапы проекта: все шоты + правки локаций одним слепком ----------
+let bks=[],bkReady=false,shotsReady=false,bkBusy=false,bkArm=null;
+const bkLocal=()=>{try{return JSON.parse(localStorage.getItem("mblkbks")||"[]")}catch(e){return[]}};
+function bkPayload(){const sc={};for(const k in sceneState)sc[k]=sceneState[k];return JSON.stringify({v:1,saved:Date.now(),shots:[...shots.values()],scenes:sc})}
+async function bkSave(name,auto){if(bkBusy)return null;bkBusy=true;try{if(cur){commitHist()}const id="b"+Date.now().toString(36),js=bkPayload(),parts=[];for(let i=0;i<js.length;i+=90000)parts.push(js.slice(i,i+90000));
+    const meta={id,name:String(name||"Бэкап").slice(0,80),created:Date.now(),n:shots.size,parts:parts.length,auto:!!auto};
+    if(db){for(let i=0;i<parts.length;i++)await db.doc("bkdata/"+id+"_"+i).set({s:parts[i]});await db.doc("backups/"+id).set(meta)}
+    else{localStorage.setItem("mblkbkd_"+id,js);const L=bkLocal();L.unshift(meta);localStorage.setItem("mblkbks",JSON.stringify(L));bks=L}
+    st("бэкап «"+meta.name+"» сохранён");return meta}catch(e){st("бэкап не сохранился: "+(e.message||e));return null}finally{bkBusy=false;renderBk()}}
+async function bkRead(m){if(!db)return localStorage.getItem("mblkbkd_"+m.id);let js="";for(let i=0;i<m.parts;i++){const sn=await db.doc("bkdata/"+m.id+"_"+i).get();if(!sn.exists)throw new Error("часть бэкапа не найдена");js+=sn.data().s}return js}
+async function bkApply(js){const o=JSON.parse(js);if(!o||!Array.isArray(o.shots))throw new Error("это не бэкап микроблокинга");clearTimeout(saveT);clearTimeout(sceneSaveT);const keep=new Set(o.shots.map(q=>q.id));
+  for(const id of [...shots.keys()])if(!keep.has(id)){shots.delete(id);markDeleted(id,true);try{localStorage.removeItem("mblk_"+id)}catch(e){}if(db)try{await db.doc("shots/"+id).delete()}catch(e){}}
+  cur=null;for(const v of o.shots){markDeleted(v.id,false);shots.set(v.id,v);try{localStorage.setItem("mblk_"+v.id,JSON.stringify(v))}catch(e){}if(db)try{await db.doc("shots/"+v.id).set(JSON.parse(JSON.stringify(v)))}catch(e){}}
+  for(const k in SCENES){const v=(o.scenes||{})[k]||{};sceneState[k]=JSON.parse(JSON.stringify(v));const j=JSON.stringify(SCS(k));sceneSaved[k]=j;sceneEditAt[k]=Date.now();(sceneSent[k]=sceneSent[k]||new Set()).add(canon(SCS(k)));try{localStorage.setItem("mblk_scene_"+k,j)}catch(e){}if(db)try{await db.doc("scenes/"+k).set(JSON.parse(j))}catch(e){}}
+  sobjCache.clear();floorCache.clear();const f=[...shots.values()].sort((a,b)=>(a.created||0)-(b.created||0))[0];if(f)openShot(f);renderList()}
+async function bkRestore(m){if(bkBusy)return;st("восстанавливаю «"+m.name+"»…");try{const js=await bkRead(m);if(!js)throw new Error("бэкап пуст");await bkSave("Авто: перед возвратом к «"+m.name+"»",true);bkBusy=true;await bkApply(js);st("вернул проект к «"+m.name+"»")}catch(e){st("не восстановилось: "+(e.message||e))}finally{bkBusy=false;renderBk()}}
+async function bkDel(m){try{if(db){for(let i=0;i<m.parts;i++)try{await db.doc("bkdata/"+m.id+"_"+i).delete()}catch(e){}await db.doc("backups/"+m.id).delete()}else{localStorage.removeItem("mblkbkd_"+m.id);bks=bkLocal().filter(q=>q.id!==m.id);localStorage.setItem("mblkbks",JSON.stringify(bks))}}catch(e){st("не удалилось: "+(e.message||e))}renderBk()}
+const bkDate=t=>{const d=new Date(t),z=n=>String(n).padStart(2,"0");return z(d.getDate())+"."+z(d.getMonth()+1)+" "+z(d.getHours())+":"+z(d.getMinutes())};
+function renderBk(){const el=$("bk");if(el.hidden)return;const L=[...bks].sort((a,b)=>b.created-a.created);
+  el.innerHTML='<div class="invh"><b>Бэкапы проекта</b><span class="legend">все шоты и правки локаций одним слепком</span><button class="btn ic" id="bkX">✕</button></div><div class="invh"><input id="bkName" placeholder="название, например «до правок Мии»" spellcheck="false"><button class="btn acc" id="bkNew">'+(bkBusy?"сохраняю…":"Сохранить копию")+'</button></div><div id="bkL"></div><div class="invh"><button class="btn" id="bkFile">Загрузить из файла .json</button><input type="file" id="bkIn" accept=".json,application/json" hidden></div>';
+  $("bkL").innerHTML=L.length?L.map(m=>`<div class="bkr" data-id="${m.id}"><div><b></b><i>${bkDate(m.created)} · шотов: ${m.n}${m.auto?" · авто":""}</i></div><button class="btn${bkArm===m.id?" arm":""}" data-a="r">${bkArm===m.id?"точно вернуть?":"Вернуть"}</button><button class="btn" data-a="d" title="Скачать файлом">⤓</button><button class="btn${bkArm==="x"+m.id?" arm":""}" data-a="x" title="Удалить бэкап">${bkArm==="x"+m.id?"удалить?":"✕"}</button></div>`).join(""):'<p class="legend">пока нет ни одного бэкапа</p>';
+  $("bkL").querySelectorAll(".bkr").forEach(r=>{const m=L.find(q=>q.id===r.dataset.id);r.querySelector("b").textContent=m.name;r.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
+    if(a==="r"){if(bkArm!==m.id){bkArm=m.id;renderBk();return}bkArm=null;await bkRestore(m)}
+    if(a==="x"){if(bkArm!=="x"+m.id){bkArm="x"+m.id;renderBk();return}bkArm=null;await bkDel(m)}
+    if(a==="d"){try{const js=await bkRead(m);give("microblocking_"+m.name.replace(/[^\wа-яё]+/gi,"_")+".json",new Blob([js],{type:"application/json"}))}catch(e){st("не скачалось: "+(e.message||e))}}})});
+  $("bkX").onclick=()=>{el.hidden=true;$("bkB").classList.remove("on")};$("bkName").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")$("bkNew").click()};
+  $("bkNew").onclick=()=>bkSave($("bkName").value.trim()||"Копия "+bkDate(Date.now()));
+  $("bkFile").onclick=()=>$("bkIn").click();$("bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const js=await f.text();JSON.parse(js);await bkSave("Авто: перед загрузкой файла",true);bkBusy=true;await bkApply(js);st("проект загружен из файла")}catch(er){st("файл не подошёл: "+(er.message||er))}finally{bkBusy=false;renderBk()}}}
+$("bkB").onclick=()=>{const el=$("bk");el.hidden=!el.hidden;$("bkB").classList.toggle("on",!el.hidden);bkArm=null;if(!db)bks=bkLocal();renderBk()};
+function bkFirst(){if(!bkReady||!shotsReady||bks.length||!shots.size)return;try{if(localStorage.getItem("mblkbk0"))return;localStorage.setItem("mblkbk0","1")}catch(e){}bkSave("Исходный · "+bkDate(Date.now()),false)}
+// ---------- инвентарь объектов картинками ----------
+const invThumbs=new Map();let invScene=null,invCam=null;
+function invMake(){if(!invScene){invScene=new THREE.Scene();invScene.add(new THREE.HemisphereLight(0xffffff,0x8a8274,1.05));const dl=new THREE.DirectionalLight(0xfff4e0,1.1);dl.position.set(3,6,4);invScene.add(dl);invCam=new THREE.PerspectiveCamera(28,1,.05,400)}
+  const ps=new THREE.Vector2();R.getSize(ps);const cc=R.getClearColor(new THREE.Color()),ca=R.getClearAlpha(),N=132;R.setSize(N,N,false);R.setClearColor(0x2a2d31,1);const cv=document.createElement("canvas");cv.width=cv.height=N;const x=cv.getContext("2d");
+  for(const k in SOBJ){if(invThumbs.has(k))continue;let g;try{g=buildSobj(k,7)}catch(e){continue}invScene.add(g);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),r=Math.max(.15,b.getSize(new THREE.Vector3()).length()/2),flat=(b.max.y-b.min.y)<.12;
+    const dir=new THREE.Vector3(.8,flat?1.4:.55,1).normalize(),d=r/Math.sin(14*Math.PI/180)*1.02;invCam.position.copy(c).addScaledVector(dir,d);invCam.near=d-r*1.5;invCam.far=d+r*1.5;invCam.lookAt(c);invCam.updateProjectionMatrix();R.render(invScene,invCam);x.clearRect(0,0,N,N);x.drawImage(R.domElement,0,0,N,N);invThumbs.set(k,cv.toDataURL("image/jpeg",.85));invScene.remove(g)}
+  R.setSize(ps.x,ps.y,false);R.setClearColor(cc,ca);draw()}
+const INVG=[["Большие деревья",k=>!!BIGT[k]],["Сад и двор",k=>!BIGT[k]&&!BYT[k]],["Быт во дворе",k=>BYT[k]&&BYT[k][3]==="b"],["Дастархан и стол",k=>BYT[k]&&BYT[k][3]==="f"]];
+function invOpen(v){const el=$("inv");if(!v){el.hidden=true;$("invB").classList.remove("on");return}if(!cur)return;invMake();el.hidden=false;$("invB").classList.add("on");
+  el.innerHTML='<div class="invh"><b>Объекты</b><input id="invQ" placeholder="найти: казан, топчан, чинара…" spellcheck="false"><span class="legend">клик — поставить перед камерой · Shift+клик — не закрывать</span><button class="btn ic" id="invX" title="Закрыть (Esc)">✕</button></div><div id="invL"></div>';
+  const fill=q=>{q=(q||"").trim().toLowerCase();$("invL").innerHTML=INVG.map(([nm,f])=>{const ks=Object.keys(SOBJ).filter(k=>f(k)&&(!q||SOBJ[k][0].toLowerCase().includes(q)));return ks.length?`<h4>${nm}</h4><div class="invg">`+ks.map(k=>`<button class="invt" data-k="${k}"><img alt="" src="${invThumbs.get(k)||""}"><span></span><i>${SOBJ[k][1]}×${SOBJ[k][2]} м</i></button>`).join("")+"</div>":""}).join("")||'<p class="legend">ничего не нашлось</p>';
+    $("invL").querySelectorAll(".invt").forEach(b=>{b.querySelector("span").textContent=SOBJ[b.dataset.k][0];b.onclick=e=>{addSobj(b.dataset.k);if(!e.shiftKey)invOpen(false)}})};
+  fill("");$("invQ").oninput=e=>fill(e.target.value);$("invQ").onkeydown=e=>{e.stopPropagation();if(e.key==="Escape")invOpen(false)};$("invX").onclick=()=>invOpen(false);setTimeout(()=>$("invQ").focus(),30)}
+$("mapGridB").classList.toggle("on",mapGrid);$("mapGridB").onclick=()=>{mapGrid=!mapGrid;try{localStorage.setItem("mblkgrid",mapGrid?"1":"0")}catch(e){}$("mapGridB").classList.toggle("on",mapGrid);drawMap()};
+$("invB").onclick=()=>invOpen($("inv").hidden);
 $("addObj").onchange=e=>{const k=e.target.value;e.target.value="";e.target.blur();addSobj(k)};
 function renderFac(o){const el=$("sFac");if(!o||!HG[o.house]){el.hidden=true;el.innerHTML="";return}el.hidden=false;const pre=o.house,F=o.fac,segs=(SCS().segs||[]).filter(q=>q.house===pre&&q.fac===F);
   el.innerHTML=`<span class="legend">Фасад: ${FAC_NM[F]||F}, место ${o.at} м</span><button class="btn" data-a="out">+ Выступ здесь</button><button class="btn" data-a="in">+ Углубление здесь</button><button class="btn" data-a="win">+ Окно здесь</button>`+
@@ -966,6 +1061,7 @@ function guide(){const c=cur.cam,b=body();
   {const F=SCS().floors||[];if(F.length)L.push("Пол: "+F.map(z=>`${(FLOOR[z.mat]||FLOOR.concrete)[0]} ${polyArea(z.pts).toFixed(1)} м²${z.curb&&z.curb!=="none"?", "+CURB[z.curb][0].toLowerCase()+((z.cOff||[]).length?" (кроме сторон "+z.cOff.map(k=>k+1).join(", ")+")":""):""}`).join("; ")+".")}
   {const S0=SCS(),sg=S0.segs||[],wa=S0.winAdd||[],wh=Object.entries(S0.win||{}).filter(([k,v])=>v.hide),wm=Object.entries(S0.win||{}).filter(([k,v])=>!v.hide&&(v.dx||v.dz));
    const nm=p=>HG[p]?HG[p].label:p;if(sg.length)L.push("Фасад: "+sg.map(q=>`${nm(q.house)}, ${FAC_NM[q.fac]||q.fac} — ${q.d>0?"выступ":"углубление"} ${q.w} м × ${Math.abs(q.d)} м`).join("; ")+".");
+   {const ws=Object.entries(SCS().wst||{});if(ws.length){const nY={sur:"с наличником",sill:"с подоконником",fb:"с цветами",cu:"со шторами",mul:"с переплётом"},nN={sur:"без наличника",sill:"без подоконника",fb:"без цветов",cu:"без штор",mul:"без переплёта"},agg={};for(const [op,r] of ws)for(const c in r){const t=(r[c]?nY:nN)[c];agg[t]=(agg[t]||0)+1}L.push("Вид окон: "+Object.entries(agg).map(([t,n])=>`${t} — ${n}`).join(", ")+".")}}
    if(wh.length||wa.length||wm.length)L.push("Окна: "+[wh.length?`убрано ${wh.length}`:"",wa.length?`добавлено ${wa.length}`:"",wm.length?`сдвинуто ${wm.length}`:""].filter(Boolean).join(", ")+".")}
   if((cur.grass||[]).length)L.push("Трава: "+cur.grass.map(g=>`X ${g.x}, Y ${g.y}, радиус ${g.r} м`).join("; ")+".");
   if(cur.note)L.push("Комментарий: "+cur.note);
@@ -1059,7 +1155,7 @@ const held=new Set();let last=0,moving=false;
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type!=="checkbox"&&a.type!=="file")||a.tagName==="SELECT")};
 const MOVE=new Set(["KeyW","KeyA","KeyS","KeyD","KeyQ","KeyE","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","KeyZ","KeyX","BracketLeft","BracketRight"]);
 addEventListener("keydown",e=>{
-  if(e.key==="Escape"){if(typing())document.activeElement.blur();$("help").hidden=true;if(fpoly){fpoly=null;$("fPoly").classList.remove("on");drawMap();return}if(document.body.classList.contains("mapbig")&&!maskMode){bigMap(false);return}if(maskMode){mPts.length?(mPts=[],drawFrame()):setMask(null)}return}
+  if(e.key==="Escape"){if(typing())document.activeElement.blur();$("help").hidden=true;if(!$("inv").hidden)invOpen(false);if(fpoly){fpoly=null;$("fPoly").classList.remove("on");drawMap();return}if(document.body.classList.contains("mapbig")&&!maskMode){bigMap(false);return}if(maskMode){mPts.length?(mPts=[],drawFrame()):setMask(null)}return}
   if(maskMode&&!typing()){if(e.key==="Enter"){e.preventDefault();closeMask();return}if(e.key==="Backspace"){e.preventDefault();mPts.pop();drawFrame();return}}
   if(typing()||!cur)return;
   if((e.ctrlKey||e.metaKey)&&(e.code==="KeyY"||(e.code==="KeyZ"&&e.shiftKey))){e.preventDefault();doRedo();return}
@@ -1287,14 +1383,15 @@ loadScene("dvor1");renderList();
     let last=null;try{last=shots.get(localStorage.getItem("mblk_last"))}catch(e){}
     const f=last||[...shots.values()].sort((a,b)=>(a.created||0)-(b.created||0))[0];
     if(f)openShot(f);else{const s=blankShot();shots.set(s.id,s);openShot(s)}
-    st("правки сохраняются в этом браузере");return}
+    bks=bkLocal();bkReady=true;shotsReady=true;setTimeout(bkFirst,3000);st("правки сохраняются в этом браузере");return}
   const t=setTimeout(()=>{if(!shots.size){const s=blankShot();shots.set(s.id,s);openShot(s)}},10000);
   let scenesReady=false;
-  db.collection("scenes").onSnapshot(q=>{for(const d of q.docs){const v=d.data(),js=JSON.stringify(v);if(sceneSaved[d.id]!==js&&!(mdrag&&mdrag.k==="house")){sceneState[d.id]=v;sceneSaved[d.id]=js}}
+  db.collection("scenes").onSnapshot(q=>{for(const d of q.docs){const v=d.data(),cv=canon(v);if(sceneSent[d.id]&&sceneSent[d.id].has(cv))continue;if(sceneState[d.id]&&canon(sceneState[d.id])===cv)continue;if(Date.now()-(sceneEditAt[d.id]||0)<4000||(cpState&&cur&&cur.scene===d.id)||(mdrag&&mdrag.k==="house"))continue;sceneState[d.id]=JSON.parse(JSON.stringify(v));sceneSaved[d.id]=JSON.stringify(v)}
     if(!scenesReady){scenesReady=true;adoptOldHouseEdits()}if(cur){draw();sunChanged()}},()=>{});
   db.collection("shots").onSnapshot(q=>{clearTimeout(t);for(const d of q.docs){const v=d.data();if(!cur||v.id!==cur.id)shots.set(v.id,JSON.parse(JSON.stringify(v)))}
     if(!cur){let f=null;try{f=shots.get(localStorage.getItem("mblk_last"))}catch(e){}f=f||[...shots.values()].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];if(f)openShot(f);else if(!q.metadata||!q.metadata.fromCache){const s=blankShot();shots.set(s.id,s);openShot(s)}}
-    adoptOldHouseEdits();renderList()},e=>{clearTimeout(t);st("база: "+(e.message||e))});
+    adoptOldHouseEdits();renderList();if(!q.metadata||!q.metadata.fromCache){shotsReady=true;setTimeout(bkFirst,4000)}},e=>{clearTimeout(t);st("база: "+(e.message||e))});
+  db.collection("backups").onSnapshot(q=>{bks=q.docs.map(d=>JSON.parse(JSON.stringify(d.data())));if(!q.metadata||!q.metadata.fromCache){bkReady=true;setTimeout(bkFirst,4000)}renderBk()},()=>{});
 })();
 }
 </script>
