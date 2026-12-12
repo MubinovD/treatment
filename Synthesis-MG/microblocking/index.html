@@ -31,7 +31,7 @@ header h1{font-size:16px;margin:0 6px 0 0;font-weight:600;white-space:nowrap}hea
 .chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 200px;scrollbar-width:thin;padding:2px 0}
 .btn{background:#26292d;border:1px solid var(--line);border-radius:7px;padding:6px 10px;min-height:34px;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:#4a4e54}.btn.acc{background:var(--tape);color:#1a1a1a;border-color:var(--tape);font-weight:600}
-.btn.on{border-color:var(--tape);color:var(--tape)}
+.btn.on{border-color:var(--tape);color:var(--tape)}.shotb{position:relative;padding-right:22px}.shotb .x{position:absolute;right:5px;top:50%;transform:translateY(-50%);font-style:normal;opacity:0;font-size:14px;line-height:1;padding:2px 3px;border-radius:4px}.shotb:hover .x{opacity:.7}.shotb .x:hover{opacity:1;background:#c0392b;color:#fff}.shotb.arm,#delShot.arm{border-color:#e05545;color:#fff;background:#b23a2e}.shotb.arm .x{opacity:1}
 .btn.ic{padding:6px 9px}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--tape);outline-offset:1px}
 select,input[type=text],textarea{background:#101112;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:14px}
@@ -69,7 +69,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .sel input[type=text]{flex:1 1 120px}.sel [hidden],.fbar[hidden],.hid[hidden]{display:none!important}
-.cols{display:flex;flex-wrap:wrap;gap:6px;width:100%;align-items:center}.cols .sc input[type=color]{width:34px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.cols{display:flex;flex-wrap:wrap;gap:6px;width:100%;align-items:center}.cpb{cursor:pointer;font:inherit;color:inherit}.cdot{display:inline-block;width:26px;height:18px;border-radius:4px;border:1px solid rgba(255,255,255,.4);margin-left:6px;vertical-align:middle}.cdot.big{width:34px;height:26px;margin:0}#cpop{position:fixed;z-index:60;width:236px;padding:8px;background:#1d1f22;border:1px solid #444;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px}#cpop[hidden]{display:none}#cpop canvas{width:220px;border-radius:6px;cursor:crosshair;touch-action:none}#cpop .cprow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#cpop .cprow .btn{flex:1}#cpHex{width:80px;background:#111;color:#eee;border:1px solid #444;border-radius:5px;padding:4px 6px;font:12px monospace}.cols .sc input[type=color]{width:34px;height:26px;border:0;padding:0;background:none;cursor:pointer}
 .sw{width:22px;height:22px;border-radius:5px;border:1px solid rgba(255,255,255,.35);cursor:pointer;padding:0}.sw:hover{outline:2px solid #f2c230}
 .hid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
 .fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fbar select{flex:1 1 160px}.facb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;border-top:1px solid var(--line);padding-top:6px}.facb .legend{width:100%}
@@ -100,7 +100,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
   <div class="chips" id="shots" aria-label="Шоты"></div>
   <button class="btn acc" id="newShot" title="Новый шот">+ Шот</button>
   <button class="btn ic" id="dupShot" title="Копия шота">⧉</button>
-  <button class="btn ic" id="delShot" title="Удалить шот">✕</button>
+  <button class="btn ic" id="delShot" title="Удалить текущий шот (нажать два раза)">✕</button><button class="btn" id="undoDel" hidden></button>
   <span class="st" id="status">загружаю…</span>
 </header>
 <main>
@@ -216,6 +216,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<div id="cpop" hidden></div>
 <div id="facW" hidden><div class="fh"><b id="facT">Фасад</b><span id="facB" class="fh"></span><button class="btn ic" id="facBig" title="Крупнее">⛶</button><button class="btn ic" id="facX" title="Закрыть">✕</button></div><div class="fw"><canvas id="facC"></canvas><canvas id="facO"></canvas></div><i class="hint">Фронтально, без перспективы. Клик по стене — место для выступа/окна, окно тащи мышью (Shift — шаг 10 см).</i></div>
 <script>
 {
@@ -344,7 +345,7 @@ function greyTex(t){if(greyCache.has(t.uuid))return greyCache.get(t.uuid);const 
   greyCache.set(t.uuid,out);return out}
 function applyColors(){const C0=SCS().colors||{};for(const pre in HG){const col=C0[pre]||{};HG[pre].g.traverse(m=>{if(!m.isMesh)return;if(!m.userData.m0)m.userData.m0=m.material;const base=m.userData.m0;
     const cat=catOfMat(base.name),hex=cat&&col[cat];if(!hex){if(m.material!==base)m.material=base;return}
-    const key=base.uuid+hex;let mm=tintCache.get(key);if(!mm){mm=base.clone();mm.color=new THREE.Color(hex).convertSRGBToLinear();if(base.map){const g=greyTex(base.map);mm.map=g||null}mm.needsUpdate=true;tintCache.set(key,mm)}
+    const key=base.uuid+"|"+pre;let mm=tintCache.get(key);if(!mm){mm=base.clone();if(base.map){const g=greyTex(base.map);mm.map=g||null}mm.needsUpdate=true;tintCache.set(key,mm)}if(mm.userData.hex!==hex){mm.color=new THREE.Color(hex).convertSRGBToLinear();mm.userData.hex=hex}
     if(m.material!==mm)m.material=mm})}}
 // ---------- предметы из 3D локации: убрать / вернуть ----------
 const NONPICK=/^(ground|street|sidewalk|path|paving|curb|og_path|B:)/;
@@ -905,14 +906,39 @@ function renderFac(o){const el=$("sFac");if(!o||!HG[o.house]){el.hidden=true;el.
   el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="win")facAddWin(pre,F,o.at);else facAddSeg(pre,F,o.at,a==="out"?1.2:-0.8)});
   el.querySelectorAll(".facb[data-id]").forEach(row=>{const q=segs.find(x=>x.id===row.dataset.id);row.querySelectorAll("input").forEach(i=>{i.onfocus=()=>commitHist();i.oninput=()=>{const v=+i.value;if(isNaN(v))return;if(i.dataset.f==="d")q.d=(q.d>0?1:-1)*Math.max(.05,Math.abs(v));else if(i.dataset.f==="w")q.w=Math.max(.3,v);else q.c=v;changed()};i.onchange=()=>commitHist()});
     row.querySelector("[data-del]").onclick=()=>{commitHist();SCS().segs=SCS().segs.filter(x=>x!==q);commitHist();changed();renderFac(o)}})}
+// ---------- свой выбор цвета (вместо системного): живой просмотр, Готово / Отмена ----------
+function hex2hsv(h){const n=parseInt(h.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let H=0;if(d){H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H*=60;if(H<0)H+=360}return[H,mx?d/mx:0,mx]}
+function hsv2hex(H,S2,V){const f=n=>{const k=(n+H/60)%6;return V-V*S2*Math.max(0,Math.min(k,4-k,1))};return"#"+[f(5),f(3),f(1)].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join("")}
+let cpState=null;
+function cpOpen(anchor,hex,onLive,onDone){cpClose(true);const el=$("cpop");let [H,S2,V]=hex2hsv(hex);const orig=hex;el.hidden=false;
+  el.innerHTML=`<canvas id="cpSV" width="220" height="150"></canvas><canvas id="cpH" width="220" height="14"></canvas><div class="cprow"><i class="cdot big" id="cpNow"></i><i class="cdot big" style="background:${orig}" title="было"></i><input id="cpHex" value="${hex}" maxlength="7" spellcheck="false"></div><div class="cprow sws">${WALL_SW.map(([h,n])=>`<button class="sw" data-h="${h}" title="${n}" style="background:${h}"></button>`).join("")}</div><div class="cprow"><button class="btn" id="cpNo">Отмена</button><button class="btn acc" id="cpOk">Готово</button></div>`;
+  const r=anchor.getBoundingClientRect();el.style.left=Math.max(8,Math.min(innerWidth-252,r.left-120))+"px";el.style.top=Math.max(8,Math.min(innerHeight-330,r.bottom+6))+"px";
+  const sv=$("cpSV"),hu=$("cpH");
+  const paint=()=>{const x=sv.getContext("2d");x.fillStyle=hsv2hex(H,1,1);x.fillRect(0,0,220,150);let g=x.createLinearGradient(0,0,220,0);g.addColorStop(0,"#fff");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,220,150);g=x.createLinearGradient(0,0,0,150);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"#000");x.fillStyle=g;x.fillRect(0,0,220,150);
+    x.strokeStyle=V>.5?"#000":"#fff";x.lineWidth=2;x.beginPath();x.arc(S2*220,(1-V)*150,6,0,7);x.stroke();
+    const y=hu.getContext("2d"),gh=y.createLinearGradient(0,0,220,0);for(let i=0;i<=6;i++)gh.addColorStop(i/6,hsv2hex(i*60%360,1,1));y.fillStyle=gh;y.fillRect(0,0,220,14);y.strokeStyle="#fff";y.lineWidth=2;y.strokeRect(H/360*220-2,1,4,12);
+    const h=hsv2hex(H,S2,V);$("cpNow").style.background=h;if(document.activeElement!==$("cpHex"))$("cpHex").value=h};
+  const emit=()=>{paint();onLive(hsv2hex(H,S2,V))};
+  const drag=(cv,fn)=>{cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);fn(e);cv.onpointermove=fn};cv.onpointerup=()=>cv.onpointermove=null};
+  drag(sv,e=>{const b=sv.getBoundingClientRect();S2=clamp((e.clientX-b.left)/b.width,0,1);V=clamp(1-(e.clientY-b.top)/b.height,0,1);emit()});
+  drag(hu,e=>{const b=hu.getBoundingClientRect();H=clamp((e.clientX-b.left)/b.width,0,.999)*360;emit()});
+  $("cpHex").oninput=e=>{const v=e.target.value.trim();if(/^#?[0-9a-f]{6}$/i.test(v)){[H,S2,V]=hex2hsv(v[0]==="#"?v:"#"+v);emit()}};
+  $("cpHex").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")cpClose(true);if(e.key==="Escape")cpClose(false)};
+  el.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{[H,S2,V]=hex2hsv(b.dataset.h);emit()});
+  $("cpOk").onclick=()=>cpClose(true);$("cpNo").onclick=()=>cpClose(false);
+  cpState={onDone,anchor};paint();setTimeout(()=>document.addEventListener("pointerdown",cpOutside,true),0)}
+function cpOutside(e){if(!cpState)return;if($("cpop").contains(e.target)||cpState.anchor.contains(e.target))return;cpClose(true)}
+function cpClose(ok){document.removeEventListener("pointerdown",cpOutside,true);const s0=cpState;cpState=null;$("cpop").hidden=true;if(s0)s0.onDone(ok)}
 function renderCols(pre){const el=$("sCol");if(!pre||!HG[pre]){el.hidden=true;el.innerHTML="";return}el.hidden=false;const col=(SCS().colors||{})[pre]||{},cats=HG[pre].cats||[];
   const def={walls:"#e7b997",plinth:"#6b5a4e",frames:"#f4f4f2",surround:"#efe9dc",doors:"#f4f4f2",roof:"#6d7378",fascia:"#7a5a42"};
   el.innerHTML=(cats.includes("walls")?`<span class="legend">Стены:</span>`+WALL_SW.map(([h,n])=>`<button class="sw" data-sw="${h}" title="${n}" style="background:${h}"></button>`).join(""):"")+
-   `<div class="cols">`+CATS.filter(c=>cats.includes(c[0])).map(c=>`<label class="sc" title="${col[c[0]]?"свой цвет":"как в модели"}"><b>${c[1]}${col[c[0]]?" ●":""}</b><input type="color" data-cat="${c[0]}" value="${col[c[0]]||def[c[0]]}"></label>`).join("")+
+   `<div class="cols">`+CATS.filter(c=>cats.includes(c[0])).map(c=>`<button class="sc cpb" data-cat="${c[0]}" title="${col[c[0]]?"свой цвет":"как в модели"} — нажми, чтобы выбрать"><b>${c[1]}${col[c[0]]?" ●":""}</b><i class="cdot" style="background:${col[c[0]]||def[c[0]]}"></i></button>`).join("")+
    (Object.keys(col).length?`<button class="btn" id="colAll" title="Те же цвета стен, цоколя, окон и т.д. на все дома локации">Применить к остальным домам</button><button class="btn" id="colReset">Цвета как было</button>`:"")+`</div>`;
   const set=(cat,v)=>{const S0=SCS();S0.colors=S0.colors||{};(S0.colors[pre]=S0.colors[pre]||{})[cat]=v;changed()};
   el.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{commitHist();set("walls",b.dataset.sw);commitHist();renderCols(pre)});
-  el.querySelectorAll("input[type=color]").forEach(i=>{i.onfocus=()=>commitHist();i.oninput=()=>set(i.dataset.cat,i.value);i.onchange=()=>{commitHist();renderCols(pre)}});
+  el.querySelectorAll(".cpb").forEach(b=>b.onclick=()=>{const cat=b.dataset.cat,had=col[cat];commitHist();
+    cpOpen(b,col[cat]||def[cat],(()=>{let raf=0,last=null;return v=>{last=v;b.querySelector(".cdot").style.background=v;if(!raf)raf=requestAnimationFrame(()=>{raf=0;set(cat,last)})}})(),
+      ok=>{if(!ok){const S0=SCS();if(had)S0.colors[pre][cat]=had;else if(S0.colors[pre]){delete S0.colors[pre][cat];if(!Object.keys(S0.colors[pre]).length)delete S0.colors[pre]}changed()}commitHist();renderCols(pre)})});
   const ca=el.querySelector("#colAll");if(ca)ca.onclick=()=>{commitHist();const S0=SCS();let n=0;for(const p2 in HG){if(p2===pre)continue;const cs=HG[p2].cats||[],dst=S0.colors[p2]=Object.assign({},S0.colors[p2]||{});for(const c in col)if(cs.includes(c)){dst[c]=col[c];n++}}commitHist();changed();st("цвета «"+HG[pre].label+"» применены к остальным домам")};
   const rs=el.querySelector("#colReset");if(rs)rs.onclick=()=>{commitHist();delete SCS().colors[pre];commitHist();changed();renderCols(pre)}}
 function ahead(d){const c=cur.cam,yw=c.yaw*Math.PI/180;return[r2(c.x-Math.sin(yw)*d),r2(c.y+Math.cos(yw)*d)]}
@@ -1117,12 +1143,26 @@ function takeFrom(src,what){if(!src||!cur)return;commitHist();const J=o=>JSON.pa
 $("fromShot").onchange=e=>{const [id,what]=e.target.value.split("|");e.target.value="";e.target.blur();takeFrom(shots.get(id),what)};
 let camClip=null;
 function renderList(){fillFrom();const L=[...shots.values()].sort((a,b)=>(a.created||0)-(b.created||0));
-  $("shots").innerHTML=L.map(s=>`<button class="btn${cur&&s.id===cur.id?" on":""}" data-id="${s.id}"></button>`).join("");
-  [...$("shots").children].forEach((el,i)=>{el.textContent=L[i].name;el.title=SCENES[L[i].scene]?SCENES[L[i].scene].name:"";el.onclick=()=>openShot(shots.get(el.dataset.id))})}
+  $("shots").innerHTML=L.map(s=>`<button class="btn shotb${cur&&s.id===cur.id?" on":""}${delArm.id===s.id?" arm":""}" data-id="${s.id}"><span class="nm"></span><i class="x" title="Удалить этот шот">×</i></button>`).join("");
+  [...$("shots").children].forEach((el,i)=>{const s0=L[i];el.querySelector(".nm").textContent=delArm.id===s0.id?"удалить «"+s0.name+"»?":s0.name;el.title=SCENES[s0.scene]?SCENES[s0.scene].name:"";
+    el.onclick=e=>{if(e.target.classList.contains("x")||delArm.id===s0.id){e.stopPropagation();askDel(s0.id);return}disarm();openShot(shots.get(s0.id))}})}
 $("newShot").onclick=()=>{const s=blankShot();shots.set(s.id,s);openShot(s);queueSave()};
 $("dupShot").onclick=()=>{if(!cur)return;const s=JSON.parse(JSON.stringify(cur));s.id="s"+Date.now().toString(36);s.name=cur.name+" копия";s.created=Date.now();shots.set(s.id,s);openShot(s);queueSave()};
-$("delShot").onclick=async()=>{if(!cur||!confirmDel())return;const id=cur.id;shots.delete(id);try{localStorage.removeItem("mblk_"+id)}catch(e){}if(db)try{await db.doc("shots/"+id).delete()}catch(e){}cur=null;const f=[...shots.values()][0];if(f)openShot(f);else{renderList();$("guide").textContent=""}};
-let delArm=0;function confirmDel(){if(Date.now()-delArm<2500){delArm=0;return true}delArm=Date.now();st("нажми ✕ ещё раз, чтобы удалить «"+cur.name+"»");return false}
+// удаление шота: второе нажатие подтверждает удаление ИМЕННО того шота, на который нажали первый раз
+let delArm={id:null,t:0},delTmr=0,lastDel=null;
+function disarm(){if(!delArm.id)return;delArm={id:null,t:0};clearTimeout(delTmr);renderList();$("delShot").textContent="✕";$("delShot").classList.remove("arm")}
+function askDel(id){const s0=shots.get(id);if(!s0)return;if(delArm.id===id&&Date.now()-delArm.t<4000){delArm={id:null,t:0};clearTimeout(delTmr);$("delShot").textContent="✕";$("delShot").classList.remove("arm");doDelShot(id);return}
+  delArm={id,t:Date.now()};clearTimeout(delTmr);delTmr=setTimeout(disarm,4000);renderList();if(cur&&cur.id===id){$("delShot").textContent="удалить «"+s0.name+"»?";$("delShot").classList.add("arm")}st("нажми ещё раз — удалится «"+s0.name+"»")}
+function deletedIds(){try{return new Set(JSON.parse(localStorage.getItem("mblkdel")||"[]"))}catch(e){return new Set()}}
+function markDeleted(id,on){const D=deletedIds();on?D.add(id):D.delete(id);try{localStorage.setItem("mblkdel",JSON.stringify([...D]))}catch(e){}}
+async function doDelShot(id){const s0=shots.get(id);if(!s0)return;if(cur&&cur.id===id){clearTimeout(saveT)}
+  const L=[...shots.values()].sort((a,b)=>(a.created||0)-(b.created||0)),ix=L.findIndex(q=>q.id===id);lastDel=JSON.parse(JSON.stringify(s0));
+  shots.delete(id);markDeleted(id,true);try{localStorage.removeItem("mblk_"+id)}catch(e){}if(db)try{await db.doc("shots/"+id).delete()}catch(e){}
+  if(cur&&cur.id===id){cur=null;const nb=L[ix-1]||L[ix+1];if(nb&&shots.has(nb.id))openShot(nb);else{const f=[...shots.values()][0];if(f)openShot(f);else{renderList();$("guide").textContent=""}}}else renderList();
+  showUndoDel(s0.name)}
+function showUndoDel(name){const b=$("undoDel");b.hidden=false;b.textContent="↶ вернуть «"+name+"»";st("шот «"+name+"» удалён");clearTimeout(b._t);b._t=setTimeout(()=>b.hidden=true,10000)}
+$("delShot").onclick=()=>{if(cur)askDel(cur.id)};
+$("undoDel").onclick=()=>{if(!lastDel)return;const s0=lastDel;lastDel=null;markDeleted(s0.id,false);shots.set(s0.id,s0);openShot(s0);try{localStorage.setItem("mblk_"+s0.id,JSON.stringify(s0))}catch(e){}save(s0);$("undoDel").hidden=true;st("шот «"+s0.name+"» возвращён")};
 
 // ---------- local file store (IndexedDB): кадры и снимки живут в браузере, если нет базы Claude ----------
 const IDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open("mubinov3d",1);r.onupgradeneeded=()=>{r.result.createObjectStore("files");r.result.createObjectStore("snaps",{keyPath:"id"})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
@@ -1131,8 +1171,8 @@ const IDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r
   del(store,k){return this.tx(store,"readwrite",o=>o.delete(k))},all(store){return this.tx(store,"readonly",o=>o.getAll())}};
 
 // ---------- storage ----------
-function queueSave(){if(!cur)return;cur.updated=Date.now();clearTimeout(saveT);const s=cur;saveT=setTimeout(()=>{if(s===cur)commitHist();save(s);try{localStorage.setItem("mblk_"+s.id,JSON.stringify(s))}catch(e){}},700)}
-async function save(s){if(!db){st("сохранено в этом браузере");return}try{await db.doc("shots/"+s.id).set(JSON.parse(JSON.stringify(s)));st("сохранено")}catch(e){st("не сохранилось: "+(e.message||e))}}
+function queueSave(){if(!cur)return;cur.updated=Date.now();clearTimeout(saveT);const s=cur;saveT=setTimeout(()=>{if(!shots.has(s.id))return;if(s===cur)commitHist();save(s);try{localStorage.setItem("mblk_"+s.id,JSON.stringify(s))}catch(e){}},700)}
+async function save(s){if(!shots.has(s.id))return;if(!db){st("сохранено в этом браузере");return}try{await db.doc("shots/"+s.id).set(JSON.parse(JSON.stringify(s)));st("сохранено")}catch(e){st("не сохранилось: "+(e.message||e))}}
 
 // ---------- uploads ----------
 async function useFile(f,keepMasks){if(!f||!cur)return;st("загружаю кадр…");let url=URL.createObjectURL(f),id=null;
@@ -1239,7 +1279,7 @@ loadScene("dvor1");renderList();
   loadSnaps();
   if(!db){
     let seed=[];try{seed=await (await fetch("shots.json",{cache:"no-store"})).json()}catch(e){}
-    for(const v of seed)shots.set(v.id,v);
+    const DEL=deletedIds();for(const v of seed)if(!DEL.has(v.id))shots.set(v.id,v);
     try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith("mblk_")||k==="mblk_last")continue;
       try{const v=JSON.parse(localStorage.getItem(k));if(v&&v.id){if(v.frame&&String(v.frame.url).startsWith("blob:")){const o=shots.get(v.id);v.frame=o?o.frame:null}shots.set(v.id,v)}}catch(e){}}}catch(e){}
     for(const k in SCENES){try{const v=localStorage.getItem("mblk_scene_"+k);if(v){sceneState[k]=JSON.parse(v);sceneSaved[k]=v}}catch(e){}}
