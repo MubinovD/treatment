@@ -173,7 +173,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 </section>
 <aside class="side">
   <div class="mapw" id="mapw" title="Тащи камеру, жёлтую точку луча, героев и машины. Колесо — масштаб"><canvas id="mapImg"></canvas><canvas id="mapOv"></canvas><div id="ctx" hidden><button data-c="dup" title="Дублировать (Ctrl/Cmd+D)">⧉</button><button data-c="rotl" title="Повернуть на 15° влево">↺</button><button data-c="rotr" title="Повернуть на 15° вправо">↻</button><button data-c="del" title="Убрать (Backspace)">✕</button></div></div>
-  <div class="row"><button class="btn" id="addHero">+ Герой</button><button class="btn" id="addCar">+ Машина</button><button class="btn" id="addGrass" title="Трава (T)">+ Трава</button><button class="btn" id="houseB" title="Дома и объекты локации: тащи дом на плане, клик по дому или предмету в кадре — цвет, убрать (U)">🏠 Дома</button><button class="btn" id="floorB" title="Пол: брусчатка, бетон, газон — рисуй зоны на плане (L)">▦ Пол</button><button class="btn ic" id="mapBig" title="План на весь экран (N)">⛶</button><button class="btn ic" id="mapGridB" title="Сетка на плане: 1 м и 5 м, красные линии — origin">#</button><button class="btn" id="invB" title="Объекты: деревья, мебель, быт, еда — картинками">＋ Объект</button><select id="addObj" hidden aria-label="Добавить объект" title="Добавить объект перед камерой (общий для всей локации)"><option value="">+ Объект</option></select><button class="btn ic" id="zin" title="Ближе">＋</button><button class="btn ic" id="zout" title="Дальше">－</button><button class="btn ic" id="zcam" title="Карта к камере">◎</button></div>
+  <div class="row"><button class="btn" id="flyB" title="Свободный полёт по локации: камера шота не меняется">🕊 Полёт</button><span id="flyBar" class="hid" hidden><label class="chk"><input type="checkbox" id="cardOn" checked> кадр в 3D</label><label class="sc" title="На каком расстоянии от камеры шота стоит кадр-карточка (обычно — до героев)"><b>До кадра</b><input type="number" id="cardD" step="0.5"><i>м</i></label></span><button class="btn" id="addHero">+ Герой</button><button class="btn" id="addCar">+ Машина</button><button class="btn" id="addGrass" title="Трава (T)">+ Трава</button><button class="btn" id="houseB" title="Дома и объекты локации: тащи дом на плане, клик по дому или предмету в кадре — цвет, убрать (U)">🏠 Дома</button><button class="btn" id="floorB" title="Пол: брусчатка, бетон, газон — рисуй зоны на плане (L)">▦ Пол</button><button class="btn ic" id="mapBig" title="План на весь экран (N)">⛶</button><button class="btn ic" id="mapGridB" title="Сетка на плане: 1 м и 5 м, красные линии — origin">#</button><button class="btn" id="invB" title="Объекты: деревья, мебель, быт, еда — картинками">＋ Объект</button><select id="addObj" hidden aria-label="Добавить объект" title="Добавить объект перед камерой (общий для всей локации)"><option value="">+ Объект</option></select><button class="btn ic" id="zin" title="Ближе">＋</button><button class="btn ic" id="zout" title="Дальше">－</button><button class="btn ic" id="zcam" title="Карта к камере">◎</button></div>
   <div class="row" title="Солнце: тащи жёлтое солнце по краю плана или крути значения">
     <label class="sc"><b data-k="sunaz">☀ Сторона</b><input type="number" id="sunAz" step="1"><i>°</i></label>
     <label class="sc"><b data-k="sunel">Высота</b><input type="number" id="sunEl" step="1"><i>°</i></label>
@@ -196,7 +196,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <button class="btn" id="sDup" hidden title="Копия рядом (Ctrl/Cmd+D)">Дублировать</button><button class="btn" id="sDel">Убрать</button><button class="btn" id="sDelAll" hidden></button>
   </div>
   <div class="hid" id="hidList" hidden></div>
-  <div class="fbar" id="floorBar" hidden><select id="fMat" aria-label="Покрытие для новых зон" title="Покрытие: для новой зоны, а если зона выбрана — меняет её"></select><button class="btn" id="fPoly" title="Рисовать многоугольником: клики по точкам, Enter — закрыть">▱ Многоугольник</button><span class="legend">тяни по плану — прямоугольник</span><div class="hid" id="baseBar" style="width:100%"><span class="legend">Весь двор:</span><select id="bMat" aria-label="Покрытие всего двора" title="Основное покрытие двора из модели"></select><label class="chk" title="Узор-ромб на брусчатке"><input type="checkbox" id="bPat" checked> узор</label><label class="sc"><b>Поворот</b><input type="number" id="bRot" step="15" value="0"><i>°</i></label><label class="sc" title="Размер плитки"><b>Плитка</b><input type="number" id="bSc" step="10" value="100"><i>%</i></label></div></div>
+  <div class="fbar" id="floorBar" hidden><select id="fMat" aria-label="Покрытие для новых зон" title="Покрытие: для новой зоны, а если зона выбрана — меняет её"></select><button class="btn" id="fPoly" title="Рисовать многоугольником: клики по точкам, Enter — закрыть">▱ Многоугольник</button><span class="legend">тяни по плану — прямоугольник</span><div class="hid" id="zoneL" style="width:100%"></div><div class="hid" id="baseBar" style="width:100%"><span class="legend">Весь двор:</span><select id="bMat" aria-label="Покрытие всего двора" title="Основное покрытие двора из модели"></select><label class="chk" title="Узор-ромб на брусчатке"><input type="checkbox" id="bPat" checked> узор</label><label class="sc"><b>Поворот</b><input type="number" id="bRot" step="15" value="0"><i>°</i></label><label class="sc" title="Размер плитки"><b>Плитка</b><input type="number" id="bSc" step="10" value="100"><i>%</i></label></div></div>
   <p class="legend">A — улица/ворота, B — справа, C — глубина, D — слева. X вправо, Y вглубь, метры от origin.</p>
   <details open><summary>Шот и гайд</summary><div>
     <input type="text" id="shotName" aria-label="Название шота">
@@ -275,13 +275,49 @@ function layout(){
   let w=Math.max(200,Math.min(aw,ah*asp)),h=w/asp;const vf=$("vf");vf.style.width=w+"px";vf.style.height=h+"px";
   R.setSize(Math.round(w),Math.round(h),false);
 }
-function camSetup(){if(cur)sunSetup();
-  const c=cur.cam,b=body(),asp=b[1]/b[2];
+// ---------- свободный полёт: летаем по локации, камера шота не меняется; кадр с площадки стоит карточкой в 3D ----------
+const fly={on:false,cam:null},shotC=new THREE.PerspectiveCamera();let cardM=null,cardKey="",cardL=null;
+function flySet(v){if(!cur)return;fly.on=v;if(v){const c=cur.cam;fly.cam={x:c.x,y:c.y,z:c.z,yaw:c.yaw,tilt:c.tilt,roll:0,lens:Math.min(c.lens,18)};const yw=c.yaw*Math.PI/180;fly.cam.x=r2(c.x+Math.sin(yw)*3);fly.cam.y=r2(c.y-Math.cos(yw)*3);fly.cam.z=r2(c.z+1.5)}
+  $("flyB").classList.toggle("on",v);$("flyBar").hidden=!v;document.body.classList.toggle("flying",v);$("flyB").textContent=v?"🎥 Вернуться в камеру шота":"🕊 Полёт";st(v?"полёт: камера шота не меняется. Мышь — смотреть, WASD/QE — лететь, Esc — назад":"камера шота");draw()}
+function cardDist(){if(cur.cardD)return cur.cardD;const c=cur.cam,P=cur.people||[];let d=0;for(const p of P)d=Math.max(d,Math.hypot(p.x-c.x,p.y-c.y,(c.z-1)));return r1(d||7)}
+function flyScene(){if(cardM)cardM.visible=false;if(cardL)cardL.visible=false;if(!fly.on)return;
+  if(frameImg&&cur.card!==false){const src=frameOut(),key=(cur.key?cur.thr+"_"+(cur.kmix||0):"raw")+"|"+frameImg.src+"|"+JSON.stringify(cur.masks||[]);
+    if(!cardM){cardM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide,alphaTest:.03,depthWrite:true}));cardM.userData.card=true;S.add(cardM);
+      cardL=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xf2c230}));cardL.frustumCulled=false;S.add(cardL)}
+    if(cardKey!==key){cardKey=key;const cv=document.createElement("canvas"),iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,sc=Math.min(1,2048/iw);cv.width=Math.round(iw*sc);cv.height=Math.round(ih*sc);cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
+      if(cardM.material.map)cardM.material.map.dispose();const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;cardM.material.map=t;cardM.material.needsUpdate=true}
+    const d=cardDist(),h=2*d*Math.tan(shotC.fov*Math.PI/360),w=h*shotC.aspect;cardM.position.copy(shotC.position);cardM.quaternion.copy(shotC.quaternion);cardM.translateZ(-d);cardM.scale.set(w,h,1);cardM.visible=true;cardM.updateMatrixWorld(true);
+    const P=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(q=>new THREE.Vector3(q[0],q[1],0).applyMatrix4(cardM.matrixWorld)),o=shotC.position,A=[];for(let i=0;i<4;i++){A.push(o.x,o.y,o.z,P[i].x,P[i].y,P[i].z,P[i].x,P[i].y,P[i].z,P[(i+1)%4].x,P[(i+1)%4].y,P[(i+1)%4].z)}
+    cardL.geometry.setAttribute("position",new THREE.Float32BufferAttribute(A,3));cardL.visible=true}}
+// ---------- камера шота едет вместе с домом (дверь, по которой снимали, остаётся под кадром) ----------
+function applyAnchors(){let n=0;for(const s0 of shots.values()){const A=s0.anchor;if(!A||!HG[A.house]||s0.scene!==(cur?cur.scene:sceneKey))continue;const m=mvOf(A.house),m0=A.m||{dx:0,dy:0,rot:0};if(m.dx===m0.dx&&m.dy===m0.dy&&(m.rot||0)===(m0.rot||0))continue;
+    const F0=HG[A.house].full||HG[A.house],p0=[F0.cx+m0.dx,F0.cy+m0.dy],p1=[F0.cx+m.dx,F0.cy+m.dy],t=((m.rot||0)-(m0.rot||0))*Math.PI/180,c=s0.cam,rx=c.x-p0[0],ry=c.y-p0[1];
+    c.x=r2(p1[0]+rx*Math.cos(t)-ry*Math.sin(t));c.y=r2(p1[1]+rx*Math.sin(t)+ry*Math.cos(t));c.yaw=wrap(c.yaw+((m.rot||0)-(m0.rot||0)));
+    for(const arr of [s0.people||[],s0.props||[]])for(const q of arr){const qx=q.x-p0[0],qy=q.y-p0[1];q.x=r2(p1[0]+qx*Math.cos(t)-qy*Math.sin(t));q.y=r2(p1[1]+qx*Math.sin(t)+qy*Math.cos(t));if(q.yaw!=null)q.yaw=wrap(q.yaw+((m.rot||0)-(m0.rot||0)))}
+    A.m={dx:m.dx,dy:m.dy,rot:m.rot||0};n++;if(s0!==cur){save(s0);try{localStorage.setItem("mblk_"+s0.id,JSON.stringify(s0))}catch(e){}}}return n}
+// ---------- детали дома: карниз, углы, водосток ----------
+const GUTM=new THREE.MeshLambertMaterial({color:0x7d8388});
+function partsOf(pre){return (SCS().parts||{})[pre]||{}}
+function applyParts(){if(!cur)return;for(const pre in HG){{const inn=HG[pre].g.getObjectByName(pre+"_in");if(inn&&!inn.userData.st){inn.userData.st=1;inn.traverse(m=>{if(!m.isMesh)return;m.renderOrder=5;m.onBeforeRender=r=>{const gl=r.getContext();gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.NOTEQUAL,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP)};m.onAfterRender=r=>{r.getContext().disable(r.getContext().STENCIL_TEST)}})}}const h=HG[pre],g=h.g,P=partsOf(pre),fas=[],esc=pre.replace(/-/g,"\\-");const reF=new RegExp("^"+esc+"_fas"),reQ=new RegExp("^"+esc+"_q");h.hasFas=h.hasQ=false;
+    for(const o of g.children){if(o.userData.gen)continue;if(reF.test(o.name)){fas.push(o);h.hasFas=true;o.visible=P.fas!==false}else if(reQ.test(o.name)){h.hasQ=true;o.visible=P.q!==false}}
+    const sig=P.gut&&fas.length?"g|"+(h.strSig||"")+g.uuid:"";if(h.gutSig===sig)continue;h.gutSig=sig;if(h.gutGen){g.remove(h.gutGen);h.gutGen=null}if(!sig)continue;
+    const gen=new THREE.Group();gen.userData.gen=true;g.add(gen);h.gutGen=gen;const all=localBox(g.children.filter(o=>!o.userData.gen),g),ctr=all.getCenter(new THREE.Vector3());
+    const add=m=>{m.castShadow=true;m.userData.gen=true;gen.add(m);return m};
+    for(const o of fas){const B=localBox([o],g),sx=B.max.x-B.min.x,sz=B.max.z-B.min.z,ax=sx>=sz?"x":"z",n=ax==="x"?"z":"x",L=Math.max(sx,sz),c=B.getCenter(new THREE.Vector3()),s=c[n]>=ctr[n]?1:-1,face=s>0?B.max[n]:B.min[n],y=B.max.y-.02,r=.075;
+      const tr=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,L+.1,12,1,true,ax==="z"?Math.PI/2:0,Math.PI),GUTM));tr.material.side=THREE.DoubleSide;if(ax==="z")tr.rotation.x=-Math.PI/2;else tr.rotation.z=-Math.PI/2;
+      tr.position.set(0,y,0);tr.position[ax]=c[ax];tr.position[n]=face+s*r;
+      let wall=face-s*.55;for(const F of"NESW"){const fi=facInfo(pre,F);if(fi&&fi.n===n&&fi.s===s){wall=fi.outer;break}}
+      for(const e of[B.min[ax]+.25,B.max[ax]-.25]){if(L<3&&e!==B.min[ax]+.25)continue;const a=new THREE.Vector3(),b=new THREE.Vector3();a[ax]=e;a.y=y-.05;a[n]=face+s*r;b[ax]=e;b[n]=wall+s*.07;b.y=y-.05-Math.min(.9,Math.abs(a[n]-b[n])*1.1+.15);
+        const el=add(new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,a.distanceTo(b),8),GUTM));el.position.copy(a).add(b).multiplyScalar(.5);el.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());
+        const dn=add(new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,b.y-.12,8),GUTM));dn.position.set(b.x,(b.y+.12)/2,b.z)}}}}
+function camSetup(){if(cur)sunSetup();if(fly.on){fly.on=false;camSetup();shotC.copy(C);shotC.updateMatrixWorld(true);fly.on=true}
+  const c=fly.on?fly.cam:cur.cam,b=body(),asp=b[1]/b[2];
   C.aspect=asp;const hf=2*Math.atan(b[1]/(2*c.lens));C.fov=2*Math.atan(Math.tan(hf/2)/asp)*180/Math.PI;C.updateProjectionMatrix();
   const yw=c.yaw*Math.PI/180,p=(90+c.tilt)*Math.PI/180;
   const f=[-Math.sin(yw)*Math.sin(p),Math.cos(yw)*Math.sin(p),-Math.cos(p)];
   C.position.copy(W2T(c.x,c.y,c.z));C.up.set(0,1,0);C.lookAt(W2T(c.x+f[0],c.y+f[1],c.z+f[2]));C.rotateZ(-c.roll*Math.PI/180);
   $("hudL").textContent=`${b[0]} · ${c.lens} мм · ${(2*Math.atan(b[1]/(2*c.lens))*180/Math.PI).toFixed(0)}° по горизонтали`;
+  if(fly.on){$("hudL").textContent="🕊 свободный полёт — камера шота на месте";}
   $("hudR").textContent=`h ${c.z.toFixed(2)} м · пан ${c.yaw}° · наклон ${c.tilt}°${c.roll?` · завал ${c.roll}°`:""}`;
 }
 const SUN0={dvor1:[135,35],dvor2:[135,35],choyxona:[90,7],chorsu:[135,35]};
@@ -295,10 +331,10 @@ function sunSetup(){const sn=sunOf(),m=SCENES[sceneKey].map,az=sn.az*Math.PI/180
   sun.intensity=(0.9+1.1*t)*(0.25+0.75*hd);hemi.intensity=(0.55+0.4*t)+(1-hd)*0.75;sun.shadow.radius=1+(1-hd)*14;
   if(sun.shadow.map&&sun.__hd!==hd){sun.__hd=hd}
   $("sunTxt").textContent=`со стороны ${sunSide(sn.az)}, ${sn.el<8?"очень низко":sn.el<20?"низко, длинные тени":sn.el<45?"средне":"высоко, короткие тени"}, ${sn.hard>=75?"жёсткий свет":sn.hard>=40?"полужёсткий":sn.hard>=15?"мягкий":"облачно, без теней"}`}
-let sunKey="";function sunChanged(){const k=JSON.stringify(cur.sun)+JSON.stringify(SCS().sizes||{})+JSON.stringify(SCS().moves||{})+JSON.stringify(SCS().colors||{})+JSON.stringify(SCS().hide||[])+JSON.stringify(SCS().objs||[])+JSON.stringify(SCS().floors||[])+JSON.stringify([SCS().win,SCS().winAdd,SCS().segs,SCS().wst,SCS().base,SCS().plinth,SCS().stretch])+JSON.stringify(cur.grass||[])+sceneKey;if(k!==sunKey){sunKey=k;renderTopSoon()}}
+let sunKey="";function sunChanged(){const k=JSON.stringify(cur.sun)+JSON.stringify(SCS().sizes||{})+JSON.stringify(SCS().moves||{})+JSON.stringify(SCS().colors||{})+JSON.stringify(SCS().hide||[])+JSON.stringify(SCS().objs||[])+JSON.stringify(SCS().floors||[])+JSON.stringify([SCS().win,SCS().winAdd,SCS().segs,SCS().wst,SCS().base,SCS().plinth,SCS().stretch,SCS().parts])+JSON.stringify(cur.grass||[])+sceneKey;if(k!==sunKey){sunKey=k;renderTopSoon()}}
 // ---------- состояние локации (общие для всех шотов): сдвиги и длина домов ----------
 const sceneState={};let sceneSaveT=0,sceneSaved={};
-function SCS(k){k=k||(cur?cur.scene:sceneKey);if(sceneState[k]&&Object.isFrozen(sceneState[k]))sceneState[k]=JSON.parse(JSON.stringify(sceneState[k]));const o=sceneState[k]||(sceneState[k]={});o.moves=o.moves||{};o.sizes=o.sizes||{};o.colors=o.colors||{};o.hide=o.hide||[];o.objs=o.objs||[];o.floors=o.floors||[];o.win=o.win||{};o.wst=o.wst||{};o.base=o.base||{};o.stretch=o.stretch||{};o.plinth=o.plinth||{};o.winAdd=o.winAdd||[];o.segs=o.segs||[];return o}
+function SCS(k){k=k||(cur?cur.scene:sceneKey);if(sceneState[k]&&Object.isFrozen(sceneState[k]))sceneState[k]=JSON.parse(JSON.stringify(sceneState[k]));const o=sceneState[k]||(sceneState[k]={});o.moves=o.moves||{};o.sizes=o.sizes||{};o.colors=o.colors||{};o.hide=o.hide||[];o.objs=o.objs||[];o.floors=o.floors||[];o.win=o.win||{};o.wst=o.wst||{};o.base=o.base||{};o.stretch=o.stretch||{};o.parts=o.parts||{};o.plinth=o.plinth||{};o.winAdd=o.winAdd||[];o.segs=o.segs||[];return o}
 const canon=v=>JSON.stringify(v,(k2,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
 const sceneSent={},sceneEditAt={};
 function queueSceneSave(){const k=cur?cur.scene:sceneKey;sceneEditAt[k]=Date.now();const js0=JSON.stringify(SCS(k));if(sceneSaved[k]===js0)return;clearTimeout(sceneSaveT);sceneSaveT=setTimeout(async()=>{const js=JSON.stringify(SCS(k));sceneSaved[k]=js;(sceneSent[k]=sceneSent[k]||new Set()).add(canon(SCS(k)));if(sceneSent[k].size>40)sceneSent[k].delete(sceneSent[k].values().next().value);sceneEditAt[k]=Date.now();
@@ -331,7 +367,7 @@ function applySizes(){if(!cur)return;for(const pre in HG){const sz=(SCENES[scene
   const bx=new THREE.Box3();ent.children.forEach(c=>{if(!c.name.startsWith("streetwall_R"))bx.expandByObject(c)});const c=bx.getCenter(new THREE.Vector3());
   Object.assign(h,{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2})}}
 function mvOf(pre){return (SCS().moves&&SCS().moves[pre])||{dx:0,dy:0,rot:0}}
-function applyMoves(){if(!cur)return;applySizes();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180;h.g.updateMatrixWorld(true)}applyStretch();applyFacades();applyWinStyles();applyColors();applyHidden();applyBase()}
+function applyMoves(){if(!cur)return;applySizes();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180;h.g.updateMatrixWorld(true)}applyStretch();applyParts();applyFacades();applyWinStyles();applyColors();applyHidden();applyBase()}
 // ---------- растягивание домов: стены тянутся, окна и двери остаются своего размера и разъезжаются пропорционально ----------
 function strOf(pre){const s0=(SCS().stretch||{})[pre];return s0?{x:[s0.x0||0,s0.x1||0],z:[s0.z0||0,s0.z1||0]}:{x:[0,0],z:[0,0]}}
 function strMap(iv,a0,a1,e0,e1){iv=iv.map(q=>[Math.max(a0,q[0]),Math.min(a1,q[1])]).filter(q=>q[1]>q[0]).sort((A,B)=>A[0]-B[0]);const R=[];for(const q of iv){if(R.length&&q[0]<=R[R.length-1][1])R[R.length-1][1]=Math.max(R[R.length-1][1],q[1]);else R.push(q.slice())}
@@ -669,7 +705,7 @@ function buildFac(k,pre,F,ed,sig){const fi=facInfo(pre,F);if(!fi)return;const {g
   [...fi.walls,...fi.pls].forEach(o=>{stt.hid.push(o);stt.prev.push(o.visible);o.visible=false;o.userData.facHid=1});
   const wm=fi.wallMat,pm=fi.plMat||wm,rm=roofMatOf(pre);
   const ext=(sh,depth,m,u0,y0b,w0)=>{const geo=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:false}),P=geo.attributes.position;for(let j=0;j<P.count;j++){const v=P3(P.getX(j),P.getY(j),w0+P.getZ(j));P.setXYZ(j,v.x,v.y,v.z)}P.needsUpdate=true;geo.computeVertexNormals();
-    const me=new THREE.Mesh(geo,m);me.userData.gen=true;me.userData.fac=F;me.userData.facHouse=pre;me.material=m;me.material.side=THREE.DoubleSide;me.castShadow=true;me.receiveShadow=true;gen.add(me);return me};
+    const me=new THREE.Mesh(geo,m);me.userData.gen=true;me.userData.fac=F;me.userData.facHouse=pre;me.material=m;me.material.side=THREE.DoubleSide;me.castShadow=true;me.receiveShadow=true;me.renderOrder=-5;me.onBeforeRender=r=>{const gl=r.getContext();gl.enable(gl.STENCIL_TEST);gl.stencilMask(255);gl.stencilFunc(gl.ALWAYS,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE)};me.onAfterRender=r=>{const gl=r.getContext();gl.disable(gl.STENCIL_TEST)};gen.add(me);return me};
   const boxU=(u0,u1,yA,yB,wA,wB,m)=>{const sh=new THREE.Shape([new THREE.Vector2(u0,yA),new THREE.Vector2(u1,yA),new THREE.Vector2(u1,yB),new THREE.Vector2(u0,yB)]);return ext(sh,wB-wA,m,0,0,wA)};
   for(const p of panels){const w0=p.d-T;const sh=new THREE.Shape([new THREE.Vector2(p.p0,y0-0.001),new THREE.Vector2(p.p1,y0-0.001),new THREE.Vector2(p.p1,y1),new THREE.Vector2(p.p0,y1)]);
     let inP=holes.filter(hh=>{const c=(hh[0]+hh[1])/2;return c>p.p0&&c<p.p1}).map(hh=>hh.slice()).sort((A,B)=>A[0]-B[0]);{let ch=true;while(ch){ch=false;for(let i=0;i<inP.length&&!ch;i++)for(let j=i+1;j<inP.length;j++){const A=inP[i],B=inP[j];if(A[0]<B[1]+.06&&B[0]<A[1]+.06&&A[2]<B[3]+.06&&B[2]<A[3]+.06){inP[i]=[Math.min(A[0],B[0]),Math.max(A[1],B[1]),Math.min(A[2],B[2]),Math.max(A[3],B[3]),A[4]];inP.splice(j,1);ch=true;break}}}}
@@ -795,7 +831,7 @@ function bgOn(){return !cur||cur.bg3d!==false}
 function applyBg(){const on=bgOn();if(world)world.visible=on;S.background=on?BG_SKY:BG_OFF}
 function bgFilter(w){const d=(cur.dim||0)/100,bl=(cur.blur||0)*w/1920;return (d?`brightness(${(1-d).toFixed(3)}) `:"")+(bl?`blur(${bl.toFixed(2)}px)`:"")||"none"}
 const DEPTHM=new THREE.MeshBasicMaterial({colorWrite:false});
-function dressOverlay(){const cv=$("dressC"),on=!!(frameImg&&cur.opacity>0&&cur.dOver!==false&&(SCS().objs||[]).length);cv.hidden=!on;if(!on)return;
+function dressOverlay(){const cv=$("dressC"),on=!!(!fly.on&&frameImg&&cur.opacity>0&&cur.dOver!==false&&(SCS().objs||[]).length);cv.hidden=!on;if(!on)return;
   const bg=S.background,fg=S.fog,cc=R.getClearColor(new THREE.Color()),ca=R.getClearAlpha(),vis=new Map();S.children.forEach(o=>vis.set(o,o.visible));
   S.background=null;S.fog=null;R.setClearColor(0x000000,0);
   dress.visible=false;if(world)world.visible=true;S.overrideMaterial=DEPTHM;R.render(S,C);S.overrideMaterial=null;
@@ -803,12 +839,12 @@ function dressOverlay(){const cv=$("dressC"),on=!!(frameImg&&cur.opacity>0&&cur.
   R.autoClear=false;R.render(S,C);R.autoClear=true;dv.forEach(([c,v])=>c.visible=v);vis.forEach((v,o)=>o.visible=v);
   cv.width=R.domElement.width;cv.height=R.domElement.height;const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);x.drawImage(R.domElement,0,0);
   S.background=bg;S.fog=fg;R.setClearColor(cc,ca)}
-function draw(){if(!cur||raf)return;raf=requestAnimationFrame(()=>{raf=0;layout();sunSetup();camSetup();buildMarks();applyBg();dressOverlay();facRender();R.render(S,C);$("view").style.filter=bgFilter($("vf").clientWidth);drawFrame();drawMap();guide()})}
+function draw(){if(!cur||raf)return;raf=requestAnimationFrame(()=>{raf=0;layout();sunSetup();camSetup();buildMarks();applyBg();flyScene();if(fly.on){if(world)world.visible=true;S.background=BG_SKY}dressOverlay();facRender();R.render(S,C);$("view").style.filter=bgFilter($("vf").clientWidth);drawFrame();drawMap();guide()})}
 
 // ---------- frame overlay ----------
 let keyed=null;
 function drawFrame(){
-  const cv=$("frameC"),vf=$("vf");cv.width=vf.clientWidth;cv.height=vf.clientHeight;const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);
+  const cv=$("frameC"),vf=$("vf");cv.width=vf.clientWidth;cv.height=vf.clientHeight;const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);if(fly.on){$("drop").hidden=true;return}
   $("drop").hidden=!!frameImg;if(!frameImg)return;
   x.globalAlpha=cur.opacity;fitDraw(x,frameOut(),cv.width,cv.height);x.globalAlpha=1;drawMasks(x);
 }
@@ -1066,7 +1102,10 @@ function invOpen(v){const el=$("inv");if(!v){el.hidden=true;$("invB").classList.
     $("invL").querySelectorAll(".invt").forEach(b=>{b.querySelector("span").textContent=SOBJ[b.dataset.k][0];b.onclick=e=>{addSobj(b.dataset.k);if(!e.shiftKey)invOpen(false)}})};
   fill("");$("invQ").oninput=e=>fill(e.target.value);$("invQ").onkeydown=e=>{e.stopPropagation();if(e.key==="Escape")invOpen(false)};$("invX").onclick=()=>invOpen(false);setTimeout(()=>$("invQ").focus(),30)}
 $("bMat").innerHTML='<option value="">как в модели</option>'+Object.entries(FLOOR).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
-function syncBase(){const B=SCS().base||{},n=baseNodes();$("baseBar").hidden=!n.b.length&&!n.p.length;$("bMat").value=B.mat||"";$("bPat").checked=B.pat!==false;$("bPat").parentElement.hidden=!n.p.length;if(document.activeElement!==$("bRot"))$("bRot").value=B.rot||0;if(document.activeElement!==$("bSc"))$("bSc").value=Math.round((B.s||1)*100)}
+function renderZones(){const el=$("zoneL");if(!floorMode){el.innerHTML="";return}const Z=SCS().floors||[],key=JSON.stringify(Z.map(z=>[z.id,z.mat,z.pts.length,sel===z]));if(el.dataset.k===key)return;el.dataset.k=key;
+  el.innerHTML='<span class="legend">Зоны (клик — выбрать):</span>'+(Z.length?Z.map((z,i)=>`<button class="btn${sel===z?" on":""}" data-z="${z.id}">${i+1} · ${(FLOOR[z.mat]||FLOOR.concrete)[0]} · ${polyArea(z.pts).toFixed(0)} м²</button>`).join(""):'<span class="legend">пока нет — выбери покрытие ниже и протяни прямоугольник на плане</span>');
+  el.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{const z=(SCS().floors||[]).find(q=>q.id===b.dataset.z);if(z){select(z);drawMap();draw()}})}
+function syncBase(){renderZones();const B=SCS().base||{},n=baseNodes();$("baseBar").hidden=!n.b.length&&!n.p.length;$("bMat").value=B.mat||"";$("bPat").checked=B.pat!==false;$("bPat").parentElement.hidden=!n.p.length;if(document.activeElement!==$("bRot"))$("bRot").value=B.rot||0;if(document.activeElement!==$("bSc"))$("bSc").value=Math.round((B.s||1)*100)}
 $("bMat").onchange=e=>{commitHist();SCS().base.mat=e.target.value;commitHist();changed()};$("bPat").onchange=e=>{commitHist();SCS().base.pat=e.target.checked;commitHist();changed()};$("bSc").oninput=e=>{SCS().base.s=clamp((+e.target.value||100)/100,.2,5);changed()};$("bRot").oninput=e=>{SCS().base.rot=Math.round(+e.target.value||0);changed()};
 function dupSel(){if(!sel||!cur)return;const kd=kindOf(sel);commitHist();const c=JSON.parse(JSON.stringify(sel));c.id=uid();let arr=null;
   if(kd==="sobj"){const d=SOBJ[sel.kind],yw=cur.cam.yaw*Math.PI/180,st2=Math.max(.6,d[1]*(sel.s||1)+.3);c.x=r2(sel.x+Math.cos(yw)*st2);c.y=r2(sel.y+Math.sin(yw)*st2);arr=SCS().objs}
@@ -1074,13 +1113,14 @@ function dupSel(){if(!sel||!cur)return;const kd=kindOf(sel);commitHist();const c
   else if(kd==="hero"){c.x=r2(sel.x+.7);arr=cur.people}else if(kd==="car"){c.x=r2(sel.x+2.5);arr=cur.props}else if(kd==="grass"){c.x=r2(sel.x+sel.r*2);arr=cur.grass}
   if(!arr)return;arr.push(c);commitHist();select(c);changed();st("копия готова — тащи на плане")}
 $("sDup").onclick=dupSel;
+$("flyB").onclick=()=>flySet(!fly.on);$("cardOn").onchange=e=>{cur.card=e.target.checked;queueSave();draw()};$("cardD").oninput=e=>{const v=+e.target.value;cur.cardD=v>0?clamp(v,.5,200):0;queueSave();draw()};
 $("mapGridB").classList.toggle("on",mapGrid);$("mapGridB").onclick=()=>{mapGrid=!mapGrid;try{localStorage.setItem("mblkgrid",mapGrid?"1":"0")}catch(e){}$("mapGridB").classList.toggle("on",mapGrid);drawMap()};
 $("invB").onclick=()=>invOpen($("inv").hidden);
 $("addObj").onchange=e=>{const k=e.target.value;e.target.value="";e.target.blur();addSobj(k)};
 function renderFac(o){const el=$("sFac");if(!o||!HG[o.house]){el.hidden=true;el.innerHTML="";return}el.hidden=false;const pre=o.house,F=o.fac,segs=(SCS().segs||[]).filter(q=>q.house===pre&&q.fac===F);
-  el.innerHTML=`<span class="legend">Фасад: ${FAC_NM[F]||F}, место ${o.at} м</span><button class="btn" data-a="out">+ Выступ здесь</button><button class="btn" data-a="in">+ Углубление здесь</button><button class="btn" data-a="win">+ Окно здесь</button>`+
+  el.innerHTML=`<span class="legend">Фасад: ${FAC_NM[F]||F}, место ${o.at} м</span><button class="btn" data-a="out">+ Выступ здесь</button><button class="btn" data-a="in">+ Углубление здесь</button><button class="btn" data-a="win">+ Окно здесь</button><button class="btn" data-a="reset" title="Убрать с этой стены выступы, углубления, добавленные окна и вернуть окна на место">Сбросить стену</button>`+
    segs.map(q=>`<div class="facb" data-id="${q.id}"><span>${q.d>0?"Выступ":"Углубление"}</span><label class="sc"><b>Ширина</b><input type="number" step="0.1" data-f="w" value="${q.w}"><i>м</i></label><label class="sc"><b>${q.d>0?"Вперёд":"Вглубь"}</b><input type="number" step="0.1" data-f="d" value="${Math.abs(q.d)}"><i>м</i></label><label class="sc"><b>Центр</b><input type="number" step="0.1" data-f="c" value="${q.c}"><i>м</i></label><button class="btn" data-del="1">✕</button></div>`).join("");
-  el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="win")facAddWin(pre,F,o.at);else facAddSeg(pre,F,o.at,a==="out"?1.2:-0.8)});
+  el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="reset"){commitHist();const S0=SCS(),esc=pre+"_"+F+"o";S0.segs=(S0.segs||[]).filter(q=>!(q.house===pre&&q.fac===F));S0.winAdd=(S0.winAdd||[]).filter(q=>!(q.house===pre&&q.fac===F));for(const k in S0.win||{})if(k.startsWith(esc))delete S0.win[k];for(const k in S0.wst||{})if(k.startsWith(esc))delete S0.wst[k];commitHist();changed();renderFac(o);st("стена как в модели");return}if(a==="win")facAddWin(pre,F,o.at);else facAddSeg(pre,F,o.at,a==="out"?1.2:-0.8)});
   el.querySelectorAll(".facb[data-id]").forEach(row=>{const q=segs.find(x=>x.id===row.dataset.id);row.querySelectorAll("input").forEach(i=>{i.onfocus=()=>commitHist();i.oninput=()=>{const v=+i.value;if(isNaN(v))return;if(i.dataset.f==="d")q.d=(q.d>0?1:-1)*Math.max(.05,Math.abs(v));else if(i.dataset.f==="w")q.w=Math.max(.3,v);else q.c=v;changed()};i.onchange=()=>commitHist()});
     row.querySelector("[data-del]").onclick=()=>{commitHist();SCS().segs=SCS().segs.filter(x=>x!==q);commitHist();changed();renderFac(o)}})}
 // ---------- свой выбор цвета (вместо системного): живой просмотр, Готово / Отмена ----------
@@ -1106,17 +1146,21 @@ function cpOpen(anchor,hex,onLive,onDone){cpClose(true);const el=$("cpop");let [
   cpState={onDone,anchor};paint();setTimeout(()=>document.addEventListener("pointerdown",cpOutside,true),0)}
 function cpOutside(e){if(!cpState)return;if($("cpop").contains(e.target)||cpState.anchor.contains(e.target))return;cpClose(true)}
 function cpClose(ok){document.removeEventListener("pointerdown",cpOutside,true);const s0=cpState;cpState=null;$("cpop").hidden=true;if(s0)s0.onDone(ok)}
-function renderCols(pre){const el=$("sCol");if(!pre||!HG[pre]){el.hidden=true;el.innerHTML="";return}el.hidden=false;const col=(SCS().colors||{})[pre]||{},cats=HG[pre].cats||[];
+function renderCols(pre){const el=$("sCol");if(!pre||!HG[pre]){el.hidden=true;el.innerHTML="";return}el.hidden=false;const col=(SCS().colors||{})[pre]||{},cats=HG[pre].cats||[];const h=HG[pre];
   const def={walls:"#e7b997",plinth:"#6b5a4e",frames:"#f4f4f2",surround:"#efe9dc",doors:"#f4f4f2",roof:"#6d7378",fascia:"#7a5a42"};
   el.innerHTML=(cats.includes("walls")?`<span class="legend">Стены:</span>`+WALL_SW.map(([h,n])=>`<button class="sw" data-sw="${h}" title="${n}" style="background:${h}"></button>`).join(""):"")+
    `<div class="cols">`+CATS.filter(c=>cats.includes(c[0])).map(c=>`<button class="sc cpb" data-cat="${c[0]}" title="${col[c[0]]?"свой цвет":"как в модели"} — нажми, чтобы выбрать"><b>${c[1]}${col[c[0]]?" ●":""}</b><i class="cdot" style="background:${col[c[0]]||def[c[0]]}"></i></button>`).join("")+
    (cats.includes("plinth")?`<label class="sc"><b>Вид цоколя</b><select id="plSt">${Object.entries(PLS).map(([k,v])=>`<option value="${k}"${((SCS().plinth||{})[pre]||"")===k?" selected":""}>${v[0]}</option>`).join("")}</select></label>`:"")+
+   `<span class="legend">Детали:</span>`+(h.hasFas?`<button class="btn${partsOf(pre).fas!==false?" on":""}" data-part="fas" title="Резной карниз под крышей">Карниз</button><button class="btn${partsOf(pre).gut?" on":""}" data-part="gut" title="Жёлоб и водосточные трубы">Водосток</button>`:"")+(h.hasQ?`<button class="btn${partsOf(pre).q!==false?" on":""}" data-part="q" title="Рустовка на углах">Углы</button>`:"")+
+   `<label class="chk" title="Камера и герои этого шота едут вместе с домом: двигай дом — кадр с площадки остаётся на своей двери"><input type="checkbox" id="anch"${cur.anchor&&cur.anchor.house===pre?" checked":""}> 📌 шот привязан к этому дому</label>`+
    (Object.keys(col).length||(SCS().plinth||{})[pre]?`<button class="btn" id="colAll" title="Те же цвета стен, цоколя, окон и т.д. на все дома локации">Применить к остальным домам</button><button class="btn" id="colReset">Цвета как было</button>`:"")+`</div>`;
   const set=(cat,v)=>{const S0=SCS();S0.colors=S0.colors||{};(S0.colors[pre]=S0.colors[pre]||{})[cat]=v;changed()};
   el.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{commitHist();set("walls",b.dataset.sw);commitHist();renderCols(pre)});
   el.querySelectorAll(".cpb").forEach(b=>b.onclick=()=>{const cat=b.dataset.cat,had=col[cat];commitHist();
     cpOpen(b,col[cat]||def[cat],(()=>{let raf=0,last=null;return v=>{last=v;b.querySelector(".cdot").style.background=v;if(!raf)raf=requestAnimationFrame(()=>{raf=0;set(cat,last)})}})(),
       ok=>{if(!ok){const S0=SCS();if(had)S0.colors[pre][cat]=had;else if(S0.colors[pre]){delete S0.colors[pre][cat];if(!Object.keys(S0.colors[pre]).length)delete S0.colors[pre]}changed()}commitHist();renderCols(pre)})});
+  el.querySelectorAll("[data-part]").forEach(b=>b.onclick=()=>{commitHist();const S0=SCS(),k=b.dataset.part,P=S0.parts[pre]=Object.assign({},S0.parts[pre]);if(k==="gut")P.gut=!P.gut;else P[k]=P[k]===false;commitHist();changed();renderCols(pre)});
+  const an=el.querySelector("#anch");if(an)an.onchange=()=>{commitHist();if(an.checked){const m=mvOf(pre);cur.anchor={house:pre,m:{dx:m.dx,dy:m.dy,rot:m.rot||0}}}else delete cur.anchor;commitHist();queueSave();st(an.checked?"шот привязан: двигай дом — камера и герои едут с ним":"шот отвязан от дома")};
   const pst=el.querySelector("#plSt");if(pst)pst.onchange=()=>{commitHist();const S0=SCS();if(pst.value)S0.plinth[pre]=pst.value;else delete S0.plinth[pre];commitHist();changed();renderCols(pre)};
   const ca=el.querySelector("#colAll");if(ca)ca.onclick=()=>{commitHist();const S0=SCS();let n=0;{const ps=S0.plinth[pre];for(const p2 in HG){if(p2===pre||!(HG[p2].cats||[]).includes("plinth"))continue;if(ps)S0.plinth[p2]=ps;else delete S0.plinth[p2]}}for(const p2 in HG){if(p2===pre)continue;const cs=HG[p2].cats||[],dst=S0.colors[p2]=Object.assign({},S0.colors[p2]||{});for(const c in col)if(cs.includes(c)){dst[c]=col[c];n++}}commitHist();changed();st("цвета «"+HG[pre].label+"» применены к остальным домам")};
   const rs=el.querySelector("#colReset");if(rs)rs.onclick=()=>{commitHist();delete SCS().colors[pre];delete SCS().plinth[pre];commitHist();changed();renderCols(pre)}}
@@ -1179,10 +1223,10 @@ const P={ // key: [input id, get, set, step per px, min, max]
  wdz:["sWdz",()=>{const r=sel&&(sel.op||sel.addWin)?winRec(sel):null;return r?(sel.addWin?(r.z||0):(r.dz||0)):""},v=>{const r=sel&&(sel.op||sel.addWin)?winRec(sel):null;if(!r)return;v=r2(clamp(v,-3,3));if(sel.addWin)r.z=v;else r.dz=v},0.01],
  srot:["sRot",()=>sel&&sel.house&&!sel.op&&!sel.addWin?(mvOf(sel.house).rot||0):sel&&(sel.kind||sel.pts)?(sel.rot||0):"",v=>{if(sel&&(sel.kind||sel.pts)){sel.rot=Math.round(wrap(v));return}if(sel&&(sel.op||sel.addWin))return;if(sel&&sel.house){SCS().moves=SCS().moves||{};const m=Object.assign({dx:0,dy:0,rot:0},SCS().moves[sel.house]);m.rot=Math.round(wrap(v));SCS().moves[sel.house]=m}},0.3],
  syaw:["sYaw",()=>sel&&sel.yaw!=null?sel.yaw:"",v=>{if(sel)sel.yaw=Math.round(wrap(v))},0.5]};
-function syncUI(){if(!cur)return;if(typeof syncBase==="function")syncBase();for(const k in P){const el=$(P[k][0]);if(document.activeElement!==el)el.value=P[k][1]()}
+function syncUI(){if(!cur)return;$("cardOn").checked=cur.card!==false;if(document.activeElement!==$("cardD"))$("cardD").value=cardDist();if(typeof syncBase==="function")syncBase();for(const k in P){const el=$(P[k][0]);if(document.activeElement!==el)el.value=P[k][1]()}
   $("body").value=cur.cam.body;$("key").checked=cur.key;$("dOver").checked=cur.dOver!==false;$("bg3d").checked=cur.bg3d!==false;if(document.activeElement!==$("shotName"))$("shotName").value=cur.name;
   if(document.activeElement!==$("shotNote"))$("shotNote").value=cur.note||""}
-function changed(){if(cur)queueSceneSave();if(sel&&sel.house){const m=mvOf(sel.house);$("sInfo").textContent=`сдвиг X ${m.dx} м, Y ${m.dy} м · во всех шотах`}syncUI();draw();queueSave();if(cur)sunChanged()}
+function changed(){if(cur)applyAnchors();if(cur)queueSceneSave();if(sel&&sel.house){const m=mvOf(sel.house);$("sInfo").textContent=`сдвиг X ${m.dx} м, Y ${m.dy} м · во всех шотах`}syncUI();draw();queueSave();if(cur)sunChanged()}
 for(const k in P){const el=$(P[k][0]);
   el.addEventListener("input",()=>{if(el.value==="")return;if(!["sh","syaw","sunaz","sunel","sunhard","op","thr","kmix","dim","blur"].includes(k))pushUndoSoft();P[k][2](+el.value);draw();queueSave();sunChanged()});
   el.addEventListener("change",()=>syncUI());
@@ -1218,16 +1262,17 @@ vf.addEventListener("contextmenu",e=>e.preventDefault());
 vf.addEventListener("pointerdown",e=>{if(!cur)return;vf.focus();
   if(maskMode&&frameImg&&(e.button===2||(e.button===0&&e.altKey))){const uv=toUV(e),M=cur.masks||[];const inP=(pt,ps)=>{let c=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const a=ps[i],b2=ps[j];if((a[1]>pt[1])!==(b2[1]>pt[1])&&pt[0]<(b2[0]-a[0])*(pt[1]-a[1])/(b2[1]-a[1])+a[0])c=!c}return c};
     for(let i=M.length-1;i>=0;i--)if(inP(uv,M[i].pts)){commitHist();M.splice(i,1);masked=null;commitHist();queueSave();drawFrame();st("маска убрана — Ctrl+Z вернёт");return}return}
-  if(maskMode&&frameImg&&e.button===0){const uv=toUV(e);if(mPts.length>=3){const fr=frameRect(),a=mPts[0];if(Math.hypot((uv[0]-a[0])*fr.W,(uv[1]-a[1])*fr.h)<12){closeMask();return}}mPts.push(uv);drawFrame();updUR();return}pushUndo();vd={b:e.button,x:e.clientX,y:e.clientY,sh:e.shiftKey,x0:e.clientX,y0:e.clientY};vf.setPointerCapture(e.pointerId);vf.classList.add("drag")});
+  if(maskMode&&frameImg&&e.button===0){const uv=toUV(e);if(mPts.length>=3){const fr=frameRect(),a=mPts[0];if(Math.hypot((uv[0]-a[0])*fr.W,(uv[1]-a[1])*fr.h)<12){closeMask();return}}mPts.push(uv);drawFrame();updUR();return}if(!fly.on)pushUndo();vd={b:e.button,x:e.clientX,y:e.clientY,sh:e.shiftKey,x0:e.clientX,y0:e.clientY};vf.setPointerCapture(e.pointerId);vf.classList.add("drag")});
 vf.addEventListener("pointermove",e=>{if(!vd)return;const dx=e.clientX-vd.x,dy=e.clientY-vd.y;vd.x=e.clientX;vd.y=e.clientY;
-  const c=cur.cam,m=e.altKey?0.25:1;
+  const c=fly.on?fly.cam:cur.cam,m=e.altKey?0.25:1;
   if(vd.b===0&&!e.shiftKey){const k=C.fov/vf.clientHeight*m;c.yaw=wrap(c.yaw-dx*k);c.tilt=r1(clamp(c.tilt-dy*k,-89,89))}
   else{const sp=0.01*m*(e.ctrlKey?5:1);
     if(e.shiftKey)c.z=r2(clamp(c.z-dy*sp,0.05,60));else{const yw=c.yaw*Math.PI/180;
       c.x=r2(c.x+Math.cos(yw)*dx*sp+Math.sin(yw)*dy*sp);c.y=r2(c.y+Math.sin(yw)*dx*sp-Math.cos(yw)*dy*sp)}}
-  changed()});
+  if(fly.on)draw();else changed()});
 vf.addEventListener("pointerup",e=>{const v=vd;vd=null;vf.classList.remove("drag");if((houseMode||floorMode)&&v&&v.b===0&&Math.hypot(e.clientX-v.x0,e.clientY-v.y0)<5){const pk=pickView(e);if(pk&&floorMode&&!pk.floor){select(null);return}if(pk){select(pk.floor?pk.floor:pk.house?Object.assign({label:HG[pk.house].label},pk):pk.sobj?pk.sobj:pk);drawMap()}else select(null)}});
 vf.addEventListener("wheel",e=>{e.preventDefault();if(!cur)return;
+  if(fly.on){const c=fly.cam,yw=c.yaw*Math.PI/180,p=(90+c.tilt)*Math.PI/180,d=-Math.sign(e.deltaY||e.deltaX)*(e.shiftKey?2:.6);c.x=r2(c.x-Math.sin(yw)*Math.sin(p)*d);c.y=r2(c.y+Math.cos(yw)*Math.sin(p)*d);c.z=r2(clamp(c.z-Math.cos(p)*d,.2,80));draw();return}
   if(!e.shiftKey&&!e.ctrlKey&&!e.metaKey){wheelHint();return}
   pushUndoSoft();const c=cur.cam;
   if(e.shiftKey){const yw=c.yaw*Math.PI/180,d=-Math.sign(e.deltaY||e.deltaX)*0.25;c.x=r2(c.x-Math.sin(yw)*d);c.y=r2(c.y+Math.cos(yw)*d)}
@@ -1241,6 +1286,7 @@ const held=new Set();let last=0,moving=false;
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type!=="checkbox"&&a.type!=="file")||a.tagName==="SELECT")};
 const MOVE=new Set(["KeyW","KeyA","KeyS","KeyD","KeyQ","KeyE","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","KeyZ","KeyX","BracketLeft","BracketRight"]);
 addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&fly.on&&!typing()){flySet(false);return}
   if(e.key==="Escape"){if(typing())document.activeElement.blur();$("help").hidden=true;if(!$("inv").hidden)invOpen(false);if(fpoly){fpoly=null;$("fPoly").classList.remove("on");drawMap();return}if(document.body.classList.contains("mapbig")&&!maskMode){bigMap(false);return}if(maskMode){mPts.length?(mPts=[],drawFrame()):setMask(null)}return}
   if(maskMode&&!typing()){if(e.key==="Enter"){e.preventDefault();closeMask();return}if(e.key==="Backspace"){e.preventDefault();mPts.pop();drawFrame();return}}
   if(typing()||!cur)return;
@@ -1280,7 +1326,7 @@ addEventListener("blur",()=>held.clear());
 function tick(t){
   if(!held.size||!cur){moving=false;return}
   const dt=Math.min(0.05,(t-last)/1000);last=t;
-  const c=cur.cam,m=(kb.shift?4:1)*(kb.alt?0.2:1);
+  const c=fly.on?fly.cam:cur.cam,m=(kb.shift?4:1)*(kb.alt?0.2:1)*(fly.on?2.5:1);
   const v=2.0*m*dt,rot=40*m*dt,yw=c.yaw*Math.PI/180;
   let f=0,s=0;if(held.has("KeyW"))f+=v;if(held.has("KeyS"))f-=v;if(held.has("KeyD"))s+=v;if(held.has("KeyA"))s-=v;
   if(f||s){c.x=r2(c.x-Math.sin(yw)*f+Math.cos(yw)*s);c.y=r2(c.y+Math.cos(yw)*f+Math.sin(yw)*s)}
@@ -1289,7 +1335,7 @@ function tick(t){
   if(held.has("ArrowUp"))c.tilt=r1(clamp(c.tilt+rot*0.6,-89,89));if(held.has("ArrowDown"))c.tilt=r1(clamp(c.tilt-rot*0.6,-89,89));
   if(held.has("KeyZ"))c.roll=r1(clamp(c.roll-rot*0.3,-45,45));if(held.has("KeyX"))c.roll=r1(clamp(c.roll+rot*0.3,-45,45));
   if(held.has("BracketLeft"))c.lens=r1(clamp(c.lens*(1-0.6*m*dt),6,300));if(held.has("BracketRight"))c.lens=r1(clamp(c.lens*(1+0.6*m*dt),6,300));
-  changed();requestAnimationFrame(tick)}
+  if(fly.on)draw();else changed();requestAnimationFrame(tick)}
 const kb={shift:false,alt:false};
 addEventListener("keydown",e=>{kb.shift=e.shiftKey;kb.alt=e.altKey});addEventListener("keyup",e=>{kb.shift=e.shiftKey;kb.alt=e.altKey});
 
@@ -1308,7 +1354,8 @@ $("preset").onchange=e=>{const p=SCENES[sceneKey].cams[+e.target.value];pushUndo
 
 function blankShot(){const p=SCENES[sceneKey].cams[0];return{id:"s"+Date.now().toString(36),name:"Шот "+(shots.size+1),scene:sceneKey,note:"",
   cam:{x:p[1],y:p[2],z:p[3],yaw:p[4],tilt:p[5]-90,roll:p[6],lens:p[7],body:p[8]},frame:null,opacity:1,key:true,thr:30,people:[],props:[],created:Date.now()}}
-function openShot(s){if(cur)commitHist();if(maskMode)setMask(null);masked=null;try{localStorage.setItem("mblk_last",s.id)}catch(e){}if(!(s.thr<=120))s.thr=30;cur=s;sel=null;$("sel").hidden=true;if(s.scene!==sceneKey||!world){mapZoom=1;mapC=null;loadScene(s.scene)}setFrame(s.frame&&s.frame.url);syncUI();renderList();draw();if(world)sunChanged();if(typeof renderSnaps==="function")renderSnaps();resetHist()}
+function openShotFlyOff(){if(fly.on){fly.on=false;$("flyB").classList.remove("on");$("flyBar").hidden=true;$("flyB").textContent="🕊 Полёт"}}
+function openShot(s){openShotFlyOff();if(cur)commitHist();if(maskMode)setMask(null);masked=null;try{localStorage.setItem("mblk_last",s.id)}catch(e){}if(!(s.thr<=120))s.thr=30;cur=s;sel=null;$("sel").hidden=true;if(s.scene!==sceneKey||!world){mapZoom=1;mapC=null;loadScene(s.scene)}setFrame(s.frame&&s.frame.url);syncUI();renderList();draw();if(world)sunChanged();if(typeof renderSnaps==="function")renderSnaps();resetHist()}
 // координаты из другого шота
 const TAKE={cam:"камеру",camsun:"камеру + солнце",all:"всё: камеру, солнце, героев, машины, траву, дома, фон"};
 function fillFrom(){const sel=$("fromShot");if(!cur){sel.innerHTML="";return}
