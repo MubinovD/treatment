@@ -67,6 +67,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .sel input[type=text]{flex:1 1 120px}
+.cols{display:flex;flex-wrap:wrap;gap:6px;width:100%;align-items:center}.cols .sc input[type=color]{width:34px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.sw{width:22px;height:22px;border-radius:5px;border:1px solid rgba(255,255,255,.35);cursor:pointer;padding:0}.sw:hover{outline:2px solid #f2c230}
+.hid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.hid .btn{padding:3px 8px;height:auto}
 details{border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 summary{cursor:pointer;padding:7px 10px;font-size:13px;color:var(--mute)}
 details>div{padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
@@ -123,7 +126,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
         <tr><td>O</td><td>кадр поверх: 100 → 50 → 0%</td></tr>
         <tr><td>G</td><td>сетка третей</td></tr>
         <tr><td>H / C / T</td><td>добавить героя / машину / траву перед камерой</td></tr>
-        <tr><td>U</td><td>режим домов: двигать и крутить дома на плане</td></tr>
+        <tr><td>U</td><td>режим домов: двигать дома на плане; клик по дому в кадре — цвет стен, цоколя, окон; клик по предмету — убрать</td></tr>
         <tr><td>, / .</td><td>солнце по кругу; Shift — выше / ниже</td></tr>
         <tr><td>Shift+R</td><td>вернуть стартовую точку сцены</td></tr>
         <tr><td>Ctrl+C / Ctrl+V</td><td>скопировать камеру шота / вставить в другой (Ctrl+Shift+V — с солнцем)</td></tr>
@@ -166,7 +169,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 </section>
 <aside class="side">
   <div class="mapw" id="mapw" title="Тащи камеру, жёлтую точку луча, героев и машины. Колесо — масштаб"><canvas id="mapImg"></canvas><canvas id="mapOv"></canvas></div>
-  <div class="row"><button class="btn" id="addHero">+ Герой</button><button class="btn" id="addCar">+ Машина</button><button class="btn" id="addGrass" title="Трава (T)">+ Трава</button><button class="btn" id="houseB" title="Двигать дома: тащи дом на плане, поворот — в панели (U)">🏠 Дома</button><button class="btn ic" id="zin" title="Ближе">＋</button><button class="btn ic" id="zout" title="Дальше">－</button><button class="btn ic" id="zcam" title="Карта к камере">◎</button></div>
+  <div class="row"><button class="btn" id="addHero">+ Герой</button><button class="btn" id="addCar">+ Машина</button><button class="btn" id="addGrass" title="Трава (T)">+ Трава</button><button class="btn" id="houseB" title="Дома и объекты локации: тащи дом на плане, клик по дому или предмету в кадре — цвет, убрать (U)">🏠 Дома</button><select id="addObj" aria-label="Добавить объект" title="Добавить объект перед камерой (общий для всей локации)"><option value="">+ Объект</option></select><button class="btn ic" id="zin" title="Ближе">＋</button><button class="btn ic" id="zout" title="Дальше">－</button><button class="btn ic" id="zcam" title="Карта к камере">◎</button></div>
   <div class="row" title="Солнце: тащи жёлтое солнце по краю плана или крути значения">
     <label class="sc"><b data-k="sunaz">☀ Сторона</b><input type="number" id="sunAz" step="1"><i>°</i></label>
     <label class="sc"><b data-k="sunel">Высота</b><input type="number" id="sunEl" step="1"><i>°</i></label>
@@ -181,9 +184,12 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <label class="sc" id="sRR"><b data-k="sr">Радиус</b><input type="number" id="sR" step="0.1"><i>м</i></label>
     <select id="sLen" aria-label="Длина дома" title="Длина дома: короче со стороны улицы, окна равномерно, дверь на торце"></select>
     <label class="sc" id="sRotR"><b data-k="srot">Поворот</b><input type="number" id="sRot" step="1"><i>°</i></label>
+    <label class="sc" id="sScR"><b data-k="ssc">Размер</b><input type="number" id="sSc" step="5"><i>%</i></label>
+    <div class="cols" id="sCol" hidden></div>
     <span class="legend" id="sInfo"></span>
-    <button class="btn" id="sDel">Убрать</button>
+    <button class="btn" id="sDel">Убрать</button><button class="btn" id="sDelAll" hidden></button>
   </div>
+  <div class="hid" id="hidList" hidden></div>
   <p class="legend">A — улица/ворота, B — справа, C — глубина, D — слева. X вправо, Y вглубь, метры от origin.</p>
   <details open><summary>Шот и гайд</summary><div>
     <input type="text" id="shotName" aria-label="Название шота">
@@ -278,10 +284,10 @@ function sunSetup(){const sn=sunOf(),m=SCENES[sceneKey].map,az=sn.az*Math.PI/180
   sun.intensity=(0.9+1.1*t)*(0.25+0.75*hd);hemi.intensity=(0.55+0.4*t)+(1-hd)*0.75;sun.shadow.radius=1+(1-hd)*14;
   if(sun.shadow.map&&sun.__hd!==hd){sun.__hd=hd}
   $("sunTxt").textContent=`со стороны ${sunSide(sn.az)}, ${sn.el<8?"очень низко":sn.el<20?"низко, длинные тени":sn.el<45?"средне":"высоко, короткие тени"}, ${sn.hard>=75?"жёсткий свет":sn.hard>=40?"полужёсткий":sn.hard>=15?"мягкий":"облачно, без теней"}`}
-let sunKey="";function sunChanged(){const k=JSON.stringify(cur.sun)+JSON.stringify(SCS().sizes||{})+JSON.stringify(SCS().moves||{})+JSON.stringify(cur.grass||[])+sceneKey;if(k!==sunKey){sunKey=k;renderTopSoon()}}
+let sunKey="";function sunChanged(){const k=JSON.stringify(cur.sun)+JSON.stringify(SCS().sizes||{})+JSON.stringify(SCS().moves||{})+JSON.stringify(SCS().colors||{})+JSON.stringify(SCS().hide||[])+JSON.stringify(SCS().objs||[])+JSON.stringify(cur.grass||[])+sceneKey;if(k!==sunKey){sunKey=k;renderTopSoon()}}
 // ---------- состояние локации (общие для всех шотов): сдвиги и длина домов ----------
 const sceneState={};let sceneSaveT=0,sceneSaved={};
-function SCS(k){k=k||(cur?cur.scene:sceneKey);const o=sceneState[k]||(sceneState[k]={});o.moves=o.moves||{};o.sizes=o.sizes||{};return o}
+function SCS(k){k=k||(cur?cur.scene:sceneKey);const o=sceneState[k]||(sceneState[k]={});o.moves=o.moves||{};o.sizes=o.sizes||{};o.colors=o.colors||{};o.hide=o.hide||[];o.objs=o.objs||[];return o}
 function queueSceneSave(){const k=cur?cur.scene:sceneKey,js=JSON.stringify(SCS(k));if(sceneSaved[k]===js)return;clearTimeout(sceneSaveT);sceneSaveT=setTimeout(async()=>{sceneSaved[k]=js;
   try{localStorage.setItem("mblk_scene_"+k,js)}catch(e){}if(db)try{await db.doc("scenes/"+k).set(JSON.parse(js))}catch(e){st("дома не сохранились: "+(e.message||e))}},600)}
 function adoptOldHouseEdits(){for(const k in SCENES){const o=SCS(k);if(Object.keys(o.moves).length||Object.keys(o.sizes).length)continue;
@@ -294,7 +300,8 @@ function buildHouses(k){HG={};const L=SCENES[k].houses||[];if(!world)return;
   for(const [pre,label] of L){const mem=world.children.filter(o=>o.name===pre||o.name.startsWith(pre+"_")||(EX[pre]||[]).includes(o.name));if(!mem.length)continue;
     const bx=new THREE.Box3();mem.forEach(o=>bx.expandByObject(o));const c=bx.getCenter(new THREE.Vector3());
     const g=new THREE.Group();g.name="B:"+pre;g.position.set(c.x,0,c.z);world.add(g);g.updateMatrixWorld(true);mem.forEach(o=>{o.userData.orig=true;g.attach(o)});
-    HG[pre]={g,label,base:g.position.clone(),cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2,full:{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2},var:null}}}
+    HG[pre]={g,label,base:g.position.clone(),cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2,full:{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2},var:null,cats:catsOf(g)}}
+  buildWBoxes()}
 const varCache=new Map();
 function sizeOf(pre){const sz=(SCENES[sceneKey].sizes||{})[pre];if(!sz)return null;const L=SCS().sizes[pre];return L&&sz.v[(+L).toFixed(1)]?(+L).toFixed(1):null}
 function applySizes(){if(!cur)return;for(const pre in HG){const sz=(SCENES[sceneKey].sizes||{})[pre];if(!sz)continue;const h=HG[pre],L=sizeOf(pre);
@@ -311,9 +318,75 @@ function applySizes(){if(!cur)return;for(const pre in HG){const sz=(SCENES[scene
   const bx=new THREE.Box3();ent.children.forEach(c=>{if(!c.name.startsWith("streetwall_R"))bx.expandByObject(c)});const c=bx.getCenter(new THREE.Vector3());
   Object.assign(h,{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2})}}
 function mvOf(pre){return (SCS().moves&&SCS().moves[pre])||{dx:0,dy:0,rot:0}}
-function applyMoves(){if(!cur)return;applySizes();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180}}
+function applyMoves(){if(!cur)return;applySizes();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180}applyColors();applyHidden()}
 function houseAt(wx,wy){let best=null,bd=1e9;for(const pre in HG){const h=HG[pre],m=mvOf(pre),cx=h.cx+m.dx,cy=h.cy+m.dy,a=-(m.rot||0)*Math.PI/180,
     lx=(wx-cx)*Math.cos(a)-(wy-cy)*Math.sin(a),ly=(wx-cx)*Math.sin(a)+(wy-cy)*Math.cos(a);if(Math.abs(lx)<=h.hw&&Math.abs(ly)<=h.hd){const d=h.hw*h.hd;if(d<bd){bd=d;best=pre}}}return best}
+
+// ---------- цвет домов: стены, цоколь, окна, наличники, двери, крыша, карниз (общие для всей локации) ----------
+const CATS=[["walls","Стены",/^plaster/],["plinth","Цоколь",/^plinth/],["frames","Окна",/^frame_/],["surround","Наличники, углы",/^(surround|sill)/],["doors","Двери",/^(door_|garage_door|garage_groove)/],["roof","Крыша",/^roof/],["fascia","Карниз",/^(fascia|soffit)/]];
+const WALL_SW=[["#f3efe6","белый"],["#e9dcc0","крем"],["#d9c3a0","беж"],["#e7b997","персик"],["#c98a63","терракота"],["#c9a25c","охра"],["#b9c9cf","серо-голубой"],["#9fb8a4","фисташка"],["#7a4a3a","кирпич"],["#8a8f94","серый"]];
+function catOfMat(n){n=n||"";for(const c of CATS)if(c[2].test(n))return c[0];return null}
+function catsOf(g){const s=new Set();g.traverse(m=>{if(m.isMesh){const c=catOfMat((m.userData.m0||m.material).name);if(c)s.add(c)}});return CATS.filter(c=>s.has(c[0])).map(c=>c[0])}
+const greyCache=new Map(),tintCache=new Map();
+function greyTex(t){if(greyCache.has(t.uuid))return greyCache.get(t.uuid);const im=t.image;let out=null;
+  try{const w=im.width,h=im.height,cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h),a=d.data;let sum=0;
+    for(let i=0;i<a.length;i+=4){const l=0.299*a[i]+0.587*a[i+1]+0.114*a[i+2];a[i]=l;sum+=l}const k=235/Math.max(1,sum/(a.length/4));
+    for(let i=0;i<a.length;i+=4){const v=Math.min(255,a[i]*k);a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0);
+    out=new THREE.CanvasTexture(cv);out.wrapS=t.wrapS;out.wrapT=t.wrapT;out.repeat.copy(t.repeat);out.offset.copy(t.offset);out.flipY=t.flipY;out.encoding=t.encoding;out.anisotropy=t.anisotropy}catch(e){out=null}
+  greyCache.set(t.uuid,out);return out}
+function applyColors(){const C0=SCS().colors||{};for(const pre in HG){const col=C0[pre]||{};HG[pre].g.traverse(m=>{if(!m.isMesh)return;if(!m.userData.m0)m.userData.m0=m.material;const base=m.userData.m0;
+    const cat=catOfMat(base.name),hex=cat&&col[cat];if(!hex){if(m.material!==base)m.material=base;return}
+    const key=base.uuid+hex;let mm=tintCache.get(key);if(!mm){mm=base.clone();mm.color=new THREE.Color(hex).convertSRGBToLinear();if(base.map){const g=greyTex(base.map);mm.map=g||null}mm.needsUpdate=true;tintCache.set(key,mm)}
+    if(m.material!==mm)m.material=mm})}}
+// ---------- предметы из 3D локации: убрать / вернуть ----------
+const NONPICK=/^(ground|street|sidewalk|path|paving|curb|og_path|B:)/;
+let WB=[];function buildWBoxes(){WB=[];if(!world)return;world.updateMatrixWorld(true);for(const o of world.children){if(!o.name||NONPICK.test(o.name)||o.userData.isSobj)continue;const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;
+  const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(w>14||d>14)continue;WB.push({n:o.name,o,x0:b.min.x,x1:b.max.x,y0:-b.max.z,y1:-b.min.z,cx:(b.min.x+b.max.x)/2,cy:-(b.min.z+b.max.z)/2})}}
+function applyHidden(){if(!world)return;const H=new Set(SCS().hide||[]);for(const w of WB){const v=!H.has(w.n);if(w.o.visible!==v)w.o.visible=v}renderHid()}
+const NICE=[[/^tapchan/,"Топчан"],[/^bench/,"Скамейка"],[/^hose/,"Шланг"],[/^geranium/,"Герань в горшке"],[/^hydrangea/,"Гортензия"],[/^tree/,"Дерево"],[/^greens/,"Зелень"],[/^cabbage/,"Капуста"],[/^tomato/,"Томаты"],[/^og/,"Грядка"],[/^wall/,"Забор"],[/^lantern/,"Фонарь"],[/^(slat|r-?\d)/,"Ворота"],[/^gp/,"Столб ворот"],[/^nb_|^bk_|^side_/,"Соседний дом"]];
+function niceName(n){for(const [r,t] of NICE)if(r.test(n))return t;return n}
+function stemOf(n){return n.includes("_")?n.split("_")[0]:n.replace(/-?\d.*$/,"")}
+function wobjAt(wx,wy){let best=null,ba=1e9;for(const w of WB){if(!w.o.visible)continue;if(wx>=w.x0-0.15&&wx<=w.x1+0.15&&wy>=w.y0-0.15&&wy<=w.y1+0.15){const a=(w.x1-w.x0)*(w.y1-w.y0);if(a<ba){ba=a;best=w}}}return best}
+function similarNear(n){const w0=WB.find(w=>w.n===n);if(!w0)return[];const st0=stemOf(n);return WB.filter(w=>w.o.visible&&stemOf(w.n)===st0&&Math.hypot(w.cx-w0.cx,w.cy-w0.cy)<3).map(w=>w.n)}
+function hideObjs(names){commitHist();const S0=SCS();S0.hide=[...new Set([...(S0.hide||[]),...names])];commitHist();select(null);changed();st("убрано во всех шотах локации: "+niceName(names[0])+(names.length>1?" ×"+names.length:"")+" — Ctrl+Z или кнопка ↺ вернёт")}
+let hidKey="";function renderHid(){const el=$("hidList"),H=SCS().hide||[];const key=houseMode+"|"+H.join(",");if(key===hidKey)return;hidKey=key;el.hidden=!(houseMode&&H.length);if(el.hidden)return;
+  const g={};for(const n of H){const k=niceName(n);(g[k]=g[k]||[]).push(n)}
+  el.innerHTML="<span>Убрано:</span>"+Object.entries(g).map(([k,v],i)=>`<button class="btn" data-i="${i}" title="Вернуть">${k}${v.length>1?" ×"+v.length:""} ↺</button>`).join("")+(H.length>1?`<button class="btn" data-all="1">вернуть всё</button>`:"");
+  const arr=Object.values(g);el.querySelectorAll("button").forEach(b=>b.onclick=()=>{commitHist();const S0=SCS();if(b.dataset.all)S0.hide=[];else{const rm=new Set(arr[+b.dataset.i]);S0.hide=S0.hide.filter(n=>!rm.has(n))}commitHist();changed()})}
+// ---------- новые объекты: зелень, мебель (общие для всей локации) ----------
+const SOBJ={tree:["Дерево",3.2,3.2],bush:["Куст",1.6,1.6],thuja:["Туя",1,1],pot:["Горшок с цветами",0.6,0.6],bed:["Клумба",2,1],bench:["Скамейка",1.6,0.55],tapchan:["Топчан",2,2],arbor:["Навес с виноградом",3,3],table:["Столик и стулья",1.6,1.6]};
+const sobjCache=new Map();const LM=c=>new THREE.MeshLambertMaterial({color:c});
+const SM={bark:LM(0x5b4330),leaf:LM(0x4d7a34),leaf2:LM(0x3f6b2c),dark:LM(0x2f5226),terra:LM(0xb5643c),red:LM(0xc8323c),pink:LM(0xe58fb0),wood:LM(0x8a5a36),stone:LM(0x9a958c),soil:LM(0x4a3526),fab:LM(0xa8323a),metal:LM(0x6f7378)};
+function bx(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return o}
+function cyl(r1,r2,h,m,x,y,z,n){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n||10),m);o.position.set(x,y,z);return o}
+function sph(r,m,x,y,z){const o=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),m);o.position.set(x,y,z);return o}
+function buildSobj(k){const g=new THREE.Group(),A=a=>a.forEach(o=>g.add(o));
+  if(k==="tree")A([cyl(.12,.18,2.4,SM.bark,0,1.2,0),sph(1.25,SM.leaf,0,3.1,0),sph(.95,SM.leaf2,.75,2.7,.3),sph(.9,SM.leaf,-.7,2.8,-.25),sph(.85,SM.leaf2,.1,3.8,-.4)]);
+  if(k==="bush")A([sph(.6,SM.leaf,0,.5,0),sph(.45,SM.leaf2,.45,.4,.15),sph(.42,SM.leaf,-.4,.42,-.1),sph(.38,SM.leaf2,.05,.75,.3)]);
+  if(k==="thuja")A([cyl(.06,.08,.3,SM.bark,0,.15,0),(()=>{const o=new THREE.Mesh(new THREE.ConeGeometry(.45,2.5,10),SM.dark);o.position.y=1.5;return o})()]);
+  if(k==="pot"){A([cyl(.22,.16,.36,SM.terra,0,.18,0),sph(.27,SM.leaf,0,.5,0)]);for(let i=0;i<7;i++){const a=i*0.9;g.add(sph(.06,SM.red,Math.cos(a)*.18,.6+(i%2)*.08,Math.sin(a)*.18))}}
+  if(k==="bed"){A([bx(2,.2,1,SM.stone,0,.1,0),bx(1.84,.05,.84,SM.soil,0,.2,0)]);for(let i=0;i<8;i++){const x=-.7+(i%4)*.47,z=i<4?-.2:.2;g.add(sph(.18,SM.leaf,x,.3,z));g.add(sph(.06,i%2?SM.pink:SM.red,x+.05,.45,z))}}
+  if(k==="bench")A([bx(1.6,.06,.45,SM.wood,0,.45,0),bx(1.6,.42,.05,SM.wood,0,.75,-.2),bx(.06,.45,.4,SM.wood,-.72,.22,0),bx(.06,.45,.4,SM.wood,.72,.22,0)]);
+  if(k==="tapchan"){A([bx(2,.1,2,SM.wood,0,.45,0),bx(1.8,.08,1.8,SM.fab,0,.54,0),bx(2,.35,.06,SM.wood,0,.68,-.97),bx(.06,.35,2,SM.wood,-.97,.68,0),bx(.06,.35,2,SM.wood,.97,.68,0)]);for(const sx of[-.9,.9])for(const sz of[-.9,.9])g.add(bx(.1,.4,.1,SM.wood,sx,.2,sz))}
+  if(k==="arbor"){for(const sx of[-1.45,1.45])for(const sz of[-1.45,1.45])g.add(cyl(.05,.05,2.6,SM.metal,sx,1.3,sz,8));g.add(bx(3.2,.22,3.2,SM.leaf,0,2.72,0));for(let i=0;i<6;i++)g.add(sph(.35,SM.leaf2,-1.2+i*.48,2.5,(i%2?1:-1)*1.2))}
+  if(k==="table"){A([cyl(.5,.5,.05,SM.wood,0,.74,0,20),cyl(.05,.05,.72,SM.wood,0,.36,0)]);for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.cos(a)*.8,z=Math.sin(a)*.8;g.add(bx(.42,.05,.42,SM.wood,x,.45,z));g.add(bx(.42,.45,.05,SM.wood,x+Math.cos(a)*.2,.7,z+Math.sin(a)*.2))}}
+  g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return g}
+function sobjMesh(o){const key=o.kind+"|"+(o.s||1)+"|"+o.x+"|"+o.y+"|"+(o.rot||0);const c=sobjCache.get(o.id);if(c&&c.key===key)return c.g;
+  const g=c&&c.kind===o.kind?c.g:buildSobj(o.kind);g.scale.setScalar(o.s||1);g.rotation.y=(o.rot||0)*Math.PI/180;g.position.copy(W2T(o.x,o.y,0));g.userData.sobj=o.id;g.traverse(m=>m.userData.sobj=o.id);
+  sobjCache.set(o.id,{key,g,kind:o.kind});return g}
+function sobjAt(wx,wy){for(const o of [...(SCS().objs||[])].reverse()){const d=SOBJ[o.kind],s=o.s||1,a=-(o.rot||0)*Math.PI/180,lx=(wx-o.x)*Math.cos(a)-(wy-o.y)*Math.sin(a),ly=(wx-o.x)*Math.sin(a)+(wy-o.y)*Math.cos(a);
+  if(Math.abs(lx)<=Math.max(.35,d[1]*s/2)&&Math.abs(ly)<=Math.max(.35,d[2]*s/2))return o}return null}
+function addSobj(k){if(!cur||!SOBJ[k])return;commitHist();const [x,y]=ahead(4);const o={id:uid(),kind:k,name:SOBJ[k][0],x,y,rot:0,s:1};SCS().objs.push(o);commitHist();select(o);changed();st(SOBJ[k][0]+" добавлен(а) во всю локацию — тащи на плане")}
+// клик по кадру в режиме домов: дом → цвет, предмет → убрать, свой объект → выбрать
+const rayc=new THREE.Raycaster();
+function pickView(e){if(!world)return null;const r=R.domElement.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return null;
+  rayc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),C);
+  const vis=o=>{for(let a=o;a;a=a.parent)if(!a.visible)return false;return true};
+  const hits=rayc.intersectObjects([world,dress],true).filter(h=>vis(h.object));
+  for(const h of hits){let o=h.object;if(o.userData.sobj){const so=(SCS().objs||[]).find(x=>x.id===o.userData.sobj);if(so)return{sobj:so}}
+    while(o.parent&&o.parent!==world)o=o.parent;if(o.parent!==world)continue;if(o.name.startsWith("B:")){const pre=o.name.slice(2);if(HG[pre])return{house:pre}}
+    if(NONPICK.test(o.name))continue;if(WB.find(w=>w.n===o.name))return{wobj:o.name}}return null}
+
 // ---------- трава ----------
 const grassCache=new Map(),grassMat=new THREE.MeshLambertMaterial({color:0xffffff}),grassGeo=new THREE.ConeGeometry(0.035,0.4,3);grassGeo.translate(0,0.2,0);
 const grassDiscMat=new THREE.MeshLambertMaterial({color:0x4f7a2c});
@@ -333,7 +406,7 @@ function buildMarks(){
     g.position.copy(W2T(h.x,h.y,0));marks.add(g)}
   for(const c of cur.props){const d=CARS[c.type]||CARS.car;const m=new THREE.Mesh(new THREE.BoxGeometry(d[1],d[3],d[2]),new THREE.MeshLambertMaterial({color:0x7fc8ff,transparent:true,opacity:0.75}));
     m.position.copy(W2T(c.x,c.y,d[3]/2));m.rotation.y=c.yaw*Math.PI/180;marks.add(m)}
-  dress.clear();for(const gr of cur.grass||[])dress.add(grassMesh(gr));
+  dress.clear();for(const gr of cur.grass||[])dress.add(grassMesh(gr));for(const o of SCS().objs||[])if(SOBJ[o.kind])dress.add(sobjMesh(o));
   applyMoves();
 }
 let raf=0;
@@ -425,6 +498,11 @@ function drawMap(){
   const o=toPx(0,0);x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();x.arc(o[0],o[1],7,0,7);x.stroke();
   const k=1000/mapView().sz;
   for(const gr of cur.grass||[]){const p=toPx(gr.x,gr.y);x.fillStyle=sel===gr?"rgba(150,230,110,.55)":"rgba(110,190,80,.38)";x.strokeStyle="#9be27a";x.lineWidth=sel===gr?4:2;x.beginPath();x.arc(p[0],p[1],gr.r*k,0,7);x.fill();x.stroke()}
+  for(const o of SCS().objs||[]){const d=SOBJ[o.kind];if(!d)continue;const p=toPx(o.x,o.y),s=o.s||1,on=sel===o;x.save();x.translate(p[0],p[1]);x.rotate(-(o.rot||0)*Math.PI/180);
+    x.fillStyle=on?"rgba(150,230,110,.6)":"rgba(90,170,80,.45)";x.strokeStyle=on?"#fff":"#9be27a";x.lineWidth=on?4:2;
+    if(d[1]===d[2]){x.beginPath();x.arc(0,0,d[1]*s*k/2,0,7);x.fill();x.stroke()}else{x.fillRect(-d[1]*s*k/2,-d[2]*s*k/2,d[1]*s*k,d[2]*s*k);x.strokeRect(-d[1]*s*k/2,-d[2]*s*k/2,d[1]*s*k,d[2]*s*k)}x.restore();
+    x.fillStyle="#fff";x.font="600 18px IBM Plex Sans,sans-serif";x.fillText(d[0],p[0],p[1]-Math.max(d[2],d[1])*s*k/2-12)}
+  if(sel&&sel.wobj){for(const n of [sel.wobj]){const w=WB.find(q=>q.n===n);if(!w)continue;const a=toPx(w.x0,w.y1),b2=toPx(w.x1,w.y0);x.strokeStyle="#f2c230";x.lineWidth=4;x.setLineDash([]);x.strokeRect(a[0],a[1],b2[0]-a[0],b2[1]-a[1])}}
   if(houseMode)for(const pre in HG){const h=HG[pre],m=mvOf(pre),p=toPx(h.cx+m.dx,h.cy+m.dy),on=sel&&sel.house===pre,moved=m.dx||m.dy||m.rot;
     x.save();x.translate(p[0],p[1]);x.rotate(-(m.rot||0)*Math.PI/180);x.fillStyle=on?"rgba(242,194,48,.28)":moved?"rgba(242,194,48,.12)":"rgba(255,255,255,.06)";x.strokeStyle=on?"#f2c230":moved?"#d9b44a":"rgba(255,255,255,.7)";x.lineWidth=on?4:2;x.setLineDash(on?[]:[8,6]);
     x.fillRect(-h.hw*k,-h.hd*k,2*h.hw*k,2*h.hd*k);x.strokeRect(-h.hw*k,-h.hd*k,2*h.hw*k,2*h.hd*k);x.restore();
@@ -441,7 +519,8 @@ function drawMap(){
   x.fillStyle="#111";x.beginPath();x.arc(p[0],p[1],14,0,7);x.fill();x.strokeStyle="#f2c230";x.beginPath();x.arc(p[0],p[1],14,0,7);x.stroke();
 }
 let mdrag=null;
-function hit(px,py){if(houseMode){const [wx,wy]=toW(px,py),pre=houseAt(wx,wy);if(pre){const m=mvOf(pre);return{k:"house",o:{house:pre,label:HG[pre].label},s:[wx,wy],m0:[m.dx,m.dy]}}}
+function hit(px,py){{const [wx,wy]=toW(px,py),so=sobjAt(wx,wy);if(so)return{k:"obj",o:so}}
+  if(houseMode){const [wx,wy]=toW(px,py),pre=houseAt(wx,wy);if(pre){const m=mvOf(pre);return{k:"house",o:{house:pre,label:HG[pre].label},s:[wx,wy],m0:[m.dx,m.dy]}}const wo=wobjAt(wx,wy);if(wo)return{k:"wobj",o:{wobj:wo.n}}}
   {const a=sunOf().az*Math.PI/180;if(Math.hypot(px-(500+Math.sin(a)*430),py-(500-Math.cos(a)*430))<44)return{k:"sun"}}const c=cur.cam,yw=c.yaw*Math.PI/180,p=toPx(c.x,c.y),hd=[p[0]-Math.sin(yw)*260,p[1]-Math.cos(yw)*260];
   if(Math.hypot(px-hd[0],py-hd[1])<34)return{k:"yaw"};if(Math.hypot(px-p[0],py-p[1])<34)return{k:"cam"};
   for(const h of cur.people){const q=toPx(h.x,h.y);if(Math.hypot(px-q[0],py-q[1])<28)return{k:"obj",o:h}}
@@ -449,7 +528,7 @@ function hit(px,py){if(houseMode){const [wx,wy]=toW(px,py),pre=houseAt(wx,wy);if
   {const [wx,wy]=toW(px,py);for(const gr of [...(cur.grass||[])].reverse())if(Math.hypot(wx-gr.x,wy-gr.y)<Math.max(gr.r,0.5))return{k:"obj",o:gr}}return null}
 function evPx(e){const r=$("mapOv").getBoundingClientRect();return[(e.clientX-r.left)/r.width*1000,(e.clientY-r.top)/r.height*1000]}
 $("mapOv").addEventListener("pointerdown",e=>{if(!cur)return;const [px,py]=evPx(e);mdrag=hit(px,py);
-  if(mdrag){if(mdrag.k!=="sun")pushUndo();if(mdrag.k==="obj"||mdrag.k==="house")select(mdrag.o)}else{select(null);mdrag={k:"pan",s:[px,py],c:[mapView().cx,mapView().cy]}}
+  if(mdrag){if(mdrag.k!=="sun")pushUndo();if(mdrag.k==="obj"||mdrag.k==="house"||mdrag.k==="wobj")select(mdrag.o);if(mdrag.k==="wobj")mdrag=null}else{select(null);mdrag={k:"pan",s:[px,py],c:[mapView().cx,mapView().cy]}}
   $("mapOv").setPointerCapture(e.pointerId)});
 $("mapOv").addEventListener("pointermove",e=>{if(!mdrag)return;const [px,py]=evPx(e);
   if(mdrag.k==="pan"){const v=mapView();mapC=[mdrag.c[0]-(px-mdrag.s[0])/1000*v.sz,mdrag.c[1]+(py-mdrag.s[1])/1000*v.sz];renderTopSoon();return}
@@ -462,28 +541,42 @@ $("mapOv").addEventListener("pointerup",()=>mdrag=null);
 $("mapOv").addEventListener("wheel",e=>{e.preventDefault();mapZoom=clamp(mapZoom*(e.deltaY>0?1.15:1/1.15),0.15,4);renderTopSoon()},{passive:false});
 $("zin").onclick=()=>{mapZoom=Math.max(0.15,mapZoom/1.4);renderTop()};$("zout").onclick=()=>{mapZoom=Math.min(4,mapZoom*1.4);renderTop()};
 $("zcam").onclick=()=>{mapC=[cur.cam.x,cur.cam.y];renderTop()};
-function kindOf(o){return o.house?"house":o.type?"car":o.r!=null?"grass":"hero"}
+function kindOf(o){return o.house?"house":o.wobj?"wobj":o.kind?"sobj":o.type?"car":o.r!=null?"grass":"hero"}
 function select(o){sel=o;$("sel").hidden=!o;if(!o){drawMap();return}const kd=kindOf(o);
-  $("sName").value=kd==="house"?o.label:(o.name||"");$("sName").readOnly=kd==="house";
-  $("sHL").hidden=kd!=="hero";$("sYawR").hidden=kd!=="car";$("sType").hidden=kd!=="car";$("sRR").hidden=kd!=="grass";$("sRotR").hidden=kd!=="house";
-  $("sDel").textContent=kd==="house"?"Вернуть на место":"Убрать";
+  $("sName").value=kd==="house"?o.label:kd==="wobj"?niceName(o.wobj)+" · "+o.wobj:(o.name||"");$("sName").readOnly=kd==="house"||kd==="wobj";
+  $("sHL").hidden=kd!=="hero";$("sYawR").hidden=kd!=="car";$("sType").hidden=kd!=="car";$("sRR").hidden=kd!=="grass";$("sRotR").hidden=kd!=="house"&&kd!=="sobj";$("sScR").hidden=kd!=="sobj";
+  $("sDel").textContent=kd==="house"?"Вернуть на место":kd==="wobj"?"Убрать из локации":"Убрать";
+  {const sim=kd==="wobj"?similarNear(o.wobj):[];$("sDelAll").hidden=sim.length<2;if(sim.length>1)$("sDelAll").textContent="Убрать все такие рядом ("+sim.length+")"}
+  renderCols(kd==="house"?o.house:null);if(kd==="sobj"){$("sRot").value=o.rot||0;$("sSc").value=Math.round((o.s||1)*100);$("sInfo").textContent="общий для всех шотов локации"}
   if(kd==="hero")$("sH").value=o.h;if(kd==="car"){$("sYaw").value=o.yaw;$("sType").value=o.type}if(kd==="grass")$("sR").value=o.r;
   {const sz=kd==="house"&&(SCENES[sceneKey].sizes||{})[o.house];$("sLen").hidden=!sz;if(sz){$("sLen").innerHTML=`<option value="">${sz.full} м — как было</option>`+Object.keys(sz.v).sort((a,b)=>b-a).map(L=>`<option value="${L}">${L} м${+L<7.5?" · дверь на торце":""}</option>`).join("");$("sLen").value=sizeOf(o.house)||""}}
-  if(kd==="house"){const m=mvOf(o.house);$("sRot").value=m.rot||0;$("sInfo").textContent=`сдвиг X ${m.dx} м, Y ${m.dy} м · во всех шотах`}else $("sInfo").textContent="";drawMap()}
+  if(kd==="house"){const m=mvOf(o.house);$("sRot").value=m.rot||0;$("sInfo").textContent=`сдвиг X ${m.dx} м, Y ${m.dy} м · во всех шотах`}else if(kd==="wobj")$("sInfo").textContent="уберётся во всех шотах этой локации";else if(kd!=="sobj")$("sInfo").textContent="";drawMap()}
 $("sLen").onchange=e=>{if(!sel||!sel.house)return;commitHist();SCS().sizes=SCS().sizes||{};if(e.target.value)SCS().sizes[sel.house]=+e.target.value;else delete SCS().sizes[sel.house];commitHist();changed();e.target.blur()};
 $("sType").innerHTML=Object.entries(CARS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
 $("sType").onchange=e=>{const old=CARS[sel.type][0];sel.type=e.target.value;if(!sel.name||sel.name===old)sel.name=CARS[sel.type][0];$("sName").value=sel.name;changed()};
 $("sName").oninput=e=>{sel.name=e.target.value;changed()};$("sH").oninput=e=>{sel.h=+e.target.value||1.75;changed()};
 $("sYaw").oninput=e=>{sel.yaw=+e.target.value;changed()};
-$("sDel").onclick=()=>{commitHist();if(sel&&sel.house){if(SCS().moves)delete SCS().moves[sel.house];if(SCS().sizes)delete SCS().sizes[sel.house];select(sel);changed();return}
+$("sDel").onclick=()=>{if(sel&&sel.wobj){hideObjs([sel.wobj]);return}if(sel&&sel.kind){commitHist();SCS().objs=SCS().objs.filter(o=>o!==sel);commitHist();select(null);changed();return}commitHist();if(sel&&sel.house){if(SCS().moves)delete SCS().moves[sel.house];if(SCS().sizes)delete SCS().sizes[sel.house];select(sel);changed();return}
   cur.people=cur.people.filter(h=>h!==sel);cur.props=cur.props.filter(c=>c!==sel);cur.grass=(cur.grass||[]).filter(g=>g!==sel);select(null);changed()};
 const uid=()=>Math.random().toString(36).slice(2,9);
+$("sDelAll").onclick=()=>{if(sel&&sel.wobj)hideObjs(similarNear(sel.wobj))};
+$("addObj").innerHTML='<option value="">+ Объект</option>'+Object.entries(SOBJ).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
+$("addObj").onchange=e=>{const k=e.target.value;e.target.value="";e.target.blur();addSobj(k)};
+function renderCols(pre){const el=$("sCol");if(!pre||!HG[pre]){el.hidden=true;el.innerHTML="";return}el.hidden=false;const col=(SCS().colors||{})[pre]||{},cats=HG[pre].cats||[];
+  const def={walls:"#e7b997",plinth:"#6b5a4e",frames:"#f4f4f2",surround:"#efe9dc",doors:"#f4f4f2",roof:"#6d7378",fascia:"#7a5a42"};
+  el.innerHTML=(cats.includes("walls")?`<span class="legend">Стены:</span>`+WALL_SW.map(([h,n])=>`<button class="sw" data-sw="${h}" title="${n}" style="background:${h}"></button>`).join(""):"")+
+   `<div class="cols">`+CATS.filter(c=>cats.includes(c[0])).map(c=>`<label class="sc" title="${col[c[0]]?"свой цвет":"как в модели"}"><b>${c[1]}${col[c[0]]?" ●":""}</b><input type="color" data-cat="${c[0]}" value="${col[c[0]]||def[c[0]]}"></label>`).join("")+
+   (Object.keys(col).length?`<button class="btn" id="colReset">Цвета как было</button>`:"")+`</div>`;
+  const set=(cat,v)=>{const S0=SCS();S0.colors=S0.colors||{};(S0.colors[pre]=S0.colors[pre]||{})[cat]=v;changed()};
+  el.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{commitHist();set("walls",b.dataset.sw);commitHist();renderCols(pre)});
+  el.querySelectorAll("input[type=color]").forEach(i=>{i.onfocus=()=>commitHist();i.oninput=()=>set(i.dataset.cat,i.value);i.onchange=()=>{commitHist();renderCols(pre)}});
+  const rs=el.querySelector("#colReset");if(rs)rs.onclick=()=>{commitHist();delete SCS().colors[pre];commitHist();changed();renderCols(pre)}}
 function ahead(d){const c=cur.cam,yw=c.yaw*Math.PI/180;return[r2(c.x-Math.sin(yw)*d),r2(c.y+Math.cos(yw)*d)]}
 function addHero(){const [x,y]=ahead(5);const h={id:uid(),name:"Герой "+(cur.people.length+1),x,y,h:1.75};cur.people.push(h);select(h);changed()}
 function addCar(){const [x,y]=ahead(7);const o={id:uid(),type:"zs",name:"MG ZS",x,y,yaw:90};cur.props.push(o);select(o);changed()}
 $("addHero").onclick=addHero;$("addCar").onclick=addCar;
 function addGrass(){commitHist();const [x,y]=ahead(4);const g={id:uid(),name:"Трава",x,y,r:1.5};cur.grass=cur.grass||[];cur.grass.push(g);select(g);changed()}
-let houseMode=false;function setHouseMode(v){houseMode=v;$("houseB").classList.toggle("on",v);if(!v&&sel&&sel.house)select(null);drawMap();st(v?"режим домов: дом меняется сразу во всех шотах этой локации":"режим домов выключен")}
+let houseMode=false;function setHouseMode(v){houseMode=v;$("houseB").classList.toggle("on",v);if(!v&&sel&&(sel.house||sel.wobj))select(null);renderHid();drawMap();st(v?"режим домов: тащи дома на плане; клик по дому в кадре — цвет; клик по предмету — убрать. Всё меняется во всех шотах локации":"режим домов выключен")}
 $("addGrass").onclick=addGrass;$("houseB").onclick=()=>setHouseMode(!houseMode);
 
 // ---------- guide ----------
@@ -497,6 +590,9 @@ function guide(){const c=cur.cam,b=body();
   if(cur.props.length)L.push("Машины: "+cur.props.map(o=>`${o.name||CARS[o.type][0]} (X ${o.x}, Y ${o.y}, нос ${o.yaw}°)`).join("; ")+".");
   {const mv=Object.entries(SCS().moves||{}).filter(([p,m])=>m.dx||m.dy||m.rot);if(mv.length)L.push("Сдвинуты дома: "+mv.map(([p,m])=>`${HG[p]?HG[p].label:p} (X ${m.dx>0?"+":""}${m.dx} м, Y ${m.dy>0?"+":""}${m.dy} м${m.rot?", поворот "+m.rot+"°":""})`).join("; ")+".")}
   {const sz=Object.entries(SCS().sizes||{});if(sz.length)L.push("Длина домов: "+sz.map(([p,v])=>`${HG[p]?HG[p].label:p} — ${v} м`).join("; ")+".")}
+  {const cl=Object.entries(SCS().colors||{}).filter(([p,c])=>Object.keys(c).length);if(cl.length)L.push("Цвета домов: "+cl.map(([p,c])=>`${HG[p]?HG[p].label:p} — `+Object.entries(c).map(([k,v])=>`${(CATS.find(q=>q[0]===k)||[0,k])[1].toLowerCase()} ${v}`).join(", ")).join("; ")+".")}
+  {const H=SCS().hide||[];if(H.length){const g={};H.forEach(n=>{const k=niceName(n);g[k]=(g[k]||0)+1});L.push("Убрано из локации: "+Object.entries(g).map(([k,v])=>k+(v>1?" ×"+v:"")).join(", ")+".")}}
+  {const O=SCS().objs||[];if(O.length)L.push("Добавлено: "+O.map(o=>`${SOBJ[o.kind]?SOBJ[o.kind][0]:o.kind} (X ${o.x}, Y ${o.y}${(o.s||1)!==1?", "+Math.round(o.s*100)+"%":""})`).join("; ")+".")}
   if((cur.grass||[]).length)L.push("Трава: "+cur.grass.map(g=>`X ${g.x}, Y ${g.y}, радиус ${g.r} м`).join("; ")+".");
   if(cur.note)L.push("Комментарий: "+cur.note);
   $("guide").textContent=L.join("\n")}
@@ -521,7 +617,8 @@ const P={ // key: [input id, get, set, step per px, min, max]
  sunhard:["sunHard",()=>sunOf().hard,v=>sunOf().hard=Math.round(clamp(v,0,100)),0.5],
  sh:["sH",()=>sel&&sel.h!=null?sel.h:"",v=>{if(sel)sel.h=r2(clamp(v,0.5,2.3))},0.005],
  sr:["sR",()=>sel&&sel.r!=null?sel.r:"",v=>{if(sel&&sel.r!=null)sel.r=r1(clamp(v,0.2,15))},0.02],
- srot:["sRot",()=>sel&&sel.house?(mvOf(sel.house).rot||0):"",v=>{if(sel&&sel.house){SCS().moves=SCS().moves||{};const m=Object.assign({dx:0,dy:0,rot:0},SCS().moves[sel.house]);m.rot=Math.round(wrap(v));SCS().moves[sel.house]=m}},0.3],
+ ssc:["sSc",()=>sel&&sel.kind?Math.round((sel.s||1)*100):"",v=>{if(sel&&sel.kind)sel.s=Math.round(clamp(v,20,400))/100},0.5],
+ srot:["sRot",()=>sel&&sel.house?(mvOf(sel.house).rot||0):sel&&sel.kind?(sel.rot||0):"",v=>{if(sel&&sel.kind){sel.rot=Math.round(wrap(v));return}if(sel&&sel.house){SCS().moves=SCS().moves||{};const m=Object.assign({dx:0,dy:0,rot:0},SCS().moves[sel.house]);m.rot=Math.round(wrap(v));SCS().moves[sel.house]=m}},0.3],
  syaw:["sYaw",()=>sel&&sel.yaw!=null?sel.yaw:"",v=>{if(sel)sel.yaw=Math.round(wrap(v))},0.5]};
 function syncUI(){if(!cur)return;for(const k in P){const el=$(P[k][0]);if(document.activeElement!==el)el.value=P[k][1]()}
   $("body").value=cur.cam.body;$("key").checked=cur.key;$("bg3d").checked=cur.bg3d!==false;if(document.activeElement!==$("shotName"))$("shotName").value=cur.name;
@@ -533,7 +630,7 @@ for(const k in P){const el=$(P[k][0]);
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key==="Escape"){el.blur();$("vf").focus()}});
   el.closest(".sc").addEventListener("wheel",e=>{e.preventDefault();if(!cur)return;pushUndoSoft();const m=e.shiftKey?5:e.altKey?0.2:1;P[k][2](P[k][1]()-Math.sign(e.deltaY)*P[k][3]*4*m);changed()},{passive:false})}
 function defOf(k){const p=SCENES[sceneKey].cams[+$("preset").value||0],sd=SUN0[sceneKey]||[135,35];
-  return {lens:p[7],z:p[3],yaw:p[4],tilt:p[5]-90,roll:0,x:p[1],y:p[2],op:100,thr:30,kmix:0,dim:0,blur:0,sunaz:sd[0],sunel:sd[1],sunhard:70,sh:1.75,syaw:90,sr:1.5,srot:0}[k]}
+  return {lens:p[7],z:p[3],yaw:p[4],tilt:p[5]-90,roll:0,x:p[1],y:p[2],op:100,thr:30,kmix:0,dim:0,blur:0,sunaz:sd[0],sunel:sd[1],sunhard:70,sh:1.75,syaw:90,sr:1.5,srot:0,ssc:100}[k]}
 document.querySelectorAll(".sc").forEach(sc=>{const b=sc.querySelector("b");if(!b)return;const k=b.dataset.k;
   b.addEventListener("dblclick",e=>{if(!cur)return;e.preventDefault();if(!["sh","syaw","sunaz","sunel","sunhard","op","thr","kmix","dim","blur"].includes(k))pushUndo();P[k][2](defOf(k));changed();st("сброшено: "+b.textContent);const inp=sc.querySelector("input");inp.blur()})});
 document.querySelectorAll(".sc b").forEach(b=>{const k=b.dataset.k;let sx=0,sv=0;
@@ -562,7 +659,7 @@ vf.addEventListener("contextmenu",e=>e.preventDefault());
 vf.addEventListener("pointerdown",e=>{if(!cur)return;vf.focus();
   if(maskMode&&frameImg&&(e.button===2||(e.button===0&&e.altKey))){const uv=toUV(e),M=cur.masks||[];const inP=(pt,ps)=>{let c=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const a=ps[i],b2=ps[j];if((a[1]>pt[1])!==(b2[1]>pt[1])&&pt[0]<(b2[0]-a[0])*(pt[1]-a[1])/(b2[1]-a[1])+a[0])c=!c}return c};
     for(let i=M.length-1;i>=0;i--)if(inP(uv,M[i].pts)){commitHist();M.splice(i,1);masked=null;commitHist();queueSave();drawFrame();st("маска убрана — Ctrl+Z вернёт");return}return}
-  if(maskMode&&frameImg&&e.button===0){const uv=toUV(e);if(mPts.length>=3){const fr=frameRect(),a=mPts[0];if(Math.hypot((uv[0]-a[0])*fr.W,(uv[1]-a[1])*fr.h)<12){closeMask();return}}mPts.push(uv);drawFrame();updUR();return}pushUndo();vd={b:e.button,x:e.clientX,y:e.clientY,sh:e.shiftKey};vf.setPointerCapture(e.pointerId);vf.classList.add("drag")});
+  if(maskMode&&frameImg&&e.button===0){const uv=toUV(e);if(mPts.length>=3){const fr=frameRect(),a=mPts[0];if(Math.hypot((uv[0]-a[0])*fr.W,(uv[1]-a[1])*fr.h)<12){closeMask();return}}mPts.push(uv);drawFrame();updUR();return}pushUndo();vd={b:e.button,x:e.clientX,y:e.clientY,sh:e.shiftKey,x0:e.clientX,y0:e.clientY};vf.setPointerCapture(e.pointerId);vf.classList.add("drag")});
 vf.addEventListener("pointermove",e=>{if(!vd)return;const dx=e.clientX-vd.x,dy=e.clientY-vd.y;vd.x=e.clientX;vd.y=e.clientY;
   const c=cur.cam,m=e.altKey?0.25:1;
   if(vd.b===0&&!e.shiftKey){const k=C.fov/vf.clientHeight*m;c.yaw=wrap(c.yaw-dx*k);c.tilt=r1(clamp(c.tilt-dy*k,-89,89))}
@@ -570,7 +667,7 @@ vf.addEventListener("pointermove",e=>{if(!vd)return;const dx=e.clientX-vd.x,dy=e
     if(e.shiftKey)c.z=r2(clamp(c.z-dy*sp,0.05,60));else{const yw=c.yaw*Math.PI/180;
       c.x=r2(c.x+Math.cos(yw)*dx*sp+Math.sin(yw)*dy*sp);c.y=r2(c.y+Math.sin(yw)*dx*sp-Math.cos(yw)*dy*sp)}}
   changed()});
-vf.addEventListener("pointerup",()=>{vd=null;vf.classList.remove("drag")});
+vf.addEventListener("pointerup",e=>{const v=vd;vd=null;vf.classList.remove("drag");if(houseMode&&v&&v.b===0&&Math.hypot(e.clientX-v.x0,e.clientY-v.y0)<5){const pk=pickView(e);if(pk){select(pk.house?{house:pk.house,label:HG[pk.house].label}:pk.sobj?pk.sobj:pk);drawMap()}else select(null)}});
 vf.addEventListener("wheel",e=>{e.preventDefault();if(!cur)return;
   if(!e.shiftKey&&!e.ctrlKey&&!e.metaKey){wheelHint();return}
   pushUndoSoft();const c=cur.cam;
