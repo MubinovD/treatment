@@ -289,6 +289,24 @@ input[type=range]{width:100%;accent-color:var(--ink);height:var(--tap)}
 .clip.cur::after{content:"";position:absolute;left:0;right:0;top:-6px;height:3px;border-radius:2px;background:var(--rec)}
 .clip.sel img,.clip.sel::before{outline:2px solid var(--ink);outline-offset:1px}
 .clip.sel span{color:var(--ink);font-weight:600}
+.wtabs{display:flex;gap:4px;overflow-x:auto;background:var(--pan);border-radius:12px;padding:3px;margin-bottom:14px;scrollbar-width:none}
+.wtabs button{flex:1 0 auto;white-space:nowrap;border:0;background:none;padding:0 12px;border-radius:9px;min-height:calc(var(--tap) - 4px);font-size:14px;color:var(--mut)}
+.wtabs button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.wsrc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.wsrc label.ib{display:inline-flex;align-items:center;cursor:pointer}
+.wlink{display:flex;gap:8px;flex:1 1 280px;min-width:0}.wlink .f{flex:1;min-width:0}
+.wmap select.f{min-height:36px;padding:6px 8px}.wmap table.map td,.wmap table.map th{padding:6px 8px;text-align:left;vertical-align:top}
+.wvid{width:100%;max-height:46vh;background:#000;border-radius:12px;display:block}
+.wsegs{display:grid;gap:6px}.wseg{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;background:var(--pan);border-radius:12px;padding:6px;cursor:pointer}
+.wseg img,.wseg .wth,.wrow img,.wrow .wth{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--line);display:block}
+.wcb{display:flex;gap:4px}.wcb .ib.sq{background:var(--card)}
+.wd{min-width:0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}.wseg .wd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.wchip{background:var(--pan);border-radius:999px;padding:5px 11px;font-size:13px}.wchip.bad{color:var(--rec)}
+.wrows{display:grid;gap:6px;margin-bottom:16px}.wrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--pan);border-radius:12px;padding:6px 10px;border-left:3px solid transparent}.wrow.bad{border-left-color:var(--rec)}
+.wrow .wd{flex:1 1 180px}input.f.wno{width:76px;flex:none;min-height:38px;padding:6px 8px;background:var(--card)}.wno2{min-width:40px}
+.wrow .ib{background:var(--card)}#wiz h4{font-weight:500;font-size:15px;margin:16px 0 8px}
+.wnav{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));align-items:center;margin-top:18px}
+.parch{margin-top:14px}.parch summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center}
+@media(max-width:560px){.wseg{grid-template-columns:72px 1fr}.wseg img,.wseg .wth,.wrow img,.wrow .wth{width:72px}.wcb{grid-column:1/-1;justify-content:flex-end}}
 .selp{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;background:var(--pan);border-radius:14px;padding:10px 14px}
 .selp>b{font:600 14px var(--f);margin-right:auto}
 .selp .ib{background:var(--card)}
@@ -464,7 +482,8 @@ const GUESS=[['shotNo',/^(№|n|#|кадр|shot|номер)/i],['scene',/сце�
 let db=null,assets=null,local=false;
 let projects=[],shots=[],pid=null,view='list',filter='all',query='',openId=null;
 const LSP='mg2nd.';let autoD=(()=>{try{return localStorage.getItem('mg2nd.sl.autoD')==='true'}catch(e){return false}})(),dpOpen=(()=>{try{return localStorage.getItem('mg2nd.sl.dpOpen')!=='false'}catch(e){return true}})();let auto=(()=>{try{return localStorage.getItem('mg2nd.sl.auto')!=='false'}catch(e){return true}})();let lang=(()=>{try{return localStorage.getItem('mg2nd.lang')||'en'}catch(e){return 'en'}})();const ls={get(k,d){try{return JSON.parse(localStorage.getItem(LSP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v))}catch(e){}}};
-pid=ls.get('sl.pid',null);
+pid=(()=>{try{return new URLSearchParams(location.search).get('p')||sessionStorage.getItem('mg2nd.sl.pid')||null}catch(e){return null}})();
+function setPid(v){pid=v||null;try{if(pid)sessionStorage.setItem('mg2nd.sl.pid',pid);else sessionStorage.removeItem('mg2nd.sl.pid')}catch(e){}ls.set('sl.pid',pid);try{const u=new URL(location.href);if(u.searchParams.has('p')){if(pid)u.searchParams.set('p',pid);else u.searchParams.delete('p');history.replaceState(history.state,'',u)}}catch(e){}}
 
 function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',ms)}
 
@@ -491,7 +510,7 @@ async function bootSB(){const c=window.SBCFG,sb=window.supabase.createClient(c.u
   if(!off&&!ls.get('sl.migr',0)){for(const o of ls.get('sl.shots',[])||[]){const i=shots.findIndex(x=>x.id===o.id);if(i>=0&&(o.upd||0)>(shots[i].upd||0)){const v={...shots[i],...o,mediaFile:shots[i].mediaFile,poster:shots[i].poster,upd:Date.now()};shots[i]=v;sbPut('shots',v.id,JSON.parse(JSON.stringify(v)))}}ls.set('sl.migr',1)}
   snap();if(off)setTimeout(()=>toast(lang==='ru'?'Нет сети: показываю сохранённую копию, правки отправлю позже':'Offline: showing the saved copy, edits will sync later',5000),300);else sbFlush();
   assets={upload:async f=>{const ext=(f.name.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase();const path=uid()+ext;const r=await sb.storage.from('media').upload(path,f,{contentType:f.type,cacheControl:'31536000'});if(r.error)throw r.error;return {id:'',url:sb.storage.from('media').getPublicUrl(path).data.publicUrl,contentType:f.type}}};
-  if(!projects.find(p=>p.id===pid))pid=projects.slice().sort((a,b)=>(b.created||0)-(a.created||0))[0]?.id||null;
+  if(!projects.find(p=>p.id===pid&&!p.arch))pid=null;
   sb.channel('shotlist').on('postgres_changes',{event:'*',schema:'public',table:'shots'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id)return;
       if(m.eventType==='DELETE'){shots=shots.filter(x=>x.id!==id)}else{if(timers[id]||inflight[id])return;const v={...m.new.data,id};const k=shots.findIndex(x=>x.id===id);if(k>=0){if((shots[k].upd||0)>(v.upd||0))return;shots[k]=v}else shots.push(v)}renderAll()})
     .on('postgres_changes',{event:'*',schema:'public',table:'projects'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id)return;
@@ -569,7 +588,7 @@ function mediaHtml(s,big){const u=mediaUrl(s);if(!u)return `<div class="empty">$
   if(still&&s.poster)return `<img src="${esc(s.poster)}" alt="" loading="lazy">`;
   const ap=big===true?' autoplay':'',pl=still?'none':big===true?'auto':'metadata',po=s.poster?` poster="${esc(s.poster)}"`:'';
   if(s.preview&&!isVid(s))return `<video src="${esc(s.preview)}" muted loop${ap} playsinline preload="${pl}"${po}></video>`;
-  return isVid(s)?`<video src="${u}#t=0.05" muted loop${ap} playsinline preload="${pl==='none'?'metadata':pl}"${po}></video>`:`<img src="${u}" alt="GIF of shot ${esc(s.shotNo)}" loading="lazy" decoding="async"${s.poster?` style="background:url(${esc(s.poster)}) center/cover"`:''}>`}
+  return isVid(s)?`<video src="${u}#t=${((+s.tin||0)+0.05).toFixed(2)}" muted loop${ap} playsinline preload="${pl==='none'?'metadata':pl}"${po}></video>`:`<img src="${u}" alt="GIF of shot ${esc(s.shotNo)}" loading="lazy" decoding="async"${s.poster?` style="background:url(${esc(s.poster)}) center/cover"`:''}>`}
 function phaseStrip(s){const ph=(s.phases||[]).filter(p=>p.t);if(!ph.length)return '';const tot=ph.reduce((a,p)=>a+(+p.sec||1),0);return `<div class="pstrip" aria-hidden="true">${ph.map(p=>`<i style="flex:${(+p.sec||1)/tot}"></i>`).join('')}</div>`}
 
 /* GIF duration from file bytes */
@@ -661,10 +680,10 @@ document.querySelectorAll('#langSw [data-lang]').forEach(b=>{b.setAttribute('ari
 let prog=ls.get('sl.prog',true);document.body.classList.toggle('noprog',!prog);
 const PL={vis:new Set(),t0:performance.now()};
 const pio=new IntersectionObserver(es=>{for(const e of es){const el=e.target;const big=el.classList.contains('big'),on=big||auto,vd=el.querySelector('video');if(vd){if(e.isIntersecting&&on)vd.play().catch(()=>{});else vd.pause()}
-  if(e.isIntersecting){PL.vis.add(el);if(on&&!el._req){el._req=1;const s=shots.find(x=>x.id===el.dataset.play);const D=s?mediaD(s):0;const im=el.querySelector('img,video');
+  if(e.isIntersecting){PL.vis.add(el);if(on&&!el._req){el._req=1;const s=shots.find(x=>x.id===el.dataset.play);const D=s?mediaD(s):0;const im=el.querySelector('img,video');const pAB=s&&s.extra&&s.extra['Animatic TC (s:fr)']&&s.tout>0?trimAB(s):null;el._ab=pAB&&pAB[1]-pAB[0]<D-0.05?pAB:null;
   if(D&&im){const go=()=>{el._D=D;el._t0=performance.now();el.classList.add('cv')};if(im.tagName==='VIDEO'||(im.complete&&im.naturalWidth))go();else im.addEventListener('load',go,{once:true})}}}else PL.vis.delete(el)}},{rootMargin:'200px'});
 function bindPlayers(root){root.querySelectorAll('[data-play]').forEach(el=>pio.observe(el))}
-function plTick(now){if(prog)for(const el of PL.vis){if(!el.isConnected){PL.vis.delete(el);continue}const D=el._D;if(!D)continue;const v=el.querySelector('video');const t=v?v.currentTime%D:((now-el._t0)/1000)%D;
+function plTick(now){if(prog)for(const el of PL.vis){if(!el.isConnected){PL.vis.delete(el);continue}let D=el._D;if(!D)continue;const v=el.querySelector('video');let t=v?v.currentTime%D:((now-el._t0)/1000)%D;if(el._ab&&v){const[a,b]=el._ab;if(!v.seeking&&(v.currentTime<a-0.06||v.currentTime>=b-0.02)){try{v.currentTime=a}catch(e){}}t=Math.max(0,Math.min(b-a,v.currentTime-a));D=b-a}
   const row=el.nextElementSibling;if(row&&row.classList.contains('pb')){row.querySelector('i').style.width=(t/D*100)+'%';row.querySelector('span').textContent=t.toFixed(1)+' / '+D.toFixed(1)}}
   requestAnimationFrame(plTick)}
 requestAnimationFrame(plTick);
@@ -833,8 +852,8 @@ function cardHtml(s){
 function renderList(){
   renderHeader();
   const g=$('#grid');
-  if(!projects.length){g.innerHTML=`<div class="emptyst" style="grid-column:1/-1"><h2>Start with a project</h2><p>Create a shoot project, then paste the 1st AD’s approved shot list from a spreadsheet.</p><button class="ib pri" id="e1">Create project</button></div>`;$('#e1').onclick=()=>openProjs(true);return}
-  if(!cur()){openProjs();return}
+  if(!projects.length){g.innerHTML=`<div class="emptyst" style="grid-column:1/-1"><h2>Start with a project</h2><p>Create a shoot project, then paste the 1st AD’s approved shot list from a spreadsheet.</p><button class="ib pri" id="e1">Create project</button></div>`;$('#e1').onclick=()=>wOpen();return}
+  if(!cur()){const W=$('#wiz');if(!(W&&W.classList.contains('open'))&&!$('#projs').classList.contains('open'))openProjs();return}
   let L=pShots();const all=L.length||(filter==='arch'?1:0);
   if(filter==='arch')L=shots.filter(s=>s.projectId===pid&&s.arch).sort((a,b)=>b.arch-a.arch);if(filter==='left')L=L.filter(s=>!closed(s));if(filter==='done')L=L.filter(s=>s.done);if(filter==='extra')L=L.filter(s=>s.pickup);if(filter==='nogif')L=L.filter(s=>!hasMedia(s));
   if(query){const q=query.toLowerCase();L=L.filter(s=>[s.shotNo,s.scene,...LOC.flatMap(k=>[s[k],s[k+'_ru']]),s.sub,...(s.phases||[]).map(p=>p.t)].join(' ').toLowerCase().includes(q))}
@@ -1003,23 +1022,194 @@ $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';const 
   catch(err){toast('Upload failed: '+(err&&err.message||'error'))}};
 
 /* ---------- projects ---------- */
-function openProjs(create){const P=$('#projs');
-  P.innerHTML=`<div class="shbar"><button class="ib" data-x>← Back</button><h3 class="c">Projects</h3></div><div class="shin" style="max-width:640px">
-  <div style="display:grid;gap:8px">${projects.filter(p=>!p.arch).sort((a,b)=>(b.created||0)-(a.created||0)).map(p=>{const c=shots.filter(s=>s.projectId===p.id&&!s.arch).length;return `<div class="selp"><b>${esc(p.name)}</b><span class="note">${c} shots${p.date?' · '+esc(p.date):''}</span><button class="ib ${p.id===pid?'pri':''}" data-pick="${esc(p.id)}">${p.id===pid?'Open now':'Open'}</button><button class="ib" data-ren="${esc(p.id)}">Rename</button><button class="ib" data-pdel="${esc(p.id)}" aria-label="Delete">✕</button></div>`}).join('')||'<p class="note">No projects yet.</p>'}${projects.filter(p=>p.arch).map(p=>`<div class="selp" style="opacity:.6"><b>${esc(p.name)}</b><span class="note">${T('archived','в архиве')}</span><button class="ib" data-prest="${esc(p.id)}">${T('Restore','Вернуть')}</button></div>`).join('')}</div>
-  <form id="npf" class="box" style="display:grid;gap:10px"><legend class="c" style="font-weight:700;font-size:22px">New project</legend>
-   <label>Name<input class="f" id="npn" required placeholder="Spot “Morning”, day 1"></label><label>Shoot date<input class="f" id="npd" type="date"></label>
-   <button class="ib pri" style="justify-self:start">Create</button></form><div id="pmsg"></div></div>`;
-  P.classList.add('open');document.body.style.overflow='hidden';if(create)setTimeout(()=>$('#npn').focus(),50)}
+function openProjs(create){if(create===true){wOpen();return}const P=$('#projs');const has=!!cur();
+  const live=projects.filter(p=>!p.arch).sort((a,b)=>(b.created||0)-(a.created||0)),ar=projects.filter(p=>p.arch);
+  P.innerHTML=`<div class="shbar">${has?`<button class="ib" data-x>← ${T('Back','Назад')}</button>`:'<span></span>'}<h3 class="c">${T('Choose a project','Выберите проект')}</h3></div><div class="shin" style="max-width:640px">
+  <div class="row" style="margin:0 0 14px"><button class="ib pri" data-pnew>+ ${T('New project','Новый проект')}</button></div>
+  <div style="display:grid;gap:8px">${live.map(p=>{const c=shots.filter(s=>s.projectId===p.id&&!s.arch).length;return `<div class="selp"><b>${esc(p.name)}</b><span class="note">${T(c+' shots',c+' кадров')}${p.date?' · '+esc(p.date):''}</span><button class="ib ${p.id===pid?'':'pri'}" data-pick="${esc(p.id)}">${p.id===pid?T('Open now','Открыт'):'Open'}</button><button class="ib" data-ren="${esc(p.id)}">${T('Rename','Переименовать')}</button><button class="ib" data-pdel="${esc(p.id)}" aria-label="${T('Move to the archive','В архив')}">✕</button></div>`}).join('')||`<p class="note">${T('No projects yet. Start with New project.','Проектов пока нет. Начните с «Новый проект».')}</p>`}</div>
+  ${ar.length?`<details class="parch"><summary class="note">${T('Archive','Архив')}: ${ar.length}</summary><div style="display:grid;gap:8px;margin-top:8px">${ar.map(p=>`<div class="selp" style="opacity:.6"><b>${esc(p.name)}</b><span class="note">${T('archived','в архиве')}</span><button class="ib" data-prest="${esc(p.id)}">${T('Restore','Вернуть')}</button></div>`).join('')}</div></details>`:''}<div id="pmsg"></div></div>`;
+  P.classList.add('open');document.body.style.overflow='hidden'}
 $('#projBtn').onclick=()=>openProjs();
-$('#projs').addEventListener('submit',e=>{e.preventDefault();const p={id:uid(),name:$('#npn').value.trim()||'Untitled',date:$('#npd').value,created:Date.now()};projects.push(p);saveProj(p);pid=p.id;ls.set('sl.pid',pid);closeSheet($('#projs'));renderAll()});
 $('#projs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if('x' in d){closeSheet($('#projs'));renderAll()}
-  else if(d.pick){pid=d.pick;ls.set('sl.pid',pid);closeSheet($('#projs'));renderAll()}
+  else if('pnew' in d)wOpen();
+  else if(d.pick){pid=d.pick;setPid(pid);closeSheet($('#projs'));renderAll()}
   else if(d.ren){const p=projects.find(x=>x.id===d.ren);$('#pmsg').innerHTML=`<form id="rnf" class="box" style="display:grid;gap:8px"><label>New name<input class="f" id="rnn" value="${esc(p.name)}"></label><button class="ib pri" style="justify-self:start">Save</button></form>`;
     $('#rnf').onsubmit=ev=>{ev.preventDefault();ev.stopPropagation();p.name=$('#rnn').value.trim()||p.name;saveProj(p);openProjs();renderHeader()}}
-  else if(d.pdel){const p=projects.find(x=>x.id===d.pdel);p.arch=Date.now();saveProj(p);if(pid===p.id){pid=(projects.find(x=>!x.arch)||{}).id||null;ls.set('sl.pid',pid)}openProjs();toast(T('Project moved to the archive','Проект в архиве'))}
+  else if(d.pdel){const p=projects.find(x=>x.id===d.pdel);p.arch=Date.now();saveProj(p);if(pid===p.id)setPid(null);openProjs();toast(T('Project moved to the archive','Проект в архиве'))}
   else if(d.prest){const p=projects.find(x=>x.id===d.prest);p.arch=0;saveProj(p);openProjs()}
-  else if(d.pdel2){const id=d.pdel2;for(const s of shots.filter(s=>s.projectId===id))delDoc('shots',s.id);shots=shots.filter(s=>s.projectId!==id);projects=projects.filter(p=>p.id!==id);delDoc('projects',id);if(local){ls.set('sl.shots',shots);ls.set('sl.projects',projects)}if(pid===id){pid=projects[0]?.id||null;ls.set('sl.pid',pid)}openProjs()}});
+  else if(d.pdel2){const id=d.pdel2;for(const s of shots.filter(s=>s.projectId===id))delDoc('shots',s.id);shots=shots.filter(s=>s.projectId!==id);projects=projects.filter(p=>p.id!==id);delDoc('projects',id);if(local){ls.set('sl.shots',shots);ls.set('sl.projects',projects)}if(pid===id)setPid(null);openProjs()}});
+
+/* ---------- new project wizard: storyboard, shot list, animatic, check ---------- */
+const WZ={step:0,name:'',date:'',fps:25,sb:null,sl:null,an:null,fix:{},noAn:{},noRow:{},busy:false};
+const WSTEPS=[['Project','Проект'],['Storyboard','Сториборд'],['Shot list','Шут-лист'],['Animatic','Аниматик'],['Check','Проверка']];
+const loadJs=(u,g)=>window[g]?Promise.resolve(window[g]):new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=()=>window[g]?ok(window[g]):no(new Error('load '+g));s.onerror=()=>no(new Error('load '+g));document.head.appendChild(s)});
+const XLSX_URL='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',PDF_URL='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',PDFW_URL='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+/* shot numbers: "Sh 05." -> "5"; "3, 4" / "12–14" -> several */
+function normNo(v){let s=String(v??'').trim().toLowerCase().replace(/^(кадр|shot|sh|шот|№|#|n)\s*\.?\s*/,'').replace(/[.\s]+$/,'').replace(/\s+/g,'');const m=/^0*(\d+)([a-zа-я]?)$/.exec(s);return m?m[1]+m[2]:s}
+function noList(v){const s=String(v??'').trim();if(!s)return [];const out=[];for(const part of s.split(/[,;\/+&]|\s+и\s+|\s+and\s+/i)){const p=part.trim();if(!p)continue;const r=/^\D*0*(\d+)\s*[-–—]\s*\D*0*(\d+)$/.exec(p);if(r&&+r[2]>+r[1]&&+r[2]-+r[1]<40){for(let k=+r[1];k<=+r[2];k++)out.push(String(k))}else{const n=normNo(p);if(n)out.push(n)}}return [...new Set(out)]}
+/* table sources */
+function headScore(r){let n=0;for(const c of r){const h=String(c||'').trim();if(h&&GUESS.some(([k,re])=>re.test(h)))n++}return n}
+function pickHead(tb){let b=0,bs=-1;for(let i=0;i<Math.min(tb.length,15);i++){const sc=headScore(tb[i])*10+tb[i].filter(c=>String(c||'').trim()).length;if(sc>bs){bs=sc;b=i}}return b}
+async function xlsRead(buf){const X=await loadJs(XLSX_URL,'XLSX');const wb=X.read(buf,{type:'array'});return wb.SheetNames.map(n=>({name:n,rows:X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}).map(r=>r.map(c=>String(c??'')))})).filter(s=>s.rows.some(r=>r.some(c=>c.trim())))}
+async function pdfRead(buf){const L=await loadJs(PDF_URL,'pdfjsLib');L.GlobalWorkerOptions.workerSrc=PDFW_URL;const doc=await L.getDocument({data:buf}).promise;const lines=[];
+  for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();const it=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0}));
+    it.sort((a,b)=>b.y-a.y||a.x-b.x);for(const i of it){const l=lines.find(l=>l.p===p&&Math.abs(l.y-i.y)<3.5);if(l)l.it.push(i);else lines.push({p,y:i.y,it:[i]})}}
+  for(const l of lines)l.it.sort((a,b)=>a.x-b.x);
+  let hi=-1,hs=0;lines.slice(0,60).forEach((l,i)=>{const sc=headScore(l.it.map(x=>x.s));if(sc>hs){hs=sc;hi=i}});
+  if(hi<0||hs<2)return lines.length?[{name:'PDF',rows:lines.map(l=>l.it.map(x=>x.s)),plain:true}]:[];
+  const H=lines[hi].it.map(x=>x.x);const col=x=>{let k=0;for(let j=0;j<H.length;j++)if(x>=H[j]-8)k=j;return k};
+  const rows=[lines[hi].it.map(x=>x.s)];
+  for(const l of lines.slice(hi+1)){if(headScore(l.it.map(x=>x.s))>=hs)continue;const r=H.map(()=>'');for(const i of l.it){const k=col(i.x);r[k]=r[k]?r[k]+' '+i.s:i.s}
+    const prev=rows.length>1?rows[rows.length-1]:null;if(prev&&!r[0].trim()&&l.p===prev._p){r.forEach((v,k)=>{if(v)prev[k]=prev[k]?prev[k]+' '+v:v})}else{r._p=l.p;rows.push(r)}}
+  return [{name:'PDF',rows}]}
+async function urlRead(u){u=u.trim();let m=/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/.exec(u);
+  if(m){const gid=(/[#&?]gid=(\d+)/.exec(u)||[])[1];try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${m[1]}/export?format=xlsx`);if(!r.ok)throw 0;const sh=await xlsRead(await r.arrayBuffer());if(sh.length)return sh}catch(e){}
+    const r=await fetch(`https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${gid?'&gid='+gid:''}`);if(!r.ok)throw new Error('gs');return [{name:'Google Sheets',rows:parseTable(await r.text())}]}
+  if(/disk\.yandex|yadi\.sk/.test(u)){const r=await fetch('https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key='+encodeURIComponent(u));const j=await r.json();if(!j.href)throw new Error('ya');u=j.href}
+  const r=await fetch(u);if(!r.ok)throw new Error('http '+r.status);const buf=await r.arrayBuffer();const t=(r.headers.get('content-type')||'')+' '+u;
+  if(/pdf/i.test(t))return pdfRead(buf);if(/csv|text\/plain|tsv/i.test(t))return [{name:'CSV',rows:parseTable(new TextDecoder().decode(buf))}];return xlsRead(buf)}
+async function fileRead(f){const n=f.name.toLowerCase(),buf=await f.arrayBuffer();if(n.endsWith('.pdf')||f.type==='application/pdf')return pdfRead(buf);
+  if(/\.(csv|tsv|txt)$/.test(n))return [{name:f.name,rows:parseTable(new TextDecoder().decode(buf))}];return xlsRead(buf)}
+function wSetSheets(k,sheets,label){if(!sheets.length){WZ[k]={err:T('Nothing readable in this file','В файле не нашлось таблицы')};return}
+  const S={sheets,si:0,label};WZ[k]=S;wSetSheet(k,0)}
+function wSetSheet(k,i){const S=WZ[k];S.si=i;const tb=S.sheets[i].rows.map(r=>r.map(c=>String(c??'')));S.tb=tb;S.plain=!!S.sheets[i].plain;S.hr=pickHead(tb);wHead(k)}
+function wHead(k){const S=WZ[k];const head=(S.tb[S.hr]||[]).map(h=>String(h).trim());S.head=head;S.rows=S.tb.slice(S.hr+1).filter(r=>r.some(c=>String(c).trim()));
+  const used=new Set();S.map=head.map(h=>{for(const[f,re]of GUESS)if(!used.has(f)&&re.test(h)){used.add(f);return f}return 'extra'});
+  if(!S.map.includes('shotNo')){const j=head.findIndex((h,i)=>S.rows.slice(0,8).filter(r=>/^\D{0,6}\d{1,3}[a-zа-я]?\.?$/i.test(String(r[i]||'').trim())).length>=Math.min(3,S.rows.length));if(j>=0)S.map[j]='shotNo'}
+  if(!S.map.includes('desc')){let j=-1,b=0;head.forEach((h,i)=>{if(S.map[i]!=='extra')return;const l=S.rows.slice(0,10).reduce((a,r)=>a+String(r[i]||'').length,0);if(l>b){b=l;j=i}});if(j>=0)S.map[j]='desc'}}
+function wRec(k,r){const S=WZ[k],o={extra:{}};S.map.forEach((m,j)=>{const v=String(r[j]??'').trim();if(m==='skip'||!v)return;if(m==='extra')o.extra[S.head[j]||('Column '+(j+1))]=v;else o[m]=v});return o}
+function wRecs(k){const S=WZ[k];if(!S||!S.rows)return [];return S.rows.map(r=>wRec(k,r)).filter(o=>o.shotNo||o.desc||o.scene)}
+/* animatic: find cuts by comparing small frames */
+function wSeek(v,t){return new Promise(ok=>{const d=()=>{v.removeEventListener('seeked',d);ok()};v.addEventListener('seeked',d);v.currentTime=Math.max(0,Math.min(t,v.duration-0.001));setTimeout(d,4000)})}
+function wSig(v,c,x){x.drawImage(v,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data,n=d.length/4,g=new Float32Array(n),h=new Float32Array(24);
+  for(let i=0;i<n;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];g[i]=(r*.299+gg*.587+b*.114)/255;h[r>>5]++;h[8+(gg>>5)]++;h[16+(b>>5)]++}for(let i=0;i<24;i++)h[i]/=n;return {g,h}}
+function wDiff(a,b){let s=0;for(let i=0;i<a.g.length;i++)s+=Math.abs(a.g[i]-b.g[i]);let hd=0;for(let i=0;i<24;i++)hd+=Math.abs(a.h[i]-b.h[i]);return 0.5*s/a.g.length*3+0.5*hd/6}
+async function wVideo(url){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.crossOrigin='anonymous';
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:0;bottom:0;width:4px;height:4px;overflow:hidden;opacity:.01;pointer-events:none';box.appendChild(v);document.body.appendChild(box);v.src=url;
+  await new Promise((ok,no)=>{if(v.readyState>=2)return ok();v.onloadeddata=ok;v.onerror=()=>no(new Error('decode'));setTimeout(()=>no(new Error('timeout')),30000);try{v.load()}catch(e){}});return {v,box}}
+async function wDetect(url,fps,prog){const {v,box}=await wVideo(url);try{const D=v.duration,c=document.createElement('canvas');c.width=64;c.height=36;const x=c.getContext('2d',{willReadFrequently:true});
+  const step=Math.max(2/fps,D/1500),ts=[],sg=[];for(let t=0;t<D-0.01;t+=step){await wSeek(v,t+0.5/fps);ts.push(t);sg.push(wSig(v,c,x));if(prog&&ts.length%8===0)prog(t/D*0.85)}
+  const d=sg.map((s,i)=>i?wDiff(sg[i-1],s):0);const srt=d.slice(1).sort((a,b)=>a-b);const p90=srt[Math.floor(srt.length*0.9)]||0;const thr=Math.max(0.12,p90*2.2);
+  const cand=[];for(let i=1;i<d.length;i++)if(d[i]>thr&&d[i]>=(d[i-1]||0)&&d[i]>=(d[i+1]||0))cand.push(i);
+  const cuts=[];let k=0;for(const i of cand){let a=ts[i-1],b=ts[i];const A=sg[i-1],B=sg[i];while(b-a>0.6/fps){const m=(a+b)/2;await wSeek(v,m);const M=wSig(v,c,x);if(wDiff(M,A)<wDiff(M,B))a=m;else b=m}
+    const t=Math.round(b*fps)/fps;if(t>0.2&&t<D-0.2&&!cuts.some(q=>Math.abs(q-t)<0.3))cuts.push(t);if(prog)prog(0.85+0.15*(++k/cand.length))}
+  return {dur:D,cuts:cuts.sort((a,b)=>a-b),w:v.videoWidth,h:v.videoHeight}}finally{box.remove()}}
+async function wThumbs(url,cuts,D,big){const {v,box}=await wVideo(url);try{const c=document.createElement('canvas');const W=big?640:240;c.width=W;c.height=Math.round(W*(v.videoHeight||9)/(v.videoWidth||16));const x=c.getContext('2d');const out=[];const b=[0,...cuts,D];
+  for(let i=0;i<b.length-1;i++){await wSeek(v,Math.min(b[i]+Math.min(0.4,(b[i+1]-b[i])/3),b[i+1]-0.02));x.drawImage(v,0,0,c.width,c.height);out.push(big?await new Promise(r=>c.toBlob(r,'image/jpeg',0.8)):c.toDataURL('image/jpeg',0.7))}return out}finally{box.remove()}}
+const wSegs=()=>{const A=WZ.an;if(!A||!A.dur)return [];const b=[0,...A.cuts,A.dur];return b.slice(0,-1).map((t,i)=>({i,a:t,b:b[i+1]}))};
+const tcF=(t,fps)=>{const s=Math.floor(t+1e-6),f=Math.round((t-s)*fps);return String(s).padStart(2,'0')+':'+String(f).padStart(2,'0')};
+/* the chain: animatic -> storyboard by order, shot list -> storyboard by number */
+function wModel(){const sb=wRecs('sb'),segs=wSegs(),sl=wRecs('sl');const nF=Math.max(sb.length,segs.length);
+  const frames=[];for(let i=0;i<nF;i++){const r=sb[i]||null;frames.push({i,no:r&&r.shotNo?String(r.shotNo).trim():String(i+1),sb:r,seg:segs[i]||null})}
+  const byNo=new Map();frames.forEach(f=>{const n=normNo(f.no);if(!byNo.has(n))byNo.set(n,[]);byNo.get(n).push(f.i)});
+  const rows=sl.map((o,j)=>{const raw=WZ.fix[j]!=null?WZ.fix[j]:(o.shotNo||'');const nums=noList(raw);const hit=nums.map(n=>byNo.get(n)?byNo.get(n)[0]:null);return {j,o,raw,nums,fr:hit.filter(x=>x!=null),miss:nums.filter((n,k)=>hit[k]==null)}});
+  const seen=new Map();for(const r of rows){r.dup=false;for(const n of r.nums){if(seen.has(n)&&nF)r.dup=true;else seen.set(n,r.j)}}
+  const taken=new Set();rows.forEach(r=>{if(!r.dup)r.fr.forEach(i=>taken.add(i))});
+  for(const f of frames){f.rows=rows.filter(r=>r.fr.includes(f.i)).map(r=>r.j);f.dupNo=(byNo.get(normNo(f.no))||[]).length>1}
+  const st={ok:rows.filter(r=>r.fr.length&&!r.miss.length&&!r.dup),orphan:rows.filter(r=>r.nums.length&&!r.fr.length),part:rows.filter(r=>r.fr.length&&r.miss.length),dup:rows.filter(r=>r.dup),empty:rows.filter(r=>!r.nums.length),lone:nF&&sl.length?frames.filter(f=>!f.rows.length):[]};
+  return {frames,rows,st,sb,segs,sl}}
+function wOpen(){WZ.step=0;WZ.name='';WZ.date='';WZ.sb=WZ.sl=WZ.an=null;WZ.fix={};WZ.noAn={};WZ.noRow={};let P=$('#wiz');if(!P){P=document.createElement('div');P.id='wiz';P.className='sheet';P.setAttribute('role','dialog');P.setAttribute('aria-modal','true');P.setAttribute('aria-label','New project');document.body.appendChild(P);wBind(P)}
+  P.classList.add('open');document.body.style.overflow='hidden';wRender()}
+function wSrcHtml(k){const S=WZ[k];const what=k==='sb'?T('storyboard','сториборд'):T('shot list','шут-лист');
+  let h=`<div class="wsrc"><label class="ib pri">${T('Upload PDF, XLS or CSV','Загрузить PDF, XLS или CSV')}<input type="file" data-wf="${k}" accept=".pdf,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,application/pdf" hidden></label>
+  <form class="wlink" data-wl="${k}"><input class="f" name="u" inputmode="url" placeholder="${T('or a link to Google Sheets or an XLS file','или ссылка на Google Таблицу или файл XLS')}"><button class="ib">${T('Load','Загрузить')}</button></form></div>`;
+  if(S&&S.busy)h+=`<p class="note">${T('Reading…','Читаю…')}</p>`;
+  if(S&&S.err)h+=`<p class="warn">${esc(S.err)}</p>`;
+  if(S&&S.rows){const recs=wRecs(k);
+    h+=`<div class="box wmap"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(S.label||'')}</b>${S.sheets.length>1?`<select class="f" style="width:auto" data-wsh="${k}">${S.sheets.map((s,i)=>`<option value="${i}" ${i===S.si?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`:''}
+      <label class="note" style="display:flex;gap:6px;align-items:center">${T('Header row','Строка заголовков')}<select class="f" style="width:auto" data-whr="${k}">${S.tb.slice(0,15).map((r,i)=>`<option value="${i}" ${i===S.hr?'selected':''}>${i+1}: ${esc(r.filter(c=>String(c).trim()).slice(0,3).join(' · ').slice(0,40))}</option>`).join('')}</select></label>
+      <button class="ib" data-wclr="${k}">${T('Remove','Убрать')}</button></div>
+      ${S.plain?`<p class="warn">${T('No table found in this PDF, only lines of text. Check the columns below, or upload XLS.','В PDF не нашлась таблица, только строки текста. Проверьте колонки ниже или загрузите XLS.')}</p>`:''}
+      <p class="note">${T(`${recs.length} rows. Check which column holds the shot number and the description.`,`${recs.length} строк. Проверьте, в какой колонке номер кадра и описание.`)}</p>
+      <div class="scroll"><table class="map"><thead><tr><th>${T('Column','Колонка')}</th><th>${T('Field','Поле')}</th><th>${T('Example','Пример')}</th></tr></thead><tbody>${S.head.map((hh,i)=>`<tr><td>${esc(hh||T('(untitled)','(без названия)'))}</td><td><select class="f" data-wm="${k}" data-i="${i}">${[['extra',T('Keep as is','Оставить как есть')],['skip',T('Skip','Пропустить')],...ADF].map(([v,l])=>`<option value="${v}" ${v===S.map[i]?'selected':''}>${esc(l)}</option>`).join('')}</select></td><td>${esc(String((S.rows.find(r=>String(r[i]||'').trim())||[])[i]||'').slice(0,80))}</td></tr>`).join('')}</tbody></table></div>
+      ${S.map.includes('shotNo')?'':`<p class="warn">${T('Pick the shot number column: the link works through it.','Выберите колонку с номером кадра: связь идёт через неё.')}</p>`}</div>`}
+  else h+=`<p class="note">${k==='sb'?T('Storyboard sets the story order and the shot numbers. Skip it and the frames will be numbered from the animatic in order.','Сториборд задаёт порядок истории и номера кадров. Без него кадры пронумеруются по порядку аниматика.'):T('The 2nd AD’s shot list in shooting order. Rows find their storyboard frame by shot number.','Шут-лист второго режиссёра в порядке съёмки. Строки находят свой кадр сториборда по номеру.')}</p>`;
+  return h}
+function wAnHtml(){const A=WZ.an;let h=`<div class="wsrc"><label class="ib pri">${T('Upload animatic (MP4 or MOV)','Загрузить аниматик (MP4 или MOV)')}<input type="file" data-wa accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" hidden></label>
+  <label class="note" style="display:flex;gap:6px;align-items:center">FPS<input class="f" style="width:72px" type="number" min="10" max="60" step="1" value="${WZ.fps}" data-wfps></label></div>`;
+  if(!A)return h+`<p class="note">${T('Cuts are found automatically, then you check them. Frames line up with the storyboard in order.','Склейки найдутся сами, потом вы их проверите. Кадры встают на сториборд по порядку.')}</p>`;
+  if(A.err)return h+`<p class="warn">${esc(A.err)}</p>`;
+  h+=`<p class="note"><b>${esc(A.file.name)}</b> · ${A.file.size<1048576?Math.max(1,Math.round(A.file.size/1024))+' '+T('KB','КБ'):(A.file.size/1048576).toFixed(1)+' '+T('MB','МБ')}${A.dur?` · ${A.dur.toFixed(1)} ${T('s','с')}`:''}</p>`;
+  if(A.file.size>50*1048576)h+=`<p class="warn">${T('The storage takes files up to 50 MB. Export a lighter version (720p, H.264) and upload it again.','Хранилище принимает файлы до 50 МБ. Выгрузите версию полегче (720p, H.264) и загрузите заново.')}</p>`;
+  if(A.busy)return h+`<p class="note">${T('Finding cuts','Ищу склейки')} ${Math.round((A.p||0)*100)}%</p>`;
+  const S=wSegs(),nsb=wRecs('sb').length;
+  h+=`<video class="wvid" src="${A.url}" controls playsinline preload="metadata"></video>
+  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><button class="ib" data-wcut>${T('Add a cut at the playhead','Склейка в позиции плейхеда')}</button>
+  <span class="note">${T(`Animatic: ${S.length} frames`,`Аниматик: ${S.length} кадров`)}${nsb?` · ${T(`storyboard: ${nsb}`,`сториборд: ${nsb}`)}`:''}</span>${nsb&&nsb!==S.length?`<span class="warn">${T('Counts differ: frames pair up in order, check the end of the list.','Количество не совпадает: кадры встают по порядку, проверьте конец списка.')}</span>`:''}</div>
+  <div class="wsegs">${S.map(s=>{const sb=wRecs('sb')[s.i];return `<div class="wseg" data-wgo="${s.a}">${A.th&&A.th[s.i]?`<img src="${A.th[s.i]}" alt="">`:'<div class="wth"></div>'}<div><b>${esc(sb&&sb.shotNo?sb.shotNo:String(s.i+1))}</b> <span class="note">${tcF(s.a,WZ.fps)} · ${(s.b-s.a).toFixed(2)} ${T('s','с')}</span>${sb&&sb.desc?`<div class="note wd">${esc(sb.desc)}</div>`:''}</div>
+    ${s.i?`<div class="wcb"><button class="ib sq" data-wnud="${s.i-1}" data-d="-1" aria-label="${T('Cut one frame earlier','Склейку на кадр раньше')}">‹</button><button class="ib sq" data-wnud="${s.i-1}" data-d="1" aria-label="${T('Cut one frame later','Склейку на кадр позже')}">›</button><button class="ib sq" data-wrm="${s.i-1}" aria-label="${T('Remove the cut, join with the previous frame','Убрать склейку, соединить с предыдущим кадром')}">✕</button></div>`:''}</div>`}).join('')}</div>`;
+  return h}
+function wCheckHtml(){const M=wModel(),st=M.st;if(!M.sl.length&&!M.frames.length)return `<p class="note">${T('Nothing loaded yet. Go back and add a storyboard, a shot list or an animatic, or create an empty project.','Пока ничего не загружено. Вернитесь и добавьте сториборд, шут-лист или аниматик, или создайте пустой проект.')}</p>`;
+  const open=st.orphan.filter(r=>!WZ.noAn[r.j]).length+st.lone.filter(f=>!WZ.noRow[f.i]).length+st.empty.length;
+  const chip=(n,en,ru,bad)=>`<span class="wchip${bad&&n?' bad':''}">${n} ${T(en,ru)}</span>`;
+  let h=`<div class="wchips">${chip(st.ok.length,'linked','сцепились')}${chip(st.orphan.filter(r=>!WZ.noAn[r.j]).length,'rows without a frame','строк без кадра',1)}${chip(st.lone.filter(f=>!WZ.noRow[f.i]).length,'frames without a row','кадров без строки',1)}${chip(st.dup.length,'repeated numbers','повторов',1)}${chip(st.empty.length,'rows without a number','строк без номера',1)}${st.part.length?chip(st.part.length,'partly linked','частично',1):''}</div>
+  <p class="note">${open?T(`${open} left to sort out. Fix a number and the link updates at once. You can create the project now too: unsorted items stay highlighted.`,`Осталось разобрать: ${open}. Исправьте номер, и сцепка пересчитается сразу. Создать проект можно и сейчас: неразобранное останется подсвечено.`):T('Everything is linked.','Всё сцеплено.')}</p>`;
+  const th=f=>f&&f.seg&&WZ.an&&WZ.an.th&&WZ.an.th[f.seg.i]?`<img src="${WZ.an.th[f.seg.i]}" alt="">`:'<div class="wth"></div>';
+  if(M.sl.length){h+=`<h4>${T('Shot list, in shooting order','Шут-лист, в порядке съёмки')}</h4><div class="wrows">${M.rows.map(r=>{const bad=(!r.nums.length)||(r.nums.length&&!r.fr.length&&!WZ.noAn[r.j])||r.dup||r.miss.length;const f=M.frames[r.fr[0]];
+      const stt=!r.nums.length?T('no number','нет номера'):r.dup?T('repeated number: becomes a separate shot','повтор номера: станет отдельным кадром'):!r.fr.length?(WZ.noAn[r.j]?T('without animatic','без аниматика'):T('no such frame in the storyboard','такого кадра нет в сториборде')):(r.miss.length?T(`frame ${r.miss.join(', ')} not found`,`кадр ${r.miss.join(', ')} не найден`):(r.fr.length>1?T(`frames ${r.fr.map(i=>M.frames[i].no).join(', ')}`,`кадры ${r.fr.map(i=>M.frames[i].no).join(', ')}`):T(`frame ${f.no}`,`кадр ${f.no}`)));
+      return `<div class="wrow${bad?' bad':''}">${M.frames.length?th(f):''}<span class="note">${r.j+1}</span><input class="f wno" value="${esc(r.raw)}" data-wfix="${r.j}" aria-label="${T('Shot number','Номер кадра')}"><div class="wd">${esc(r.o.desc||r.o.scene||'')}<div class="note">${esc(stt)}</div></div>${!r.fr.length&&r.nums.length&&M.frames.length?`<button class="ib" data-wnoan="${r.j}">${WZ.noAn[r.j]?T('Undo','Вернуть'):T('Without animatic','Без аниматика')}</button>`:''}</div>`}).join('')}</div>`}
+  if(M.frames.length){h+=`<h4>${T('Storyboard, in story order','Сториборд, в порядке истории')}</h4><div class="wrows">${M.frames.map(f=>{const bad=M.sl.length&&!f.rows.length&&!WZ.noRow[f.i];
+      return `<div class="wrow${bad?' bad':''}">${th(f)}<b class="wno2">${esc(f.no)}</b><div class="wd">${esc(f.sb&&f.sb.desc||'')}<div class="note">${f.seg?`${tcF(f.seg.a,WZ.fps)} · ${(f.seg.b-f.seg.a).toFixed(2)} ${T('s','с')}`:T('no animatic frame','нет кадра в аниматике')}${M.sl.length?' · '+(f.rows.length?T(`shot list row ${f.rows.map(j=>j+1).join(', ')}`,`строка шут-листа ${f.rows.map(j=>j+1).join(', ')}`):(WZ.noRow[f.i]?T('not shot this shift','не снимаем в эту смену'):T('no row in the shot list','нет строки в шут-листе'))):''}${f.dupNo?' · '+T('number repeats in the storyboard','номер повторяется в сториборде'):''}</div></div>${M.sl.length&&!f.rows.length?`<button class="ib" data-wnorow="${f.i}">${WZ.noRow[f.i]?T('Undo','Вернуть'):T('Not this shift','Не в эту смену')}</button>`:''}</div>`}).join('')}</div>`}
+  return h}
+function wRender(){const P=$('#wiz');if(!P)return;const s=WZ.step;
+  let body='';if(s===0)body=`<div class="box" style="display:grid;gap:10px;max-width:480px"><label>${T('Name','Название')}<input class="f" id="wname" value="${esc(WZ.name)}" placeholder="${T('Spot “Morning”, day 1','Ролик «Утро», смена 1')}"></label><label>${T('Shoot date','Дата съёмки')}<input class="f" id="wdate" type="date" value="${esc(WZ.date)}"></label></div>`;
+  else if(s===1)body=wSrcHtml('sb');else if(s===2)body=wSrcHtml('sl');else if(s===3)body=wAnHtml();else body=wCheckHtml();
+  const last=s===WSTEPS.length-1;
+  P.innerHTML=`<div class="shbar"><button class="ib" data-wx>← ${T('Back','Назад')}</button><h3 class="c">${T('New project','Новый проект')}</h3></div><div class="shin" style="max-width:900px">
+  <div class="wtabs">${WSTEPS.map((t,i)=>`<button aria-pressed="${i===s}" data-wstep="${i}">${i+1}. ${T(t[0],t[1])}</button>`).join('')}</div>
+  <div class="wbody">${body}</div>
+  <div class="row wnav">${s?`<button class="ib" data-wstep="${s-1}">${T('Previous','Шаг назад')}</button>`:''}${last?`<button class="ib pri" data-wgo2>${T('Create project','Создать проект')}</button>`:`<button class="ib pri" data-wstep="${s+1}">${s&&!(s===1&&WZ.sb&&WZ.sb.rows||s===2&&WZ.sl&&WZ.sl.rows||s===3&&WZ.an&&WZ.an.dur)?T('Skip','Пропустить'):T('Next','Дальше')}</button>`}<span class="note" id="wmsg"></span></div></div>`;
+  const nm=$('#wname');if(nm){nm.oninput=()=>WZ.name=nm.value;$('#wdate').oninput=e=>WZ.date=e.target.value;if(!WZ.name)setTimeout(()=>nm.focus(),50)}}
+async function wLoad(k,fn,label){WZ[k]={busy:true};wRender();try{wSetSheets(k,await fn(),label)}catch(e){WZ[k]={err:k&&/gs|ya|http|fetch|Failed/i.test(String(e&&e.message||e))?T('Couldn’t read the link. Open access to it, or download the file and upload it here.','Не получилось прочитать ссылку. Откройте к ней доступ или скачайте файл и загрузите сюда.'):T('Couldn’t read the file: ','Не получилось прочитать файл: ')+(e&&e.message||e)}}wRender()}
+async function wAnim(f){if(WZ.an&&WZ.an.url)URL.revokeObjectURL(WZ.an.url);const A={file:f,url:URL.createObjectURL(f),busy:true,p:0,cuts:[]};WZ.an=A;wRender();
+  try{const r=await wDetect(A.url,WZ.fps,p=>{A.p=p;const m=$('.wbody .note:last-child');if(WZ.step===3&&m&&A.busy)m.textContent=T('Finding cuts','Ищу склейки')+' '+Math.round(p*100)+'%'});if(WZ.an!==A)return;Object.assign(A,r);A.busy=false;wRender();A.th=await wThumbs(A.url,A.cuts,A.dur);if(WZ.an===A)wRender()}
+  catch(e){if(WZ.an===A){A.busy=false;A.err=T('Couldn’t read this video in the browser. Export it as MP4 (H.264) and try again.','Браузер не смог прочитать видео. Выгрузите его в MP4 (H.264) и попробуйте снова.');wRender()}}}
+let wThT=0;function wReThumb(){clearTimeout(wThT);wThT=setTimeout(async()=>{const A=WZ.an;if(!A||!A.dur)return;const th=await wThumbs(A.url,A.cuts,A.dur).catch(()=>null);if(th&&WZ.an===A){A.th=th;if(WZ.step===3||WZ.step===4)wRender()}},500)}
+function wBind(P){
+  P.addEventListener('click',e=>{const b=e.target.closest('button,[data-wgo]');if(!b)return;const d=b.dataset;
+    if('wx' in d){closeSheet(P);if(!cur())openProjs()}
+    else if(d.wstep!=null){WZ.step=+d.wstep;wRender();P.scrollTop=0}
+    else if(d.wclr){WZ[d.wclr]=null;wRender()}
+    else if(d.wgo!=null){const v=P.querySelector('.wvid');if(v){v.currentTime=+d.wgo+0.01;v.pause()}}
+    else if('wcut' in d){const v=P.querySelector('.wvid'),A=WZ.an;if(!v||!A)return;const t=Math.round(v.currentTime*WZ.fps)/WZ.fps;if(t<0.1||t>A.dur-0.1||A.cuts.some(c=>Math.abs(c-t)<0.5/WZ.fps))return;A.cuts.push(t);A.cuts.sort((a,b)=>a-b);A.th=null;wRender();wReThumb()}
+    else if(d.wrm!=null){WZ.an.cuts.splice(+d.wrm,1);WZ.an.th=null;wRender();wReThumb()}
+    else if(d.wnud!=null){const A=WZ.an,i=+d.wnud,t=+(A.cuts[i]+(+d.d)/WZ.fps).toFixed(4),lo=i?A.cuts[i-1]:0,hi=i<A.cuts.length-1?A.cuts[i+1]:A.dur;if(t>lo+0.5/WZ.fps&&t<hi-0.5/WZ.fps){A.cuts[i]=t;wRender();wReThumb();const v=P.querySelector('.wvid');if(v)v.currentTime=t+0.01}}
+    else if(d.wnoan!=null){const j=+d.wnoan;WZ.noAn[j]=!WZ.noAn[j];wRender()}
+    else if(d.wnorow!=null){const i=+d.wnorow;WZ.noRow[i]=!WZ.noRow[i];wRender()}
+    else if('wgo2' in d)wCreate()});
+  P.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+    if(d.wf){const f=t.files[0];if(f)wLoad(d.wf,()=>fileRead(f),f.name)}
+    else if('wa' in d){const f=t.files[0];if(f)wAnim(f)}
+    else if('wfps' in d){WZ.fps=Math.max(10,Math.min(60,+t.value||25))}
+    else if(d.wsh){wSetSheet(d.wsh,+t.value);wRender()}
+    else if(d.whr){WZ[d.whr].hr=+t.value;wHead(d.whr);wRender()}
+    else if(d.wm){WZ[d.wm].map[+d.i]=t.value;wRender()}
+    else if(d.wfix!=null){WZ.fix[+d.wfix]=t.value;const y=P.scrollTop;wRender();P.scrollTop=y}});
+  P.addEventListener('submit',e=>{const f=e.target.closest('[data-wl]');if(!f)return;e.preventDefault();const u=f.elements.u.value.trim();if(!/^https?:\/\//.test(u))return;wLoad(f.dataset.wl,()=>urlRead(u),u.replace(/^https?:\/\//,'').slice(0,48))})}
+function wSize(s){if(!s.size&&s.sizeAD){const v=s.sizeAD.toLowerCase();const r=Object.keys(SIZE_RU).find(z=>v.startsWith(z.toLowerCase().slice(0,3)));const g=r?SIZE_RU[r]:SIZES.find(z=>v.startsWith(z.toLowerCase().slice(0,4)));if(g)s.size=g}}
+async function wCreate(){if(WZ.busy)return;const M=wModel(),A=WZ.an,msg=t=>{const m=$('#wmsg');if(m)m.textContent=t};
+  if(A&&A.busy){msg(T('Wait until the cuts are found','Дождитесь, пока найдутся склейки'));return}
+  if(A&&A.file&&A.file.size>50*1048576){msg(T('The animatic is over 50 MB','Аниматик больше 50 МБ'));return}
+  if((M.frames.length&&A&&A.file)&&!assets){msg(T('No connection to the shared storage: the animatic can’t be uploaded now','Нет связи с хранилищем: аниматик сейчас не загрузить'));return}
+  WZ.busy=true;const btn=$('[data-wgo2]');if(btn)btn.disabled=true;
+  try{const p={id:uid(),name:WZ.name.trim()||T('Untitled','Без названия'),date:WZ.date,created:Date.now(),fps:WZ.fps};let url='',posters=[];
+    if(A&&A.file&&A.dur){msg(T('Uploading the animatic…','Загружаю аниматик…'));const r=await assets.upload(A.file);url=r.url;p.audioFile=url;p.audioName=A.file.name.replace(/\.[^.]+$/,'');
+      msg(T('Saving frame posters…','Сохраняю постеры кадров…'));const bl=await wThumbs(A.url,A.cuts,A.dur,true).catch(()=>[]);let k=0;posters=new Array(bl.length).fill('');
+      await Promise.all([0,1,2,3].map(async()=>{while(k<bl.length){const i=k++;if(!bl[i])continue;try{posters[i]=(await assets.upload(new File([bl[i]],'poster.jpg',{type:'image/jpeg'}))).url}catch(e){}msg(T('Saving frame posters… ','Сохраняю постеры кадров… ')+posters.filter(Boolean).length+'/'+bl.length)}}))}
+    const out=[],used=new Set(),nR=M.rows.length;
+    M.frames.forEach(f=>{const s={id:uid(),projectId:pid,cut:f.i+1,n:nR+f.i+1,shotNo:f.no,phases:[],inCut:true,extra:{}};
+      if(f.sb){if(f.sb.desc)s.about=f.sb.desc;if(f.sb.scene)s.scene=f.sb.scene;for(const[k,v]of Object.entries(f.sb.extra||{}))s.extra[T('Storyboard','Сториборд')+': '+k]=v}
+      if(f.seg&&url){Object.assign(s,{mediaFile:url,mediaType:A.file.type||'video/mp4',mediaMs:Math.round(A.dur*1000),tin:+f.seg.a.toFixed(3),tout:+f.seg.b.toFixed(3),clip:+(f.seg.b-f.seg.a).toFixed(3),source:'Animatic'});if(posters[f.seg.i])s.poster=posters[f.seg.i];s.extra['Animatic TC (s:fr)']=tcF(f.seg.a,WZ.fps)+'–'+tcF(f.seg.b,WZ.fps)}
+      else if(!f.seg){s.inCut=false;s.cutGap=false}
+      const rr=M.rows.filter(r=>!r.dup&&r.fr.includes(f.i));if(rr.length){const r=rr[0];const{extra,...o}=r.o;Object.assign(s,o,{shotNo:f.no,n:r.j+1});Object.assign(s.extra,extra||{});if(r.raw!==(r.o.shotNo||''))s.extra[T('Number in the shot list','Номер в шут-листе')]=r.o.shotNo||'';if(r.fr.length>1)s.extra[T('One take for frames','Один дубль на кадры')]=r.fr.map(i=>M.frames[i].no).join(', ');used.add(r.j)}
+      else if(M.sl.length&&WZ.noRow[f.i]){s.st='moved';s.stNote=T('Not shot this shift','Не снимаем в эту смену')}
+      wSize(s);out.push(s)});
+    M.rows.filter(r=>!used.has(r.j)).forEach(r=>{const{extra,...o}=r.o;const s={id:uid(),projectId:pid,n:r.j+1,phases:[],extra:{...(extra||{})},...o,inCut:false,cutGap:false};if(r.raw!==(r.o.shotNo||'')){s.shotNo=r.raw;s.extra[T('Number in the shot list','Номер в шут-листе')]=r.o.shotNo||''}if(M.frames.length&&!WZ.noAn[r.j]&&!r.dup)s.extra[T('Check','Проверить')]=T('No frame in the storyboard','Нет кадра в сториборде');wSize(s);out.push(s)});
+    projects.push(p);saveProj(p);setPid(p.id);for(const s of out){s.projectId=p.id;shots.push(s);saveShot(s,0)}
+    closeSheet($('#wiz'));closeSheet($('#projs'));setView('list');renderAll();toast(T(`Project created: ${out.length} shots`,`Проект создан: кадров ${out.length}`),3500)}
+  catch(e){msg(T('Not created: ','Не создан: ')+(e&&e.message||e))}
+  finally{WZ.busy=false;const b=$('[data-wgo2]');if(b)b.disabled=false}}
 
 /* ---------- import ---------- */
 let rows=[],mapping=[];
@@ -1569,7 +1759,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12112335';
+const BUILD='12121930';
 function offList(){const o=new Set(),add=u=>{if(!u||typeof u!=='string'||/^(blob:|data:|\/_blob\/)/.test(u))return;try{o.add(new URL(u,location.href).href)}catch(_){}};
   for(const s of shots){for(const k of ['mediaFile','poster','preview'])add(s[k]);for(const q of s.srcs||[])for(const k of ['mediaFile','poster','preview'])add(q[k]);for(const a of s.fbA||[])add(a.url)}
   const au=audioUrl(cur());add(au);if(/(^|\/)a\/animatic\.mp4$/.test(au)){add(au.replace(/animatic\.mp4$/,'master.mp4'));add(au+'.wave.json')}return [...o]}
@@ -1609,7 +1799,7 @@ async function bootLocal(){if(booted)return;booted=true;
   const byId=new Map((lsh||[]).map(x=>[x.id,x]));
   shots=seed.shots.filter(x=>!gone.has(x.id)).map(x=>{const l=byId.get(x.id);return l&&(l.upd||0)>(x.upd||0)?{...x,...l,mediaFile:x.mediaFile}:x});
   for(const l of lsh||[])if(!seed.shots.find(x=>x.id===l.id))shots.push(l);
-  if(!projects.find(p=>p.id===pid))pid=projects[0]?.id||null;renderAll()}
+  if(!projects.find(p=>p.id===pid&&!p.arch))pid=null;renderAll()}
 (async()=>{
   const c=window.claude;if(!c||!c.use){bootLocal();return}
   try{assets=await c.use('assets')}catch(e){assets=null}
@@ -1620,7 +1810,7 @@ async function bootLocal(){if(booted)return;booted=true;
   if(!d){bootLocal();return}
   db=d;let gotP=false,gotS=false;
   const to=setTimeout(()=>{if(!gotP||!gotS)$('#stat').textContent='data hasn’t loaded yet, check the connection'},10000);
-  const ready=()=>{if(gotP&&gotS){clearTimeout(to);if(!projects.find(p=>p.id===pid)){pid=projects.slice().sort((a,b)=>(b.created||0)-(a.created||0))[0]?.id||null;ls.set('sl.pid',pid)}renderAll()}};
+  const ready=()=>{if(gotP&&gotS){clearTimeout(to);if(!projects.find(p=>p.id===pid&&!p.arch))setPid(null);renderAll()}};
   db.collection('projects').onSnapshot(snap=>{projects=snap.docs.map(x=>({...x.data(),id:x.id}));if(!snap.metadata.fromCache||snap.size)gotP=true;ready()},()=>{gotP=true;ready()});
   db.collection('shots').onSnapshot(snap=>{const pend=new Map(shots.filter(s=>timers[s.id]||inflight[s.id]).map(s=>[s.id,s]));
     shots=snap.docs.map(x=>pend.get(x.id)||({...x.data(),id:x.id}));for(const s of pend.values())if(!shots.find(x=>x.id===s.id))shots.push(s);
