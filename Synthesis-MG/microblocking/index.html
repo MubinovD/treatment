@@ -45,7 +45,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 .mhint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(14,15,16,.9);border:1px solid var(--tape);color:var(--ink);font-size:12px;padding:4px 10px;border-radius:6px;pointer-events:none;white-space:nowrap}
 .mhint[hidden]{display:none}
 .vf:focus-visible{box-shadow:0 0 0 2px var(--tape)}
-.vf canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.vf{isolation:isolate}
+.vf canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.vf canvas[hidden]{display:none}.vf{isolation:isolate}
 .hud{position:absolute;left:8px;top:6px;right:8px;display:flex;justify-content:space-between;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none;font-variant-numeric:tabular-nums}
 .drop{position:absolute;inset:0;display:grid;place-items:center;color:#c9c6bf;font-size:14px;pointer-events:none;text-align:center;padding:20px;text-shadow:0 1px 2px #000}
 .drop[hidden],.sel[hidden],.help[hidden],.thirds[hidden],.sc[hidden],select[hidden]{display:none}
@@ -107,7 +107,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 <section class="center">
   <div class="stage" id="stage">
     <div class="vf" id="vf" tabindex="0" aria-label="Вид из камеры. Мышь крутит камеру, WASD ходить">
-      <canvas id="view"></canvas><canvas id="frameC"></canvas><div class="thirds" id="thirds" hidden></div>
+      <canvas id="view"></canvas><canvas id="frameC"></canvas><canvas id="dressC" hidden></canvas><div class="thirds" id="thirds" hidden></div>
       <div class="hud"><span id="hudL"></span><span id="hudR"></span></div><div class="mhint" id="mhint" hidden></div>
       <div class="drop" id="drop">Перетащи сюда кадры с камеры (белый фон) — каждый станет своим шотом<br>Мышь — крутить камеру · WASD — ходить · Ctrl+колесо — фокусное · ? — все клавиши</div>
     </div>
@@ -159,7 +159,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <button class="btn ic" id="mKeep" title="Маска: обвести и оставить только это (K)">⬚</button>
     <button class="btn ic" id="mClr" title="Убрать все маски шота (Ctrl+Z вернёт)">⌫</button>
     <label class="sc" title="Прозрачность кадра (O)"><b data-k="op">Поверх</b><input type="number" id="op" step="5"><i>%</i></label>
-    <label class="chk" title="Убрать белую циклораму с кадра (F)"><input type="checkbox" id="key"> убрать белый</label>
+    <label class="chk" title="Убрать белую циклораму с кадра (F)"><input type="checkbox" id="key"> убрать белый</label><label class="chk" title="Добавленные деревья и предметы рисуются поверх кадра с площадки (за домами и героями-болванками прячутся)"><input type="checkbox" id="dOver" checked> объекты поверх кадра</label>
     <label class="chk" title="Показывать 3D-локацию за кадром (B). Выключи — кадр на сером, без локации"><input type="checkbox" id="bg3d"> 3D-фон</label>
     <label class="sc" title="Сила ключа: больше — уходит больше светлого"><b data-k="thr">Ключ</b><input type="number" id="thr" step="1"></label>
     <label class="sc" title="Сколько белого фона оставить: 0 — убран полностью, 100 — как в кадре"><b data-k="kmix">Фон</b><input type="number" id="kmix" step="5"><i>%</i></label>
@@ -243,7 +243,7 @@ const wrap=a=>{a=((a+180)%360+360)%360-180;return r1(a)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // ---------- three ----------
-const R=new THREE.WebGLRenderer({canvas:$("view"),antialias:true,preserveDrawingBuffer:true});
+const R=new THREE.WebGLRenderer({canvas:$("view"),antialias:true,alpha:true,preserveDrawingBuffer:true});
 R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.setPixelRatio(Math.min(2,devicePixelRatio));
 const S=new THREE.Scene();S.background=new THREE.Color(0xcfd6dc);
 S.add(new THREE.HemisphereLight(0xffffff,0x6b6355,0.9));const sun=new THREE.DirectionalLight(0xfff1dd,1.6);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;S.add(sun);S.add(sun.target);
@@ -656,7 +656,8 @@ function sobjMesh(o){const key=o.kind+"|"+(o.s||1)+"|"+o.x+"|"+o.y+"|"+(o.rot||0
 function sobjAt(wx,wy){for(const o of [...(SCS().objs||[])].reverse()){const d=SOBJ[o.kind],s=o.s||1,a=-(o.rot||0)*Math.PI/180,lx=(wx-o.x)*Math.cos(a)-(wy-o.y)*Math.sin(a),ly=(wx-o.x)*Math.sin(a)+(wy-o.y)*Math.cos(a);
   if(Math.abs(lx)<=Math.max(.35,d[1]*s/2)&&Math.abs(ly)<=Math.max(.35,d[2]*s/2))return o}return null}
 const TOPS={tapchan:.89,tapchan35:.89,tapchan40:.89,table:.765,rtable:.76,plast:.735,longt:.78};
-function addSobj(k){if(!cur||!SOBJ[k])return;commitHist();let [x,y]=ahead(4),lift=0,rot=0;
+function addSobj(k){if(!cur||!SOBJ[k])return;commitHist();let [x,y]=ahead(BIGT[k]?BIGT[k].cr/2+4:Math.max(4,SOBJ[k][2]/2+3)),lift=0,rot=0;
+  {const yw=cur.cam.yaw*Math.PI/180,rx=Math.cos(yw),ry=Math.sin(yw);let n=0;while(n<12&&(SCS().objs||[]).some(q=>Math.hypot(q.x-x,q.y-y)<.8)){n++;const st2=(n%2?1:-1)*Math.ceil(n/2)*1.4;x=r2(x+rx*st2);y=r2(y+ry*st2)}}
   if(BYT[k]&&BYT[k][3]==="f"&&k!=="longt"){let best=null,bd=8;for(const q of SCS().objs||[]){if(TOPS[q.kind]==null)continue;const d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;best=q}}
     if(best){x=best.x;y=best.y;rot=best.rot||0;lift=r2(TOPS[best.kind]*(best.s||1)+(best.lift||0));if(k!=="dast"){const n=(SCS().objs||[]).filter(q=>BYT[q.kind]&&q.kind!=="dast"&&q.lift===lift&&Math.hypot(q.x-x,q.y-y)<1.2).length;x=r2(x+((n%3)-1)*.35);y=r2(y+(Math.floor(n/3)%2?.25:-.2))}}}
   const o={id:uid(),kind:k,name:SOBJ[k][0],x,y,rot,s:1,lift};SCS().objs.push(o);commitHist();select(o);changed();st(SOBJ[k][0]+" добавлен(а) во всю локацию — тащи на плане")}
@@ -702,7 +703,16 @@ const BG_SKY=new THREE.Color(0xcfd6dc),BG_OFF=new THREE.Color(0x7a7d80);
 function bgOn(){return !cur||cur.bg3d!==false}
 function applyBg(){const on=bgOn();if(world)world.visible=on;S.background=on?BG_SKY:BG_OFF}
 function bgFilter(w){const d=(cur.dim||0)/100,bl=(cur.blur||0)*w/1920;return (d?`brightness(${(1-d).toFixed(3)}) `:"")+(bl?`blur(${bl.toFixed(2)}px)`:"")||"none"}
-function draw(){if(!cur||raf)return;raf=requestAnimationFrame(()=>{raf=0;layout();sunSetup();camSetup();buildMarks();applyBg();facRender();R.render(S,C);$("view").style.filter=bgFilter($("vf").clientWidth);drawFrame();drawMap();guide()})}
+const DEPTHM=new THREE.MeshBasicMaterial({colorWrite:false});
+function dressOverlay(){const cv=$("dressC"),on=!!(frameImg&&cur.opacity>0&&cur.dOver!==false&&(SCS().objs||[]).length);cv.hidden=!on;if(!on)return;
+  const bg=S.background,fg=S.fog,cc=R.getClearColor(new THREE.Color()),ca=R.getClearAlpha(),vis=new Map();S.children.forEach(o=>vis.set(o,o.visible));
+  S.background=null;S.fog=null;R.setClearColor(0x000000,0);
+  dress.visible=false;if(world)world.visible=true;S.overrideMaterial=DEPTHM;R.render(S,C);S.overrideMaterial=null;
+  S.children.forEach(o=>{if(!o.isLight)o.visible=o===dress});dress.visible=true;const dv=[];dress.children.forEach(c=>{dv.push([c,c.visible]);if(!c.userData.sobj)c.visible=false});
+  R.autoClear=false;R.render(S,C);R.autoClear=true;dv.forEach(([c,v])=>c.visible=v);vis.forEach((v,o)=>o.visible=v);
+  cv.width=R.domElement.width;cv.height=R.domElement.height;const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);x.drawImage(R.domElement,0,0);
+  S.background=bg;S.fog=fg;R.setClearColor(cc,ca)}
+function draw(){if(!cur||raf)return;raf=requestAnimationFrame(()=>{raf=0;layout();sunSetup();camSetup();buildMarks();applyBg();dressOverlay();facRender();R.render(S,C);$("view").style.filter=bgFilter($("vf").clientWidth);drawFrame();drawMap();guide()})}
 
 // ---------- frame overlay ----------
 let keyed=null;
@@ -962,7 +972,7 @@ const P={ // key: [input id, get, set, step per px, min, max]
  srot:["sRot",()=>sel&&sel.house&&!sel.op&&!sel.addWin?(mvOf(sel.house).rot||0):sel&&(sel.kind||sel.pts)?(sel.rot||0):"",v=>{if(sel&&(sel.kind||sel.pts)){sel.rot=Math.round(wrap(v));return}if(sel&&(sel.op||sel.addWin))return;if(sel&&sel.house){SCS().moves=SCS().moves||{};const m=Object.assign({dx:0,dy:0,rot:0},SCS().moves[sel.house]);m.rot=Math.round(wrap(v));SCS().moves[sel.house]=m}},0.3],
  syaw:["sYaw",()=>sel&&sel.yaw!=null?sel.yaw:"",v=>{if(sel)sel.yaw=Math.round(wrap(v))},0.5]};
 function syncUI(){if(!cur)return;for(const k in P){const el=$(P[k][0]);if(document.activeElement!==el)el.value=P[k][1]()}
-  $("body").value=cur.cam.body;$("key").checked=cur.key;$("bg3d").checked=cur.bg3d!==false;if(document.activeElement!==$("shotName"))$("shotName").value=cur.name;
+  $("body").value=cur.cam.body;$("key").checked=cur.key;$("dOver").checked=cur.dOver!==false;$("bg3d").checked=cur.bg3d!==false;if(document.activeElement!==$("shotName"))$("shotName").value=cur.name;
   if(document.activeElement!==$("shotNote"))$("shotNote").value=cur.note||""}
 function changed(){if(cur)queueSceneSave();if(sel&&sel.house){const m=mvOf(sel.house);$("sInfo").textContent=`сдвиг X ${m.dx} м, Y ${m.dy} м · во всех шотах`}syncUI();draw();queueSave();if(cur)sunChanged()}
 for(const k in P){const el=$(P[k][0]);
@@ -1078,7 +1088,7 @@ addEventListener("keydown",e=>{kb.shift=e.shiftKey;kb.alt=e.altKey});addEventLis
 $("body").innerHTML=Object.entries(BODIES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
 $("scene").innerHTML=Object.entries(SCENES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("");
 $("body").onchange=e=>{cur.cam.body=e.target.value;changed()};
-$("key").onchange=e=>{cur.key=e.target.checked;changed()};
+$("key").onchange=e=>{cur.key=e.target.checked;changed()};$("dOver").onchange=e=>{cur.dOver=e.target.checked;changed()};
 $("bg3d").onchange=e=>{cur.bg3d=e.target.checked;changed()};
 $("gridB").onclick=()=>{$("thirds").hidden=!$("thirds").hidden;$("gridB").classList.toggle("on",!$("thirds").hidden)};
 $("helpB").onclick=()=>$("help").hidden=!$("help").hidden;
