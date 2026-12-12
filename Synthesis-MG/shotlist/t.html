@@ -1201,11 +1201,11 @@ async function wCreate(){if(WZ.busy)return;const M=wModel(),A=WZ.an,msg=t=>{cons
     M.frames.forEach(f=>{const s={id:uid(),projectId:pid,cut:f.i+1,n:nR+f.i+1,shotNo:f.no,phases:[],inCut:true,extra:{}};
       if(f.sb){if(f.sb.desc)s.about=f.sb.desc;if(f.sb.scene)s.scene=f.sb.scene;for(const[k,v]of Object.entries(f.sb.extra||{}))s.extra[T('Storyboard','Сториборд')+': '+k]=v}
       if(f.seg&&url){Object.assign(s,{mediaFile:url,mediaType:A.file.type||'video/mp4',mediaMs:Math.round(A.dur*1000),tin:+f.seg.a.toFixed(3),tout:+f.seg.b.toFixed(3),clip:+(f.seg.b-f.seg.a).toFixed(3),source:'Animatic'});if(posters[f.seg.i])s.poster=posters[f.seg.i];s.extra['Animatic TC (s:fr)']=tcF(f.seg.a,WZ.fps)+'–'+tcF(f.seg.b,WZ.fps)}
-      else if(!f.seg)s.inCut=false;
+      else if(!f.seg){s.inCut=false;s.cutGap=false}
       const rr=M.rows.filter(r=>!r.dup&&r.fr.includes(f.i));if(rr.length){const r=rr[0];const{extra,...o}=r.o;Object.assign(s,o,{shotNo:f.no,n:r.j+1});Object.assign(s.extra,extra||{});if(r.raw!==(r.o.shotNo||''))s.extra[T('Number in the shot list','Номер в шут-листе')]=r.o.shotNo||'';if(r.fr.length>1)s.extra[T('One take for frames','Один дубль на кадры')]=r.fr.map(i=>M.frames[i].no).join(', ');used.add(r.j)}
       else if(M.sl.length&&WZ.noRow[f.i]){s.st='moved';s.stNote=T('Not shot this shift','Не снимаем в эту смену')}
       wSize(s);out.push(s)});
-    M.rows.filter(r=>!used.has(r.j)).forEach(r=>{const{extra,...o}=r.o;const s={id:uid(),projectId:pid,n:r.j+1,phases:[],inCut:false,extra:{...(extra||{})},...o};if(r.raw!==(r.o.shotNo||'')){s.shotNo=r.raw;s.extra[T('Number in the shot list','Номер в шут-листе')]=r.o.shotNo||''}if(M.frames.length&&!WZ.noAn[r.j]&&!r.dup)s.extra[T('Check','Проверить')]=T('No frame in the storyboard','Нет кадра в сториборде');wSize(s);out.push(s)});
+    M.rows.filter(r=>!used.has(r.j)).forEach(r=>{const{extra,...o}=r.o;const s={id:uid(),projectId:pid,n:r.j+1,phases:[],extra:{...(extra||{})},...o,inCut:false,cutGap:false};if(r.raw!==(r.o.shotNo||'')){s.shotNo=r.raw;s.extra[T('Number in the shot list','Номер в шут-листе')]=r.o.shotNo||''}if(M.frames.length&&!WZ.noAn[r.j]&&!r.dup)s.extra[T('Check','Проверить')]=T('No frame in the storyboard','Нет кадра в сториборде');wSize(s);out.push(s)});
     projects.push(p);saveProj(p);setPid(p.id);for(const s of out){s.projectId=p.id;shots.push(s);saveShot(s,0)}
     closeSheet($('#wiz'));closeSheet($('#projs'));setView('list');renderAll();toast(T(`Project created: ${out.length} shots`,`Проект создан: кадров ${out.length}`),3500)}
   catch(e){msg(T('Not created: ','Не создан: ')+(e&&e.message||e))}
