@@ -680,10 +680,10 @@ document.querySelectorAll('#langSw [data-lang]').forEach(b=>{b.setAttribute('ari
 let prog=ls.get('sl.prog',true);document.body.classList.toggle('noprog',!prog);
 const PL={vis:new Set(),t0:performance.now()};
 const pio=new IntersectionObserver(es=>{for(const e of es){const el=e.target;const big=el.classList.contains('big'),on=big||auto,vd=el.querySelector('video');if(vd){if(e.isIntersecting&&on)vd.play().catch(()=>{});else vd.pause()}
-  if(e.isIntersecting){PL.vis.add(el);if(on&&!el._req){el._req=1;const s=shots.find(x=>x.id===el.dataset.play);const D=s?mediaD(s):0;const im=el.querySelector('img,video');
+  if(e.isIntersecting){PL.vis.add(el);if(on&&!el._req){el._req=1;const s=shots.find(x=>x.id===el.dataset.play);const D=s?mediaD(s):0;const im=el.querySelector('img,video');const pAB=s&&s.extra&&s.extra['Animatic TC (s:fr)']&&s.tout>0?trimAB(s):null;el._ab=pAB&&pAB[1]-pAB[0]<D-0.05?pAB:null;
   if(D&&im){const go=()=>{el._D=D;el._t0=performance.now();el.classList.add('cv')};if(im.tagName==='VIDEO'||(im.complete&&im.naturalWidth))go();else im.addEventListener('load',go,{once:true})}}}else PL.vis.delete(el)}},{rootMargin:'200px'});
 function bindPlayers(root){root.querySelectorAll('[data-play]').forEach(el=>pio.observe(el))}
-function plTick(now){if(prog)for(const el of PL.vis){if(!el.isConnected){PL.vis.delete(el);continue}const D=el._D;if(!D)continue;const v=el.querySelector('video');const t=v?v.currentTime%D:((now-el._t0)/1000)%D;
+function plTick(now){if(prog)for(const el of PL.vis){if(!el.isConnected){PL.vis.delete(el);continue}let D=el._D;if(!D)continue;const v=el.querySelector('video');let t=v?v.currentTime%D:((now-el._t0)/1000)%D;if(el._ab&&v){const[a,b]=el._ab;if(!v.seeking&&(v.currentTime<a-0.06||v.currentTime>=b-0.02)){try{v.currentTime=a}catch(e){}}t=Math.max(0,Math.min(b-a,v.currentTime-a));D=b-a}
   const row=el.nextElementSibling;if(row&&row.classList.contains('pb')){row.querySelector('i').style.width=(t/D*100)+'%';row.querySelector('span').textContent=t.toFixed(1)+' / '+D.toFixed(1)}}
   requestAnimationFrame(plTick)}
 requestAnimationFrame(plTick);
@@ -1130,7 +1130,7 @@ function wAnHtml(){const A=WZ.an;let h=`<div class="wsrc"><label class="ib pri">
   <label class="note" style="display:flex;gap:6px;align-items:center">FPS<input class="f" style="width:72px" type="number" min="10" max="60" step="1" value="${WZ.fps}" data-wfps></label></div>`;
   if(!A)return h+`<p class="note">${T('Cuts are found automatically, then you check them. Frames line up with the storyboard in order.','Склейки найдутся сами, потом вы их проверите. Кадры встают на сториборд по порядку.')}</p>`;
   if(A.err)return h+`<p class="warn">${esc(A.err)}</p>`;
-  h+=`<p class="note"><b>${esc(A.file.name)}</b> · ${(A.file.size/1048576).toFixed(1)} ${T('MB','МБ')}${A.dur?` · ${A.dur.toFixed(1)} ${T('s','с')}`:''}</p>`;
+  h+=`<p class="note"><b>${esc(A.file.name)}</b> · ${A.file.size<1048576?Math.max(1,Math.round(A.file.size/1024))+' '+T('KB','КБ'):(A.file.size/1048576).toFixed(1)+' '+T('MB','МБ')}${A.dur?` · ${A.dur.toFixed(1)} ${T('s','с')}`:''}</p>`;
   if(A.file.size>50*1048576)h+=`<p class="warn">${T('The storage takes files up to 50 MB. Export a lighter version (720p, H.264) and upload it again.','Хранилище принимает файлы до 50 МБ. Выгрузите версию полегче (720p, H.264) и загрузите заново.')}</p>`;
   if(A.busy)return h+`<p class="note">${T('Finding cuts','Ищу склейки')} ${Math.round((A.p||0)*100)}%</p>`;
   const S=wSegs(),nsb=wRecs('sb').length;
@@ -1143,10 +1143,10 @@ function wAnHtml(){const A=WZ.an;let h=`<div class="wsrc"><label class="ib pri">
 function wCheckHtml(){const M=wModel(),st=M.st;if(!M.sl.length&&!M.frames.length)return `<p class="note">${T('Nothing loaded yet. Go back and add a storyboard, a shot list or an animatic, or create an empty project.','Пока ничего не загружено. Вернитесь и добавьте сториборд, шут-лист или аниматик, или создайте пустой проект.')}</p>`;
   const open=st.orphan.filter(r=>!WZ.noAn[r.j]).length+st.lone.filter(f=>!WZ.noRow[f.i]).length+st.empty.length;
   const chip=(n,en,ru,bad)=>`<span class="wchip${bad&&n?' bad':''}">${n} ${T(en,ru)}</span>`;
-  let h=`<div class="wchips">${chip(st.ok.length,'linked','сцепились')}${chip(st.orphan.length,'rows without a frame','строк без кадра',1)}${chip(st.lone.length,'frames without a row','кадров без строки',1)}${chip(st.dup.length,'repeated numbers','повторов',1)}${chip(st.empty.length,'rows without a number','строк без номера',1)}${st.part.length?chip(st.part.length,'partly linked','частично',1):''}</div>
+  let h=`<div class="wchips">${chip(st.ok.length,'linked','сцепились')}${chip(st.orphan.filter(r=>!WZ.noAn[r.j]).length,'rows without a frame','строк без кадра',1)}${chip(st.lone.filter(f=>!WZ.noRow[f.i]).length,'frames without a row','кадров без строки',1)}${chip(st.dup.length,'repeated numbers','повторов',1)}${chip(st.empty.length,'rows without a number','строк без номера',1)}${st.part.length?chip(st.part.length,'partly linked','частично',1):''}</div>
   <p class="note">${open?T(`${open} left to sort out. Fix a number and the link updates at once. You can create the project now too: unsorted items stay highlighted.`,`Осталось разобрать: ${open}. Исправьте номер, и сцепка пересчитается сразу. Создать проект можно и сейчас: неразобранное останется подсвечено.`):T('Everything is linked.','Всё сцеплено.')}</p>`;
   const th=f=>f&&f.seg&&WZ.an&&WZ.an.th&&WZ.an.th[f.seg.i]?`<img src="${WZ.an.th[f.seg.i]}" alt="">`:'<div class="wth"></div>';
-  if(M.sl.length){h+=`<h4>${T('Shot list, in shooting order','Шут-лист, в порядке съёмки')}</h4><div class="wrows">${M.rows.map(r=>{const bad=(!r.nums.length)||(!r.fr.length&&!WZ.noAn[r.j])||r.dup||r.miss.length;const f=M.frames[r.fr[0]];
+  if(M.sl.length){h+=`<h4>${T('Shot list, in shooting order','Шут-лист, в порядке съёмки')}</h4><div class="wrows">${M.rows.map(r=>{const bad=(!r.nums.length)||(r.nums.length&&!r.fr.length&&!WZ.noAn[r.j])||r.dup||r.miss.length;const f=M.frames[r.fr[0]];
       const stt=!r.nums.length?T('no number','нет номера'):r.dup?T('repeated number: becomes a separate shot','повтор номера: станет отдельным кадром'):!r.fr.length?(WZ.noAn[r.j]?T('without animatic','без аниматика'):T('no such frame in the storyboard','такого кадра нет в сториборде')):(r.miss.length?T(`frame ${r.miss.join(', ')} not found`,`кадр ${r.miss.join(', ')} не найден`):(r.fr.length>1?T(`frames ${r.fr.map(i=>M.frames[i].no).join(', ')}`,`кадры ${r.fr.map(i=>M.frames[i].no).join(', ')}`):T(`frame ${f.no}`,`кадр ${f.no}`)));
       return `<div class="wrow${bad?' bad':''}">${M.frames.length?th(f):''}<span class="note">${r.j+1}</span><input class="f wno" value="${esc(r.raw)}" data-wfix="${r.j}" aria-label="${T('Shot number','Номер кадра')}"><div class="wd">${esc(r.o.desc||r.o.scene||'')}<div class="note">${esc(stt)}</div></div>${!r.fr.length&&r.nums.length&&M.frames.length?`<button class="ib" data-wnoan="${r.j}">${WZ.noAn[r.j]?T('Undo','Вернуть'):T('Without animatic','Без аниматика')}</button>`:''}</div>`}).join('')}</div>`}
   if(M.frames.length){h+=`<h4>${T('Storyboard, in story order','Сториборд, в порядке истории')}</h4><div class="wrows">${M.frames.map(f=>{const bad=M.sl.length&&!f.rows.length&&!WZ.noRow[f.i];
@@ -1174,7 +1174,7 @@ function wBind(P){
     else if(d.wgo!=null){const v=P.querySelector('.wvid');if(v){v.currentTime=+d.wgo+0.01;v.pause()}}
     else if('wcut' in d){const v=P.querySelector('.wvid'),A=WZ.an;if(!v||!A)return;const t=Math.round(v.currentTime*WZ.fps)/WZ.fps;if(t<0.1||t>A.dur-0.1||A.cuts.some(c=>Math.abs(c-t)<0.5/WZ.fps))return;A.cuts.push(t);A.cuts.sort((a,b)=>a-b);A.th=null;wRender();wReThumb()}
     else if(d.wrm!=null){WZ.an.cuts.splice(+d.wrm,1);WZ.an.th=null;wRender();wReThumb()}
-    else if(d.wnud!=null){const A=WZ.an,i=+d.wnud,t=+(A.cuts[i]+(+d.d)/WZ.fps).toFixed(4),lo=i?A.cuts[i-1]:0,hi=i<A.cuts.length-1?A.cuts[i+1]:A.dur;if(t>lo+0.5/WZ.fps&&t<hi-0.5/WZ.fps){A.cuts[i]=t;A.th=null;wRender();wReThumb();const v=P.querySelector('.wvid');if(v)v.currentTime=t+0.01}}
+    else if(d.wnud!=null){const A=WZ.an,i=+d.wnud,t=+(A.cuts[i]+(+d.d)/WZ.fps).toFixed(4),lo=i?A.cuts[i-1]:0,hi=i<A.cuts.length-1?A.cuts[i+1]:A.dur;if(t>lo+0.5/WZ.fps&&t<hi-0.5/WZ.fps){A.cuts[i]=t;wRender();wReThumb();const v=P.querySelector('.wvid');if(v)v.currentTime=t+0.01}}
     else if(d.wnoan!=null){const j=+d.wnoan;WZ.noAn[j]=!WZ.noAn[j];wRender()}
     else if(d.wnorow!=null){const i=+d.wnorow;WZ.noRow[i]=!WZ.noRow[i];wRender()}
     else if('wgo2' in d)wCreate()});
@@ -1761,7 +1761,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12121900';
+const BUILD='12121930';
 function offList(){const o=new Set(),add=u=>{if(!u||typeof u!=='string'||/^(blob:|data:|\/_blob\/)/.test(u))return;try{o.add(new URL(u,location.href).href)}catch(_){}};
   for(const s of shots){for(const k of ['mediaFile','poster','preview'])add(s[k]);for(const q of s.srcs||[])for(const k of ['mediaFile','poster','preview'])add(q[k]);for(const a of s.fbA||[])add(a.url)}
   const au=audioUrl(cur());add(au);if(/(^|\/)a\/animatic\.mp4$/.test(au)){add(au.replace(/animatic\.mp4$/,'master.mp4'));add(au+'.wave.json')}return [...o]}
