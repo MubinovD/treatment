@@ -191,7 +191,7 @@ let KEY=null;
 async function initKey(){const h=location.hash.replace(/^#/,"");if(h.length<40)throw new Error("nokey");KEY=await crypto.subtle.importKey("raw",b64u(h),"AES-GCM",false,["encrypt","decrypt"])}
 async function dec(buf){const u=new Uint8Array(buf);return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},KEY,u.slice(12)))}
 async function encB(u8){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},KEY,u8));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o}
-async function getBin(p){const r=await fetch(p);if(!r.ok)throw new Error(p);return dec(await r.arrayBuffer())}
+const MEDIA="https://mubinovd.github.io/treatment-media/MG-casting/";async function getBin(p){const r=await fetch(MEDIA+p);if(!r.ok)throw new Error(p);return dec(await r.arrayBuffer())}
 async function getJSON(p){return JSON.parse(new TextDecoder().decode(await getBin(p)))}
 /* local state */
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return{}}}

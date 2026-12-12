@@ -1,12 +1,13 @@
+var MEDIA = 'https://mubinovd.github.io/treatment-media/BBDO-Fruktovy-Sad/animation-principles/';
 (function(){
   var D = window.AP, BY = {}, SEC = {};
   D.items.forEach(function(it){ BY[it.id] = it; });
   D.sections.forEach(function(s){ SEC[s.id] = s; });
   var $ = function(s, r){ return (r||document).querySelector(s); };
   var KEY = 'ap12-sel';
-  var V = function(id){ var it = BY[id]; return it.v || ('v/' + id + '.mp4'); };
-  var PO = function(id){ var it = BY[id]; return it.p || ('p/' + id + '.jpg'); };
-  var G = function(id){ return 'g/' + id + '.gif'; };
+  var V = function(id){ var it = BY[id]; return it.v || (MEDIA + 'v/' + id + '.mp4'); };
+  var PO = function(id){ var it = BY[id]; return it.p || (MEDIA + 'p/' + id + '.jpg'); };
+  var G = function(id){ return MEDIA + 'g/' + id + '.gif'; };
   var TAG = function(it){ if (!it.tag && !it.tagText) return ''; var c = it.tag || 'vari'; var t = it.tagText || (it.tag === 'bad' ? 'Плохо' : 'Хорошо'); return '<span class="tag ' + c + '">' + t + '</span>'; };
   var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
 
