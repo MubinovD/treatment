@@ -175,7 +175,7 @@ select{border-radius:8px}
     <span class="sep"></span>
     <label class="btn" title="Каждая картинка — свой шот. Можно выбрать несколько">Кадр…<input type="file" id="file" accept="image/*" multiple hidden></label>
     <button class="btn ic" id="mCut" title="Маска: обвести и вырезать (M). Клик — точка, клик по первой точке или Enter — замкнуть">✂</button>
-    <button class="btn ic" id="mKeep" title="Маска: обвести и оставить только это (K)">⬚</button>
+    <button class="btn ic" id="mKeep" title="Маска: обвести и оставить только это (K)">⬚</button><button class="btn ic" id="mAdd" title="Маска «вернуть»: внутри контура кадр показывается целиком, даже если ключ убрал там белое (рубашка, блик, белая машина). Кликай точки, Enter — замкнуть">＋</button>
     <button class="btn ic" id="mClr" title="Убрать все маски шота (Ctrl+Z вернёт)">⌫</button>
     <label class="sc" title="Прозрачность кадра (O)"><b data-k="op">Поверх</b><input type="number" id="op" step="5"><i>%</i></label>
     <button class="btn" id="frRep" title="Заменить кадр с площадки в этом шоте на другой файл. Камера, маски и расстановка остаются, прежний кадр сохраняется в «Версии»">⟳ Заменить кадр</button><input type="file" id="frRepF" accept="image/*" hidden><select id="frVer" title="Версии кадра этого шота: выбери, чтобы вернуть прежний" hidden></select><label class="chk" title="Убрать белую циклораму с кадра (F)"><input type="checkbox" id="key"> убрать белый</label><label class="chk" title="Добавленные предметы ближе героев рисуются поверх кадра с площадки. Всё, что дальше героев, кадр перекрывает сам"><input type="checkbox" id="dOver" checked> объекты поверх кадра</label>
@@ -1161,7 +1161,7 @@ function frameOut(){const base=cur.key?keyedCanvas():frameImg,M=cur.masks||[];if
   const path=ps=>{x.beginPath();ps.forEach((p,i)=>i?x.lineTo(p[0]*iw,p[1]*ih):x.moveTo(p[0]*iw,p[1]*ih));x.closePath()};
   const keep=M.filter(m=>m.mode==="keep");if(keep.length){x.globalCompositeOperation="destination-in";x.beginPath();for(const m of keep){m.pts.forEach((p,i)=>i?x.lineTo(p[0]*iw,p[1]*ih):x.moveTo(p[0]*iw,p[1]*ih));x.closePath()}x.fill()}
   x.globalCompositeOperation="destination-out";for(const m of M)if(m.mode==="cut"){path(m.pts);x.fill()}
-  x.globalCompositeOperation="source-over";masked={k,c};return c}
+  x.globalCompositeOperation="source-over";for(const m of M)if(m.mode==="add"){x.save();path(m.pts);x.clip();x.drawImage(frameImg,0,0,iw,ih);x.restore()}masked={k,c};return c}
 function frameRect(){const cv=$("frameC"),W=cv.width,H=cv.height,iw=frameImg.naturalWidth,ih=frameImg.naturalHeight,h=W*ih/iw;return{W,H,h,y0:(H-h)/2}}
 function toUV(e){const r=$("vf").getBoundingClientRect(),cv=$("frameC"),fr=frameRect(),px=(e.clientX-r.left)/r.width*cv.width,py=(e.clientY-r.top)/r.height*cv.height;return[clamp(px/fr.W,0,1),clamp((py-fr.y0)/fr.h,0,1)]}
 function drawMasks(x){if(!frameImg||(!maskMode&&!(cur.masks||[]).length))return;if(!maskMode)return;const fr=frameRect(),P=p=>[p[0]*fr.W,fr.y0+p[1]*fr.h];
@@ -1170,11 +1170,11 @@ function drawMasks(x){if(!frameImg||(!maskMode&&!(cur.masks||[]).length))return;
   if(mPts.length){x.setLineDash([]);x.strokeStyle="#f2c230";x.fillStyle="rgba(242,194,48,.15)";x.beginPath();mPts.forEach((p,i)=>{const q=P(p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.fill();x.stroke();
     x.fillStyle="#f2c230";mPts.forEach((p,i)=>{const q=P(p);x.beginPath();x.arc(q[0],q[1],i?4:7,0,7);x.fill()})}
   x.restore()}
-function setMask(m){maskMode=m;mPts=[];$("vf").classList.toggle("mask",!!m);$("mCut").classList.toggle("on",m==="cut");$("mKeep").classList.toggle("on",m==="keep");
+function setMask(m){maskMode=m;mPts=[];$("vf").classList.toggle("mask",!!m);$("mCut").classList.toggle("on",m==="cut");$("mKeep").classList.toggle("on",m==="keep");$("mAdd").classList.toggle("on",m==="add");
   $("mhint").hidden=!m;if(m)$("mhint").textContent=(m==="cut"?"Вырезать":"Оставить")+": клик — точка · клик по первой точке / Enter — замкнуть · Ctrl+Z — назад · правый клик по маске — убрать · Esc — выйти";
   if(m&&!frameImg)st("сначала загрузи кадр");drawFrame()}
 function closeMask(){if(mPts.length>=3){commitHist();cur.masks=cur.masks||[];cur.masks.push({mode:maskMode,pts:mPts.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])});masked=null;commitHist();queueSave();st("маска добавлена")}mPts=[];drawFrame()}
-$("mCut").onclick=()=>setMask(maskMode==="cut"?null:"cut");$("mKeep").onclick=()=>setMask(maskMode==="keep"?null:"keep");
+$("mCut").onclick=()=>setMask(maskMode==="cut"?null:"cut");$("mKeep").onclick=()=>setMask(maskMode==="keep"?null:"keep");$("mAdd").onclick=()=>setMask(maskMode==="add"?null:"add");
 $("mClr").onclick=()=>{if(!cur||!(cur.masks||[]).length){st("масок нет");return}commitHist();cur.masks=[];mPts=[];masked=null;commitHist();queueSave();drawFrame();st("маски убраны — Ctrl+Z вернёт")};
 function fitDraw(x,im,W,H){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=W*ih/iw;x.drawImage(im,0,(H-h)/2,W,h)}
 function keyImage(img,thr,km,maxW){
