@@ -97,7 +97,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 <header>
   <h1><b>Мубинов 3D</b> · микроблокинг</h1>
   <select id="scene" aria-label="Локация"></select>
-  <div class="chips" id="shots" aria-label="Шоты"></div>
+  <button class="btn acc" id="flyB" title="Свободный полёт (спектатор): летаешь по локации, камера шота не меняется">🕊 Полёт</button><div class="chips" id="shots" aria-label="Шоты"></div>
   <button class="btn acc" id="newShot" title="Новый шот">+ Шот</button>
   <button class="btn" id="expB" title="Экспериментальный шот: делает копию шота, в ней можно резать дом, двигать дверь вместе с кадром и ставить свои PNG-слои">🧪</button><button class="btn ic" id="dupShot" title="Копия шота">⧉</button><button class="btn ic" id="bkB" title="Бэкапы проекта: сохранить копию, вернуть, скачать">💾</button>
   <button class="btn ic" id="delShot" title="Удалить текущий шот (нажать два раза)">✕</button><button class="btn" id="undoDel" hidden></button>
@@ -159,7 +159,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <button class="btn ic" id="mKeep" title="Маска: обвести и оставить только это (K)">⬚</button>
     <button class="btn ic" id="mClr" title="Убрать все маски шота (Ctrl+Z вернёт)">⌫</button>
     <label class="sc" title="Прозрачность кадра (O)"><b data-k="op">Поверх</b><input type="number" id="op" step="5"><i>%</i></label>
-    <label class="chk" title="Убрать белую циклораму с кадра (F)"><input type="checkbox" id="key"> убрать белый</label><label class="chk" title="Добавленные деревья и предметы рисуются поверх кадра с площадки (за домами и героями-болванками прячутся)"><input type="checkbox" id="dOver" checked> объекты поверх кадра</label>
+    <label class="chk" title="Убрать белую циклораму с кадра (F)"><input type="checkbox" id="key"> убрать белый</label><label class="chk" title="Добавленные предметы ближе героев рисуются поверх кадра с площадки. Всё, что дальше героев, кадр перекрывает сам"><input type="checkbox" id="dOver" checked> объекты поверх кадра</label>
     <label class="chk" title="Показывать 3D-локацию за кадром (B). Выключи — кадр на сером, без локации"><input type="checkbox" id="bg3d"> 3D-фон</label>
     <label class="sc" title="Сила ключа: больше — уходит больше светлого"><b data-k="thr">Ключ</b><input type="number" id="thr" step="1"></label>
     <label class="sc" title="Сколько белого фона оставить: 0 — убран полностью, 100 — как в кадре"><b data-k="kmix">Фон</b><input type="number" id="kmix" step="5"><i>%</i></label>
@@ -168,12 +168,12 @@ textarea{min-height:56px;resize:vertical;width:100%}
     <button class="btn ic" id="gridB" title="Сетка третей (G)">#</button>
     <button class="btn ic" id="undoB" title="Отменить (Ctrl+Z)">↶</button><button class="btn ic" id="redoB" title="Повторить (Ctrl+Shift+Z)">↷</button>
     <button class="btn ic" id="helpB" title="Клавиши (?)">?</button>
-    <button class="btn acc" id="snapB" title="Снимок в галерею (P)">📷 Снимок</button>
+    <button class="btn" id="lockB" title="Камера шота закреплена: мышь и клавиши в кадре её не двигают. Открой замок, чтобы править камеру"></button><button class="btn acc" id="snapB" title="Снимок в галерею (P)">📷 Снимок</button>
   </div>
 </section>
 <aside class="side">
   <div class="mapw" id="mapw" title="Тащи камеру, жёлтую точку луча, героев и машины. Колесо — масштаб"><canvas id="mapImg"></canvas><canvas id="mapOv"></canvas><div id="ctx" hidden><button data-c="dup" title="Дублировать (Ctrl/Cmd+D)">⧉</button><button data-c="rotl" title="Повернуть на 15° влево">↺</button><button data-c="rotr" title="Повернуть на 15° вправо">↻</button><button data-c="del" title="Убрать (Backspace)">✕</button></div></div>
-  <div class="row"><div class="hid" id="expBar" hidden style="width:100%"><span class="legend">🧪 экспериментальный шот — правки ниже живут только в нём:</span><button class="btn" id="expCut" title="Выбери дом и нажми: дом разрежется поперёк посередине, вторую часть можно двигать">✂ Разрезать дом</button><button class="btn" id="expPng">＋ PNG-слой</button><input type="file" id="expPngIn" accept="image/*" hidden></div><div class="hid" id="flyList" hidden style="width:100%"></div><button class="btn" id="flyB" title="Свободный полёт по локации: камера шота не меняется">🕊 Полёт</button><span id="flyBar" class="hid" hidden><label class="chk"><input type="checkbox" id="cardOn" checked> кадр в 3D</label><label class="sc" title="На каком расстоянии от камеры шота стоит кадр-карточка (обычно — до героев)"><b>До кадра</b><input type="number" id="cardD" step="0.5"><i>м</i></label></span><button class="btn" id="addHero">+ Герой</button><button class="btn" id="addCar">+ Машина</button><button class="btn" id="addGrass" title="Трава (T)">+ Трава</button><button class="btn" id="houseB" title="Дома и объекты локации: тащи дом на плане, клик по дому или предмету в кадре — цвет, убрать (U)">🏠 Дома</button><button class="btn" id="floorB" title="Пол: брусчатка, бетон, газон — рисуй зоны на плане (L)">▦ Пол</button><button class="btn ic" id="mapBig" title="План на весь экран (N)">⛶</button><button class="btn ic" id="mapGridB" title="Сетка на плане: 1 м и 5 м, красные линии — origin">#</button><button class="btn" id="invB" title="Объекты: деревья, мебель, быт, еда — картинками">＋ Объект</button><select id="addObj" hidden aria-label="Добавить объект" title="Добавить объект перед камерой (общий для всей локации)"><option value="">+ Объект</option></select><button class="btn ic" id="zin" title="Ближе">＋</button><button class="btn ic" id="zout" title="Дальше">－</button><button class="btn ic" id="zcam" title="Карта к камере">◎</button></div>
+  <div class="row"><div class="hid" id="expBar" hidden style="width:100%"><span class="legend">🧪 экспериментальный шот — правки ниже живут только в нём:</span><button class="btn" id="expCut" title="Выбери дом и нажми: дом разрежется поперёк посередине, вторую часть можно двигать">✂ Разрезать дом</button><button class="btn" id="expPng">＋ PNG-слой</button><input type="file" id="expPngIn" accept="image/*" hidden></div><div class="hid" id="flyList" hidden style="width:100%"></div><span id="flyBar" class="hid" hidden><label class="chk"><input type="checkbox" id="cardOn" checked> кадр в 3D</label><label class="sc" title="На каком расстоянии от камеры шота стоит кадр-карточка (обычно — до героев)"><b>До кадра</b><input type="number" id="cardD" step="0.5"><i>м</i></label></span><button class="btn" id="addHero">+ Герой</button><button class="btn" id="addCar">+ Машина</button><button class="btn" id="addGrass" title="Трава (T)">+ Трава</button><button class="btn" id="houseB" title="Дома и объекты локации: тащи дом на плане, клик по дому или предмету в кадре — цвет, убрать (U)">🏠 Дома</button><button class="btn" id="floorB" title="Пол: брусчатка, бетон, газон — рисуй зоны на плане (L)">▦ Пол</button><button class="btn ic" id="mapBig" title="План на весь экран (N)">⛶</button><button class="btn ic" id="mapGridB" title="Сетка на плане: 1 м и 5 м, красные линии — origin">#</button><button class="btn" id="invB" title="Объекты: деревья, мебель, быт, еда — картинками">＋ Объект</button><select id="addObj" hidden aria-label="Добавить объект" title="Добавить объект перед камерой (общий для всей локации)"><option value="">+ Объект</option></select><button class="btn ic" id="zin" title="Ближе">＋</button><button class="btn ic" id="zout" title="Дальше">－</button><button class="btn ic" id="zcam" title="Карта к камере">◎</button></div>
   <div class="row" title="Солнце: тащи жёлтое солнце по краю плана или крути значения">
     <label class="sc"><b data-k="sunaz">☀ Сторона</b><input type="number" id="sunAz" step="1"><i>°</i></label>
     <label class="sc"><b data-k="sunel">Высота</b><input type="number" id="sunEl" step="1"><i>°</i></label>
@@ -219,7 +219,7 @@ textarea{min-height:56px;resize:vertical;width:100%}
 <div id="inv" hidden></div>
 <div id="bk" hidden></div>
 <div id="cpop" hidden></div>
-<div id="facW" hidden><div class="fh"><b id="facT">Фасад</b><span id="facB" class="fh"></span><button class="btn" id="facLH" title="Держать высоту: окно двигается только вдоль стены">🔒 высота</button><button class="btn ic" id="facBig" title="Крупнее">⛶</button><button class="btn ic" id="facX" title="Закрыть">✕</button></div><div class="fw"><canvas id="facC"></canvas><canvas id="facO"></canvas></div><i class="hint">Фронтально, без перспективы. Клик по стене — место для выступа/окна, окно тащи мышью: оно липнет к линии соседних окон, стандартной высоте подоконника и ровному шагу. Shift — только по одной оси, Alt — без прилипания.</i></div>
+<div id="facW" hidden><div class="fh"><b id="facT">Фасад</b><span id="facB" class="fh"></span><button class="btn" id="facLH" title="Держать высоту: окно двигается только вдоль стены">🔒 высота</button><button class="btn ic" id="facBig" title="Крупнее">⛶</button><button class="btn ic" id="facX" title="Закрыть">✕</button></div><div class="fw"><canvas id="facC"></canvas><canvas id="facO"></canvas></div><i class="hint">Панель двигается за заголовок. Фронтально, без перспективы. Клик по стене — место для выступа/окна, окно тащи мышью: оно липнет к линии соседних окон, стандартной высоте подоконника и ровному шагу. Shift — только по одной оси, Alt — без прилипания.</i></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -276,16 +276,17 @@ function layout(){
   R.setSize(Math.round(w),Math.round(h),false);
 }
 // ---------- свободный полёт: летаем по локации, камера шота не меняется; кадр с площадки стоит карточкой в 3D ----------
+let camLock=true;try{camLock=localStorage.getItem("mblkcamlock")!=="0"}catch(e){}
 const fly={on:false,cam:null},shotC=new THREE.PerspectiveCamera();let cardM=null,cardKey="",cardL=null;
 function flySet(v){if(!cur)return;fly.on=v;if(v){const c=cur.cam;fly.cam={x:c.x,y:c.y,z:c.z,yaw:c.yaw,tilt:c.tilt,roll:0,lens:Math.min(c.lens,18)};const yw=c.yaw*Math.PI/180;fly.cam.x=r2(c.x+Math.sin(yw)*3);fly.cam.y=r2(c.y-Math.cos(yw)*3);fly.cam.z=r2(c.z+1.5)}
-  $("flyB").classList.toggle("on",v);$("flyBar").hidden=!v;renderFlyList();document.body.classList.toggle("flying",v);$("flyB").textContent=v?"🎥 Вернуться в камеру шота":"🕊 Полёт";st(v?"полёт: камера шота не меняется. Мышь — смотреть, WASD/QE — лететь, Esc — назад":"камера шота");draw()}
+  $("flyB").classList.toggle("on",v);$("flyBar").hidden=!v;renderFlyList();document.body.classList.toggle("flying",v);$("flyB").textContent=v?"🎥 В камеру шота":"🕊 Полёт";st(v?"полёт: камера шота не меняется. Мышь — смотреть, WASD/QE — лететь, Esc — назад":"камера шота");draw()}
 function cardDist(){if(cur.cardD)return cur.cardD;const c=cur.cam,P=cur.people||[];let d=0;for(const p of P)d=Math.max(d,Math.hypot(p.x-c.x,p.y-c.y,(c.z-1)));return r1(d||7)}
 const flyCards=new Map();let flyOff=new Set();try{flyOff=new Set(JSON.parse(localStorage.getItem("mblkflyoff")||"[]"))}catch(e){}
 function sceneShots(){return[...shots.values()].filter(q=>q.scene===cur.scene).sort((a,b)=>(a.created||0)-(b.created||0))}
-async function cardTex(rec,url){try{let src=url;if(String(url).startsWith("idb:")){const b=await IDB.get("files",url.slice(4));if(b)src=URL.createObjectURL(b)}const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{const sc=Math.min(1,1024/im.naturalWidth),cv=document.createElement("canvas");cv.width=Math.round(im.naturalWidth*sc);cv.height=Math.round(im.naturalHeight*sc);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;rec.m.material.map=t;rec.m.material.needsUpdate=true;rec.ok=true;if(fly.on)draw()};im.src=src}catch(e){}}
+async function cardTex(rec,url){try{let src=url;if(String(url).startsWith("idb:")){const b=await IDB.get("files",url.slice(4));if(b)src=URL.createObjectURL(b)}const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{let cv=keyImage(im,rec.thr||30,0,1280);if(!cv){const sc=Math.min(1,1024/im.naturalWidth);cv=document.createElement("canvas");cv.width=Math.round(im.naturalWidth*sc);cv.height=Math.round(im.naturalHeight*sc);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height)}const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;rec.m.material.map=t;rec.m.material.needsUpdate=true;rec.ok=true;if(fly.on)draw()};im.src=src}catch(e){}}
 function otherCards(){for(const r of flyCards.values()){r.m.visible=false;r.l.visible=false}if(!fly.on)return;const tmp=new THREE.Object3D();
-  for(const s0 of sceneShots()){if(s0===cur||flyOff.has(s0.id)||!s0.frame||!s0.frame.url)continue;let r=flyCards.get(s0.id);if(!r){r={m:new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide,opacity:.92})),l:new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x4db6ff})),url:""};r.l.frustumCulled=false;r.m.userData.card=true;S.add(r.m);S.add(r.l);flyCards.set(s0.id,r)}
-    if(r.url!==s0.frame.url){r.url=s0.frame.url;r.ok=false;cardTex(r,r.url)}if(!r.ok)continue;const c=s0.cam,b=BODIES[c.body]||BODIES.ff,yw=c.yaw*Math.PI/180,p=(90+c.tilt)*Math.PI/180,f=[-Math.sin(yw)*Math.sin(p),Math.cos(yw)*Math.sin(p),-Math.cos(p)];
+  for(const s0 of sceneShots()){if(s0===cur||flyOff.has(s0.id)||!s0.frame||!s0.frame.url)continue;let r=flyCards.get(s0.id);if(!r){r={m:new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide,alphaTest:.5})),l:new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x4db6ff,transparent:true,opacity:.35})),url:""};r.l.frustumCulled=false;r.m.userData.card=true;S.add(r.m);S.add(r.l);flyCards.set(s0.id,r)}
+    if(r.url!==s0.frame.url){r.url=s0.frame.url;r.thr=s0.thr;r.ok=false;cardTex(r,r.url)}if(!r.ok)continue;const c=s0.cam,b=BODIES[c.body]||BODIES.ff,yw=c.yaw*Math.PI/180,p=(90+c.tilt)*Math.PI/180,f=[-Math.sin(yw)*Math.sin(p),Math.cos(yw)*Math.sin(p),-Math.cos(p)];
     tmp.position.copy(W2T(c.x,c.y,c.z));tmp.up.set(0,1,0);tmp.lookAt(W2T(c.x-f[0],c.y-f[1],c.z-f[2]));tmp.rotateZ(-c.roll*Math.PI/180);let d=s0.cardD||0;if(!d){for(const q of s0.people||[])d=Math.max(d,Math.hypot(q.x-c.x,q.y-c.y,c.z-1));d=d||7}
     const h=d*b[2]/c.lens,w=d*b[1]/c.lens;r.m.position.copy(tmp.position);r.m.quaternion.copy(tmp.quaternion);r.m.translateZ(-d);r.m.scale.set(w,h,1);r.m.visible=true;r.m.updateMatrixWorld(true);
     const P=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(q=>new THREE.Vector3(q[0],q[1],0).applyMatrix4(r.m.matrixWorld)),o=tmp.position,A=[];for(let i=0;i<4;i++)A.push(o.x,o.y,o.z,P[i].x,P[i].y,P[i].z,P[i].x,P[i].y,P[i].z,P[(i+1)%4].x,P[(i+1)%4].y,P[(i+1)%4].z);r.l.geometry.setAttribute("position",new THREE.Float32BufferAttribute(A,3));r.l.visible=true}}
@@ -295,10 +296,10 @@ function renderFlyList(){const el=$("flyList");el.hidden=!fly.on;if(!fly.on)retu
   el.querySelectorAll("[data-fs]").forEach(i=>i.onchange=()=>{i.checked?flyOff.delete(i.dataset.fs):flyOff.add(i.dataset.fs);if(i.dataset.fs===cur.id){cur.card=i.checked;$("cardOn").checked=i.checked}sv()});
   el.querySelectorAll("[data-fa]").forEach(b=>b.onclick=()=>{if(b.dataset.fa==="1")flyOff.clear();else L.forEach(s0=>flyOff.add(s0.id));cur.card=b.dataset.fa==="1";sv();renderFlyList()})}
 function flyScene(){otherCards();if(cardM)cardM.visible=false;if(cardL)cardL.visible=false;if(!fly.on)return;
-  if(frameImg&&cur.card!==false&&!flyOff.has(cur.id)){const src=frameOut(),key=(cur.key?cur.thr+"_"+(cur.kmix||0):"raw")+"|"+frameImg.src+"|"+JSON.stringify(cur.masks||[]);
+  if(frameImg&&cur.card!==false&&!flyOff.has(cur.id)){const key=cur.thr+"|"+frameImg.src;
     if(!cardM){cardM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide,alphaTest:.03,depthWrite:true}));cardM.userData.card=true;S.add(cardM);
       cardL=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xf2c230}));cardL.frustumCulled=false;S.add(cardL)}
-    if(cardKey!==key){cardKey=key;const cv=document.createElement("canvas"),iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,sc=Math.min(1,2048/iw);cv.width=Math.round(iw*sc);cv.height=Math.round(ih*sc);cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
+    if(cardKey!==key){cardKey=key;const src=keyImage(frameImg,cur.thr||30,0,1600)||frameOut();const cv=document.createElement("canvas"),iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,sc=Math.min(1,2048/iw);cardM.material.alphaTest=.5;cv.width=Math.round(iw*sc);cv.height=Math.round(ih*sc);cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
       if(cardM.material.map)cardM.material.map.dispose();const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;cardM.material.map=t;cardM.material.needsUpdate=true}
     const d=cardDist(),h=2*d*Math.tan(shotC.fov*Math.PI/360),w=h*shotC.aspect;cardM.position.copy(shotC.position);cardM.quaternion.copy(shotC.quaternion);cardM.translateZ(-d);cardM.scale.set(w,h,1);cardM.visible=true;cardM.updateMatrixWorld(true);
     const P=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(q=>new THREE.Vector3(q[0],q[1],0).applyMatrix4(cardM.matrixWorld)),o=shotC.position,A=[];for(let i=0;i<4;i++){A.push(o.x,o.y,o.z,P[i].x,P[i].y,P[i].z,P[i].x,P[i].y,P[i].z,P[(i+1)%4].x,P[(i+1)%4].y,P[(i+1)%4].z)}
@@ -310,20 +311,20 @@ function applyAnchors(){let n=0;for(const s0 of shots.values()){const A=s0.ancho
     for(const arr of [s0.people||[],s0.props||[]])for(const q of arr){const qx=q.x-p0[0],qy=q.y-p0[1];q.x=r2(p1[0]+qx*Math.cos(t)-qy*Math.sin(t));q.y=r2(p1[1]+qx*Math.sin(t)+qy*Math.cos(t));if(q.yaw!=null)q.yaw=wrap(q.yaw+((m.rot||0)-(m0.rot||0)))}
     A.m={dx:m.dx,dy:m.dy,rot:m.rot||0};n++;if(s0!==cur){save(s0);try{localStorage.setItem("mblk_"+s0.id,JSON.stringify(s0))}catch(e){}}}return n}
 // ---------- детали дома: карниз, углы, водосток ----------
-const GUTM=new THREE.MeshLambertMaterial({color:0x7d8388});
+const GUTM=new THREE.MeshLambertMaterial({color:0xc4c8cb});GUTM.name="gutter_zinc";
 function partsOf(pre){return (SCS().parts||{})[pre]||{}}
-function applyParts(){if(!cur)return;for(const pre in HG){{const inn=HG[pre].g.getObjectByName(pre+"_in");if(inn&&!inn.userData.st){inn.userData.st=1;inn.traverse(m=>{if(!m.isMesh)return;m.renderOrder=5;m.onBeforeRender=r=>{const gl=r.getContext();gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.NOTEQUAL,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP)};m.onAfterRender=r=>{r.getContext().disable(r.getContext().STENCIL_TEST)}});const reO=new RegExp("^"+pre.replace(/-/g,"\\-")+"_[NESW]o\\d+_");HG[pre].g.traverse(m=>{if(!m.isMesh||m.userData.gen)return;let hit=false;for(let a=m;a&&a!==HG[pre].g;a=a.parent)if(reO.test(a.name||""))hit=true;if(!hit)return;m.onBeforeRender=r=>{const gl=r.getContext();gl.enable(gl.STENCIL_TEST);gl.stencilMask(255);gl.stencilFunc(gl.ALWAYS,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE)};m.onAfterRender=r=>{r.getContext().disable(r.getContext().STENCIL_TEST)}})}}const h=HG[pre],g=h.g,P=partsOf(pre),fas=[],esc=pre.replace(/-/g,"\\-");const reF=new RegExp("^"+esc+"_fas"),reQ=new RegExp("^"+esc+"_q");h.hasFas=h.hasQ=false;
-    for(const o of g.children){if(o.userData.gen)continue;if(reF.test(o.name)){fas.push(o);h.hasFas=true;o.visible=P.fas!==false}else if(reQ.test(o.name)){h.hasQ=true;o.visible=P.q!==false}}
-    const sig=P.gut&&fas.length?"g|"+(h.strSig||"")+g.uuid:"";if(h.gutSig===sig)continue;h.gutSig=sig;if(h.gutGen){g.remove(h.gutGen);h.gutGen=null}if(!sig)continue;
+function applyParts(){if(!cur)return;for(const pre in HG){{const inn=HG[pre].g.getObjectByName(pre+"_in");if(inn&&!inn.userData.st){inn.userData.st=1;inn.traverse(m=>{if(!m.isMesh)return;m.renderOrder=5;m.onBeforeRender=r=>{const gl=r.getContext();gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.NOTEQUAL,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP)};m.onAfterRender=r=>{r.getContext().disable(r.getContext().STENCIL_TEST)}});const reO=new RegExp("^"+pre.replace(/-/g,"\\-")+"_[NESW]o\\d+_");HG[pre].g.traverse(m=>{if(!m.isMesh||m.userData.gen)return;let hit=false;for(let a=m;a&&a!==HG[pre].g;a=a.parent)if(reO.test(a.name||""))hit=true;if(!hit)return;m.onBeforeRender=r=>{const gl=r.getContext();gl.enable(gl.STENCIL_TEST);gl.stencilMask(255);gl.stencilFunc(gl.ALWAYS,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE)};m.onAfterRender=r=>{r.getContext().disable(r.getContext().STENCIL_TEST)}})}}const h=HG[pre],g=h.g,P=partsOf(pre),fas=[],esc=pre.replace(/-/g,"\\-");const reF=/_fas/,reQ=/_q\d/;h.hasFas=h.hasQ=false;const cand=[];if(h.var&&h.var.o)h.var.o.traverse(o=>{if(o!==h.var.o&&!o.isMesh||o.name&&(reF.test(o.name)||reQ.test(o.name)))cand.push(o)});else cand.push(...g.children);
+    for(const o of cand){if(o.userData.gen||!o.name)continue;if(o.parent&&(reF.test(o.parent.name||"")||reQ.test(o.parent.name||"")))continue;if(reF.test(o.name)){fas.push(o);h.hasFas=true;o.visible=P.fas!==false}else if(reQ.test(o.name)){h.hasQ=true;o.visible=P.q!==false}}
+    const sig=P.gut&&fas.length?"g|"+(h.strSig||"")+g.uuid+(h.var?sizeOf(pre):""):"";if(h.gutSig===sig)continue;h.gutSig=sig;if(h.gutGen){g.remove(h.gutGen);h.gutGen=null}if(!sig)continue;
     const gen=new THREE.Group();gen.userData.gen=true;g.add(gen);h.gutGen=gen;const all=localBox(g.children.filter(o=>!o.userData.gen),g),ctr=all.getCenter(new THREE.Vector3());
     const add=m=>{m.castShadow=true;m.userData.gen=true;gen.add(m);return m};
     for(const o of fas){const B=localBox([o],g),sx=B.max.x-B.min.x,sz=B.max.z-B.min.z,ax=sx>=sz?"x":"z",n=ax==="x"?"z":"x",L=Math.max(sx,sz),c=B.getCenter(new THREE.Vector3()),s=c[n]>=ctr[n]?1:-1,face=s>0?B.max[n]:B.min[n],y=B.max.y-.02,r=.075;
       const tr=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,L+.1,12,1,true,ax==="z"?Math.PI/2:0,Math.PI),GUTM));tr.material.side=THREE.DoubleSide;if(ax==="z")tr.rotation.x=-Math.PI/2;else tr.rotation.z=-Math.PI/2;
       tr.position.set(0,y,0);tr.position[ax]=c[ax];tr.position[n]=face+s*r;
       let wall=face-s*.55;for(const F of"NESW"){const fi=facInfo(pre,F);if(fi&&fi.n===n&&fi.s===s){wall=fi.outer;break}}
-      for(const e of[B.min[ax]+.25,B.max[ax]-.25]){if(L<3&&e!==B.min[ax]+.25)continue;const a=new THREE.Vector3(),b=new THREE.Vector3();a[ax]=e;a.y=y-.05;a[n]=face+s*r;b[ax]=e;b[n]=wall+s*.07;b.y=y-.05-Math.min(.9,Math.abs(a[n]-b[n])*1.1+.15);
-        const el=add(new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,a.distanceTo(b),8),GUTM));el.position.copy(a).add(b).multiplyScalar(.5);el.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());
-        const dn=add(new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,b.y-.12,8),GUTM));dn.position.set(b.x,(b.y+.12)/2,b.z)}}}}
+      for(const e of[B.max[ax]-.3]){if(L<2.5)continue;const a=new THREE.Vector3(),b=new THREE.Vector3();a[ax]=e;a.y=y-.05;a[n]=face+s*r;b[ax]=e;b[n]=wall+s*.07;b.y=y-.05-Math.min(.9,Math.abs(a[n]-b[n])*1.1+.15);
+        const el=add(new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,a.distanceTo(b),8),GUTM));el.position.copy(a).add(b).multiplyScalar(.5);el.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());
+        const dn=add(new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,b.y-.12,8),GUTM));dn.position.set(b.x,(b.y+.12)/2,b.z)}}}}
 function camSetup(){if(cur)sunSetup();if(fly.on){fly.on=false;camSetup();shotC.copy(C);shotC.updateMatrixWorld(true);fly.on=true}
   const c=fly.on?fly.cam:cur.cam,b=body(),asp=b[1]/b[2];
   C.aspect=asp;const hf=2*Math.atan(b[1]/(2*c.lens));C.fov=2*Math.atan(Math.tan(hf/2)/asp)*180/Math.PI;C.updateProjectionMatrix();
@@ -503,7 +504,7 @@ function buildSobj(k,seed){if(BIGT[k])return bigTree(k,seed);const g=new THREE.G
     g.add(bx(Math.min(1.4,W*.4),.06,Math.min(.9,D*.35),SM.wood,0,H+.36,.05));for(const sx of[-1,1])for(const sz of[-1,1])g.add(bx(.06,.24,.06,SM.wood,sx*Math.min(.65,W*.18),H+.21,.05+sz*Math.min(.4,D*.15)))}
   if(k==="arbor"){for(const sx of[-1.45,1.45])for(const sz of[-1.45,1.45])g.add(cyl(.05,.05,2.6,SM.metal,sx,1.3,sz,8));g.add(bx(3.2,.22,3.2,SM.leaf,0,2.72,0));for(let i=0;i<6;i++)g.add(sph(.35,SM.leaf2,-1.2+i*.48,2.5,(i%2?1:-1)*1.2))}
   if(k==="table"){A([cyl(.5,.5,.05,SM.wood,0,.74,0,20),cyl(.05,.05,.72,SM.wood,0,.36,0)]);for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.cos(a)*.8,z=Math.sin(a)*.8;g.add(bx(.42,.05,.42,SM.wood,x,.45,z));g.add(bx(.42,.45,.05,SM.wood,x+Math.cos(a)*.2,.7,z+Math.sin(a)*.2))}}
-  if(BYT[k])buildByt(k,g);
+  if(FENCES[k])buildFence(k,g);else if(BYT[k])buildByt(k,g);
   g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return g}
 // ---------- быт и дастархан (по Miro: Двор / Плов-казан-стол / Интерьер) ----------
 const BYT={khum:["Хум (глиняный кувшин)",.7,.7,"b"],lamp:["Фонарь на столбике",.4,.4,"b"],fountain:["Фонтан каменный",2.2,2.2,"b"],ladder:["Деревянная лестница",.6,1.2,"b"],barrel:["Синяя бочка 200 л",.65,.65,"b"],
@@ -573,6 +574,20 @@ function buildByt(k,g){const A=a=>a.forEach(o=>g.add(o));
  if(k==="longt"){A([bx(3,.05,.9,SM.wood,0,.74,0),bx(3.08,.01,.98,LM(0xf3efe6),0,.77,0)]);for(const sx of[-1,1])for(const sz of[-1,1])g.add(bx(.06,.72,.06,SM.wood,sx*1.42,.36,sz*.38));
   bytLagan(g,-.75,.775,0);bytLagan(g,.75,.775,0);bytTea(g,0,.775,-.15);bytNon(g,0,.775,.2,3);bytSalad(g,-1.3,.775,.2);bytSalad(g,1.3,.775,-.2);for(let i=0;i<5;i++){chairW(g,-1.2+i*.6,.8,Math.PI);chairW(g,-1.2+i*.6,-.8,0)}}
 }
+// ---------- заборы и ворота: секции по 3 м, дублируй и стыкуй ----------
+const FENCES={f_plaster:["Забор: штукатурка со столбами"],f_brick:["Забор: кирпич со столбами"],f_prof:["Забор: профнастил"],f_forged:["Забор: кованый на цоколе"],f_picket:["Забор: штакетник"],f_mesh:["Забор: сетка-рабица"],f_block:["Забор: шлакоблок, некрашеный"],g_metal:["Ворота металлические с калиткой"],g_wood:["Ворота деревянные резные"]};
+for(const k in FENCES){BYT[k]=[FENCES[k][0],3.1,.4,"z"];SOBJ[k]=[FENCES[k][0],3.1,.4]}
+function buildFence(k,g){const A=o=>{g.add(o);return o},L=3,H=2.1,post=(x,m,w,h)=>{A(bx(w,h,w,m,x,h/2,0));A(bx(w+.08,.06,w+.08,m,x,h+.03,0))};
+  const pl=LM(0xe9dcc4),plD=LM(0xcdbfa6),br=LM(0x9a4a33),brD=LM(0x7c3a28),zinc=LM(0x8a3b2e),iron=LM(0x26221f),wood=LM(0x8a6a48),grey=LM(0x9a9a94),green=LM(0x2f5d3a),dk=LM(0x4a2d1e);
+  if(k==="f_plaster"){A(bx(L-.4,H-.25,.18,pl,0,(H-.25)/2,0));A(bx(L-.4,.35,.22,plD,0,.175,0));A(bx(L-.4,.07,.26,plD,0,H-.22,0));post(-L/2+.02,pl,.38,H+.15);post(L/2-.02,pl,.38,H+.15)}
+  if(k==="f_brick"){A(bx(L-.4,H-.3,.25,br,0,(H-.3)/2,0));for(let i=1;i<7;i++)A(bx(L-.4,.012,.26,brD,0,i*.26,0));A(bx(L-.3,.06,.32,grey,0,H-.27,0));post(-L/2+.02,br,.42,H+.1);post(L/2-.02,br,.42,H+.1)}
+  if(k==="f_prof"){A(bx(L,H-.1,.03,zinc,0,(H-.1)/2+.08,0));for(let i=0;i<20;i++)A(bx(.05,H-.1,.05,LM(0x7a3226),-L/2+.075+i*.15,(H-.1)/2+.08,.01));for(const x of[-L/2,L/2])A(bx(.07,H+.05,.07,iron,x,(H+.05)/2,-.05));for(const y of[.4,H-.3])A(bx(L,.04,.03,iron,0,y,-.04))}
+  if(k==="f_forged"){A(bx(L,.5,.3,grey,0,.25,0));post(-L/2+.02,grey,.36,H);post(L/2-.02,grey,.36,H);for(let i=0;i<18;i++){const x=-L/2+.3+i*(L-.6)/17;A(cyl(.012,.012,H-.7,iron,x,.5+(H-.7)/2,0,5));const tip=new THREE.Mesh(new THREE.ConeGeometry(.03,.1,5),iron);tip.position.set(x,H-.15,0);A(tip)}for(const y of[.62,H-.32])A(bx(L-.4,.03,.03,iron,0,y,0))}
+  if(k==="f_picket"){for(let i=0;i<20;i++){const x=-L/2+.075+i*.15;A(bx(.09,1.25,.025,i%2?wood:LM(0x7c5e40),x,.68,0))}for(const y of[.35,1.05])A(bx(L,.06,.04,dk,0,y,-.03));for(const x of[-L/2,L/2])A(bx(.09,1.35,.09,dk,x,.675,-.06))}
+  if(k==="f_mesh"){const mm=new THREE.MeshLambertMaterial({color:0x9aa39a,transparent:true,opacity:.35,side:THREE.DoubleSide});A(bx(L,1.7,.005,mm,0,.9,0));for(let i=0;i<13;i++){const d1=bx(.008,2.3,.008,grey,-L/2+i*.25,.9,0);d1.rotation.z=.75;A(d1)}for(const x of[-L/2,L/2])A(cyl(.03,.03,1.9,green,x,.95,0,6));A(bx(L,.02,.02,green,0,1.75,0))}
+  if(k==="f_block"){for(let r=0;r<10;r++)for(let i=0;i<8;i++){const off=r%2?.19:0,x=-L/2+.19+i*.39-off+.0;if(x>L/2-.1)continue;A(bx(.38,.185,.19,r%3?grey:LM(0x8c8c86),x,.1+r*.195,0))}}
+  if(k==="g_metal"){post(-L/2+.02,pl,.4,H+.3);post(L/2-.02,pl,.4,H+.3);const mt=LM(0x3f5a45);A(bx(1.7,H,.04,mt,-.3,H/2+.03,0));A(bx(.85,H,.04,LM(0x486650),.98,H/2+.03,0));for(const x of[-1.15,.55,.6,1.38])A(bx(.05,H,.06,iron,x,H/2+.03,.01));for(let i=0;i<6;i++){const d1=bx(.9,.03,.05,iron,-.3+(i%2?.4:-.4),.4+Math.floor(i/2)*.65,.02);d1.rotation.z=i%2?.5:-.5;A(d1)}A(sph(.03,LM(0xd0c090),.62,1.05,.05))}
+  if(k==="g_wood"){post(-L/2+.02,pl,.4,H+.4);post(L/2-.02,pl,.4,H+.4);A(bx(L-.3,.14,.3,dk,0,H+.35,0));for(const sx of[-1,1]){A(bx(1.28,H+.1,.07,wood,sx*.66,(H+.1)/2,0));for(let r=0;r<3;r++)for(let c=0;c<2;c++){const pnl=bx(.48,.55,.03,LM(0x6f5236),sx*.66+(c-.5)*.58,.4+r*.68,.045);A(pnl);const ro=bx(.2,.2,.02,dk,sx*.66+(c-.5)*.58,.4+r*.68,.065);ro.rotation.z=Math.PI/4;A(ro)}A(sph(.035,LM(0xc9a24a),sx*.08,1.05,.07))}}}
 // ---------- большие деревья Узбекистана ----------
 const BIGT={chinar:{n:"Чинара (платан), 18 м",h:18,cr:14,tr:.75,tb:1.0,lv:[0x5f8a3a,0x4e7a30,0x6f9a44],br:5},
   walnut:{n:"Грецкий орех, 13 м",h:13,cr:12,tr:.5,tb:.75,lv:[0x4f7d33,0x5d8c3c,0x456f2c],br:4},
@@ -724,7 +739,12 @@ function applyFacades(){if(!cur)return;const want=new Set();
   for(const k of want){const [pre,F]=k.split("|");if(!HG[pre])continue;const ed=facEdits(pre,F),L=sizeOf(pre)||"",sig=JSON.stringify(ed)+"|"+L+"|"+(HG[pre].strSig||"");const stt=facState.get(k);
     if(stt&&stt.sig===sig){stt.hid.forEach(o=>o.visible=false);continue}if(stt)unbuildFac(k);buildFac(k,pre,F,ed,sig)}}
 function unbuildFac(k){const stt=facState.get(k);if(!stt)return;stt.hid.forEach((o,i)=>{o.visible=stt.prev[i]!==false;delete o.userData.facHid});stt.moved.forEach(([o,p])=>o.position.copy(p));if(stt.gen.parent)stt.gen.parent.remove(stt.gen);facState.delete(k)}
-const NICHEF=new THREE.MeshLambertMaterial({color:0xb7b0a2});NICHEF.name="niche_floor";const HOLEM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+const NICHEF=new THREE.MeshLambertMaterial({color:0xb7b0a2});NICHEF.name="niche_floor";// пол ниши продолжает брусчатку двора: тот же материал и та же раскладка
+function pavLike(me,g){const pv=baseNodes().b[0];let pm=null;if(pv)pv.traverse(o=>{if(!pm&&o.isMesh&&o.geometry.attributes.uv)pm=o});if(!pm)return;pm.updateMatrixWorld(true);const P=pm.geometry.attributes.position,U=pm.geometry.attributes.uv,v=new THREE.Vector3(),pts=[];
+  for(let i=0;i<P.count&&pts.length<3;i+=Math.max(1,Math.floor(P.count/40))){v.fromBufferAttribute(P,i).applyMatrix4(pm.matrixWorld);const q=[v.x,v.z,U.getX(i),U.getY(i)];if(pts.length===2){const a=pts[0],b=pts[1],cr=(b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]);if(Math.abs(cr)<.5)continue}else if(pts.length===1&&Math.hypot(q[0]-pts[0][0],q[1]-pts[0][1])<.5)continue;pts.push(q)}
+  if(pts.length<3)return;const [a,b,c]=pts,det=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]),sol=k=>{const d1=b[k]-a[k],d2=c[k]-a[k];return[(d1*(c[1]-a[1])-d2*(b[1]-a[1]))/det,((b[0]-a[0])*d2-(c[0]-a[0])*d1)/det]},[ux,uz]=sol(2),[vx,vz]=sol(3);
+  g.updateMatrixWorld(true);const G=me.geometry,GP=G.attributes.position,uv=new Float32Array(GP.count*2);for(let i=0;i<GP.count;i++){v.fromBufferAttribute(GP,i).applyMatrix4(g.matrixWorld);uv[i*2]=a[2]+ux*(v.x-a[0])+uz*(v.z-a[1]);uv[i*2+1]=a[3]+vx*(v.x-a[0])+vz*(v.z-a[1])}G.setAttribute("uv",new THREE.BufferAttribute(uv,2));me.material=pm.material;me.userData.m0=pm.material;me.castShadow=false}
+const HOLEM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
 function buildFac(k,pre,F,ed,sig){const fi=facInfo(pre,F);if(!fi)return;const {g,n,a,s,outer,T,a0,a1,y0,y1,ply}=fi;const gen=new THREE.Group();gen.userData.gen=true;g.add(gen);
   const stt={pre,F,g,sig,gen,hid:[],prev:[],moved:[]};facState.set(k,stt);
   const segs=ed.segs.map(q=>({...q,p0:Math.max(a0,q.c-q.w/2),p1:Math.min(a1,q.c+q.w/2)})).filter(q=>q.p1-q.p0>.1).sort((A,B)=>A.p0-B.p0);
@@ -748,7 +768,7 @@ function buildFac(k,pre,F,ed,sig){const fi=facInfo(pre,F);if(!fi)return;const {g
   const ext=(sh,depth,m,u0,y0b,w0)=>{const geo=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:false}),P=geo.attributes.position;for(let j=0;j<P.count;j++){const v=P3(P.getX(j),P.getY(j),w0+P.getZ(j));P.setXYZ(j,v.x,v.y,v.z)}P.needsUpdate=true;geo.computeVertexNormals();
     const me=new THREE.Mesh(geo,m);me.userData.gen=true;me.userData.fac=F;me.userData.facHouse=pre;me.material=m;me.material.side=THREE.DoubleSide;me.castShadow=true;me.receiveShadow=true;me.renderOrder=-5;me.onBeforeRender=r=>{const gl=r.getContext();gl.enable(gl.STENCIL_TEST);gl.stencilMask(255);gl.stencilFunc(gl.ALWAYS,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE)};me.onAfterRender=r=>{const gl=r.getContext();gl.disable(gl.STENCIL_TEST)};gen.add(me);return me};
   const boxU=(u0,u1,yA,yB,wA,wB,m)=>{const sh=new THREE.Shape([new THREE.Vector2(u0,yA),new THREE.Vector2(u1,yA),new THREE.Vector2(u1,yB),new THREE.Vector2(u0,yB)]);return ext(sh,wB-wA,m,0,0,wA)};
-  for(const p of panels){const w0=p.d-T;const sh=new THREE.Shape([new THREE.Vector2(p.p0,y0-0.001),new THREE.Vector2(p.p1,y0-0.001),new THREE.Vector2(p.p1,p.d<0?y1+Math.min(.3,-p.d*.25):y1),new THREE.Vector2(p.p0,p.d<0?y1+Math.min(.3,-p.d*.25):y1)]);if(p.d<-.05)boxU(p.p0,p.p1,0,.05,p.d,0,NICHEF);
+  for(const p of panels){const w0=p.d-T;const sh=new THREE.Shape([new THREE.Vector2(p.p0,y0-0.001),new THREE.Vector2(p.p1,y0-0.001),new THREE.Vector2(p.p1,p.d<0?y1+Math.min(.3,-p.d*.25):y1),new THREE.Vector2(p.p0,p.d<0?y1+Math.min(.3,-p.d*.25):y1)]);if(p.d<-.05){const fm=boxU(p.p0,p.p1,-.02,.014,p.d,0,NICHEF);pavLike(fm,g)}
     let inP=holes.filter(hh=>{const c=(hh[0]+hh[1])/2;return c>p.p0&&c<p.p1}).map(hh=>hh.slice()).sort((A,B)=>A[0]-B[0]);{let ch=true;while(ch){ch=false;for(let i=0;i<inP.length&&!ch;i++)for(let j=i+1;j<inP.length;j++){const A=inP[i],B=inP[j];if(A[0]<B[1]+.06&&B[0]<A[1]+.06&&A[2]<B[3]+.06&&B[2]<A[3]+.06){inP[i]=[Math.min(A[0],B[0]),Math.max(A[1],B[1]),Math.min(A[2],B[2]),Math.max(A[3],B[3]),A[4]];inP.splice(j,1);ch=true;break}}}}
     for(const hh of inP){const u0=Math.max(p.p0+.03,hh[0]),u1=Math.min(p.p1-.03,hh[1]),v0=Math.max(y0+.004,hh[2]),v1=Math.min(y1-.03,hh[3]);if(u1-u0>.05&&v1-v0>.05){sh.holes.push(new THREE.Path([new THREE.Vector2(u0,v0),new THREE.Vector2(u0,v1),new THREE.Vector2(u1,v1),new THREE.Vector2(u1,v0)]));if(p.d<-.05){const hm=boxU(u0,u1,v0,v1,w0+T*.4,w0+T*.5,HOLEM);hm.castShadow=false;hm.receiveShadow=false}}}
     ext(sh,T,wm,0,0,w0);
@@ -815,6 +835,10 @@ $("facC").addEventListener("pointermove",e=>{if(!facDrag)return;const d=facDrag,
 $("facC").addEventListener("pointerup",()=>{if(facDrag){facDrag=null;commitHist();changed()}});
 $("facBig").onclick=()=>{facV.big=!facV.big;$("facW").classList.toggle("big",facV.big);$("facBig").classList.toggle("on",facV.big);setTimeout(draw,20)};
 $("facLH").classList.toggle("on",facLockH);$("facLH").onclick=()=>{facLockH=!facLockH;try{localStorage.setItem("mblkflh",facLockH?"1":"0")}catch(e){}$("facLH").classList.toggle("on",facLockH)};
+{const W=$("facW"),hd=W.querySelector(".fh");hd.style.cursor="move";let dg=null;try{const q=JSON.parse(localStorage.getItem("mblkfacpos")||"null");if(q){W.style.left=q[0]+"px";W.style.top=q[1]+"px";W.style.bottom="auto"}}catch(e){}
+  hd.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const r=W.getBoundingClientRect();dg={x:e.clientX-r.left,y:e.clientY-r.top};hd.setPointerCapture(e.pointerId);e.preventDefault()});
+  hd.addEventListener("pointermove",e=>{if(!dg)return;const x=clamp(e.clientX-dg.x,0,innerWidth-120),y=clamp(e.clientY-dg.y,0,innerHeight-60);W.style.left=x+"px";W.style.top=y+"px";W.style.bottom="auto"});
+  hd.addEventListener("pointerup",()=>{if(!dg)return;dg=null;try{localStorage.setItem("mblkfacpos",JSON.stringify([parseInt(W.style.left),parseInt(W.style.top)]))}catch(e){}})}
 $("facX").onclick=()=>{$("facW").hidden=true;facV.pre=null};
 
 
@@ -880,7 +904,7 @@ function dressOverlay(){const cv=$("dressC"),on=!!(!fly.on&&frameImg&&cur.opacit
   S.background=null;S.fog=null;R.setClearColor(0x000000,0);
   dress.visible=false;if(world)world.visible=true;S.overrideMaterial=DEPTHM;R.render(S,C);S.overrideMaterial=null;
   S.children.forEach(o=>{if(!o.isLight)o.visible=o===dress});dress.visible=true;const dv=[];dress.children.forEach(c=>{dv.push([c,c.visible]);if(!c.userData.sobj)c.visible=false});
-  R.autoClear=false;R.render(S,C);R.autoClear=true;dv.forEach(([c,v])=>c.visible=v);vis.forEach((v,o)=>o.visible=v);
+  const far0=C.far;C.far=Math.max(C.near+.5,cardDist()-.3);C.updateProjectionMatrix();R.autoClear=false;R.render(S,C);R.autoClear=true;C.far=far0;C.updateProjectionMatrix();dv.forEach(([c,v])=>c.visible=v);vis.forEach((v,o)=>o.visible=v);
   cv.width=R.domElement.width;cv.height=R.domElement.height;const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);x.drawImage(R.domElement,0,0);
   S.background=bg;S.fog=fg;R.setClearColor(cc,ca)}
 function draw(){if(!cur||raf)return;raf=requestAnimationFrame(()=>{raf=0;layout();sunSetup();camSetup();buildMarks();applyBg();flyScene();if(fly.on){if(world)world.visible=true;S.background=BG_SKY}dressOverlay();facRender();R.render(S,C);$("view").style.filter=bgFilter($("vf").clientWidth);drawFrame();drawMap();guide()})}
@@ -915,25 +939,36 @@ function closeMask(){if(mPts.length>=3){commitHist();cur.masks=cur.masks||[];cur
 $("mCut").onclick=()=>setMask(maskMode==="cut"?null:"cut");$("mKeep").onclick=()=>setMask(maskMode==="keep"?null:"keep");
 $("mClr").onclick=()=>{if(!cur||!(cur.masks||[]).length){st("масок нет");return}commitHist();cur.masks=[];mPts=[];masked=null;commitHist();queueSave();drawFrame();st("маски убраны — Ctrl+Z вернёт")};
 function fitDraw(x,im,W,H){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=W*ih/iw;x.drawImage(im,0,(H-h)/2,W,h)}
-function keyedCanvas(){
-  const km=Math.round(clamp(cur.kmix||0,0,100)*2.55),k=cur.thr+"|"+km+"|"+frameImg.src;if(keyed&&keyed.k===k)return keyed.c;
-  const c=document.createElement("canvas"),sc=Math.min(1,1800/frameImg.naturalWidth);c.width=Math.round(frameImg.naturalWidth*sc);c.height=Math.round(frameImg.naturalHeight*sc);
-  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(frameImg,0,0,c.width,c.height);
-  let d;try{d=x.getImageData(0,0,c.width,c.height)}catch(e){st("браузер не дал прочитать кадр — загрузи его ещё раз");return frameImg}
+function keyImage(img,thr,km,maxW){
+  const c=document.createElement("canvas"),sc=Math.min(1,(maxW||1800)/img.naturalWidth);c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);
+  let d;try{d=x.getImageData(0,0,c.width,c.height)}catch(e){return null}
   const p=d.data,W=c.width,H=c.height;
   // цвет циклорамы: медиана по краям кадра (белый на площадке обычно серый, а не 255)
   const rs=[],gs=[],bs=[],pick=(X,Y)=>{const i=(Y*W+X)*4;rs.push(p[i]);gs.push(p[i+1]);bs.push(p[i+2])};
   for(let X=0;X<W;X+=4){pick(X,2);pick(X,Math.floor(H*0.06))}
   for(let Y=0;Y<H*0.7;Y+=4){pick(2,Y);pick(W-3,Y)}
   const med=a=>{a.sort((m,n)=>m-n);return a[a.length>>1]},R0=med(rs),G0=med(gs),B0=med(bs),L0=(R0+G0+B0)/3;
-  const tol=cur.thr,soft=tol*0.7;
-  for(let i=0;i<p.length;i+=4){
-    const r=p[i],g=p[i+1],b=p[i+2],L=(r+g+b)/3;
-    const ch=Math.hypot(r-L-(R0-L0),g-L-(G0-L0),b-L-(B0-L0))*2.2;
-    const dist=ch+(L>L0?0:(L0-L)*0.8);
-    if(dist<tol)p[i+3]=km;else if(dist<tol+soft)p[i+3]=Math.max(km,Math.round(255*(dist-tol)/soft));
-  }
-  x.putImageData(d,0,0);keyed={k,c};return c;
+  const tol=thr,soft=tol*0.7,N=W*H;
+  // 1) локальный цвет фона: сетка медиан по «фоновым» пикселям (циклорама светится неровно)
+  const GX=28,GY=16,cw=W/GX,chh=H/GY,BG=new Float32Array(GX*GY*3).fill(-1);
+  for(let gy=0;gy<GY;gy++)for(let gx=0;gx<GX;gx++){const R=[],G=[],B=[];for(let Y=Math.floor(gy*chh);Y<(gy+1)*chh;Y+=3)for(let X=Math.floor(gx*cw);X<(gx+1)*cw;X+=3){const i=(Y*W+X)*4,r=p[i],g=p[i+1],b=p[i+2],L=(r+g+b)/3;if(Math.hypot(r-L-(R0-L0),g-L-(G0-L0),b-L-(B0-L0))*2.2+Math.abs(L0-L)*.5<tol*1.6){R.push(r);G.push(g);B.push(b)}}
+    if(R.length>12){const o=(gy*GX+gx)*3;BG[o]=med(R);BG[o+1]=med(G);BG[o+2]=med(B)}}
+  for(let pass=0;pass<GX+GY;pass++){let ch=false;for(let gy=0;gy<GY;gy++)for(let gx=0;gx<GX;gx++){const o=(gy*GX+gx)*3;if(BG[o]>=0)continue;let n=0,a=[0,0,0];for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const X=gx+dx,Y=gy+dy;if(X<0||Y<0||X>=GX||Y>=GY)continue;const q=(Y*GX+X)*3;if(BG[q]>=0&&BG[q]<1e4){a[0]+=BG[q];a[1]+=BG[q+1];a[2]+=BG[q+2];n++}}if(n){BG[o]=a[0]/n+1e4;BG[o+1]=a[1]/n;BG[o+2]=a[2]/n;ch=true}}for(let k=0;k<BG.length;k+=3)if(BG[k]>=1e4)BG[k]-=1e4;if(!ch)break}
+  const bgAt=(X,Y,k)=>{const fx=clamp(X/cw-.5,0,GX-1),fy=clamp(Y/chh-.5,0,GY-1),x0=Math.floor(fx),y0=Math.floor(fy),x1=Math.min(GX-1,x0+1),y1=Math.min(GY-1,y0+1),tx=fx-x0,ty=fy-y0,v=(a,b)=>{const q=BG[(b*GX+a)*3+k];return q<0?[R0,G0,B0][k]:q};return(v(x0,y0)*(1-tx)+v(x1,y0)*tx)*(1-ty)+(v(x0,y1)*(1-tx)+v(x1,y1)*tx)*ty};
+  // 2) расстояние до локального фона
+  const D=new Float32Array(N);for(let Y=0;Y<H;Y++){for(let X=0;X<W;X++){const i=(Y*W+X)*4,r=p[i],g=p[i+1],b=p[i+2],L=(r+g+b)/3,br=bgAt(X,Y,0),bg2=bgAt(X,Y,1),bb=bgAt(X,Y,2),bL=(br+bg2+bb)/3;
+      D[Y*W+X]=Math.hypot(r-L-(br-bL),g-L-(bg2-bL),b-L-(bb-bL))*2.2+(L>bL?0:(bL-L)*0.8)}}
+  // 3) убираем только то белое, что связано с краями кадра: белая рубашка, блики и номера остаются
+  const lim=tol+soft,M=new Uint8Array(N),st2=new Int32Array(N);let sp=0;const push=q=>{if(!M[q]&&D[q]<lim){M[q]=1;st2[sp++]=q}};
+  for(let X=0;X<W;X++){push(X);push((H-1)*W+X)}for(let Y=0;Y<H;Y++){push(Y*W);push(Y*W+W-1)}
+  while(sp){const q=st2[--sp],X=q%W;if(X>0)push(q-1);if(X<W-1)push(q+1);if(q>=W)push(q-W);if(q<N-W)push(q+W)}
+  // 4) альфа с мягким краем и лёгкий сброс белой каймы
+  for(let q=0;q<N;q++){if(!M[q])continue;const dist=D[q],i=q*4;if(dist<tol)p[i+3]=km;else{const a=Math.max(km,Math.round(255*(dist-tol)/soft));p[i+3]=a;if(a<255){const X=q%W,Y=(q-X)/W,k2=(1-a/255)*.6;p[i]=Math.max(0,p[i]-(bgAt(X,Y,0)-128)*k2*.5);p[i+1]=Math.max(0,p[i+1]-(bgAt(X,Y,1)-128)*k2*.5);p[i+2]=Math.max(0,p[i+2]-(bgAt(X,Y,2)-128)*k2*.5)}}}
+  x.putImageData(d,0,0);return c}
+function keyedCanvas(){
+  const km=Math.round(clamp(cur.kmix||0,0,100)*2.55),k=cur.thr+"|"+km+"|"+frameImg.src;if(keyed&&keyed.k===k)return keyed.c;
+  const c=keyImage(frameImg,cur.thr,km);if(!c){st("браузер не дал прочитать кадр — загрузи его ещё раз");return frameImg}keyed={k,c};return c;
 }
 async function setFrame(url,file){
   if(!url&&!file){frameImg=null;draw();return}
@@ -1142,7 +1177,7 @@ function invMake(){if(!invScene){invScene=new THREE.Scene();invScene.add(new THR
   for(const k in SOBJ){if(invThumbs.has(k))continue;let g;try{g=buildSobj(k,7)}catch(e){continue}invScene.add(g);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),r=Math.max(.15,b.getSize(new THREE.Vector3()).length()/2),flat=(b.max.y-b.min.y)<.12;
     const dir=new THREE.Vector3(.8,flat?1.4:.55,1).normalize(),d=r/Math.sin(14*Math.PI/180)*1.02;invCam.position.copy(c).addScaledVector(dir,d);invCam.near=d-r*1.5;invCam.far=d+r*1.5;invCam.lookAt(c);invCam.updateProjectionMatrix();R.render(invScene,invCam);x.clearRect(0,0,N,N);x.drawImage(R.domElement,0,0,N,N);invThumbs.set(k,cv.toDataURL("image/jpeg",.85));invScene.remove(g)}
   R.setSize(ps.x,ps.y,false);R.setClearColor(cc,ca);draw()}
-const INVG=[["Большие деревья",k=>!!BIGT[k]],["Сад и двор",k=>!BIGT[k]&&!BYT[k]],["Быт во дворе",k=>BYT[k]&&BYT[k][3]==="b"],["Дастархан и стол",k=>BYT[k]&&BYT[k][3]==="f"]];
+const INVG=[["Большие деревья",k=>!!BIGT[k]],["Сад и двор",k=>!BIGT[k]&&!BYT[k]],["Заборы и ворота",k=>!!FENCES[k]],["Быт во дворе",k=>BYT[k]&&BYT[k][3]==="b"],["Дастархан и стол",k=>BYT[k]&&BYT[k][3]==="f"]];
 function invOpen(v){const el=$("inv");if(!v){el.hidden=true;$("invB").classList.remove("on");return}if(!cur)return;invMake();el.hidden=false;$("invB").classList.add("on");
   el.innerHTML='<div class="invh"><b>Объекты</b><input id="invQ" placeholder="найти: казан, топчан, чинара…" spellcheck="false"><span class="legend">клик — поставить перед камерой · Shift+клик — не закрывать</span><button class="btn ic" id="invX" title="Закрыть (Esc)">✕</button></div><div id="invL"></div>';
   const fill=q=>{q=(q||"").trim().toLowerCase();$("invL").innerHTML=INVG.map(([nm,f])=>{const ks=Object.keys(SOBJ).filter(k=>f(k)&&(!q||SOBJ[k][0].toLowerCase().includes(q)));return ks.length?`<h4>${nm}</h4><div class="invg">`+ks.map(k=>`<button class="invt" data-k="${k}"><img alt="" src="${invThumbs.get(k)||""}"><span></span><i>${SOBJ[k][1]}×${SOBJ[k][2]} м</i></button>`).join("")+"</div>":""}).join("")||'<p class="legend">ничего не нашлось</p>';
@@ -1166,6 +1201,7 @@ $("expCut").onclick=()=>{if(!cur.exp)return;if(!sel||!sel.house){st("снача�
 $("expPng").onclick=()=>$("expPngIn").click();
 $("expPngIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f||!cur.exp)return;const im=new Image();im.onload=()=>{const sc=Math.min(1,800/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);let src=cv.toDataURL("image/webp",.85);if(!src.startsWith("data:image/webp"))src=cv.toDataURL("image/png");
     commitHist();const [x,y]=ahead(5),o={id:uid(),kind:"png",name:f.name.replace(/\.[^.]+$/,"").slice(0,40)||"PNG-слой",x,y,rot:Math.round(cur.cam.yaw),s:2,lift:0,src};(cur.exp.layers=cur.exp.layers||[]).push(o);commitHist();select(o);changed();st("PNG-слой стоит в 5 м перед камерой: двигай на плане, «Размер» 100% = 1 м шириной");URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
+function lockUI(){$("lockB").textContent=camLock?"🔒 Камера":"🔓 Камера";$("lockB").classList.toggle("on",!camLock)}lockUI();$("lockB").onclick=()=>{camLock=!camLock;try{localStorage.setItem("mblkcamlock",camLock?"1":"0")}catch(e){}lockUI();st(camLock?"камера шота закреплена":"камера шота открыта: мышь и WASD её двигают")};
 $("flyB").onclick=()=>flySet(!fly.on);$("cardOn").onchange=e=>{cur.card=e.target.checked;queueSave();draw()};$("cardD").oninput=e=>{const v=+e.target.value;cur.cardD=v>0?clamp(v,.5,200):0;queueSave();draw()};
 $("mapGridB").classList.toggle("on",mapGrid);$("mapGridB").onclick=()=>{mapGrid=!mapGrid;try{localStorage.setItem("mblkgrid",mapGrid?"1":"0")}catch(e){}$("mapGridB").classList.toggle("on",mapGrid);drawMap()};
 $("invB").onclick=()=>invOpen($("inv").hidden);
@@ -1327,16 +1363,17 @@ vf.addEventListener("pointerdown",e=>{if(!cur)return;vf.focus();
   if(maskMode&&frameImg&&(e.button===2||(e.button===0&&e.altKey))){const uv=toUV(e),M=cur.masks||[];const inP=(pt,ps)=>{let c=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const a=ps[i],b2=ps[j];if((a[1]>pt[1])!==(b2[1]>pt[1])&&pt[0]<(b2[0]-a[0])*(pt[1]-a[1])/(b2[1]-a[1])+a[0])c=!c}return c};
     for(let i=M.length-1;i>=0;i--)if(inP(uv,M[i].pts)){commitHist();M.splice(i,1);masked=null;commitHist();queueSave();drawFrame();st("маска убрана — Ctrl+Z вернёт");return}return}
   if(maskMode&&frameImg&&e.button===0){const uv=toUV(e);if(mPts.length>=3){const fr=frameRect(),a=mPts[0];if(Math.hypot((uv[0]-a[0])*fr.W,(uv[1]-a[1])*fr.h)<12){closeMask();return}}mPts.push(uv);drawFrame();updUR();return}if(!fly.on)pushUndo();vd={b:e.button,x:e.clientX,y:e.clientY,sh:e.shiftKey,x0:e.clientX,y0:e.clientY};vf.setPointerCapture(e.pointerId);vf.classList.add("drag")});
-vf.addEventListener("pointermove",e=>{if(!vd)return;const dx=e.clientX-vd.x,dy=e.clientY-vd.y;vd.x=e.clientX;vd.y=e.clientY;
+let lockHintT=0;vf.addEventListener("pointermove",e=>{if(!vd)return;if(!fly.on&&camLock){if(Math.hypot(e.clientX-vd.x0,e.clientY-vd.y0)>8&&Date.now()-lockHintT>2500){lockHintT=Date.now();st("камера шота закреплена 🔒 — нажми «🔒 Камера», чтобы двигать, или «🕊 Полёт», чтобы полетать")}return}const dx=e.clientX-vd.x,dy=e.clientY-vd.y;vd.x=e.clientX;vd.y=e.clientY;
   const c=fly.on?fly.cam:cur.cam,m=e.altKey?0.25:1;
   if(vd.b===0&&!e.shiftKey){const k=C.fov/vf.clientHeight*m;c.yaw=wrap(c.yaw-dx*k);c.tilt=r1(clamp(c.tilt-dy*k,-89,89))}
   else{const sp=0.01*m*(e.ctrlKey?5:1);
     if(e.shiftKey)c.z=r2(clamp(c.z-dy*sp,0.05,60));else{const yw=c.yaw*Math.PI/180;
       c.x=r2(c.x+Math.cos(yw)*dx*sp+Math.sin(yw)*dy*sp);c.y=r2(c.y+Math.sin(yw)*dx*sp-Math.cos(yw)*dy*sp)}}
   if(fly.on)draw();else changed()});
-vf.addEventListener("pointerup",e=>{const v=vd;vd=null;vf.classList.remove("drag");if((houseMode||floorMode)&&v&&v.b===0&&Math.hypot(e.clientX-v.x0,e.clientY-v.y0)<5){const pk=pickView(e);if(pk&&floorMode&&!pk.floor){select(null);return}if(pk){select(pk.floor?pk.floor:pk.house?Object.assign({label:HG[pk.house].label},pk):pk.sobj?pk.sobj:pk);drawMap()}else select(null)}});
+vf.addEventListener("pointerup",e=>{const v=vd;vd=null;vf.classList.remove("drag");if((houseMode||floorMode||fly.on)&&v&&v.b===0&&Math.hypot(e.clientX-v.x0,e.clientY-v.y0)<5){if(fly.on&&!houseMode&&!floorMode)setHouseMode(true);const pk=pickView(e);if(pk&&floorMode&&!pk.floor){select(null);return}if(pk){select(pk.floor?pk.floor:pk.house?Object.assign({label:HG[pk.house].label},pk):pk.sobj?pk.sobj:pk);drawMap()}else select(null)}});
 vf.addEventListener("wheel",e=>{e.preventDefault();if(!cur)return;
   if(fly.on){const c=fly.cam,yw=c.yaw*Math.PI/180,p=(90+c.tilt)*Math.PI/180,d=-Math.sign(e.deltaY||e.deltaX)*(e.shiftKey?2:.6);c.x=r2(c.x-Math.sin(yw)*Math.sin(p)*d);c.y=r2(c.y+Math.cos(yw)*Math.sin(p)*d);c.z=r2(clamp(c.z-Math.cos(p)*d,.2,80));draw();return}
+  if(camLock){st("камера шота закреплена 🔒");return}
   if(!e.shiftKey&&!e.ctrlKey&&!e.metaKey){wheelHint();return}
   pushUndoSoft();const c=cur.cam;
   if(e.shiftKey){const yw=c.yaw*Math.PI/180,d=-Math.sign(e.deltaY||e.deltaX)*0.25;c.x=r2(c.x-Math.sin(yw)*d);c.y=r2(c.y+Math.cos(yw)*d)}
@@ -1388,7 +1425,7 @@ addEventListener("keydown",e=>{
 addEventListener("keyup",e=>held.delete(e.code));
 addEventListener("blur",()=>held.clear());
 function tick(t){
-  if(!held.size||!cur){moving=false;return}
+  if(!held.size||!cur||(!fly.on&&camLock)){moving=false;return}
   const dt=Math.min(0.05,(t-last)/1000);last=t;
   const c=fly.on?fly.cam:cur.cam,m=(kb.shift?4:1)*(kb.alt?0.2:1)*(fly.on?2.5:1);
   const v=2.0*m*dt,rot=40*m*dt,yw=c.yaw*Math.PI/180;
