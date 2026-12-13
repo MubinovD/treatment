@@ -11,16 +11,16 @@
    PICTURE: вид из камеры с наложенным кадром и живой план сверху
    COLOUR and TYPE: тёмный графит, белый текст, жёлтый «тейп» как акцент; IBM Plex Sans
    LAYOUT: всё на одном экране без прокрутки: сверху шоты, по центру камера с панелью параметров прямо под ней, справа план */
-:root{color-scheme:dark;--bg:#121314;--panel:#1b1d1f;--line:#2c2f33;--ink:#eceae4;--mute:#9a9790;--tape:#f2c230;--hero:#ff6b5a;--car:#7fc8ff}
+:root{color-scheme:dark;--bg:#0f1113;--panel:#16191c;--line:#2a3036;--ink:#e9ecef;--mute:#a3acb5;--tape:#f2c230;--hero:#ff6b5a;--car:#7fc8ff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,"IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
 button,select,input,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #facW{position:fixed;left:16px;bottom:16px;width:480px;z-index:40;background:var(--panel,#fff);border:1px solid var(--line,#ccc);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:8px;display:flex;flex-direction:column;gap:6px}#facW[hidden]{display:none!important}#facW.big{width:min(1100px,calc(100vw - 440px));}
 #facW .fh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#facW .fh b{font-size:12px;margin-right:auto}#facW .fh .btn{padding:3px 7px;height:auto;font-size:11px}#facW .fw{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#dfe4e8}#facC,#facO{position:absolute;inset:0;width:100%;height:100%}#facO{pointer-events:none}#facC{cursor:crosshair}#facW i.hint{font-size:11px;opacity:.65;font-style:normal}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
 </head>
 <body>
 <style>
@@ -29,7 +29,7 @@ header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1p
 header h1{font-size:16px;margin:0 6px 0 0;font-weight:600;white-space:nowrap}header h1 b{color:var(--tape);font-weight:600}
 .st{color:var(--mute);font-size:12px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
 .chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 200px;scrollbar-width:thin;padding:2px 0}
-.btn{background:#26292d;border:1px solid var(--line);border-radius:7px;padding:6px 10px;min-height:34px;cursor:pointer;white-space:nowrap}
+.sc input[type=number]{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}.btn{background:#1d2125;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:34px;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:#4a4e54}.btn.acc{background:var(--tape);color:#1a1a1a;border-color:var(--tape);font-weight:600}
 .btn.on{border-color:var(--tape);color:var(--tape)}.shotb{position:relative;padding-right:22px}.shotb .x{position:absolute;right:5px;top:50%;transform:translateY(-50%);font-style:normal;opacity:0;font-size:14px;line-height:1;padding:2px 3px;border-radius:4px}.shotb:hover .x{opacity:.7}.shotb .x:hover{opacity:1;background:#c0392b;color:#fff}.shotb.arm,#delShot.arm{border-color:#e05545;color:#fff;background:#b23a2e}.shotb.arm .x{opacity:1}
 .btn.ic{padding:6px 9px}
@@ -249,7 +249,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // ---------- three ----------
 const R=new THREE.WebGLRenderer({canvas:$("view"),antialias:true,alpha:true,preserveDrawingBuffer:true});
-R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.setPixelRatio(Math.min(2,devicePixelRatio));
+R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(2,devicePixelRatio));
 const S=new THREE.Scene();S.background=new THREE.Color(0xcfd6dc);
 S.add(new THREE.HemisphereLight(0xffffff,0x6b6355,0.9));const sun=new THREE.DirectionalLight(0xfff1dd,1.6);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;S.add(sun);S.add(sun.target);
 const hemi=S.children.find(o=>o.isHemisphereLight);
@@ -912,19 +912,26 @@ function roofUV(rf,rm,a){const out={d:.5,uA:true};if(!rf)return out;let me=null;
   for(let t=0;t<nT;t++)for(let e=0;e<3;e++){const i0=gi(t*3+e),i1=gi(t*3+(e+1)%3),dx=P.getX(i1)-P.getX(i0),dy=P.getY(i1)-P.getY(i0),dz=P.getZ(i1)-P.getZ(i0),len=Math.hypot(dx,dy,dz),al=Math.abs(a==="x"?dx:dz);if(len<.3||al/len<.95)continue;const du=Math.abs(U.getX(i1)-U.getX(i0)),dv=Math.abs(U.getY(i1)-U.getY(i0));if(len>best){best=len;out.d=Math.max(du,dv)/len;out.uA=du>=dv}}
   if(!(out.d>.01&&out.d<50))out.d=.5;return out}
 function applyEave(){if(!cur)return;const EV=SCS().eave||{};for(const pre in HG){const h=HG[pre],g=h.g,ks=Object.keys(EV).filter(k=>k.startsWith(pre+"|")&&EV[k]&&EV[k].d>0.05);
-    const sig=ks.length?JSON.stringify([ks.map(k=>[k,EV[k]]),h.strSig||"",sizeOf(pre)||"",g.uuid,(SCS().parts||{})[pre]||0]):"";if(h.eaveSig===sig)continue;h.eaveSig=sig;if(h.eaveGen){g.remove(h.eaveGen);h.eaveGen=null}if(!sig)continue;
-    const gen=new THREE.Group();gen.userData.gen=true;g.add(gen);h.eaveGen=gen;g.updateMatrixWorld(true);const rm=roofMatOf(pre),src=h.var&&h.var.o?h.var.o:g,fasN=[];src.traverse(o=>{if(o!==src&&o.name&&/_fas/.test(o.name)&&!(o.parent&&/_fas/.test(o.parent.name||"")))fasN.push(o)});
-    const all=localBox(g.children.filter(o=>!o.userData.gen),g),ctr=all.getCenter(new THREE.Vector3());let rf=null;src.traverse(o=>{if(!rf&&o.name&&/_roof/.test(o.name))rf=o});const ridge=rf?localBox([rf],g).max.y:all.max.y;
-    const fmP=CANW;
-    for(const k of ks){const F=k.split("|")[1],fi=facInfo(pre,F);if(!fi)continue;const c=EV[k],{n,a,s}=fi;const rD=roofUV(rf,rm,a);let face=fi.outer+s*.45,yE=fi.y1+.12,a0=fi.a0-.45,a1=fi.a1+.45,fm=null;
-      for(const o of fasN){const B=localBox([o],g),lx=B.max.x-B.min.x,lz=B.max.z-B.min.z,ax=lx>=lz?"x":"z";if(ax!==a)continue;const cc=B.getCenter(new THREE.Vector3());if((cc[n]>=ctr[n]?1:-1)!==s)continue;face=s>0?B.max[n]:B.min[n];yE=B.max.y;a0=B.min[a];a1=B.max[a];o.traverse(m=>{if(!fm&&m.isMesh)fm=m.userData.m0||m.material});break}
-      const half=Math.max(1,Math.abs(face-ctr[n])),pitch=Math.min(Math.atan2(Math.max(.1,ridge-yE),half),c.flat?.03:.3),d=clamp(c.d,.1,8),drop=Math.tan(pitch)*d,W=a1-a0,L=Math.hypot(d,drop);
-      const cg=new THREE.Group();cg.userData.gen=true;cg.position.set(0,yE,0);cg.position[a]=(a0+a1)/2;cg.position[n]=face;cg.rotation.y=a==="x"?(s>0?0:Math.PI):(s>0?Math.PI/2:-Math.PI/2);gen.add(cg);
-      const A=me=>{me.castShadow=true;me.receiveShadow=true;me.userData.gen=true;cg.add(me);return me};
-      const slG=new THREE.BoxGeometry(W,.06,L+.45);{const P=slG.attributes.position,U=slG.attributes.uv,dn=rD.d;for(let i=0;i<P.count;i++){const px=P.getX(i)+cg.position[a]*(a==='x'?1:1),pz=P.getZ(i);if(rD.uA)U.setXY(i,px*dn,pz*dn);else U.setXY(i,pz*dn,px*dn)}U.needsUpdate=true}const sl=A(new THREE.Mesh(slG,rm));sl.position.set(0,-drop/2+.0+Math.tan(pitch)*.2,d/2-.2);sl.rotation.x=Math.atan2(drop,d);
-      const sf=A(new THREE.Mesh(new THREE.BoxGeometry(W-.04,.03,L),CANW));sf.position.set(0,-drop/2-.13,d/2);sf.rotation.x=Math.atan2(drop,d);
-      A(new THREE.Mesh(new THREE.BoxGeometry(W+.02,.2,.05),fmP)).position.set(0,-drop-.14,d);for(const sx of[-1,1])A(new THREE.Mesh(new THREE.BoxGeometry(.05,.18,L),fmP)).position.set(sx*W/2,-drop/2-.15,d/2);cg.children.slice(-2).forEach(o=>o.rotation.x=Math.atan2(drop,d));
-      if(c.posts){const cnt=Math.max(2,Math.round(W/3.2)+1),ph=yE-drop-.22;for(let i=0;i<cnt;i++){const x=-W/2+.2+i*(W-.4)/(cnt-1);A(new THREE.Mesh(new THREE.BoxGeometry(.14,ph,.14),CANW)).position.set(x,-drop-.22-ph/2,d-.18);A(new THREE.Mesh(new THREE.BoxGeometry(.26,.08,.26),CANW)).position.set(x,-yE+.04,d-.18);A(new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.22),CANW)).position.set(x,-drop-.27,d-.18)}A(new THREE.Mesh(new THREE.BoxGeometry(W,.14,.12),CANW)).position.set(0,-drop-.19,d-.18)}}}}
+    const sig=ks.length?JSON.stringify([ks.map(k=>[k,EV[k]]),h.strSig||"",sizeOf(pre)||"",g.uuid,(SCS().parts||{})[pre]||0,(SCS().roofT||{})[pre]||0]):"";if(h.eaveSig===sig)continue;h.eaveSig=sig;const had=!!(h.eaveMoved&&h.eaveMoved.length);
+    if(h.eaveGen){g.remove(h.eaveGen);h.eaveGen=null}(h.eaveMoved||[]).forEach(([o,p0])=>o.position.copy(p0));h.eaveMoved=[];
+    if(sig){const gen=new THREE.Group();gen.userData.gen=true;g.add(gen);h.eaveGen=gen;g.updateMatrixWorld(true);const rm=roofMatOf(pre),src=h.var&&h.var.o?h.var.o:g,fasN=[];src.traverse(o=>{if(o!==src&&o.name&&/_fas/.test(o.name)&&!(o.parent&&/_fas/.test(o.parent.name||"")))fasN.push(o)});
+      const all=localBox(g.children.filter(o=>!o.userData.gen),g),ctr=all.getCenter(new THREE.Vector3());let rf=null;src.traverse(o=>{if(!rf&&o.name&&/_roof/.test(o.name))rf=o});
+      // вершины крыши в координатах дома: по ним берём кромку и настоящий уклон
+      const RV=[];{const ginv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),v=new THREE.Vector3();(h.roofGen||rf||g).traverse(o=>{if(!o.isMesh||!o.visible||(o.userData.gen&&!o.userData.roofish))return;if(!(h.roofGen)&&rf&&o!==rf){let ok=false;for(let a2=o;a2;a2=a2.parent)if(a2===rf)ok=true;if(!ok)return}const P=o.geometry.attributes.position;M.multiplyMatrices(ginv,o.matrixWorld);for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(M);RV.push([v.x,v.y,v.z])}})}
+      for(const k of ks){const F=k.split("|")[1],fi=facInfo(pre,F);if(!fi)continue;const c=EV[k],{n,a,s}=fi,ni=n==="x"?0:2,ai=a==="x"?0:2,rD=roofUV(rf,rm,a);
+        let nE=fi.outer+s*.45,yT=fi.y1+.15,a0=fi.a0-.45,a1=fi.a1+.45,pitch=.3;
+        if(RV.length){let ext=-1e9,yR=-1e9,nR=0;for(const q of RV){ext=Math.max(ext,s*q[ni]);if(q[1]>yR){yR=q[1];nR=q[ni]}}let yTop=-1e9,m0=1e9,m1=-1e9;for(const q of RV)if(s*q[ni]>ext-.04){yTop=Math.max(yTop,q[1]);m0=Math.min(m0,q[ai]);m1=Math.max(m1,q[ai])}
+          nE=s*ext;yT=yTop;a0=m0;a1=m1;const run=Math.abs(nE-nR);if(run>.3&&yR-yT>.05)pitch=Math.atan2(yR-yT,run)}
+        if(c.flat)pitch=.03;const d=clamp(c.d,.1,8),drop=Math.tan(pitch)*d,W=a1-a0,L=d/Math.cos(pitch);
+        const cg=new THREE.Group();cg.userData.gen=true;cg.position.set(0,yT,0);cg.position[a]=(a0+a1)/2;cg.position[n]=nE;cg.rotation.y=a==="x"?(s>0?0:Math.PI):(s>0?Math.PI/2:-Math.PI/2);gen.add(cg);
+        const A=me=>{me.castShadow=true;me.receiveShadow=true;me.userData.gen=true;me.userData.roofish=true;cg.add(me);return me};
+        const slG=new THREE.BoxGeometry(W,.05,L+.03);slG.translate(0,-.025,(L+.03)/2-.03);{const P=slG.attributes.position,U=slG.attributes.uv,dn=rD.d,off=cg.position[a];for(let i=0;i<P.count;i++){const px=P.getX(i)+off,pz=P.getZ(i);if(rD.uA)U.setXY(i,px*dn,pz*dn);else U.setXY(i,pz*dn,px*dn)}U.needsUpdate=true}
+        const sl=A(new THREE.Mesh(slG,rm));sl.rotation.x=pitch;
+        // карниз этой стороны и водосток переезжают на новую кромку
+        let moved=false;for(const o of fasN){const B=localBox([o],g),lx=B.max.x-B.min.x,lz=B.max.z-B.min.z,ax=lx>=lz?"x":"z";if(ax!==a)continue;const cc=B.getCenter(new THREE.Vector3());if((cc[n]>=ctr[n]?1:-1)!==s)continue;h.eaveMoved.push([o,o.position.clone()]);o.position[n]+=s*d;o.position.y-=drop;moved=true}
+        if(!moved)A(new THREE.Mesh(new THREE.BoxGeometry(W,.16,.04),CANW)).position.set(0,-drop-.1,d-.02);
+        if(c.posts){const cnt=Math.max(2,Math.round(W/3.2)+1),top=-drop-.32,ph=yT+top;for(let i=0;i<cnt;i++){const x=-W/2+.25+i*(W-.5)/(cnt-1);A(new THREE.Mesh(new THREE.BoxGeometry(.14,ph,.14),CANW)).position.set(x,top-ph/2,d-.2);A(new THREE.Mesh(new THREE.BoxGeometry(.26,.08,.26),CANW)).position.set(x,-yT+.04,d-.2)}A(new THREE.Mesh(new THREE.BoxGeometry(W-.3,.14,.12),CANW)).position.set(0,top+.07,d-.2)}}}
+    if(had||h.eaveMoved.length){h.gutSig=null;if(typeof applyParts==="function")applyParts()}}}
 function roofMatOf(pre){let m=null;HG[pre].g.traverse(o=>{if(!m&&o.isMesh&&/^roof/.test(((o.userData.m0||o.material)||{}).name||""))m=o.userData.m0||o.material});return m||SM.metal}
 function applyFacades(){if(!cur)return;const want=new Set();
   for(const q of SCS().segs||[]){want.add(facKeyOf(q.house,q.fac));if(q.corner){const c=cornerPair(q);if(c)want.add(facKeyOf(c.house,c.fac))}}for(const w of SCS().winAdd||[])want.add(facKeyOf(w.house,w.fac));
