@@ -504,7 +504,7 @@ function buildSobj(k,seed){if(BIGT[k])return bigTree(k,seed);const g=new THREE.G
     g.add(bx(Math.min(1.4,W*.4),.06,Math.min(.9,D*.35),SM.wood,0,H+.36,.05));for(const sx of[-1,1])for(const sz of[-1,1])g.add(bx(.06,.24,.06,SM.wood,sx*Math.min(.65,W*.18),H+.21,.05+sz*Math.min(.4,D*.15)))}
   if(k==="arbor"){for(const sx of[-1.45,1.45])for(const sz of[-1.45,1.45])g.add(cyl(.05,.05,2.6,SM.metal,sx,1.3,sz,8));g.add(bx(3.2,.22,3.2,SM.leaf,0,2.72,0));for(let i=0;i<6;i++)g.add(sph(.35,SM.leaf2,-1.2+i*.48,2.5,(i%2?1:-1)*1.2))}
   if(k==="table"){A([cyl(.5,.5,.05,SM.wood,0,.74,0,20),cyl(.05,.05,.72,SM.wood,0,.36,0)]);for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.cos(a)*.8,z=Math.sin(a)*.8;g.add(bx(.42,.05,.42,SM.wood,x,.45,z));g.add(bx(.42,.45,.05,SM.wood,x+Math.cos(a)*.2,.7,z+Math.sin(a)*.2))}}
-  if(FENCES[k])buildFence(k,g);else if(BYT[k])buildByt(k,g);
+  if(COLS[k])buildCol(k,g);else if(FENCES[k])buildFence(k,g);else if(BYT[k])buildByt(k,g);
   g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return g}
 // ---------- быт и дастархан (по Miro: Двор / Плов-казан-стол / Интерьер) ----------
 const BYT={khum:["Хум (глиняный кувшин)",.7,.7,"b"],lamp:["Фонарь на столбике",.4,.4,"b"],fountain:["Фонтан каменный",2.2,2.2,"b"],ladder:["Деревянная лестница",.6,1.2,"b"],barrel:["Синяя бочка 200 л",.65,.65,"b"],
@@ -588,6 +588,18 @@ function buildFence(k,g){const A=o=>{g.add(o);return o},L=3,H=2.1,post=(x,m,w,h)
   if(k==="f_block"){for(let r=0;r<10;r++)for(let i=0;i<8;i++){const off=r%2?.19:0,x=-L/2+.19+i*.39-off+.0;if(x>L/2-.1)continue;A(bx(.38,.185,.19,r%3?grey:LM(0x8c8c86),x,.1+r*.195,0))}}
   if(k==="g_metal"){post(-L/2+.02,pl,.4,H+.3);post(L/2-.02,pl,.4,H+.3);const mt=LM(0x3f5a45);A(bx(1.7,H,.04,mt,-.3,H/2+.03,0));A(bx(.85,H,.04,LM(0x486650),.98,H/2+.03,0));for(const x of[-1.15,.55,.6,1.38])A(bx(.05,H,.06,iron,x,H/2+.03,.01));for(let i=0;i<6;i++){const d1=bx(.9,.03,.05,iron,-.3+(i%2?.4:-.4),.4+Math.floor(i/2)*.65,.02);d1.rotation.z=i%2?.5:-.5;A(d1)}A(sph(.03,LM(0xd0c090),.62,1.05,.05))}
   if(k==="g_wood"){post(-L/2+.02,pl,.4,H+.4);post(L/2-.02,pl,.4,H+.4);A(bx(L-.3,.14,.3,dk,0,H+.35,0));for(const sx of[-1,1]){A(bx(1.28,H+.1,.07,wood,sx*.66,(H+.1)/2,0));for(let r=0;r<3;r++)for(let c=0;c<2;c++){const pnl=bx(.48,.55,.03,LM(0x6f5236),sx*.66+(c-.5)*.58,.4+r*.68,.045);A(pnl);const ro=bx(.2,.2,.02,dk,sx*.66+(c-.5)*.58,.4+r*.68,.065);ro.rotation.z=Math.PI/4;A(ro)}A(sph(.035,LM(0xc9a24a),sx*.08,1.05,.07))}}}
+// ---------- колонны: для айвана, навеса, крыльца ----------
+const COLS={c_wood:["Колонна деревянная резная (айван)"],c_woodsq:["Столб деревянный с подкосами"],c_round:["Колонна круглая белая"],c_square:["Колонна квадратная штукатурная"],c_brick:["Столб кирпичный"],c_metal:["Стойка металлическая (навес)"],c_pair:["Две резные колонны с балкой 3 м"]};
+for(const k in COLS){const w=k==="c_pair"?3.3:.45;BYT[k]=[COLS[k][0],w,.45,"c"];SOBJ[k]=[COLS[k][0],w,.45]}
+function buildCol(k,g){const A=o=>{g.add(o);return o},H=2.8,wd=LM(0x7a4f2e),wdD=LM(0x5c3a20),wh=LM(0xf0ece2),pl=LM(0xe7b997),br=LM(0x9a4a33),brD=LM(0x7c3a28),mt=LM(0x3a3d40),st=LM(0xb9b3a6);
+  const carved=(x)=>{A(bx(.34,.14,.34,st,x,.07,0));A(lathe([[0,0],[.13,0],[.16,.06],[.17,.18],[.13,.3],[.085,.38],[.075,.5],[.07,H-.75],[.078,H-.62],[.07,H-.58],[.1,H-.5],[.15,H-.34],[.17,H-.3],[.17,H-.26],[0,H-.26]],wd,x,.14,0,14));for(let i=0;i<8;i++){const a=i/8*6.283,o=bx(.05,.16,.05,wdD,x+Math.cos(a)*.14,H-.36+.14,Math.sin(a)*.14);o.rotation.y=-a;A(o)}A(bx(.4,.1,.4,wdD,x,H-.07,0));A(bx(.3,.05,.3,wd,x,H-.145,0))};
+  if(k==="c_wood")carved(0);
+  if(k==="c_pair"){carved(-1.5);carved(1.5);A(bx(3.5,.2,.22,wdD,0,H+.1,0));for(const sx of[-1,1]){const o=bx(.5,.07,.2,wd,sx*1.25,H-.22,0);o.rotation.z=sx*.6;A(o)}}
+  if(k==="c_woodsq"){A(bx(.3,.1,.3,st,0,.05,0));A(bx(.14,H-.1,.14,wd,0,H/2+.05,0));A(bx(.5,.1,.18,wdD,0,H-.05,0));for(const sx of[-1,1]){const o=bx(.07,.6,.07,wdD,sx*.2,H-.38,0);o.rotation.z=sx*.75;A(o)}}
+  if(k==="c_round"){A(bx(.46,.12,.46,wh,0,.06,0));A(lathe([[0,0],[.19,0],[.2,.05],[.17,.1],[.16,.16],[.15,H-.45],[.165,H-.4],[.16,H-.36],[.2,H-.3],[.2,H-.24],[0,H-.24]],wh,0,.12,0,20));A(bx(.48,.12,.48,wh,0,H-.06,0))}
+  if(k==="c_square"){A(bx(.46,.3,.46,LM(0x4d3b3b),0,.15,0));A(bx(.36,H-.5,.36,pl,0,.3+(H-.5)/2,0));A(bx(.44,.08,.44,wh,0,H-.16,0));A(bx(.5,.12,.5,wh,0,H-.06,0))}
+  if(k==="c_brick"){A(bx(.42,H-.1,.42,br,0,(H-.1)/2,0));for(let i=1;i<10;i++)A(bx(.43,.012,.43,brD,0,i*.27,0));A(bx(.5,.1,.5,st,0,H-.05,0))}
+  if(k==="c_metal"){A(bx(.2,.02,.2,mt,0,.01,0));A(bx(.08,H,.08,mt,0,H/2,0));A(bx(.2,.02,.2,mt,0,H-.01,0));for(const sx of[-1,1]){const o=bx(.04,.5,.04,mt,sx*.16,H-.2,0);o.rotation.z=sx*.75;A(o)}}}
 // ---------- большие деревья Узбекистана ----------
 const BIGT={chinar:{n:"Чинара (платан), 18 м",h:18,cr:14,tr:.75,tb:1.0,lv:[0x5f8a3a,0x4e7a30,0x6f9a44],br:5},
   walnut:{n:"Грецкий орех, 13 м",h:13,cr:12,tr:.5,tb:.75,lv:[0x4f7d33,0x5d8c3c,0x456f2c],br:4},
@@ -1177,7 +1189,7 @@ function invMake(){if(!invScene){invScene=new THREE.Scene();invScene.add(new THR
   for(const k in SOBJ){if(invThumbs.has(k))continue;let g;try{g=buildSobj(k,7)}catch(e){continue}invScene.add(g);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),r=Math.max(.15,b.getSize(new THREE.Vector3()).length()/2),flat=(b.max.y-b.min.y)<.12;
     const dir=new THREE.Vector3(.8,flat?1.4:.55,1).normalize(),d=r/Math.sin(14*Math.PI/180)*1.02;invCam.position.copy(c).addScaledVector(dir,d);invCam.near=d-r*1.5;invCam.far=d+r*1.5;invCam.lookAt(c);invCam.updateProjectionMatrix();R.render(invScene,invCam);x.clearRect(0,0,N,N);x.drawImage(R.domElement,0,0,N,N);invThumbs.set(k,cv.toDataURL("image/jpeg",.85));invScene.remove(g)}
   R.setSize(ps.x,ps.y,false);R.setClearColor(cc,ca);draw()}
-const INVG=[["Большие деревья",k=>!!BIGT[k]],["Сад и двор",k=>!BIGT[k]&&!BYT[k]],["Заборы и ворота",k=>!!FENCES[k]],["Быт во дворе",k=>BYT[k]&&BYT[k][3]==="b"],["Дастархан и стол",k=>BYT[k]&&BYT[k][3]==="f"]];
+const INVG=[["Большие деревья",k=>!!BIGT[k]],["Сад и двор",k=>!BIGT[k]&&!BYT[k]],["Колонны",k=>!!COLS[k]],["Заборы и ворота",k=>!!FENCES[k]],["Быт во дворе",k=>BYT[k]&&BYT[k][3]==="b"],["Дастархан и стол",k=>BYT[k]&&BYT[k][3]==="f"]];
 function invOpen(v){const el=$("inv");if(!v){el.hidden=true;$("invB").classList.remove("on");return}if(!cur)return;invMake();el.hidden=false;$("invB").classList.add("on");
   el.innerHTML='<div class="invh"><b>Объекты</b><input id="invQ" placeholder="найти: казан, топчан, чинара…" spellcheck="false"><span class="legend">клик — поставить перед камерой · Shift+клик — не закрывать</span><button class="btn ic" id="invX" title="Закрыть (Esc)">✕</button></div><div id="invL"></div>';
   const fill=q=>{q=(q||"").trim().toLowerCase();$("invL").innerHTML=INVG.map(([nm,f])=>{const ks=Object.keys(SOBJ).filter(k=>f(k)&&(!q||SOBJ[k][0].toLowerCase().includes(q)));return ks.length?`<h4>${nm}</h4><div class="invg">`+ks.map(k=>`<button class="invt" data-k="${k}"><img alt="" src="${invThumbs.get(k)||""}"><span></span><i>${SOBJ[k][1]}×${SOBJ[k][2]} м</i></button>`).join("")+"</div>":""}).join("")||'<p class="legend">ничего не нашлось</p>';
