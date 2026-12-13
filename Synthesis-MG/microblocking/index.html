@@ -1501,6 +1501,12 @@ for(const k in P){const el=$(P[k][0]);
   el.addEventListener("change",()=>syncUI());
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key==="Escape"){el.blur();$("vf").focus()}});
   el.closest(".sc").addEventListener("wheel",e=>{e.preventDefault();if(!cur)return;pushUndoSoft();const m=e.shiftKey?5:e.altKey?0.2:1;P[k][2](P[k][1]()-Math.sign(e.deltaY)*P[k][3]*4*m);changed()},{passive:false})}
+// тянуть мышкой за подпись любого числового поля (те, что рисуются в панелях на лету)
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".sc b");if(!b||b.dataset.k)return;const inp=b.parentElement.querySelector('input[type="number"]');if(!inp)return;e.preventDefault();
+  const x0=e.clientX,v0=+inp.value||0,step=+inp.step||1,dec=(String(inp.step||"1").split(".")[1]||"").length,mn=inp.min!==""?+inp.min:-1e9,mx=inp.max!==""?+inp.max:1e9;let on=false;
+  const mv=ev=>{const dx=ev.clientX-x0;if(!on){if(Math.abs(dx)<3)return;on=true;if(inp.onfocus)inp.onfocus();document.body.style.cursor="ew-resize"}const k=ev.shiftKey?5:ev.altKey?.2:1,v=Math.min(mx,Math.max(mn,v0+Math.round(dx/5)*step*k));inp.value=(+v.toFixed(Math.max(dec,k<1?dec+1:dec)));inp.dispatchEvent(new Event("input",{bubbles:true}))};
+  const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.body.style.cursor="";if(on)inp.dispatchEvent(new Event("change",{bubbles:true}))};
+  document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up)});
 function defOf(k){const p=SCENES[sceneKey].cams[+$("preset").value||0],sd=SUN0[sceneKey]||[135,35];
   return {lens:p[7],z:p[3],yaw:p[4],tilt:p[5]-90,roll:0,x:p[1],y:p[2],op:100,thr:30,kmix:0,dim:0,blur:0,sunaz:sd[0],sunel:sd[1],sunhard:70,sh:1.75,syaw:90,sr:1.5,srot:0,ssc:100,slift:0,sfh:0,sgh:12,spw:1,wdx:0,wdz:0}[k]}
 document.querySelectorAll(".sc").forEach(sc=>{const b=sc.querySelector("b");if(!b)return;const k=b.dataset.k;
