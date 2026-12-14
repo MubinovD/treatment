@@ -2326,7 +2326,8 @@ new ResizeObserver(()=>cur&&draw()).observe($("stage"));
 let snaps=[],lbI=-1;
 async function snap(){if(!cur)return;
   let bblob=null;try{const kd=cur.dim,kb=cur.blur,sb=S.background,wv=world?world.visible:true;cur.dim=0;cur.blur=0;marks.visible=false;if(world)world.visible=true;S.background=BG_SKY;let bc;try{bc=rendered(1920)}finally{cur.dim=kd;cur.blur=kb;marks.visible=true;if(world)world.visible=wv;S.background=sb;applyBg()}bblob=await new Promise(r=>bc.toBlob(r,"image/jpeg",0.9))}catch(e){bblob=null}
-  const c=rendered(1920);if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height);x.globalAlpha=1}
+  const carsOff=[];for(const ch of marks.children){let o=ch.userData.markO;if(!o)ch.traverse(m=>{if(!o&&m.userData.markO)o=m.userData.markO});if(o&&o.type&&(cur.props||[]).includes(o)&&ch.visible){ch.visible=false;carsOff.push(ch)}}
+  let c;try{c=rendered(1920)}finally{carsOff.forEach(ch=>ch.visible=true)}if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height);x.globalAlpha=1}
   gradeCanvas(c);gdPaint(c.getContext("2d"),c.width,c.height,cur.guides||[]);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.88));
   const pc=document.createElement("canvas");pc.width=pc.height=1000;{const x=pc.getContext("2d");x.fillStyle="#0b0c0d";x.fillRect(0,0,1000,1000);x.drawImage($("mapImg"),0,0,1000,1000);x.drawImage($("mapOv"),0,0,1000,1000)}
   const pblob=await new Promise(r=>pc.toBlob(r,"image/jpeg",0.88));$("vf").classList.remove("flash");void $("vf").offsetWidth;$("vf").classList.add("flash");
