@@ -15,7 +15,10 @@
   if (MOB) document.body.classList.add('mob');
   if (MQ.addEventListener) MQ.addEventListener('change', () => location.reload());
   let AV = {};            // короткий хэш каждого файла: когда файл меняется, меняется и адрес, браузер не держит старую версию
-  const A = p => BASE + 'assets/' + p + (AV[p] ? '?v=' + AV[p] : '');
+  // общие с основной версией файлы лежат в ../Synthesis-MG/assets, здесь — только свои
+  const OWN = new Set([]);
+  const AB = p => BASE + (OWN.has(p) ? '' : '../Synthesis-MG/') + 'assets/';
+  const A = p => AB(p) + p + (AV[p] ? '?v=' + AV[p] : '');
   const T = LANG === 'ru'
     ? { yt: 'Смотреть на YouTube', play: 'Смотреть', scroll: 'Просто скролльте', hear: 'Нажмите на MG, чтобы услышать', shot: 'Кадр' }
     : { yt: 'Watch on YouTube', play: 'Play', scroll: 'Just scroll', hear: 'Click MG to hear it', shot: 'Shot' };
@@ -49,7 +52,7 @@
   // вращение машины из кадров: первый кадр сразу, потом редкая сетка, потом остальные — машина видна с первой секунды и крутится без дыр
   function frameSeq(cv, f) {
     const ims = new Array(f.n), ctx = cv.getContext('2d'); cv.width = f.w; cv.height = f.h; let cur = null, want = 0;
-    const src = i => BASE + 'assets/' + f.dir + '/' + String(i).padStart(3, '0') + '.jpg' + (f.v ? '?v=' + f.v : '');
+    const src = i => { const q = f.dir + '/' + String(i).padStart(3, '0') + '.jpg'; return AB(q) + q + (f.v ? '?v=' + f.v : ''); };
     const draw = () => { for (let d = 0; d < f.n; d++) for (const i of [want - d, want + d]) { const im = ims[(i + f.n) % f.n]; if (im) { if (cur !== im) { cur = im; ctx.drawImage(im, 0, 0, f.w, f.h); } return; } } };
     const load = i => new Promise(r => { const im = new Image(); im.onload = () => { ims[i] = im; draw(); r(); }; im.onerror = r; im.src = src(i); });
     const order = [0]; for (const st of [8, 4, 2, 1]) for (let i = 0; i < f.n; i += st) if (!order.includes(i)) order.push(i);

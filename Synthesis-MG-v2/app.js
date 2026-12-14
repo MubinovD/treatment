@@ -15,7 +15,10 @@
   if (MOB) document.body.classList.add('mob');
   if (MQ.addEventListener) MQ.addEventListener('change', () => location.reload());
   let AV = {};            // короткий хэш каждого файла: когда файл меняется, меняется и адрес, браузер не держит старую версию
-  const A = p => BASE + 'assets/' + p + (AV[p] ? '?v=' + AV[p] : '');
+  // общие с основной версией файлы лежат в ../Synthesis-MG/assets, здесь — только свои
+  const OWN = new Set(["sb/N_HS_01_father_vine.jpg", "sb/N_HS_01b_son_revealed.jpg", "sb/N_HS_02_son_title.jpg", "sb/N_HS_03_window.jpg", "sb/N_HS_03a_drone_lake.jpg", "sb/N_HS_03b_wheel_side.jpg", "sb/N_HS_03c_wheel_rig.jpg", "sb/N_HS_03d_drone_rocks.jpg", "sb/N_HS_03e_low_front.jpg", "sb/N_HS_03f_adas_top.jpg", "sb/N_HS_03g_pass_by.jpg", "sb/N_HS_03h_drives_away.jpg", "sb/N_HS_04_mother_airbags_q.jpg", "sb/N_HS_04b_son_turns.jpg", "sb/N_HS_05_screen.jpg", "sb/N_HS_06_brother_q.jpg", "sb/N_HS_07_sunroof.jpg", "sb/N_HS_08_arrive_gate.jpg", "sb/N_HS_09_logo.jpg", "sb/N_HS_10_father_goodbye.jpg", "sb/N_HS_10b_family_gate.jpg", "sb/N_MG5_01_neighbour_arrives.jpg", "sb/N_MG5_02_neighbour_walks.jpg", "sb/N_MG5_03_izzat_title.jpg", "sb/N_MG5_03b_izzat_close.jpg", "sb/N_MG5_04_spacious_q.jpg", "sb/N_MG5_05_doors.jpg", "sb/N_MG5_06_safe_q.jpg", "sb/N_MG5_07_360_point.jpg", "sb/N_MG5_08_360_screen.jpg", "sb/N_MG5_09_comfort_q.jpg", "sb/N_MG5_10_electric_seat.jpg", "sb/N_MG5_11_like_my_mg.jpg", "sb/N_MG5_12_ride_off.jpg", "sb/N_MG5_13_packshot.jpg", "sb/N_X_sb08a.jpg", "sb/N_X_sb08b.jpg", "sb/N_X_zs_10.jpg", "sb/N_X_zs_12.jpg", "sb/N_X_zs_headlight.jpg", "sb/N_ZS_nimble_father.jpg", "sb/N_v3_00.jpg", "sb/N_v3_01.jpg", "sb/N_v3_02.jpg", "sb/N_v3_03.jpg", "sb/N_v3_04.jpg", "sb/N_v3_05.jpg", "sb/N_v3_06.jpg", "sb/N_v3_07.jpg", "sb/N_v3_08.jpg", "sb/N_v3_09.jpg", "sb/N_v3_10.jpg", "sb/N_v3_11.jpg", "sb/N_v3_12.jpg", "sb/N_v3_13.jpg", "sb/N_v3_14.jpg", "sb/N_v3_15.jpg", "sb/N_v3_16.jpg", "sb/N_v3_17.jpg", "sb/N_v3_18.jpg", "sb/N_v3_19.jpg"]);
+  const AB = p => BASE + (OWN.has(p) ? '' : '../Synthesis-MG/') + 'assets/';
+  const A = p => AB(p) + p + (AV[p] ? '?v=' + AV[p] : '');
   const T = LANG === 'ru'
     ? { yt: 'Смотреть на YouTube', play: 'Смотреть', scroll: 'Просто скролльте', hear: 'Нажмите на MG, чтобы услышать', shot: 'Кадр', extra: 'Доп-кадр' }
     : { yt: 'Watch on YouTube', play: 'Play', scroll: 'Just scroll', hear: 'Click MG to hear it', shot: 'Shot', extra: 'Extra frame' };
@@ -49,7 +52,7 @@
   // вращение машины из кадров: первый кадр сразу, потом редкая сетка, потом остальные — машина видна с первой секунды и крутится без дыр
   function frameSeq(cv, f) {
     const ims = new Array(f.n), ctx = cv.getContext('2d'); cv.width = f.w; cv.height = f.h; let cur = null, want = 0;
-    const src = i => BASE + 'assets/' + f.dir + '/' + String(i).padStart(3, '0') + '.jpg' + (f.v ? '?v=' + f.v : '');
+    const src = i => { const q = f.dir + '/' + String(i).padStart(3, '0') + '.jpg'; return AB(q) + q + (f.v ? '?v=' + f.v : ''); };
     const draw = () => { for (let d = 0; d < f.n; d++) for (const i of [want - d, want + d]) { const im = ims[(i + f.n) % f.n]; if (im) { if (cur !== im) { cur = im; ctx.drawImage(im, 0, 0, f.w, f.h); } return; } } };
     const load = i => new Promise(r => { const im = new Image(); im.onload = () => { ims[i] = im; draw(); r(); }; im.onerror = r; im.src = src(i); });
     const order = [0]; for (const st of [8, 4, 2, 1]) for (let i = 0; i < f.n; i += st) if (!order.includes(i)) order.push(i);
