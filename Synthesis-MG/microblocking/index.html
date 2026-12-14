@@ -538,7 +538,7 @@ function greyTex(t){if(greyCache.has(t.uuid))return greyCache.get(t.uuid);const 
     out=new THREE.CanvasTexture(cv);out.wrapS=t.wrapS;out.wrapT=t.wrapT;out.repeat.copy(t.repeat);out.offset.copy(t.offset);out.flipY=t.flipY;out.encoding=t.encoding;out.anisotropy=t.anisotropy}catch(e){out=null}
   greyCache.set(t.uuid,out);return out}
 // ---------- основной пол двора из модели: покрытие и узор ----------
-const BASE_RE=/^paving\d*$/,PAT_RE=/^paving_/;
+const BASE_RE=/^(paving\d*|ground_paving)$/,PAT_RE=/^paving_/;
 function baseNodes(){const b=[],p=[];if(world)for(const o of world.children){if(BASE_RE.test(o.name))b.push(o);else if(PAT_RE.test(o.name))p.push(o)}return{b,p}}
 const baseMats=new Map();
 function applyBase(){if(!world||!cur)return;const B=SCS().base||{},{b,p}=baseNodes();for(const o of p)o.visible=B.pat!==false&&!(SCS().hide||[]).includes(o.name);
