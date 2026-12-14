@@ -2211,7 +2211,7 @@ async function useFiles(list,replace){const fs=[...list].filter(f=>f.type.starts
   for(let i=0;i<fs.length;i++){const f=fs[i],base=f.name.replace(/\.[^.]+$/,"");
     const same=[...shots.values()].filter(x=>x.name===base).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
     if(same&&!replace){if(same!==cur)openShot(same);await useFile(f,true);st("кадр «"+base+"» обновлён в своём шоте, ракурс сохранён");continue}
-    if(!replace&&(cur.frame||i>0)){const s=JSON.parse(JSON.stringify(cur));s.id="s"+Date.now().toString(36)+i;s.name=f.name.replace(/\.[^.]+$/,"");s.created=Date.now()+i;s.frame=null;s.masks=[];s.people=[];s.props=[];shots.set(s.id,s);openShot(s)}
+    if(!replace&&(cur.frame||i>0)){const s=JSON.parse(JSON.stringify(cur));s.id="s"+Date.now().toString(36)+i;s.name=f.name.replace(/\.[^.]+$/,"");s.created=Date.now()+i;s.frame=null;s.masks=[];s.people=[];s.props=(s.props||[]).map(c=>{delete c.hid;return c});shots.set(s.id,s);openShot(s)}
     else if(!cur.frame&&/^Шот \d+$/.test(cur.name))cur.name=f.name.replace(/\.[^.]+$/,"");
     await useFile(f)}
   renderList();if(fs.length>1)st("создано шотов: "+fs.length)}
