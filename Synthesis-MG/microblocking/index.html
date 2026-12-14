@@ -270,7 +270,7 @@ select{border-radius:8px}
 </main>
 </div>
 
-<div class="lb" id="lb" hidden><div class="lbw"><img id="lbImg" alt=""><img id="lbPlan" alt="План сверху на момент снимка"></div><div class="cap" id="lbCap"></div><div class="row"><button class="btn" id="lbPrev">←</button><button class="btn" id="lbDl" title="Скачать снимок, план и 3D-фон без кадра">Скачать</button><button class="btn" id="lbBg" title="Показать тот же ракурс без кадра с площадки: только 3D-фон. Нажми ещё раз — вернётся снимок">3D-фон</button><button class="btn" id="lbPdf">PDF</button><button class="btn acc" id="lbCam" title="Вернуть шот целиком таким, каким он был в момент снимка: камера, солнце, ключ, маски, фон, герои, машины, трава">Вернуть эту версию</button><button class="btn" id="lbCamH" title="То же + дома как в момент снимка (дома общие — поменяются во всех шотах)">+ дома</button><button class="btn" id="lbDel">Удалить</button><button class="btn" id="lbX">Закрыть</button><button class="btn" id="lbNext">→</button></div></div>
+<div class="lb" id="lb" hidden><div class="lbw"><img id="lbImg" alt=""><img id="lbPlan" alt="План сверху на момент снимка"></div><div class="cap" id="lbCap"></div><div class="row"><button class="btn" id="lbPrev">←</button><button class="btn" id="lbDl" title="Скачать снимок, план и 3D-фон без кадра">Скачать</button><button class="btn" id="lbBg" title="Показать тот же ракурс чистым: только локация, без кадра с площадки, героев и машин, без затемнения и блюра. Нажми ещё раз — вернётся снимок">3D-фон</button><button class="btn" id="lbPdf">PDF</button><button class="btn acc" id="lbCam" title="Вернуть шот целиком таким, каким он был в момент снимка: камера, солнце, ключ, маски, фон, герои, машины, трава">Вернуть эту версию</button><button class="btn" id="lbCamH" title="То же + дома как в момент снимка (дома общие — поменяются во всех шотах)">+ дома</button><button class="btn" id="lbDel">Удалить</button><button class="btn" id="lbX">Закрыть</button><button class="btn" id="lbNext">→</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -2325,7 +2325,8 @@ new ResizeObserver(()=>cur&&draw()).observe($("stage"));
 // ---------- snapshots: застывший кадр в галерею ----------
 let snaps=[],lbI=-1;
 async function snap(){if(!cur)return;
-  const c=rendered(1920);let bblob=null;try{const bc=document.createElement("canvas");bc.width=c.width;bc.height=c.height;bc.getContext("2d").drawImage(c,0,0);gradeCanvas(bc);bblob=await new Promise(r=>bc.toBlob(r,"image/jpeg",0.88))}catch(e){bblob=null}if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height);x.globalAlpha=1}
+  let bblob=null;try{const kd=cur.dim,kb=cur.blur,sb=S.background,wv=world?world.visible:true;cur.dim=0;cur.blur=0;marks.visible=false;if(world)world.visible=true;S.background=BG_SKY;let bc;try{bc=rendered(1920)}finally{cur.dim=kd;cur.blur=kb;marks.visible=true;if(world)world.visible=wv;S.background=sb;applyBg()}bblob=await new Promise(r=>bc.toBlob(r,"image/jpeg",0.9))}catch(e){bblob=null}
+  const c=rendered(1920);if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height);x.globalAlpha=1}
   gradeCanvas(c);gdPaint(c.getContext("2d"),c.width,c.height,cur.guides||[]);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.88));
   const pc=document.createElement("canvas");pc.width=pc.height=1000;{const x=pc.getContext("2d");x.fillStyle="#0b0c0d";x.fillRect(0,0,1000,1000);x.drawImage($("mapImg"),0,0,1000,1000);x.drawImage($("mapOv"),0,0,1000,1000)}
   const pblob=await new Promise(r=>pc.toBlob(r,"image/jpeg",0.88));$("vf").classList.remove("flash");void $("vf").offsetWidth;$("vf").classList.add("flash");
@@ -2361,6 +2362,8 @@ async function snapPdf(p){
   const gy=Math.max(180+ih+40,0);x.font="400 25px IBM Plex Sans, Arial, sans-serif";wrapText(x,p.guide||p.cap,80,gy,iw,36);
   const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"landscape",unit:"pt",format:"a4"});
   doc.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,842,595);
+  if(p.bg)try{const bi=await loadImg(p.bg),c2=document.createElement("canvas");c2.width=W;c2.height=H;const y=c2.getContext("2d");y.fillStyle="#fff";y.fillRect(0,0,W,H);y.fillStyle="#111";y.textBaseline="top";y.font="600 44px IBM Plex Sans, Arial, sans-serif";y.fillText(p.shot+" — 3D-фон без кадра",80,60);y.font="400 26px IBM Plex Sans, Arial, sans-serif";y.fillStyle="#666";y.fillText((SCENES[p.scene]?SCENES[p.scene].name:p.scene)+" · тот же ракурс, только локация: без кадра с площадки, героев, машин и плана",80,118);
+    let bw=W-160,bh=bw*bi.height/bi.width;if(bh>H-260){bh=H-260;bw=bh*bi.width/bi.height}y.drawImage(bi,(W-bw)/2,180,bw,bh);y.strokeStyle="#ccc";y.strokeRect((W-bw)/2,180,bw,bh);doc.addPage("a4","landscape");doc.addImage(c2.toDataURL("image/jpeg",0.9),"JPEG",0,0,842,595)}catch(e){}
   give(p.shot+"_"+new Date(p.t).toISOString().slice(11,19).replace(/:/g,"")+".pdf",doc.output("blob"))}
 function viewSnaps(){return $("snapAll").checked||!cur?snaps:snaps.filter(p=>p.shotId===cur.id)}
 function renderSnaps(){snaps.sort((a,b)=>b.t-a.t);const V=viewSnaps();$("snapN").textContent=snaps.length?"· "+snaps.length:"";
