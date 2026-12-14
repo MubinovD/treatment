@@ -42,7 +42,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 .center{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;border-right:1px solid var(--line)}
 .stage{position:relative;display:grid;place-items:center;min-height:0;padding:10px;overflow:hidden}
 .vf{position:relative;background:#000;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px var(--line);cursor:grab;touch-action:none;outline:none}
-.vf.drag{cursor:grabbing}.vf.mask{cursor:crosshair}
+.vf.drag{cursor:grabbing}.vf.mask{cursor:crosshair}.stage.mask{cursor:crosshair}
 .mhint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(14,15,16,.9);border:1px solid var(--tape);color:var(--ink);font-size:12px;padding:4px 10px;border-radius:6px;pointer-events:none;white-space:nowrap}
 .mhint[hidden]{display:none}
 .vf:focus-visible{box-shadow:0 0 0 2px var(--tape)}
@@ -156,7 +156,7 @@ select{border-radius:8px}
 </header>
 <main>
 <section class="center">
-  <div class="stage" id="stage">
+  <div class="stage" id="stage"><canvas id="mkOv" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4"></canvas>
     <div class="vf" id="vf" tabindex="0" aria-label="Вид из камеры. Мышь крутит камеру, WASD ходить">
       <canvas id="view"></canvas><canvas id="frameC"></canvas><canvas id="dressC" hidden></canvas><div class="thirds" id="thirds" hidden></div>
       <div class="hud"><span id="hudL"></span><span id="hudR"></span></div><div class="mhint" id="mhint" hidden></div>
@@ -207,7 +207,7 @@ select{border-radius:8px}
     <span class="sep"></span>
     <label class="btn" title="Каждая картинка — свой шот. Можно выбрать несколько">Кадр…<input type="file" id="file" accept="image/*" multiple hidden></label>
     <button class="btn ic" id="mCut" title="Маска: обвести и вырезать (M). Клик — точка, клик по первой точке или Enter — замкнуть">✂</button>
-    <button class="btn ic" id="mKeep" title="Маска: обвести и оставить только это (K)">⬚</button><button class="btn ic" id="mAdd" title="Маска «вернуть»: внутри контура кадр показывается целиком, даже если ключ убрал там белое (рубашка, блик, белая машина). Кликай точки, Enter — замкнуть">＋</button><button class="btn" id="mkB" title="Окно масок: список, тип, ключ внутри маски, правка точек, удаление">Маски…</button>
+    <button class="btn ic" id="mKeep" title="Маска: обвести и оставить только это (K)">⬚</button><button class="btn ic" id="mAdd" title="Маска «вернуть»: внутри контура возвращается то, что ключ убрал зря (рубашка, блик, белая машина, дверь). Фон циклорамы внутри контура всё равно вырезается. Точки можно ставить и за границей кадра. Кликай точки, Enter — замкнуть">＋</button><button class="btn" id="mkB" title="Окно масок: список, тип, ключ внутри маски, правка точек, удаление">Маски…</button>
     <button class="btn ic" id="mLay" title="Слой по глубине: обведи часть кадра (машину, героя, группу) и задай, на каком расстоянии от камеры она стоит. 3D-предметы ближе этого расстояния перекроют её, дальние уйдут за неё">≋</button>
 <button class="btn ic" id="mClr" title="Убрать все маски шота (Ctrl+Z вернёт)">⌫</button>
     <label class="sc" title="Прозрачность кадра (O)"><b data-k="op">Поверх</b><input type="number" id="op" step="5"><i>%</i></label>
@@ -220,10 +220,11 @@ select{border-radius:8px}
     <label class="chk" title="Ключ 2.0: держит белые предметы по контуру и добирает серый фон. Выключи — старый ключ"><input type="checkbox" id="k2"> 2.0</label>
     <label class="sc" title="Затемнить 3D-фон за кадром"><b data-k="dim">Темнее</b><input type="number" id="dim" step="5"><i>%</i></label>
     <label class="sc" title="Размыть 3D-фон за кадром (как глубина резкости)"><b data-k="blur">Блюр</b><input type="number" id="blur" step="1"><i>px</i></label>
+    <label class="sc" title="Масштаб окна кадра: уменьши, чтобы вокруг кадра появились поля — на них можно ставить точки масок за границей кадра. На снимок и экспорт не влияет"><b>Окно</b><input type="number" id="vsc" step="5" min="30" max="100"><i>%</i></label>
     <button class="btn ic" id="gridB" title="Сетка третей (G)">#</button>
     <button class="btn ic" id="undoB" title="Отменить (Ctrl+Z)">↶</button><button class="btn ic" id="redoB" title="Повторить (Ctrl+Shift+Z)">↷</button>
     <button class="btn ic" id="helpB" title="Клавиши (?)">?</button>
-    <button class="btn" id="gdB" title="Гайд: рисовать поверх кадра линии и пометки. Сохраняются в шоте, попадают в снимок и экспорт">✎ Гайд</button><button class="btn ic" id="gdWB" title="Рисовать гайды в отдельном окне: кадр крупно, без панелей. Линии сразу видны и в основном виде">⧉</button><span id="gdT" hidden style="display:inline-flex;gap:4px;align-items:center"><button class="btn ic" data-gc="#f2c230" title="Жёлтый" style="color:#f2c230">●</button><button class="btn ic" data-gc="#ff5a4d" title="Красный" style="color:#ff5a4d">●</button><button class="btn ic" data-gc="#ffffff" title="Белый" style="color:#fff">●</button><button class="btn ic" data-gc="#4dd0ff" title="Голубой" style="color:#4dd0ff">●</button><button class="btn ic" id="gdU" title="Убрать последнюю линию">↶</button><button class="btn ic" id="gdX" title="Стереть все гайды шота">✕</button></span><button class="btn" id="fixB" title="Зафиксировать ракурс: запомнить положение камеры этого шота. Если камеру сбили — «↩ Ракурс» вернёт как было">💾 Сохранить камеру</button><button class="btn" id="fixR" title="Вернуть зафиксированный ракурс этого шота" hidden>↩ Вернуть камеру</button><button class="btn" id="lockB" title="Камера шота закреплена, когда в шоте есть кадр с площадки: мышь и клавиши её не двигают. В шоте без кадра ходить можно всегда. Открой замок, чтобы править камеру"></button><button class="btn acc" id="snapB" title="Снимок в галерею (P)">📷 Снимок</button>
+    <button class="btn" id="gdB" title="Гайд: рисовать поверх кадра линии и пометки. Сохраняются в шоте, попадают в снимок и экспорт">✎ Гайд</button><button class="btn ic" id="gdWB" title="Рисовать гайды в отдельном окне: кадр крупно, без панелей. Линии сразу видны и в основном виде">⧉</button><span id="gdT" hidden style="display:inline-flex;gap:4px;align-items:center"><button class="btn ic" data-gc="#f2c230" title="Жёлтый" style="color:#f2c230">●</button><button class="btn ic" data-gc="#ff5a4d" title="Красный" style="color:#ff5a4d">●</button><button class="btn ic" data-gc="#ffffff" title="Белый" style="color:#fff">●</button><button class="btn ic" data-gc="#4dd0ff" title="Голубой" style="color:#4dd0ff">●</button><button class="btn ic" id="gdU" title="Убрать последнюю линию">↶</button><button class="btn ic" id="gdX" title="Стереть все гайды шота">✕</button></span><button class="btn" id="fixB" title="Зафиксировать ракурс: запомнить положение камеры этого шота. Если камеру сбили — «↩ Ракурс» вернёт как было">💾 Сохранить камеру</button><button class="btn" id="fixR" title="Вернуть зафиксированный ракурс этого шота" hidden>↩ Вернуть камеру</button><button class="btn" id="lockB" title="Камера шота закреплена, когда в шоте есть кадр с площадки: мышь и клавиши её не двигают. В шоте без кадра ходить можно всегда. Открой замок, чтобы править камеру"></button><label class="sc" title="Скорость камеры: как быстро она двигается и поворачивается мышью и клавишами. Меньше — аккуратнее. Alt по-прежнему замедляет ещё в 4–5 раз, Shift на клавишах ускоряет"><b>Скорость</b><input type="number" id="camSp" step="5" min="5" max="300"><i>%</i></label><button class="btn acc" id="snapB" title="Снимок в галерею (P)">📷 Снимок</button>
   </div>
 </section>
 <aside class="side">
@@ -327,9 +328,12 @@ function loadScene(k){
   $("preset").innerHTML=SCENES[k].cams.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");
 }
 const body=()=>BODIES[cur.cam.body]||BODIES.ff;
+let camSp=.5;try{const v=+localStorage.getItem("mblkcamsp");if(v>=5&&v<=300)camSp=v/100}catch(e){}
+const r3=v=>+(+v).toFixed(3),wrap2=a=>+((((a+180)%360)+360)%360-180).toFixed(2);
+let vScale=1;try{const v=+localStorage.getItem("mblkvsc");if(v>=30&&v<=100)vScale=v/100}catch(e){}
 function layout(){
   const b=body(),asp=b[1]/b[2],stg=$("stage"),aw=stg.clientWidth-20,ah=stg.clientHeight-20;
-  let w=Math.max(200,Math.min(aw,ah*asp)),h=w/asp;const vf=$("vf");vf.style.width=w+"px";vf.style.height=h+"px";
+  let w=Math.max(200,Math.min(aw,ah*asp)*vScale),h=w/asp;const vf=$("vf");vf.style.width=w+"px";vf.style.height=h+"px";
   R.setSize(Math.round(w),Math.round(h),false);
 }
 // ---------- свободный полёт: летаем по локации, камера шота не меняется; кадр с площадки стоит карточкой в 3D ----------
@@ -1330,9 +1334,9 @@ function draw(){if(!cur||raf)return;raf=requestAnimationFrame(()=>{raf=0;layout(
 // ---------- frame overlay ----------
 let keyed=null;
 function drawFrame(){
-  const cv=$("frameC"),vf=$("vf");cv.width=vf.clientWidth;cv.height=vf.clientHeight;const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);if(fly.on){$("drop").hidden=true;return}
+  const cv=$("frameC"),vf=$("vf");cv.width=vf.clientWidth;cv.height=vf.clientHeight;const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);if(fly.on||!frameImg)drawMaskOv();if(fly.on){$("drop").hidden=true;return}
   $("drop").hidden=!!frameImg;if(!frameImg)return;
-  x.globalAlpha=cur.opacity;fitDraw(x,frameOut(),cv.width,cv.height);x.globalAlpha=1;drawMasks(x);
+  x.globalAlpha=cur.opacity;fitDraw(x,frameOut(),cv.width,cv.height);x.globalAlpha=1;drawMasks(x);drawMaskOv();
 }
 let maskMode=null,mPts=[],masked=null;
 function frameOut(){const base=cur.key?keyedCanvas():frameImg,M=(cur.masks||[]).filter(m=>!m.off);if(!M.length)return base;
@@ -1341,20 +1345,38 @@ function frameOut(){const base=cur.key?keyedCanvas():frameImg,M=(cur.masks||[]).
   const path=ps=>{x.beginPath();ps.forEach((p,i)=>i?x.lineTo(p[0]*iw,p[1]*ih):x.moveTo(p[0]*iw,p[1]*ih));x.closePath()};
   const keep=M.filter(m=>m.mode==="keep");if(keep.length){x.globalCompositeOperation="destination-in";x.beginPath();for(const m of keep){m.pts.forEach((p,i)=>i?x.lineTo(p[0]*iw,p[1]*ih):x.moveTo(p[0]*iw,p[1]*ih));x.closePath()}x.fill()}
   x.globalCompositeOperation="destination-out";for(const m of M)if(m.mode==="cut"){path(m.pts);x.fill()}
-  x.globalCompositeOperation="source-over";for(const m of M)if(m.mode==="add"){x.save();path(m.pts);x.clip();x.drawImage(frameImg,0,0,iw,ih);x.restore()}for(const m of M)if(m.k>0&&m.mode!=="cut")try{maskKey(x,m,iw,ih)}catch(e){}masked={k,c};return c}
+  x.globalCompositeOperation="source-over";for(const m of M)if(m.mode==="add"){if(mK(m)>0&&cur.key&&base!==frameImg&&base.getContext){try{addKey(x,m,iw,ih,base)}catch(e){}}else{x.save();path(m.pts);x.clip();x.drawImage(frameImg,0,0,iw,ih);x.restore()}}for(const m of M)if(m.mode==="keep"&&mK(m)>0)try{maskKey(x,m,iw,ih)}catch(e){}masked={k,c};return c}
 // ключ внутри маски: от границы контура съедает светлый нейтральный фон, который общий ключ не взял
+// «вернуть» с ключом: внутри контура возвращаем только то, что ключ убрал зря. Фон, который тянется от границы контура и не упирается в контур предмета, остаётся вырезанным
+function addKey(x,m,iw,ih,base){const xs=m.pts.map(p=>p[0]*iw),ys=m.pts.map(p=>p[1]*ih),x0=Math.max(0,Math.floor(Math.min(...xs))),y0=Math.max(0,Math.floor(Math.min(...ys))),x1=Math.min(iw,Math.ceil(Math.max(...xs))),y1=Math.min(ih,Math.ceil(Math.max(...ys))),W=x1-x0,H=y1-y0;if(W<4||H<4)return;
+  const mc=document.createElement("canvas");mc.width=W;mc.height=H;const mx=mc.getContext("2d",{willReadFrequently:true});mx.beginPath();m.pts.forEach((p,i)=>i?mx.lineTo(p[0]*iw-x0,p[1]*ih-y0):mx.moveTo(p[0]*iw-x0,p[1]*ih-y0));mx.closePath();mx.fill();const IN=mx.getImageData(0,0,W,H).data;
+  mx.clearRect(0,0,W,H);mx.drawImage(frameImg,-x0,-y0,iw,ih);const O=mx.getImageData(0,0,W,H).data,K=base.getContext("2d").getImageData(x0,y0,W,H).data,d=x.getImageData(x0,y0,W,H),p=d.data,N=W*H,st=mK(m)/100;
+  const inside=i=>IN[i*4+3]>127,rem=i=>K[i*4+3]<200;
+  const LU=new Float32Array(N),BR=new Uint8Array(N),eT=.9+st*2.6;for(let q=0;q<N;q++)LU[q]=(O[q*4]+O[q*4+1]+O[q*4+2])/3;
+  for(let Y=1;Y<H-1;Y++)for(let X=1;X<W-1;X++){const q=Y*W+X,gx=LU[q+1]-LU[q-1]+.5*(LU[q+1-W]-LU[q-1-W]+LU[q+1+W]-LU[q-1+W]),gy=LU[q+W]-LU[q-W]+.5*(LU[q+W-1]-LU[q-W-1]+LU[q+W+1]-LU[q-W+1]);if(Math.hypot(gx,gy)/Math.sqrt(LU[q]+16)>eT)BR[q]=1}
+  if(st<.75){const B2=new Uint8Array(BR);for(let Y=1;Y<H-1;Y++)for(let X=1;X<W-1;X++){const q=Y*W+X;if(BR[q]){B2[q-1]=B2[q+1]=B2[q-W]=B2[q+W]=1}}BR.set(B2)}
+  const RC=new Uint8Array(N),Q=new Int32Array(N);let h=0,t=0;
+  for(let i=0;i<N;i++){if(!inside(i)||!rem(i))continue;const X=i%W,Y=(i/W)|0;if(X===0||Y===0||X===W-1||Y===H-1||!inside(i-1)||!inside(i+1)||!inside(i-W)||!inside(i+W)){RC[i]=1;Q[t++]=i}}
+  while(h<t){const i=Q[h++],X=i%W;for(const j of[i-1,i+1,i-W,i+W]){if(j<0||j>=N||RC[j]||(j===i-1&&X===0)||(j===i+1&&X===W-1)||!inside(j)||!rem(j)||BR[j])continue;RC[j]=1;Q[t++]=j}}
+  for(let pass=0;pass<3;pass++){const add=[];for(let q=W;q<N-W;q++){if(RC[q]||!rem(q)||!inside(q))continue;const X=q%W;if(X===0||X===W-1)continue;if(RC[q-1]||RC[q+1]||RC[q-W]||RC[q+W])add.push(q)}for(const q of add)RC[q]=1}
+  for(let i=0;i<N;i++)if(inside(i)&&rem(i)&&!RC[i]){p[i*4]=O[i*4];p[i*4+1]=O[i*4+1];p[i*4+2]=O[i*4+2];p[i*4+3]=255}
+  x.putImageData(d,x0,y0)}
+const mK=m=>m.mode==="cut"||m.mode==="layer"?0:m.k==null?(m.mode==="add"?50:0):m.k;
 function maskKey(x,m,iw,ih){const xs=m.pts.map(p=>p[0]*iw),ys=m.pts.map(p=>p[1]*ih),x0=Math.max(0,Math.floor(Math.min(...xs))),y0=Math.max(0,Math.floor(Math.min(...ys))),x1=Math.min(iw,Math.ceil(Math.max(...xs))),y1=Math.min(ih,Math.ceil(Math.max(...ys))),W=x1-x0,H=y1-y0;if(W<4||H<4)return;
-  const mc=document.createElement("canvas");mc.width=W;mc.height=H;const mx=mc.getContext("2d");mx.beginPath();m.pts.forEach((p,i)=>i?mx.lineTo(p[0]*iw-x0,p[1]*ih-y0):mx.moveTo(p[0]*iw-x0,p[1]*ih-y0));mx.closePath();mx.fill();const IN=mx.getImageData(0,0,W,H).data,d=x.getImageData(x0,y0,W,H),p=d.data,N=W*H,st=m.k/100;
+  const mc=document.createElement("canvas");mc.width=W;mc.height=H;const mx=mc.getContext("2d");mx.beginPath();m.pts.forEach((p,i)=>i?mx.lineTo(p[0]*iw-x0,p[1]*ih-y0):mx.moveTo(p[0]*iw-x0,p[1]*ih-y0));mx.closePath();mx.fill();const IN=mx.getImageData(0,0,W,H).data,d=x.getImageData(x0,y0,W,H),p=d.data,N=W*H,st=mK(m)/100;
+  // граница предметов: заливка фона не перетекает через контур белой двери или рубашки
+  const LU=new Float32Array(N),EG=new Float32Array(N);for(let q=0;q<N;q++)LU[q]=(p[q*4]+p[q*4+1]+p[q*4+2])/3;for(let Y=1;Y<H-1;Y++)for(let X=1;X<W-1;X++){const q=Y*W+X,gx=LU[q+1]-LU[q-1]+.5*(LU[q+1-W]-LU[q-1-W]+LU[q+1+W]-LU[q-1+W]),gy=LU[q+W]-LU[q-W]+.5*(LU[q+W-1]-LU[q-W-1]+LU[q+W+1]-LU[q-W+1]);EG[q]=Math.hypot(gx,gy)/Math.sqrt(LU[q]+16)}
+  const eT=m.mode==="add"?KOPT().edge*(.6+st*.9):1e9;
   const inside=i=>IN[i*4+3]>127,edge=i=>{const X=i%W,Y=(i/W)|0;return X===0||Y===0||X===W-1||Y===H-1||!inside(i-1)||!inside(i+1)||!inside(i-W)||!inside(i+W)};
   const Ls=[];for(let i=0;i<N;i+=3)if(inside(i)&&edge(i)&&p[i*4+3]>200){const r=p[i*4],g=p[i*4+1],b=p[i*4+2];if(Math.max(r,g,b)-Math.min(r,g,b)<40)Ls.push((r+g+b)/3)}if(Ls.length<8)return;Ls.sort((a,b)=>a-b);const L0=Ls[(Ls.length*.6)|0],satT=14+st*46,lumT=8+st*70;
-  const ok=i=>{const r=p[i*4],g=p[i*4+1],b=p[i*4+2];return Math.max(r,g,b)-Math.min(r,g,b)<satT&&Math.abs((r+g+b)/3-L0)<lumT},seen=new Uint8Array(N),Q=new Int32Array(N);let h=0,t=0;
+  const ok=i=>{const r=p[i*4],g=p[i*4+1],b=p[i*4+2];return EG[i]<eT&&Math.max(r,g,b)-Math.min(r,g,b)<satT&&Math.abs((r+g+b)/3-L0)<lumT},seen=new Uint8Array(N),Q=new Int32Array(N);let h=0,t=0;
   for(let i=0;i<N;i++)if(inside(i)&&(p[i*4+3]<40||(edge(i)&&ok(i)))){seen[i]=1;Q[t++]=i}
   while(h<t){const i=Q[h++],X=i%W;p[i*4+3]=0;for(const j of[i-1,i+1,i-W,i+W]){if(j<0||j>=N||seen[j]||(j===i-1&&X===0)||(j===i+1&&X===W-1)||!inside(j))continue;seen[j]=1;if(p[j*4+3]<40||ok(j))Q[t++]=j;else p[j*4+3]=Math.min(p[j*4+3],150)}}
   x.putImageData(d,x0,y0)}
 // окно масок и правка точек
 let mEdit=null;
 function mkPanel(){const el=$("mkP");if(el.hidden)return;const M=(cur&&cur.masks)||[],NM={cut:"вырезать",keep:"оставить только это",add:"вернуть",layer:"слой по глубине"};
-  el.innerHTML=`<b>Маски кадра</b>`+(M.length?M.map((m,i)=>`<div class="cols" data-i="${i}"><label class="chk" title="Маска включена"><input type="checkbox" data-f="on"${m.off?"":" checked"}> ${i+1}</label><select data-f="mode">${Object.keys(NM).map(k=>`<option value="${k}"${m.mode===k?" selected":""}>${NM[k]}</option>`).join("")}</select>${m.mode==="layer"?`<label class="sc" title="На каком расстоянии от камеры стоит эта часть кадра. Предметы ближе — перед ней, дальше — за ней. Общая глубина кадра сейчас ${cardDist()} м"><b>До камеры</b><input type="number" step="0.1" min="0.3" max="200" data-f="d" value="${m.d||cardDist()}"><i>м</i></label><button class="btn" data-f="dg" title="Поставить расстояние по земле под нижним краем контура">⤓ по земле</button>`:m.mode==="cut"?"":`<label class="sc" title="Ключ внутри этой маски: убирает светлый фон циклорамы, который общий ключ не взял. 0 — выключен"><b>Фон внутри</b><input type="number" step="5" min="0" max="100" data-f="k" value="${m.k||0}"><i>%</i></label>`}<button class="btn${mEdit===i?" on":""}" data-f="ed" title="Править контур: тяни точки, клик по линии — новая точка, правый клик по точке — убрать">✎ точки</button><button class="btn ic" data-f="del" title="Удалить маску">✕</button></div>`).join(""):`<span class="legend">Масок нет. Нарисуй: ✂ вырезать, ⬚ оставить, ＋ вернуть.</span>`)+(M.length?`<div class="cols"><button class="btn" id="mkAll">Удалить все маски</button></div>`:"");
+  el.innerHTML=`<b>Маски кадра</b>`+(M.length?M.map((m,i)=>`<div class="cols" data-i="${i}"><label class="chk" title="Маска включена"><input type="checkbox" data-f="on"${m.off?"":" checked"}> ${i+1}</label><select data-f="mode">${Object.keys(NM).map(k=>`<option value="${k}"${m.mode===k?" selected":""}>${NM[k]}</option>`).join("")}</select>${m.mode==="layer"?`<label class="sc" title="На каком расстоянии от камеры стоит эта часть кадра. Предметы ближе — перед ней, дальше — за ней. Общая глубина кадра сейчас ${cardDist()} м"><b>До камеры</b><input type="number" step="0.1" min="0.3" max="200" data-f="d" value="${m.d||cardDist()}"><i>м</i></label><button class="btn" data-f="dg" title="Поставить расстояние по земле под нижним краем контура">⤓ по земле</button>`:m.mode==="cut"?"":`<label class="sc" title="${m.mode==="add"?"Фон внутри «вернуть»: 0 — вернуть всё целиком, вместе с циклорамой. Больше — смелее вырезать фон внутри контура; меньше — бережнее к белым предметам":"Ключ внутри этой маски: убирает светлый фон циклорамы, который общий ключ не взял. 0 — выключен"}"><b>Фон внутри</b><input type="number" step="5" min="0" max="100" data-f="k" value="${mK(m)}"><i>%</i></label>`}<button class="btn${mEdit===i?" on":""}" data-f="ed" title="Править контур: тяни точки, клик по линии — новая точка, правый клик по точке — убрать">✎ точки</button><button class="btn ic" data-f="del" title="Удалить маску">✕</button></div>`).join(""):`<span class="legend">Масок нет. Нарисуй: ✂ вырезать, ⬚ оставить, ＋ вернуть.</span>`)+(M.length?`<div class="cols"><button class="btn" id="mkAll">Удалить все маски</button></div>`:"");
   el.querySelectorAll("[data-i]").forEach(row=>{const i=+row.dataset.i,m=cur.masks[i];row.querySelector('[data-f="on"]').onchange=e=>{commitHist();if(e.target.checked)delete m.off;else m.off=true;masked=null;commitHist();queueSave();draw()};row.querySelector('[data-f="mode"]').onchange=e=>{commitHist();m.mode=e.target.value;masked=null;commitHist();queueSave();draw();mkPanel()};const dI=row.querySelector('[data-f="d"]');if(dI){dI.onkeydown=e=>e.stopPropagation();dI.onfocus=()=>commitHist();dI.onchange=()=>commitHist();dI.oninput=()=>{const v=+dI.value;if(v>0){m.d=clamp(v,.3,200);queueSave();draw()}};row.querySelector('[data-f="dg"]').onclick=()=>{commitHist();m.d=layerGuess(m.pts);commitHist();queueSave();draw();mkPanel()}}const k=row.querySelector('[data-f="k"]');if(k){k.onkeydown=e=>e.stopPropagation();k.onfocus=()=>commitHist();k.onchange=()=>commitHist();k.oninput=()=>{m.k=clamp(+k.value||0,0,100);masked=null;queueSave();draw()}}
     row.querySelector('[data-f="ed"]').onclick=()=>{mEdit=mEdit===i?null:i;if(mEdit!=null&&maskMode)setMask(null);mkPanel();draw();st(mEdit!=null?"правка маски: тяни точки, клик по линии — новая точка, правый клик по точке — убрать":"")};row.querySelector('[data-f="del"]').onclick=()=>{commitHist();cur.masks.splice(i,1);mEdit=null;masked=null;commitHist();queueSave();draw();mkPanel()}});
   const all=el.querySelector("#mkAll");if(all)all.onclick=()=>{commitHist();cur.masks=[];mEdit=null;masked=null;commitHist();queueSave();draw();mkPanel()}}
@@ -1366,15 +1388,23 @@ function mEditDown(e){if(mEdit==null||!cur||!cur.masks||!cur.masks[mEdit]||!fram
 // расстояние от камеры до земли под нижним краем контура (для слоя по глубине)
 function layerGuess(pts){try{let b=pts[0];for(const p of pts)if(p[1]>b[1])b=p;const xs=pts.map(p=>p[0]),cx=(Math.min(...xs)+Math.max(...xs))/2,q=mUVpx([cx,Math.min(.995,b[1])]),g=groundAt({clientX:q[0],clientY:q[1]});if(g){const c=cur.cam;return r1(clamp(Math.hypot(g[0]-c.x,g[1]-c.y,c.z),.5,200))}}catch(e){}return cardDist()}
 function frameRect(){const cv=$("frameC"),W=cv.width,H=cv.height,iw=frameImg.naturalWidth,ih=frameImg.naturalHeight,h=W*ih/iw;return{W,H,h,y0:(H-h)/2}}
-function toUV(e){const r=$("vf").getBoundingClientRect(),cv=$("frameC"),fr=frameRect(),px=(e.clientX-r.left)/r.width*cv.width,py=(e.clientY-r.top)/r.height*cv.height;return[clamp(px/fr.W,0,1),clamp((py-fr.y0)/fr.h,0,1)]}
+function toUV(e){const r=$("vf").getBoundingClientRect(),cv=$("frameC"),fr=frameRect(),px=(e.clientX-r.left)/r.width*cv.width,py=(e.clientY-r.top)/r.height*cv.height;return[clamp(px/fr.W,-3,4),clamp((py-fr.y0)/fr.h,-3,4)]}
 function drawMasks(x){if(!frameImg||(!maskMode&&!(cur.masks||[]).length))return;if(!maskMode)return;const fr=frameRect(),P=p=>[p[0]*fr.W,fr.y0+p[1]*fr.h];
   x.save();x.lineWidth=2;x.setLineDash([8,6]);
   for(const m of cur.masks||[]){x.strokeStyle=m.mode==="keep"?"#7fe08a":m.mode==="layer"?"#f2c230":"#ff6b5a";x.beginPath();m.pts.forEach((p,i)=>{const q=P(p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.stroke()}
   if(mPts.length){x.setLineDash([]);x.strokeStyle="#f2c230";x.fillStyle="rgba(242,194,48,.15)";x.beginPath();mPts.forEach((p,i)=>{const q=P(p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.fill();x.stroke();
     x.fillStyle="#f2c230";mPts.forEach((p,i)=>{const q=P(p);x.beginPath();x.arc(q[0],q[1],i?4:7,0,7);x.fill()})}
   x.restore()}
-function setMask(m){maskMode=m;mPts=[];$("vf").classList.toggle("mask",!!m);$("mCut").classList.toggle("on",m==="cut");$("mKeep").classList.toggle("on",m==="keep");$("mAdd").classList.toggle("on",m==="add");$("mLay").classList.toggle("on",m==="layer");
-  $("mhint").hidden=!m;if(m)mEdit=null;if(m)$("mhint").textContent=(m==="cut"?"Вырезать":m==="layer"?"Слой по глубине: обведи часть кадра, потом задай расстояние в окне «Маски…»":m==="add"?"Вернуть как на кадре (белая дверь, рубашка). Фон внутри убирает «Маски… → Фон внутри»":"Оставить")+": клик — точка · клик по первой точке / Enter — замкнуть · Ctrl+Z — назад · правый клик по маске — убрать · Esc — выйти";
+function drawMaskOv(){const cv=$("mkOv");if(!cv)return;const sr=$("stage").getBoundingClientRect(),k=devicePixelRatio||1,W=Math.round(sr.width*k),H=Math.round(sr.height*k);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext("2d");x.clearRect(0,0,W,H);
+  if(!cur||!frameImg||fly.on||(!maskMode&&mEdit==null))return;const vr=$("vf").getBoundingClientRect(),Q=p=>{const q=mUVpx(p);return[(q[0]-sr.left)*k,(q[1]-sr.top)*k]};
+  x.save();x.beginPath();x.rect(0,0,W,H);x.rect((vr.left-sr.left)*k,(vr.top-sr.top)*k,vr.width*k,vr.height*k);x.clip("evenodd");
+  const poly=(ps,close)=>{x.beginPath();ps.forEach((p,i)=>{const q=Q(p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});if(close)x.closePath()};
+  if(maskMode){x.lineWidth=2*k;x.setLineDash([8*k,6*k]);for(const m of cur.masks||[]){x.strokeStyle=m.mode==="keep"?"#7fe08a":m.mode==="layer"?"#f2c230":"#ff6b5a";poly(m.pts,true);x.stroke()}
+    if(mPts.length){x.setLineDash([]);x.strokeStyle="#f2c230";x.fillStyle="rgba(242,194,48,.15)";poly(mPts,false);x.fill();x.stroke();x.fillStyle="#f2c230";mPts.forEach((p,i)=>{const q=Q(p);x.beginPath();x.arc(q[0],q[1],(i?4:7)*k,0,7);x.fill()})}}
+  else if(cur.masks&&cur.masks[mEdit]){const P=cur.masks[mEdit].pts;x.lineWidth=2*k;x.strokeStyle="#4dd0ff";poly(P,true);x.stroke();for(const p of P){const q=Q(p);x.fillStyle="#4dd0ff";x.fillRect(q[0]-5*k,q[1]-5*k,10*k,10*k);x.strokeStyle="#0f1113";x.strokeRect(q[0]-5*k,q[1]-5*k,10*k,10*k)}}
+  x.restore()}
+function setMask(m){maskMode=m;mPts=[];$("vf").classList.toggle("mask",!!m);$("stage").classList.toggle("mask",!!m);$("mCut").classList.toggle("on",m==="cut");$("mKeep").classList.toggle("on",m==="keep");$("mAdd").classList.toggle("on",m==="add");$("mLay").classList.toggle("on",m==="layer");
+  $("mhint").hidden=!m;if(m)mEdit=null;if(m)$("mhint").textContent=(m==="cut"?"Вырезать":m==="layer"?"Слой по глубине: обведи часть кадра, потом задай расстояние в окне «Маски…»":m==="add"?"Вернуть как на кадре (белая дверь, рубашка). Фон циклорамы внутри контура всё равно вырезается; силу задаёт «Маски… → Фон внутри», 0 — вернуть всё целиком":"Оставить")+": клик — точка · клик по первой точке / Enter — замкнуть · Ctrl+Z — назад · правый клик по маске — убрать · Esc — выйти";
   if(m&&!frameImg)st("сначала загрузи кадр");drawFrame()}
 function closeMask(){if(mPts.length>=3){commitHist();cur.masks=cur.masks||[];{const nm={mode:maskMode,pts:mPts.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])};if(maskMode==="layer"){nm.d=layerGuess(nm.pts);setTimeout(()=>{$("mkP").hidden=false;mkPanel()},0)}cur.masks.push(nm)}masked=null;commitHist();queueSave();st("маска добавлена");if(!$("mkP").hidden)setTimeout(mkPanel,0)}mPts=[];drawFrame()}
 $("mCut").onclick=()=>setMask(maskMode==="cut"?null:"cut");$("mKeep").onclick=()=>setMask(maskMode==="keep"?null:"keep");$("mAdd").onclick=()=>setMask(maskMode==="add"?null:"add");$("mLay").onclick=()=>setMask(maskMode==="layer"?null:"layer");
@@ -1971,6 +2001,8 @@ $("undoB").onclick=doUndo;$("redoB").onclick=doRedo;
 // ---------- viewport mouse ----------
 const vf=$("vf");let vd=null;
 vf.addEventListener("contextmenu",e=>e.preventDefault());
+{const stg=$("stage"),mk=()=>!!(cur&&frameImg&&!fly.on&&(maskMode||mEdit!=null));stg.addEventListener("contextmenu",e=>{if(mk())e.preventDefault()});
+ stg.addEventListener("pointerdown",e=>{if(e.target!==stg||!mk())return;e.preventDefault();vf.dispatchEvent(new PointerEvent("pointerdown",{bubbles:false,cancelable:true,clientX:e.clientX,clientY:e.clientY,button:e.button,buttons:e.buttons,altKey:e.altKey,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary}))})}
 vf.addEventListener("pointerdown",e=>{if(!cur)return;vf.focus();
   if(maskMode&&frameImg&&(e.button===2||(e.button===0&&e.altKey))){const uv=toUV(e),M=cur.masks||[];const inP=(pt,ps)=>{let c=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const a=ps[i],b2=ps[j];if((a[1]>pt[1])!==(b2[1]>pt[1])&&pt[0]<(b2[0]-a[0])*(pt[1]-a[1])/(b2[1]-a[1])+a[0])c=!c}return c};
     for(let i=M.length-1;i>=0;i--)if(inP(uv,M[i].pts)){commitHist();M.splice(i,1);masked=null;commitHist();queueSave();drawFrame();st("маска убрана — Ctrl+Z вернёт");return}return}
@@ -2027,11 +2059,11 @@ function ctxMenu(e){let el=$("cm");if(!el){el=document.createElement("div");el.i
 function isPlateHit(e){try{if(!cur||!cur.frame)return false;const c=$("frameC");if(!c||!c.width||c.hidden)return false;const r=c.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;if(u<0||u>1||v<0||v>1)return false;const d=c.getContext("2d").getImageData(Math.floor(u*(c.width-1)),Math.floor(v*(c.height-1)),1,1).data;return d[3]>140}catch(_){return false}}
 function groundAt(e){const r=R.domElement.getBoundingClientRect();rayc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),C);const o=rayc.ray.origin,d=rayc.ray.direction;if(Math.abs(d.y)<1e-4)return null;const t=-o.y/d.y;if(t<=0||t>200)return null;return[o.x+d.x*t,-(o.z+d.z*t)]}
 let lockHintT=0;vf.addEventListener("pointermove",e=>{if(!vd)return;if(vd.mv!=null){const m=cur.masks[mEdit];if(m){m.pts[vd.mv]=toUV(e).map(v=>+v.toFixed(4));masked=null;draw()}return}if(vd.gd){if(gdCur){const r=$("view").getBoundingClientRect(),q=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];if(!e.altKey){let q2=q;if(e.shiftKey){const a=gdCur.p[0],dx=(q[0]-a[0])*r.width,dy=(q[1]-a[1])*r.height;q2=Math.abs(dx)>=Math.abs(dy)?[q[0],a[1]]:[a[0],q[1]]}gdCur.p=[gdCur.p[0],q2]}else{const l=gdCur.p[gdCur.p.length-1];if(Math.hypot((q[0]-l[0])*r.width,(q[1]-l[1])*r.height)>2)gdCur.p.push(q)}gdDraw()}return}if(vd.giz){gizDrag(e,vd.giz);return}if(vd.obj)return;if(!fly.on&&isLocked()){if(Math.hypot(e.clientX-vd.x0,e.clientY-vd.y0)>8&&Date.now()-lockHintT>2500){lockHintT=Date.now();st("камера шота закреплена 🔒 — нажми «🔒 Камера», чтобы двигать, или «🕊 Полёт», чтобы полетать")}return}const dx=e.clientX-vd.x,dy=e.clientY-vd.y;vd.x=e.clientX;vd.y=e.clientY;
-  const c=fly.on?fly.cam:cur.cam,m=e.altKey?0.25:1;
-  if(vd.b===0&&!e.shiftKey){const k=C.fov/vf.clientHeight*m;c.yaw=wrap(c.yaw-dx*k);c.tilt=r1(clamp(c.tilt-dy*k,-89,89))}
+  const c=fly.on?fly.cam:cur.cam,m=(e.altKey?0.25:1)*camSp;
+  if(vd.b===0&&!e.shiftKey){const k=C.fov/vf.clientHeight*m;c.yaw=wrap2(c.yaw-dx*k);c.tilt=+clamp(c.tilt-dy*k,-89,89).toFixed(2)}
   else{const sp=0.01*m*(e.ctrlKey?5:1);
-    if(e.shiftKey)c.z=r2(clamp(c.z-dy*sp,0.05,60));else{const yw=c.yaw*Math.PI/180;
-      c.x=r2(c.x+Math.cos(yw)*dx*sp+Math.sin(yw)*dy*sp);c.y=r2(c.y+Math.sin(yw)*dx*sp-Math.cos(yw)*dy*sp)}}
+    if(e.shiftKey)c.z=r3(clamp(c.z-dy*sp,0.05,60));else{const yw=c.yaw*Math.PI/180;
+      c.x=r3(c.x+Math.cos(yw)*dx*sp+Math.sin(yw)*dy*sp);c.y=r3(c.y+Math.sin(yw)*dx*sp-Math.cos(yw)*dy*sp)}}
   if(fly.on)draw();else changed()});
 vf.addEventListener("dblclick",e=>{if(floorMode&&fpoly){if(fpoly.length>1)fpoly.pop();fpDone();fpPrev()}});
 // страницу мышью/тачпадом не зумим: только Ctrl + / − / 0
@@ -2115,14 +2147,14 @@ function tick0(t){
   if(nudgeOn){nudgeOn=false;commitHist()}
   if(!held.size||!cur||(!fly.on&&isLocked())){moving=false;return}
   const dt=Math.min(0.05,(t-last)/1000);last=t;
-  const c=fly.on?fly.cam:cur.cam,m=(kb.shift?4:1)*(kb.alt?0.2:1)*(fly.on?2.5:1);
-  const v=2.0*m*dt,rot=40*m*dt,yw=c.yaw*Math.PI/180;
+  const c=fly.on?fly.cam:cur.cam,m=(kb.shift?4:1)*(kb.alt?0.2:1)*(fly.on?2.5:1)*camSp;
+  const v=2.0*m*dt,rot=40*m*dt,yw=c.yaw*Math.PI/180,r2c=x=>+(+x).toFixed(2);
   let f=0,s=0;if(held.has("KeyW"))f+=v;if(held.has("KeyS"))f-=v;if(held.has("KeyD"))s+=v;if(held.has("KeyA"))s-=v;
-  if(f||s){c.x=r2(c.x-Math.sin(yw)*f+Math.cos(yw)*s);c.y=r2(c.y+Math.cos(yw)*f+Math.sin(yw)*s)}
-  if(held.has("KeyE"))c.z=r2(clamp(c.z+v*0.6,0.05,60));if(held.has("KeyQ"))c.z=r2(clamp(c.z-v*0.6,0.05,60));
-  if(held.has("ArrowLeft"))c.yaw=wrap(c.yaw+rot);if(held.has("ArrowRight"))c.yaw=wrap(c.yaw-rot);
-  if(held.has("ArrowUp"))c.tilt=r1(clamp(c.tilt+rot*0.6,-89,89));if(held.has("ArrowDown"))c.tilt=r1(clamp(c.tilt-rot*0.6,-89,89));
-  if(held.has("KeyZ"))c.roll=r1(clamp(c.roll-rot*0.3,-45,45));if(held.has("KeyX"))c.roll=r1(clamp(c.roll+rot*0.3,-45,45));
+  if(f||s){c.x=r3(c.x-Math.sin(yw)*f+Math.cos(yw)*s);c.y=r3(c.y+Math.cos(yw)*f+Math.sin(yw)*s)}
+  if(held.has("KeyE"))c.z=r3(clamp(c.z+v*0.6,0.05,60));if(held.has("KeyQ"))c.z=r3(clamp(c.z-v*0.6,0.05,60));
+  if(held.has("ArrowLeft"))c.yaw=wrap2(c.yaw+rot);if(held.has("ArrowRight"))c.yaw=wrap2(c.yaw-rot);
+  if(held.has("ArrowUp"))c.tilt=r2c(clamp(c.tilt+rot*0.6,-89,89));if(held.has("ArrowDown"))c.tilt=r2c(clamp(c.tilt-rot*0.6,-89,89));
+  if(held.has("KeyZ"))c.roll=r2c(clamp(c.roll-rot*0.3,-45,45));if(held.has("KeyX"))c.roll=r2c(clamp(c.roll+rot*0.3,-45,45));
   if(held.has("BracketLeft"))c.lens=r1(clamp(c.lens*(1-0.6*m*dt),6,300));if(held.has("BracketRight"))c.lens=r1(clamp(c.lens*(1+0.6*m*dt),6,300));
   if(fly.on)draw();else changed();requestAnimationFrame(tick)}
 const kb={shift:false,alt:false};
@@ -2232,7 +2264,7 @@ new ResizeObserver(()=>cur&&draw()).observe($("stage"));
 // ---------- snapshots: застывший кадр в галерею ----------
 let snaps=[],lbI=-1;
 async function snap(){if(!cur)return;
-  const c=rendered(1920);if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height);x.globalAlpha=1}
+  const c=rendered(1920);let bblob=null;try{const bc=document.createElement("canvas");bc.width=c.width;bc.height=c.height;bc.getContext("2d").drawImage(c,0,0);gradeCanvas(bc);bblob=await new Promise(r=>bc.toBlob(r,"image/jpeg",0.88))}catch(e){bblob=null}if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height);x.globalAlpha=1}
   gradeCanvas(c);gdPaint(c.getContext("2d"),c.width,c.height,cur.guides||[]);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.88));
   const pc=document.createElement("canvas");pc.width=pc.height=1000;{const x=pc.getContext("2d");x.fillStyle="#0b0c0d";x.fillRect(0,0,1000,1000);x.drawImage($("mapImg"),0,0,1000,1000);x.drawImage($("mapOv"),0,0,1000,1000)}
   const pblob=await new Promise(r=>pc.toBlob(r,"image/jpeg",0.88));$("vf").classList.remove("flash");void $("vf").offsetWidth;$("vf").classList.add("flash");
@@ -2296,6 +2328,8 @@ $("lbDl").onclick=async()=>{const p=viewSnaps()[lbI],nm=p.shot+"_"+new Date(p.t)
 let lbDelArm=0;$("lbDel").onclick=async()=>{if(Date.now()-lbDelArm>2500){lbDelArm=Date.now();$("lbDel").textContent="Точно удалить?";setTimeout(()=>$("lbDel").textContent="Удалить",2500);return}
   const p=viewSnaps()[lbI];snaps.splice(snaps.indexOf(p),1);$("lbDel").textContent="Удалить";try{if(db)await db.doc("snaps/"+p.id).delete();else await IDB.del("snaps",p.id)}catch(e){}renderSnaps();openLb(lbI)};
 $("snapB").onclick=snap;
+{const cI=$("camSp");if(cI){cI.value=Math.round(camSp*100);cI.onkeydown=e=>e.stopPropagation();cI.oninput=()=>{const v=clamp(+cI.value||50,5,300);camSp=v/100;try{localStorage.setItem("mblkcamsp",v)}catch(e){}};cI.onchange=()=>{cI.value=Math.round(camSp*100)}}}
+{const vI=$("vsc");if(vI){vI.value=Math.round(vScale*100);vI.onkeydown=e=>e.stopPropagation();const set=()=>{const v=clamp(+vI.value||100,30,100);vScale=v/100;try{localStorage.setItem("mblkvsc",v)}catch(e){}draw()};vI.oninput=set;vI.onchange=()=>{vI.value=Math.round(vScale*100)}}}
 addEventListener("keydown",e=>{if($("lb").hidden)return;if(e.key==="ArrowLeft"){e.stopImmediatePropagation();openLb(lbI-1)}if(e.key==="ArrowRight"){e.stopImmediatePropagation();openLb(lbI+1)}if(e.key==="Escape")$("lb").hidden=true},true);
 async function loadSnaps(){
   if(db){db.collection("snaps").onSnapshot(q=>{snaps=q.docs.map(d=>d.data());renderSnaps()},()=>{})}
@@ -2346,7 +2380,7 @@ function keysUI(){const el=$("keys");if(!el)return;const K=(k,t)=>`<span><kbd>${
 
 (function redesign2(){try{const W=id=>{const e=$(id);if(!e)return null;return e.closest("label")||e};
   const bar=document.querySelector(".center .bar");if(bar){const G=(cap,ids,cls)=>{const g=document.createElement("div");g.className="bg"+(cls?" "+cls:"");if(cap){const em=document.createElement("em");em.textContent=cap;g.appendChild(em)}const seen=new Set();for(const id of ids){const e=W(id);if(e&&!seen.has(e)){seen.add(e);g.appendChild(e)}}return g};
-    const gs=[G("Камера",["body","lens","camZ","yaw","tilt","roll","camX","camY","preset","fromShot","fixB","fixR","lockB"]),G("Кадр",["file","frRep","frRepF","frVer","key","dOver","bg3d","thr","kmix","kg","ke","k2","dim","blur","op"]),G("Маски",["mCut","mKeep","mAdd","mLay","mkB","mClr"]),G("Гайды",["gdB","gdWB","gdT"]),G("",["gridB","undoB","redoB","helpB","snapB"],"end")];
+    const gs=[G("Камера",["body","lens","camZ","yaw","tilt","roll","camX","camY","preset","fromShot","fixB","fixR","lockB","camSp"]),G("Кадр",["file","frRep","frRepF","frVer","key","dOver","bg3d","thr","kmix","kg","ke","k2","dim","blur","op"]),G("Маски",["mCut","mKeep","mAdd","mLay","mkB","mClr"]),G("Гайды",["gdB","gdWB","gdT"]),G("",["vsc","gridB","undoB","redoB","helpB","snapB"],"end")];
     const rest=[...bar.children];gs.forEach(g=>bar.appendChild(g));if(rest.length){const o=G("",[]);rest.forEach(e=>o.appendChild(e));if(o.children.length){bar.insertBefore(o,gs[4]);const chk=()=>{o.style.display=[...o.children].some(e=>e.offsetWidth>4&&!e.hidden&&e.tagName!=="I"&&!/sep|div/.test(e.className||""))?"":"none"};setTimeout(chk,400);setTimeout(chk,2500)}}}
   const sl=$("sel");if(sl){const S=(cap,ids,cls)=>{const g=document.createElement("div");g.className="sg"+(cls?" "+cls:"");if(cap){const em=document.createElement("em");em.textContent=cap;g.appendChild(em)}const seen=new Set();for(const id of ids){const e=W(id);if(e&&!seen.has(e)&&sl.contains(e)){seen.add(e);g.appendChild(e)}}return g};
     const g1=S("",["sName","sType"],"hd"),g2=S("Положение и размер",["sH","sYaw","sR","sLen","sRot","sSc","sLift","sWdx","sWdz"]),g3=S("Пол и бордюр",["sFloor","sPw","sGh","sFh","sG3c","sCurb","sCurbE"]),g4=S("Действия",["sDup","sUp","sWcopy","sDel","sDelAll"]),info=$("sInfo");
