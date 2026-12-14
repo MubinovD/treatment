@@ -270,7 +270,7 @@ select{border-radius:8px}
 </main>
 </div>
 
-<div class="lb" id="lb" hidden><div class="lbw"><img id="lbImg" alt=""><img id="lbPlan" alt="План сверху на момент снимка"></div><div class="cap" id="lbCap"></div><div class="row"><button class="btn" id="lbPrev">←</button><button class="btn" id="lbDl" title="Скачать снимок, план и 3D-фон без кадра">Скачать</button><button class="btn" id="lbBg" title="Показать тот же ракурс чистым: только локация, без кадра с площадки, героев и машин, без затемнения и блюра. Нажми ещё раз — вернётся снимок">3D-фон</button><button class="btn" id="lbPdf">PDF</button><button class="btn acc" id="lbCam" title="Вернуть шот целиком таким, каким он был в момент снимка: камера, солнце, ключ, маски, фон, герои, машины, трава">Вернуть эту версию</button><button class="btn" id="lbCamH" title="То же + дома как в момент снимка (дома общие — поменяются во всех шотах)">+ дома</button><button class="btn" id="lbDel">Удалить</button><button class="btn" id="lbX">Закрыть</button><button class="btn" id="lbNext">→</button></div></div>
+<div class="lb" id="lb" hidden><div class="lbw"><img id="lbImg" alt=""><img id="lbPlan" alt="План сверху на момент снимка"></div><div class="cap" id="lbCap"></div><div class="row"><button class="btn" id="lbPrev">←</button><button class="btn" id="lbDl" title="Скачать снимок, план и 3D-фон без кадра">Скачать</button><button class="btn" id="lbBg" title="Показать тот же ракурс чистым: только локация, без кадра с площадки, героев и машин, без затемнения и блюра. Нажми ещё раз — вернётся снимок">3D-фон</button><button class="btn" id="lbCar" title="Показать маленький вариант снимка с 3D-машиной — чтобы сверить, где она стояла. Нажми ещё раз — вернётся снимок">С машиной</button><button class="btn" id="lbPdf">PDF</button><button class="btn acc" id="lbCam" title="Вернуть шот целиком таким, каким он был в момент снимка: камера, солнце, ключ, маски, фон, герои, машины, трава">Вернуть эту версию</button><button class="btn" id="lbCamH" title="То же + дома как в момент снимка (дома общие — поменяются во всех шотах)">+ дома</button><button class="btn" id="lbDel">Удалить</button><button class="btn" id="lbX">Закрыть</button><button class="btn" id="lbNext">→</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -2329,6 +2329,7 @@ async function snap(){if(!cur)return;
   const carsOff=[];for(const ch of marks.children){let o=ch.userData.markO;if(!o)ch.traverse(m=>{if(!o&&m.userData.markO)o=m.userData.markO});if(o&&o.type&&(cur.props||[]).includes(o)&&ch.visible){ch.visible=false;carsOff.push(ch)}}
   let c;try{c=rendered(1920)}finally{carsOff.forEach(ch=>ch.visible=true)}if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height);x.globalAlpha=1}
   gradeCanvas(c);gdPaint(c.getContext("2d"),c.width,c.height,cur.guides||[]);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.88));
+  let cblob=null;if(carsOff.length)try{const c2=rendered(960);if(frameImg){const x=c2.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c2.width,c2.height);x.globalAlpha=1}gradeCanvas(c2);gdPaint(c2.getContext("2d"),c2.width,c2.height,cur.guides||[]);cblob=await new Promise(r=>c2.toBlob(r,"image/jpeg",0.85))}catch(e){cblob=null}
   const pc=document.createElement("canvas");pc.width=pc.height=1000;{const x=pc.getContext("2d");x.fillStyle="#0b0c0d";x.fillRect(0,0,1000,1000);x.drawImage($("mapImg"),0,0,1000,1000);x.drawImage($("mapOv"),0,0,1000,1000)}
   const pblob=await new Promise(r=>pc.toBlob(r,"image/jpeg",0.88));$("vf").classList.remove("flash");void $("vf").offsetWidth;$("vf").classList.add("flash");
   const cm=cur.cam,sn=sunOf(),b=body();
@@ -2340,8 +2341,8 @@ async function snap(){if(!cur)return;
     version:(()=>{const v=JSON.parse(JSON.stringify(cur));delete v.updated;return v})(),houses:JSON.parse(JSON.stringify(SCS()))};
   st("сохраняю снимок…");
   try{if(db&&assets){const a=await assets.upload(new File([blob],meta.id+".jpg",{type:"image/jpeg"}));meta.url=a.url;
-      try{const a2=await assets.upload(new File([pblob],meta.id+"_plan.jpg",{type:"image/jpeg"}));meta.plan=a2.url}catch(e){}if(bblob)try{const a3=await assets.upload(new File([bblob],meta.id+"_bg.jpg",{type:"image/jpeg"}));meta.bg=a3.url}catch(e){}await db.doc("snaps/"+meta.id).set(meta);if(!snaps.find(x=>x.id===meta.id))snaps.unshift(meta)}
-    else{await IDB.put("snaps",Object.assign({},meta,{blob,pblob,bblob}));meta.url=URL.createObjectURL(blob);meta.plan=URL.createObjectURL(pblob);if(bblob)meta.bg=URL.createObjectURL(bblob);snaps.unshift(meta)}
+      try{const a2=await assets.upload(new File([pblob],meta.id+"_plan.jpg",{type:"image/jpeg"}));meta.plan=a2.url}catch(e){}if(bblob)try{const a3=await assets.upload(new File([bblob],meta.id+"_bg.jpg",{type:"image/jpeg"}));meta.bg=a3.url}catch(e){}if(cblob)try{const a4=await assets.upload(new File([cblob],meta.id+"_car.jpg",{type:"image/jpeg"}));meta.car=a4.url}catch(e){}await db.doc("snaps/"+meta.id).set(meta);if(!snaps.find(x=>x.id===meta.id))snaps.unshift(meta)}
+    else{await IDB.put("snaps",Object.assign({},meta,{blob,pblob,bblob,cblob}));if(cblob)meta.car=URL.createObjectURL(cblob);meta.url=URL.createObjectURL(blob);meta.plan=URL.createObjectURL(pblob);if(bblob)meta.bg=URL.createObjectURL(bblob);snaps.unshift(meta)}
     renderSnaps();st("снимок в галерее, собираю PDF…");await snapPdf(meta);st("снимок в галерее + PDF")}catch(e){st("снимок не сохранился: "+(e.message||e))}}
 const loadImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 function wrapText(x,t,X,Y,W,lh){for(const para of String(t).split("\n")){let line="";for(const w of para.split(" ")){const tst=line?line+" "+w:w;if(x.measureText(tst).width>W&&line){x.fillText(line,X,Y);Y+=lh;line=w}else line=tst}x.fillText(line,X,Y);Y+=lh}return Y}
@@ -2360,6 +2361,7 @@ async function snapPdf(p){
     `Ключ: ${lk.key?"белый убран, сила "+lk.thr+", фон "+lk.kmix+"%":"выкл"} · маски: ${lk.masks||0}`,
     `3D-фон: ${lk.bg3d===false?"выкл":"вкл"}, темнее ${lk.dim||0}%, блюр ${lk.blur||0}px`];
   ty=wrapText(x,info.join("\n"),tx,ty,tw,34);
+  if(p.car)try{const ci=await loadImg(p.car),ch=tw*ci.height/ci.width;if(ty+50+ch<H-40){x.fillStyle="#666";x.font="400 22px IBM Plex Sans, Arial, sans-serif";x.fillText("С 3D-машиной (для сверки положения):",tx,ty+14);x.drawImage(ci,tx,ty+48,tw,ch);x.strokeStyle="#ccc";x.strokeRect(tx,ty+48,tw,ch);x.fillStyle="#111"}}catch(e){}
   const gy=Math.max(180+ih+40,0);x.font="400 25px IBM Plex Sans, Arial, sans-serif";wrapText(x,p.guide||p.cap,80,gy,iw,36);
   const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"landscape",unit:"pt",format:"a4"});
   doc.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,842,595);
@@ -2371,9 +2373,10 @@ function renderSnaps(){snaps.sort((a,b)=>b.t-a.t);const V=viewSnaps();$("snapN")
   $("snaps").innerHTML=snaps.length?"":'<span class="empty">Нажми «📷 Снимок» или P — кадр и схема сверху застынут здесь и не поменяются, даже если потом двигать камеру и солнце.</span>';
   if(snaps.length&&!V.length)$("snaps").innerHTML='<span class="empty">У этого шота снимков нет. Поставь галочку «все шоты» или нажми P.</span>';
   V.forEach((p,i)=>{const b=document.createElement("button");b.title=p.cap;const im=document.createElement("img");im.src=p.url;im.loading="lazy";im.alt=p.shot;const sp=document.createElement("span");sp.textContent=p.shot;b.append(im,sp);b.onclick=()=>openLb(i);$("snaps").append(b)})}
-function openLb(i){const V=viewSnaps();if(!V.length){$("lb").hidden=true;return}lbI=(i+V.length)%V.length;const p=V[lbI];$("lbImg").src=p.url;$("lbBg").hidden=!p.bg;$("lbBg").classList.remove("on");$("lbPlan").hidden=!p.plan;$("lbCamH").hidden=!p.houses;$("lbCam").textContent=p.version?"Вернуть эту версию":"Вернуть ракурс";if(p.plan)$("lbPlan").src=p.plan;$("lbCap").textContent=p.cap+" · "+new Date(p.t).toLocaleString("ru-RU");$("lb").hidden=false}
+function openLb(i){const V=viewSnaps();if(!V.length){$("lb").hidden=true;return}lbI=(i+V.length)%V.length;const p=V[lbI];$("lbImg").src=p.url;$("lbBg").hidden=!p.bg;$("lbBg").classList.remove("on");$("lbCar").hidden=!p.car;$("lbCar").classList.remove("on");$("lbPlan").hidden=!p.plan;$("lbCamH").hidden=!p.houses;$("lbCam").textContent=p.version?"Вернуть эту версию":"Вернуть ракурс";if(p.plan)$("lbPlan").src=p.plan;$("lbCap").textContent=p.cap+" · "+new Date(p.t).toLocaleString("ru-RU");$("lb").hidden=false}
 $("lbX").onclick=()=>$("lb").hidden=true;$("lb").addEventListener("click",e=>{if(e.target.id==="lb")$("lb").hidden=true});
-$("lbBg").onclick=()=>{const p=viewSnaps()[lbI];if(!p||!p.bg)return;const on=!$("lbBg").classList.contains("on");$("lbBg").classList.toggle("on",on);$("lbImg").src=on?p.bg:p.url};
+$("lbBg").onclick=()=>{const p=viewSnaps()[lbI];if(!p||!p.bg)return;const on=!$("lbBg").classList.contains("on");$("lbBg").classList.toggle("on",on);$("lbCar").classList.remove("on");$("lbImg").src=on?p.bg:p.url};
+$("lbCar").onclick=()=>{const p=viewSnaps()[lbI];if(!p||!p.car)return;const on=!$("lbCar").classList.contains("on");$("lbCar").classList.toggle("on",on);$("lbBg").classList.remove("on");$("lbImg").src=on?p.car:p.url};
 $("lbPrev").onclick=()=>openLb(lbI-1);$("lbNext").onclick=()=>openLb(lbI+1);
 $("snapAll").onchange=renderSnaps;
 function restoreSnap(withHouses){const p=viewSnaps()[lbI];if(!p||!p.cam)return;let tgt=shots.get(p.shotId);
@@ -2389,7 +2392,8 @@ $("lbCam").onclick=()=>restoreSnap(false);$("lbCamH").onclick=()=>restoreSnap(tr
 $("lbPdf").onclick=async()=>{const p=viewSnaps()[lbI];if(!p.guide)p.guide=p.cap;st("собираю PDF…");try{await snapPdf(p);st("PDF готов")}catch(e){st("PDF не собрался: "+(e.message||e))}};
 $("lbDl").onclick=async()=>{const p=viewSnaps()[lbI],nm=p.shot+"_"+new Date(p.t).toISOString().slice(11,19).replace(/:/g,"");give(nm+".jpg",await (await fetch(p.url)).blob());
   if(p.plan){await new Promise(r=>setTimeout(r,400));give(nm+"_plan.jpg",await (await fetch(p.plan)).blob())}
-  if(p.bg){await new Promise(r=>setTimeout(r,400));give(nm+"_3d.jpg",await (await fetch(p.bg)).blob())}};
+  if(p.bg){await new Promise(r=>setTimeout(r,400));give(nm+"_3d.jpg",await (await fetch(p.bg)).blob())}
+  if(p.car){await new Promise(r=>setTimeout(r,400));give(nm+"_car.jpg",await (await fetch(p.car)).blob())}};
 let lbDelArm=0;$("lbDel").onclick=async()=>{if(Date.now()-lbDelArm>2500){lbDelArm=Date.now();$("lbDel").textContent="Точно удалить?";setTimeout(()=>$("lbDel").textContent="Удалить",2500);return}
   const p=viewSnaps()[lbI];snaps.splice(snaps.indexOf(p),1);$("lbDel").textContent="Удалить";try{if(db)await db.doc("snaps/"+p.id).delete();else await IDB.del("snaps",p.id)}catch(e){}renderSnaps();openLb(lbI)};
 $("snapB").onclick=snap;
@@ -2400,7 +2404,7 @@ $("snapB").onclick=snap;
 addEventListener("keydown",e=>{if($("lb").hidden)return;if(e.key==="ArrowLeft"){e.stopImmediatePropagation();openLb(lbI-1)}if(e.key==="ArrowRight"){e.stopImmediatePropagation();openLb(lbI+1)}if(e.key==="Escape")$("lb").hidden=true},true);
 async function loadSnaps(){
   if(db){db.collection("snaps").onSnapshot(q=>{snaps=q.docs.map(d=>d.data());renderSnaps()},()=>{})}
-  else try{const L=await IDB.all("snaps");snaps=L.map(x=>Object.assign({},x,{url:URL.createObjectURL(x.blob),plan:x.pblob?URL.createObjectURL(x.pblob):null,bg:x.bblob?URL.createObjectURL(x.bblob):null,blob:undefined,pblob:undefined,bblob:undefined}));renderSnaps()}catch(e){renderSnaps()}}
+  else try{const L=await IDB.all("snaps");snaps=L.map(x=>Object.assign({},x,{url:URL.createObjectURL(x.blob),plan:x.pblob?URL.createObjectURL(x.pblob):null,bg:x.bblob?URL.createObjectURL(x.bblob):null,car:x.cblob?URL.createObjectURL(x.cblob):null,blob:undefined,pblob:undefined,bblob:undefined,cblob:undefined}));renderSnaps()}catch(e){renderSnaps()}}
 
 // ---------- start ----------
 loadScene("dvor1");renderList();
