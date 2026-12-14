@@ -270,7 +270,7 @@ select{border-radius:8px}
 </main>
 </div>
 
-<div class="lb" id="lb" hidden><div class="lbw"><img id="lbImg" alt=""><img id="lbPlan" alt="План сверху на момент снимка"></div><div class="cap" id="lbCap"></div><div class="row"><button class="btn" id="lbPrev">←</button><button class="btn" id="lbDl" title="Скачать снимок, план и 3D-фон без кадра">Скачать</button><button class="btn" id="lbBg" title="Показать тот же ракурс чистым: только локация, без кадра с площадки, героев и машин, без затемнения и блюра. Нажми ещё раз — вернётся снимок">3D-фон</button><button class="btn" id="lbCar" title="Показать маленький вариант снимка с 3D-машиной — чтобы сверить, где она стояла. Нажми ещё раз — вернётся снимок">С машиной</button><button class="btn" id="lbPdf">PDF</button><button class="btn acc" id="lbCam" title="Вернуть шот целиком таким, каким он был в момент снимка: камера, солнце, ключ, маски, фон, герои, машины, трава">Вернуть эту версию</button><button class="btn" id="lbCamH" title="То же + дома как в момент снимка (дома общие — поменяются во всех шотах)">+ дома</button><button class="btn" id="lbDel">Удалить</button><button class="btn" id="lbX">Закрыть</button><button class="btn" id="lbNext">→</button></div></div>
+<div class="lb" id="lb" hidden><div class="lbw"><img id="lbImg" alt=""><img id="lbPlan" alt="План сверху на момент снимка"></div><div class="cap" id="lbCap"></div><div class="row"><button class="btn" id="lbPrev">←</button><button class="btn" id="lbDl" title="Скачать снимок, план и 3D-фон без кадра">Скачать</button><button class="btn" id="lbBg" title="Показать тот же ракурс чистым: только локация, без кадра с площадки, героев и машин, без затемнения и блюра. Нажми ещё раз — вернётся снимок">3D-фон</button><button class="btn" id="lbCar" title="Показать маленький вариант: локация с 3D-машиной, без кадра с площадки и без героев. Нажми ещё раз — вернётся снимок">3D с машиной</button><button class="btn" id="lbPdf">PDF</button><button class="btn acc" id="lbCam" title="Вернуть шот целиком таким, каким он был в момент снимка: камера, солнце, ключ, маски, фон, герои, машины, трава">Вернуть эту версию</button><button class="btn" id="lbCamH" title="То же + дома как в момент снимка (дома общие — поменяются во всех шотах)">+ дома</button><button class="btn" id="lbDel">Удалить</button><button class="btn" id="lbX">Закрыть</button><button class="btn" id="lbNext">→</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -1806,9 +1806,7 @@ function renderArt(){const el=$("artP"),A=SCS().arts||[],n=[...shots.values()].f
 let exporting=false;
 async function exportLoc(){if(exporting||!cur)return;exporting=true;const keep=cur,sc=cur.scene,list=[...shots.values()].filter(q=>q.scene===sc).sort((a,b)=>(a.created||0)-(b.created||0)),A=(SCS().arts||[]),vars=A.length?A:[{name:"",d:null}],back=artSnap(),wait=ms=>new Promise(r=>setTimeout(r,ms)),safe=t=>String(t).replace(/[^\wа-яёА-ЯЁ.\- ]+/g,"_").trim();let k=0;
   try{for(const a of vars){if(a.d)artApply(a.d);for(const sh of list){openShot(sh);for(let i=0;i<40&&sh.frame&&sh.frame.url&&!(frameImg&&frameImg.complete&&frameImg.naturalWidth);i++)await wait(150);await wait(350);
-        const c=rendered(1920);
-  // тот же ракурс без кадра с площадки: чистый 3D-фон
-  let bblob=null;try{const bc=document.createElement("canvas");bc.width=c.width;bc.height=c.height;bc.getContext("2d").drawImage(c,0,0);gradeCanvas(bc);bblob=await new Promise(r=>bc.toBlob(r,"image/jpeg",0.9))}catch(e){}
+        let c;{const rs=markKids(()=>true);try{c=rendered(1920)}finally{rs()}}
   if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height);x.globalAlpha=1}gradeCanvas(c);gdPaint(c.getContext("2d"),c.width,c.height,cur.guides||[]);
         const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.9)),u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=safe(SCENES[sc].name.split("—")[0])+(a.name?" · "+safe(a.name):"")+" · "+safe(sh.name)+".jpg";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);k++;const e2=$("artSt");if(e2)e2.textContent="сохранено "+k+" из "+list.length*vars.length;await wait(450)}}}
   catch(e){st("экспорт остановился: "+e.message)}
@@ -2313,11 +2311,14 @@ $("file").onchange=e=>{useFiles(e.target.files,false);e.target.value=""};
 // ---------- exports ----------
 async function give(name,blob){try{if(downloads){await downloads.save({filename:name,data:blob});return}}catch(e){st("скачивание отменено");return}
   const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+// спрятать на время рендера 3D-дублёров (героев и/или машины); возвращает функцию «вернуть»
+function markKids(f){const L=[];for(const ch of marks.children){let o=ch.userData.markO;if(!o)ch.traverse(m=>{if(!o&&m.userData.markO)o=m.userData.markO});if(o&&f(o)&&ch.visible){ch.visible=false;L.push(ch)}}return()=>L.forEach(ch=>ch.visible=true)}
+const isCarO=o=>!!(o&&o.type&&cur&&(cur.props||[]).includes(o));
 function rendered(w){giz.visible=false;const b=body(),h=Math.round(w*b[2]/b[1]);const keep=R.getSize(new THREE.Vector2());R.setPixelRatio(1);R.setSize(w,h,false);camSetup();R.render(S,C);
   const c=document.createElement("canvas");c.width=w;c.height=h;{const x=c.getContext("2d"),f=bgFilter(w),m=Math.ceil((cur.blur||0)*w/1920*2.5);x.filter=f;x.drawImage(R.domElement,-m,-m*h/w,w+2*m,h+2*m*h/w);x.filter="none"}R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(keep.x,keep.y,false);draw();return c}
 const blobOf=c=>new Promise(r=>c.toBlob(r,"image/png"));
 $("exBg").onclick=async()=>{marks.visible=false;if(world)world.visible=true;S.background=BG_SKY;const c=rendered(2400);marks.visible=true;applyBg();give(cur.name+"_fon.png",await blobOf(c))};
-$("exComp").onclick=async()=>{const c=rendered(2400);if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height)}give(cur.name+"_kompozit.png",await blobOf(c))};
+$("exComp").onclick=async()=>{let c;{const rs=markKids(()=>true);try{c=rendered(2400)}finally{rs()}}if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height)}give(cur.name+"_kompozit.png",await blobOf(c))};
 $("exMap").onclick=async()=>{const c=document.createElement("canvas");c.width=c.height=1000;const x=c.getContext("2d");x.drawImage($("mapImg"),0,0,1000,1000);x.drawImage($("mapOv"),0,0,1000,1000);give(cur.name+"_plan.png",await blobOf(c))};
 $("exJson").onclick=()=>give(cur.name+".json",new Blob([JSON.stringify(cur,null,1)],{type:"application/json"}));
 new ResizeObserver(()=>cur&&draw()).observe($("stage"));
@@ -2326,10 +2327,11 @@ new ResizeObserver(()=>cur&&draw()).observe($("stage"));
 let snaps=[],lbI=-1;
 async function snap(){if(!cur)return;
   let bblob=null;try{const kd=cur.dim,kb=cur.blur,sb=S.background,wv=world?world.visible:true;cur.dim=0;cur.blur=0;marks.visible=false;if(world)world.visible=true;S.background=BG_SKY;let bc;try{bc=rendered(1920)}finally{cur.dim=kd;cur.blur=kb;marks.visible=true;if(world)world.visible=wv;S.background=sb;applyBg()}bblob=await new Promise(r=>bc.toBlob(r,"image/jpeg",0.9))}catch(e){bblob=null}
-  const carsOff=[];for(const ch of marks.children){let o=ch.userData.markO;if(!o)ch.traverse(m=>{if(!o&&m.userData.markO)o=m.userData.markO});if(o&&o.type&&(cur.props||[]).includes(o)&&ch.visible){ch.visible=false;carsOff.push(ch)}}
-  let c;try{c=rendered(1920)}finally{carsOff.forEach(ch=>ch.visible=true)}if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height);x.globalAlpha=1}
+  const hasCar=(cur.props||[]).some(o=>!o.hid);
+  let c;{const rs=markKids(()=>true);try{c=rendered(1920)}finally{rs()}}if(frameImg){const x=c.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c.width,c.height);x.globalAlpha=1}
   gradeCanvas(c);gdPaint(c.getContext("2d"),c.width,c.height,cur.guides||[]);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.88));
-  let cblob=null;if(carsOff.length)try{const c2=rendered(960);if(frameImg){const x=c2.getContext("2d");x.globalAlpha=cur.key?1:cur.opacity;fitDraw(x,frameOut(),c2.width,c2.height);x.globalAlpha=1}gradeCanvas(c2);gdPaint(c2.getContext("2d"),c2.width,c2.height,cur.guides||[]);cblob=await new Promise(r=>c2.toBlob(r,"image/jpeg",0.85))}catch(e){cblob=null}
+  // маленький вариант: без кадра с площадки, чистая локация с 3D-машинами (герои спрятаны)
+  let cblob=null;if(hasCar)try{const kd=cur.dim,kb=cur.blur,sb=S.background,wv=world?world.visible:true,rs=markKids(o=>!isCarO(o));cur.dim=0;cur.blur=0;if(world)world.visible=true;S.background=BG_SKY;let c2;try{c2=rendered(960)}finally{rs();cur.dim=kd;cur.blur=kb;if(world)world.visible=wv;S.background=sb;applyBg()}cblob=await new Promise(r=>c2.toBlob(r,"image/jpeg",0.88))}catch(e){cblob=null}
   const pc=document.createElement("canvas");pc.width=pc.height=1000;{const x=pc.getContext("2d");x.fillStyle="#0b0c0d";x.fillRect(0,0,1000,1000);x.drawImage($("mapImg"),0,0,1000,1000);x.drawImage($("mapOv"),0,0,1000,1000)}
   const pblob=await new Promise(r=>pc.toBlob(r,"image/jpeg",0.88));$("vf").classList.remove("flash");void $("vf").offsetWidth;$("vf").classList.add("flash");
   const cm=cur.cam,sn=sunOf(),b=body();
@@ -2361,7 +2363,7 @@ async function snapPdf(p){
     `Ключ: ${lk.key?"белый убран, сила "+lk.thr+", фон "+lk.kmix+"%":"выкл"} · маски: ${lk.masks||0}`,
     `3D-фон: ${lk.bg3d===false?"выкл":"вкл"}, темнее ${lk.dim||0}%, блюр ${lk.blur||0}px`];
   ty=wrapText(x,info.join("\n"),tx,ty,tw,34);
-  if(p.car)try{const ci=await loadImg(p.car),ch=tw*ci.height/ci.width;if(ty+50+ch<H-40){x.fillStyle="#666";x.font="400 22px IBM Plex Sans, Arial, sans-serif";x.fillText("С 3D-машиной (для сверки положения):",tx,ty+14);x.drawImage(ci,tx,ty+48,tw,ch);x.strokeStyle="#ccc";x.strokeRect(tx,ty+48,tw,ch);x.fillStyle="#111"}}catch(e){}
+  if(p.car)try{const ci=await loadImg(p.car),ch=tw*ci.height/ci.width;if(ty+50+ch<H-40){x.fillStyle="#666";x.font="400 22px IBM Plex Sans, Arial, sans-serif";x.fillText("3D-фон с машиной, без кадра:",tx,ty+14);x.drawImage(ci,tx,ty+48,tw,ch);x.strokeStyle="#ccc";x.strokeRect(tx,ty+48,tw,ch);x.fillStyle="#111"}}catch(e){}
   const gy=Math.max(180+ih+40,0);x.font="400 25px IBM Plex Sans, Arial, sans-serif";wrapText(x,p.guide||p.cap,80,gy,iw,36);
   const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"landscape",unit:"pt",format:"a4"});
   doc.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,842,595);
