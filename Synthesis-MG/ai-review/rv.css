@@ -131,3 +131,11 @@ section.grp h2 span{color:var(--mut);font-weight:400}
   a{color:#111}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+#edfree{width:100%;display:flex;flex-direction:column;gap:3px;max-height:22vh;overflow:auto}
+#edfree:empty{display:none}
+#edfree .fn{display:flex;gap:8px;align-items:baseline;font-size:13.5px}
+#edfree .fn i{flex:0 0 9px;height:9px;border-radius:2px;display:block;transform:translateY(1px)}
+#edfree .fn em{color:var(--mut);font-style:normal;font-size:12px;white-space:nowrap}
+.tool.whole{border-color:var(--acc);color:var(--acc)}
+.tone.sm{width:28px;height:28px;vertical-align:middle}.tone.sm i{width:14px;height:14px}
+@media(max-width:600px){#ed .tool .tn{display:none}#ed .tool.whole .tn{display:inline}}

@@ -90,7 +90,7 @@ function noteList(img,ro){
   const ns=numbered(img);if(!ns.length)return"";
   return `<ul class="notes">${ns.map(x=>{
     const reps=replies(x.id);
-    return `<li class="note" data-id="${esc(x.id)}"><span class="num ${x.no?"":"free"}" style="${x.no?"background:"+V[x.tone].hex:""}">${x.no||"·"}</span><div class="tx"><span class="tl" style="color:${V[x.tone]?V[x.tone].hex:"inherit"}">${x.tone?esc(T[x.tone])+" · ":""}</span><span class="tt">${esc(x.text||"")}</span><div class="meta">${esc(x.name)} · ${fmtT(x.t)}${!ro&&ME&&x.uid===ME.uid?`<button data-del="${esc(x.id)}">удалить</button>`:""}${!ro?`<button data-rep="${esc(x.id)}">ответить</button>`:""}</div>${reps.length?`<div class="reps">${reps.map(r=>`<div class="rep">${esc(r.text)} <span class="meta">— ${esc(r.name)}${!ro&&ME&&r.uid===ME.uid?`<button data-del="${esc(r.id)}">удалить</button>`:""}</span></div>`).join("")}</div>`:""}</div></li>`}).join("")}</ul>`;
+    return `<li class="note" data-id="${esc(x.id)}"><span class="num ${x.no?"":"free"}" style="${V[x.tone]?"background:"+V[x.tone].hex:""}" title="${x.no?"":"Ко всему кадру"}">${x.no||"▢"}</span><div class="tx"><span class="tl" style="color:${V[x.tone]?V[x.tone].hex:"inherit"}">${x.tone?esc(T[x.tone])+" · ":""}</span><span class="tt">${esc(x.text||"")}</span><div class="meta">${esc(x.name)} · ${fmtT(x.t)}${!ro&&ME&&x.uid===ME.uid?`<button data-del="${esc(x.id)}">удалить</button>`:""}${!ro?`<button data-rep="${esc(x.id)}">ответить</button>`:""}</div>${reps.length?`<div class="reps">${reps.map(r=>`<div class="rep">${esc(r.text)} <span class="meta">— ${esc(r.name)}${!ro&&ME&&r.uid===ME.uid?`<button data-del="${esc(r.id)}">удалить</button>`:""}</span></div>`).join("")}</div>`:""}</div></li>`}).join("")}</ul>`;
 }
 function whoLine(img){
   const vs=votes(img);if(!vs.length)return`<div class="who">Пока никто не оценил</div>`;
@@ -113,7 +113,7 @@ function cardHtml(m){
       <div class="vb">${["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-v="${k}" data-img="${m.id}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("")}</div>
       ${whoLine(m.id)}
       ${noteList(m.id)}
-      <div class="add"><input placeholder="Комментарий к кадру: что и почему" data-free="${m.id}"><button data-send="${m.id}">Отправить</button></div>
+      <div class="add"><input placeholder="Комментарий ко всему кадру" data-free="${m.id}"><button data-send="${m.id}">Отправить</button></div>
     </div></article>`;
 }
 function passes(m){
@@ -170,7 +170,7 @@ function stepEd(d){const i=BYID[ED.img].i,n=IMGS[(i+d+IMGS.length)%IMGS.length];
 function paintEd(){
   if(!ED.img)return;const m=BYID[ED.img],o=overall(m.id),my=myVote(m.id);
   $("#ed .t").innerHTML=`${esc(m.g)} <span>· ${esc(m.var)} · ${m.i+1}/${IMGS.length}</span>`;
-  $("#tools").innerHTML=Object.keys(ICON).map(k=>`<button class="tool ${ED.tool===k?"on":""}" data-tool="${k}" title="${TOOLN[k]}">${ICON[k]}<span class="tn">${TOOLN[k]}</span></button>`).join("")+
+  $("#tools").innerHTML=`<button class="tool whole" data-whole="1" title="Комментарий ко всему кадру (C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"/></svg><span class="tn">Весь кадр</span></button><span class="sep"></span>`+Object.keys(ICON).map(k=>`<button class="tool ${ED.tool===k?"on":""}" data-tool="${k}" title="${TOOLN[k]}">${ICON[k]}<span class="tn">${TOOLN[k]}</span></button>`).join("")+
    `<span class="sep"></span>`+Object.keys(V).map(k=>`<button class="tone ${ED.tone===k?"on":""}" data-tone="${k}" title="${T[k]}"><i style="background:${V[k].hex}"></i></button>`).join("")+`<span class="ntxt" style="color:${V[ED.tone].hex};font-size:13px;margin-left:4px">${T[ED.tone]}</span>`;
   const fr=$("#ed .frame"),img=$("img",fr);
   if(img.dataset.id!==m.id){img.dataset.id=m.id;img.src=BASE+"img/"+m.id+".jpg";img.onload=fitEd}
@@ -179,13 +179,16 @@ function paintEd(){
   if(ED.draft)s+=shapeSvg({shape:ED.draft,tone:ED.tone,no:"+",id:"draft"},W,Hh,{big:1});
   const svg=$("svg",fr);svg.setAttribute("viewBox",`0 0 ${W} ${Hh.toFixed(1)}`);svg.innerHTML=s;
   $("#edvb").innerHTML=["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-ev="${k}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("");
-  const ns=numbered(m.id);$("#edn").textContent=ns.length?`Комментариев: ${ns.length}`:"Выберите инструмент и отметьте место на кадре";
+  const ns=numbered(m.id),fr0=ns.filter(x=>!x.shape);$("#edn").textContent=ns.length?`Комментариев: ${ns.length}`:"Отметьте место на кадре или нажмите «Весь кадр»";
+  $("#edfree").innerHTML=fr0.map(x=>`<div class="fn"><i style="background:${V[x.tone]?V[x.tone].hex:"#8b949e"}"></i><span>${esc(x.text)}</span><em>${esc(x.name)}</em></div>`).join("");
   fitEd();
 }
 function fitEd(){const st=$("#ed .stage"),fr=$("#ed .frame"),img=$("img",fr),m=BYID[ED.img];if(!m)return;
   const aw=st.clientWidth-20,ah=st.clientHeight-20,ar=m.w/m.h;let w=aw,h=w/ar;if(h>ah){h=ah;w=h*ar}
   fr.style.width=w+"px";fr.style.height=h+"px";img.style.width=w+"px";img.style.height=h+"px"}
-function cancelDraft(){ED.draft=null;ED.drawing=false;$("#sheet").classList.remove("on");$("#pop").style.display="none";if(ED.img)paintEd()}
+function openWhole(){if(ED.drawing)return;ED.draft=null;ED.whole=true;$("#pop").style.display="none";$("#sheet").classList.add("on");sheetTitle();const ta=$("#sheet textarea");ta.value="";setTimeout(()=>ta.focus(),30)}
+function sheetTitle(){$("#sheet .tl").innerHTML=ED.whole?`<b>Весь кадр</b> · ${Object.keys(V).map(k=>`<button class="tone sm ${ED.tone===k?"on":""}" data-stone="${k}" title="${T[k]}"><i style="background:${V[k].hex}"></i></button>`).join("")} <b style="color:${V[ED.tone].hex}">${T[ED.tone]}</b> — что и почему`:`<b style="color:${V[ED.tone].hex}">${T[ED.tone]}</b> — что здесь и почему`}
+function cancelDraft(){ED.draft=null;ED.whole=false;ED.drawing=false;$("#sheet").classList.remove("on");$("#pop").style.display="none";if(ED.img)paintEd()}
 function bindEd(){
   const fr=$("#ed .frame");
   const pt=e=>{const r=fr.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
@@ -203,21 +206,24 @@ function bindEd(){
     if((d.type==="box"||d.type==="arrow")&&Math.hypot(d.pts[1][0]-d.pts[0][0],d.pts[1][1]-d.pts[0][1])<.01){d.type="pin";d.pts=[d.pts[0]]}
     if(d.type==="draw"&&d.pts.length<3){d.type="pin";d.pts=[d.pts[0]]}
     d.pts=d.pts.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);paintEd();
-    $("#sheet").classList.add("on");$("#sheet .tl").innerHTML=`<b style="color:${V[ED.tone].hex}">${T[ED.tone]}</b> — что здесь и почему`;const ta=$("#sheet textarea");ta.value="";setTimeout(()=>ta.focus(),30)};
+    ED.whole=false;$("#sheet").classList.add("on");sheetTitle();const ta=$("#sheet textarea");ta.value="";setTimeout(()=>ta.focus(),30)};
   fr.addEventListener("pointerup",up);fr.addEventListener("pointercancel",up);
-  $("#ed").addEventListener("click",e=>{const t=e.target.closest("[data-tool],[data-tone],[data-ev],[data-x]");if(!t)return;
+  $("#ed").addEventListener("click",e=>{const t=e.target.closest("[data-tool],[data-tone],[data-ev],[data-x],[data-whole]");if(!t)return;
+    if(t.dataset.whole){openWhole();return}
     if(t.dataset.tool){ED.tool=t.dataset.tool;ls.s("rv.tool",ED.tool);paintEd()}
     if(t.dataset.tone){ED.tone=t.dataset.tone;ls.s("rv.tone",ED.tone);paintEd()}
     if(t.dataset.ev)vote(ED.img,t.dataset.ev);
     if(t.dataset.x==="close")closeEd();if(t.dataset.x==="prev")stepEd(-1);if(t.dataset.x==="next")stepEd(1);
   });
-  $("#sheet").addEventListener("click",e=>{const t=e.target.closest("[data-s]");if(!t)return;
+  $("#sheet").addEventListener("click",e=>{const st=e.target.closest("[data-stone]");if(st){ED.tone=st.dataset.stone;ls.s("rv.tone",ED.tone);sheetTitle();paintEd();$("#sheet textarea").focus();return}
+    const t=e.target.closest("[data-s]");if(!t)return;
     if(t.dataset.s==="cancel")return cancelDraft();
     const txt=$("#sheet textarea").value.trim();if(!txt){$("#sheet textarea").focus();return}
-    const d=ED.draft;ED.draft=null;$("#sheet").classList.remove("on");addNote(ED.img,txt,d,ED.tone);paintEd();toast("Комментарий сохранён")});
+    const d=ED.whole?null:ED.draft;ED.draft=null;ED.whole=false;$("#sheet").classList.remove("on");addNote(ED.img,txt,d,ED.tone);paintEd();toast("Комментарий сохранён")});
   $("#sheet textarea").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))$('#sheet [data-s="save"]').click()});
   document.addEventListener("keydown",e=>{if(!ED.img||/INPUT|TEXTAREA/.test(e.target.tagName))return;
     if(e.key==="Escape")closeEd();if(e.key==="ArrowLeft")stepEd(-1);if(e.key==="ArrowRight")stepEd(1);
+    if(e.key==="c"||e.key==="с"){e.preventDefault();openWhole();return}
     const k={p:"pin",b:"draw",r:"box",a:"arrow","1":"ok","2":"fix","3":"no"}[e.key];if(k){if(V[k]){ED.tone=k;ls.s("rv.tone",k)}else{ED.tool=k;ls.s("rv.tool",k)}paintEd()}});
   addEventListener("resize",fitEd);
   // swipe between images (two fingers would conflict; only when not drawing: use nav buttons on touch)
