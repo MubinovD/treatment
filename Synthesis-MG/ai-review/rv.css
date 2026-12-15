@@ -84,7 +84,7 @@ section.grp h2 span{color:var(--mut);font-weight:400}
 .sheet .in{max-width:720px;margin:auto}
 .sheet textarea{width:100%;min-height:84px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
 .sheet .row{margin-top:8px;justify-content:flex-end}
-.pop{position:absolute;z-index:4;max-width:280px;background:#14171a;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.4;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.pop{position:absolute;z-index:4;max-width:280px;background:#14171a;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.4;pointer-events:auto;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
 .modal .box{background:#14171a;border:1px solid var(--line);border-radius:12px;padding:18px;width:100%;max-width:380px}
@@ -174,3 +174,5 @@ section.grp h2 span{color:var(--mut);font-weight:400}
   #ed .edbody .stage{flex:0 0 auto;height:auto;min-height:0;padding:8px}
   #edside{width:auto;flex:0 0 auto;border-left:0;border-top:1px solid var(--line);overflow:visible}
 }
+.pop .addb{display:block;width:100%;margin-top:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:7px;min-height:36px;cursor:pointer;font-size:14px}
+.pop{max-height:70%;overflow:auto}
