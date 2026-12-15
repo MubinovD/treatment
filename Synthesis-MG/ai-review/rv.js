@@ -43,6 +43,32 @@ async function flush(){
   }catch(e){toast("Нет связи. Сохранил на устройстве, отправлю позже");clearTimeout(flush.h);flush.h=setTimeout(flush,15000)}
 }
 
+/* ---------- pictures ---------- */
+const ST="https://ntlgjajvqegubmexstpk.supabase.co/storage/v1/object/";
+const STAGE={}; // key -> [{id,url,local,busy,err}]
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const M=2000,s=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(0)},"image/jpeg",.86)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(0)};im.src=u})}
+async function upOne(key,file){
+  const it={id:rid(),local:URL.createObjectURL(file),busy:true};(STAGE[key]=STAGE[key]||[]).push(it);paintStage(key);
+  try{const b=await shrink(file),path="mg-ai-review/"+Date.now().toString(36)+"-"+rid()+".jpg";
+    let ok=false;for(let a=0;a<3&&!ok;a++){try{const r=await fetch(ST+"media/"+path,{method:"POST",headers:{apikey:SB.k,Authorization:"Bearer "+SB.k,"Content-Type":"image/jpeg","cache-control":"max-age=31536000"},body:b});ok=r.ok}catch(e){}}
+    if(!ok)throw 0;it.url=ST+"public/media/"+path;it.busy=false}
+  catch(e){it.busy=false;it.err=true;toast("Не удалось загрузить картинку")}
+  paintStage(key);
+}
+function addFiles(key,files){[...files].filter(f=>/^image\//.test(f.type)).forEach(f=>upOne(key,f))}
+function stageBusy(key){return (STAGE[key]||[]).some(x=>x.busy)}
+function stageUrls(key){return (STAGE[key]||[]).filter(x=>x.url).map(x=>x.url)}
+function clearStage(key){delete STAGE[key];paintStage(key)}
+function paintStage(key){$$(`[data-stage="${key}"]`).forEach(el=>{const a=STAGE[key]||[];
+  el.innerHTML=a.map(x=>`<span class="pv ${x.busy?"busy":""} ${x.err?"err":""}"><img src="${x.local}" alt="">${x.busy?"<b>…</b>":""}<button data-unstage="${key}|${x.id}" title="Убрать">×</button></span>`).join("")});
+  const sv=$('#sheet [data-s="save"]');if(sv&&key==="sheet")sv.disabled=stageBusy("sheet");}
+function picsHtml(p,big){return p&&p.length?`<div class="pics ${big?"big":""}">${p.map(u=>`<a href="${esc(u)}" data-lb="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt=""></a>`).join("")}</div>`:""}
+function lightbox(u){let l=$("#lb");if(!l){l=document.createElement("div");l.id="lb";l.onclick=()=>l.classList.remove("on");document.body.appendChild(l)}l.innerHTML=`<img src="${esc(u)}" alt="">`;l.classList.add("on")}
+function pickFiles(key){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;i.onchange=()=>addFiles(key,i.files);i.click()}
+
 /* ---------- derived ---------- */
 function votes(img){return Object.values(ROWS).filter(d=>d.kind==="rv-verdict"&&d.img===img&&d.v).sort((a,b)=>a.t-b.t)}
 function myVote(img){if(!ME)return null;const d=ROWS["rv:v:"+img+":"+ME.uid];return d&&d.v||null}
@@ -90,7 +116,7 @@ function noteList(img,ro){
   const ns=numbered(img);if(!ns.length)return"";
   return `<ul class="notes">${ns.map(x=>{
     const reps=replies(x.id);
-    return `<li class="note" data-id="${esc(x.id)}"><span class="num ${x.no?"":"free"}" style="${V[x.tone]?"background:"+V[x.tone].hex:""}" title="${x.no?"":"Ко всему кадру"}">${x.no||"▢"}</span><div class="tx"><span class="tl" style="color:${V[x.tone]?V[x.tone].hex:"inherit"}">${x.tone?esc(T[x.tone])+" · ":""}</span><span class="tt">${esc(x.text||"")}</span><div class="meta">${esc(x.name)} · ${fmtT(x.t)}${!ro&&ME&&x.uid===ME.uid?`<button data-del="${esc(x.id)}">удалить</button>`:""}${!ro?`<button data-rep="${esc(x.id)}">ответить</button>`:""}</div>${reps.length?`<div class="reps">${reps.map(r=>`<div class="rep">${esc(r.text)} <span class="meta">— ${esc(r.name)}${!ro&&ME&&r.uid===ME.uid?`<button data-del="${esc(r.id)}">удалить</button>`:""}</span></div>`).join("")}</div>`:""}</div></li>`}).join("")}</ul>`;
+    return `<li class="note" data-id="${esc(x.id)}"><span class="num ${x.no?"":"free"}" style="${V[x.tone]?"background:"+V[x.tone].hex:""}" title="${x.no?"":"Ко всему кадру"}">${x.no||"▢"}</span><div class="tx"><span class="tl" style="color:${V[x.tone]?V[x.tone].hex:"inherit"}">${x.tone?esc(T[x.tone])+" · ":""}</span><span class="tt">${esc(x.text||"")}</span>${picsHtml(x.pics,ro)}<div class="meta">${esc(x.name)} · ${fmtT(x.t)}${!ro&&ME&&x.uid===ME.uid?`<button data-del="${esc(x.id)}">удалить</button>`:""}${!ro?`<button data-rep="${esc(x.id)}">ответить</button>`:""}</div>${reps.length?`<div class="reps">${reps.map(r=>`<div class="rep">${esc(r.text)}${picsHtml(r.pics,ro)} <span class="meta">— ${esc(r.name)}${!ro&&ME&&r.uid===ME.uid?`<button data-del="${esc(r.id)}">удалить</button>`:""}</span></div>`).join("")}</div>`:""}</div></li>`}).join("")}</ul>`;
 }
 function whoLine(img){
   const vs=votes(img);if(!vs.length)return`<div class="who">Пока никто не оценил</div>`;
@@ -113,7 +139,7 @@ function cardHtml(m){
       <div class="vb">${["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-v="${k}" data-img="${m.id}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("")}</div>
       ${whoLine(m.id)}
       ${noteList(m.id)}
-      <div class="add"><input placeholder="Комментарий ко всему кадру" data-free="${m.id}"><button data-send="${m.id}">Отправить</button></div>
+      <div class="add"><input placeholder="Комментарий ко всему кадру" data-free="${m.id}"><button class="clip" data-pick="c:${m.id}" title="Добавить картинку">${CLIP}</button><button data-send="${m.id}">Отправить</button></div><div class="stage" data-stage="c:${m.id}"></div>
     </div></article>`;
 }
 function passes(m){
@@ -133,32 +159,40 @@ function paintReview(){
   const focusId=act&&act.dataset&&act.dataset.free;
   const groups=[];IMGS.filter(passes).forEach(m=>{let g=groups.find(x=>x.g===m.g);if(!g)groups.push(g={g:m.g,a:[]});g.a.push(m)});
   main.innerHTML=groups.length?groups.map(g=>{const p=g.g.split(" · ");return`<section class="grp"><h2>${esc(p[0])} <span>${esc(p.slice(1).join(" · "))}</span></h2><div class="cards">${g.a.map(cardHtml).join("")}</div></section>`}).join(""):`<div class="empty">Здесь пусто</div>`;
-  Object.entries(keep).forEach(([k,v])=>{const i=$(`input[data-free="${k}"]`);if(i)i.value=v});
+  Object.entries(keep).forEach(([k,v])=>{const i=$(`input[data-free="${k}"]`);if(i)i.value=v});Object.keys(STAGE).forEach(paintStage);
   if(focusId){const i=$(`input[data-free="${focusId}"]`);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 }
 function vote(img,v){needMe(()=>{const id="rv:v:"+img+":"+ME.uid,cur=ROWS[id];
   put(id,{kind:"rv-verdict",img,uid:ME.uid,name:ME.name,v:cur&&cur.v===v?null:v,t:cur&&cur.t||Date.now()})})}
-function addNote(img,text,shape,tone){needMe(()=>{put("rv:n:"+rid(),{kind:"rv-note",img,uid:ME.uid,name:ME.name,text,shape:shape||null,tone:tone||null})})}
+function addNote(img,text,shape,tone,pics){needMe(()=>{const d={kind:"rv-note",img,uid:ME.uid,name:ME.name,text,shape:shape||null,tone:tone||null};if(pics&&pics.length)d.pics=pics;put("rv:n:"+rid(),d)})}
 function del(id){const d=ROWS[id];if(!d)return;if(!confirm("Удалить комментарий?"))return;put(id,{...d,del:true})}
 function reply(nid){needMe(()=>{const t=prompt("Ответ");if(!t||!t.trim())return;const n=ROWS[nid];put("rv:r:"+rid(),{kind:"rv-reply",note:nid,img:n&&n.img,uid:ME.uid,name:ME.name,text:t.trim()})})}
 
 function bindReview(){
   document.addEventListener("click",e=>{
-    const t=e.target.closest("[data-f],[data-v],[data-open],[data-send],[data-del],[data-rep],#me");if(!t)return;
+    const t=e.target.closest("[data-f],[data-v],[data-open],[data-send],[data-del],[data-rep],[data-pick],[data-unstage],[data-lb],#me");if(!t)return;
     if(t.id==="me"){ME=ME||{uid:rid()};const n=prompt("Ваше имя",ME.name||"");if(n&&n.trim()){ME.name=n.trim();ls.s("rv.me",ME);paintMe();paint()}return}
     if(t.dataset.f){FILTER=t.dataset.f;ls.s("rv.filter",FILTER);paint();window.scrollTo({top:0});return}
     if(t.dataset.v){if(e.target.closest("#ed"))return;vote(t.dataset.img,t.dataset.v);return}
     if(t.dataset.open){openEd(t.dataset.open);return}
-    if(t.dataset.send){const i=$(`input[data-free="${t.dataset.send}"]`);const v=i.value.trim();if(!v)return i.focus();addNote(t.dataset.send,v);i.value="";return}
+    if(t.dataset.send){const k="c:"+t.dataset.send,i=$(`input[data-free="${t.dataset.send}"]`);const v=i.value.trim(),p=stageUrls(k);if(stageBusy(k))return toast("Картинка ещё загружается");if(!v&&!p.length)return i.focus();addNote(t.dataset.send,v,null,null,p);i.value="";clearStage(k);return}
+    if(t.dataset.pick){pickFiles(t.dataset.pick);return}
+    if(t.dataset.unstage){const[k,id]=t.dataset.unstage.split("|");STAGE[k]=(STAGE[k]||[]).filter(x=>x.id!==id);paintStage(k);return}
+    if(t.dataset.lb){e.preventDefault();lightbox(t.dataset.lb);return}
     if(t.dataset.del){del(t.dataset.del);return}
     if(t.dataset.rep){reply(t.dataset.rep);return}
   });
+  document.addEventListener("paste",e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;
+    const t=e.target;let k=null;if(t.closest&&t.closest("#sheet"))k="sheet";else if(t.dataset&&t.dataset.free)k="c:"+t.dataset.free;if(!k)return;e.preventDefault();addFiles(k,fs)});
+  document.addEventListener("dragover",e=>{if(e.target.closest&&e.target.closest("#sheet,.card .body"))e.preventDefault()});
+  document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest("#sheet,.card");if(!z)return;e.preventDefault();const k=z.id==="sheet"?"sheet":"c:"+z.dataset.img;addFiles(k,e.dataTransfer.files)});
   document.addEventListener("keydown",e=>{const i=e.target;if(i.dataset&&i.dataset.free&&e.key==="Enter"){e.preventDefault();$(`button[data-send="${i.dataset.free}"]`).click()}});
   bindEd();
 }
 
 /* ---------- editor ---------- */
 const ED={img:null,tool:ls.g("rv.tool","pin"),tone:ls.g("rv.tone","no"),draft:null,drawing:false};
+const CLIP='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9.2-9.2a3.7 3.7 0 015.2 5.2l-9.2 9.2a1.8 1.8 0 01-2.6-2.6l8.5-8.5"/></svg>';
 const ICON={pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="4"/><path d="M12 14v7"/></svg>',
  draw:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17c3-6 6 2 9-4s5-6 9-3"/></svg>',
  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="2"/></svg>',
@@ -180,7 +214,7 @@ function paintEd(){
   const svg=$("svg",fr);svg.setAttribute("viewBox",`0 0 ${W} ${Hh.toFixed(1)}`);svg.innerHTML=s;
   $("#edvb").innerHTML=["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-ev="${k}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("");
   const ns=numbered(m.id),fr0=ns.filter(x=>!x.shape);$("#edn").textContent=ns.length?`Комментариев: ${ns.length}`:"Отметьте место на кадре или нажмите «Весь кадр»";
-  $("#edfree").innerHTML=fr0.map(x=>`<div class="fn"><i style="background:${V[x.tone]?V[x.tone].hex:"#8b949e"}"></i><span>${esc(x.text)}</span><em>${esc(x.name)}</em></div>`).join("");
+  $("#edfree").innerHTML=fr0.map(x=>`<div class="fn"><i style="background:${V[x.tone]?V[x.tone].hex:"#8b949e"}"></i><span>${esc(x.text)}${picsHtml(x.pics)}</span><em>${esc(x.name)}</em></div>`).join("");
   fitEd();
 }
 function fitEd(){const st=$("#ed .stage"),fr=$("#ed .frame"),img=$("img",fr),m=BYID[ED.img];if(!m)return;
@@ -208,18 +242,22 @@ function bindEd(){
     d.pts=d.pts.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);paintEd();
     ED.whole=false;$("#sheet").classList.add("on");sheetTitle();const ta=$("#sheet textarea");ta.value="";setTimeout(()=>ta.focus(),30)};
   fr.addEventListener("pointerup",up);fr.addEventListener("pointercancel",up);
-  $("#ed").addEventListener("click",e=>{const t=e.target.closest("[data-tool],[data-tone],[data-ev],[data-x],[data-whole]");if(!t)return;
+  $("#ed").addEventListener("click",e=>{const lb=e.target.closest("[data-lb]");if(lb){e.preventDefault();lightbox(lb.dataset.lb);return}
+    const t=e.target.closest("[data-tool],[data-tone],[data-ev],[data-x],[data-whole]");if(!t)return;
     if(t.dataset.whole){openWhole();return}
     if(t.dataset.tool){ED.tool=t.dataset.tool;ls.s("rv.tool",ED.tool);paintEd()}
     if(t.dataset.tone){ED.tone=t.dataset.tone;ls.s("rv.tone",ED.tone);paintEd()}
     if(t.dataset.ev)vote(ED.img,t.dataset.ev);
     if(t.dataset.x==="close")closeEd();if(t.dataset.x==="prev")stepEd(-1);if(t.dataset.x==="next")stepEd(1);
   });
-  $("#sheet").addEventListener("click",e=>{const st=e.target.closest("[data-stone]");if(st){ED.tone=st.dataset.stone;ls.s("rv.tone",ED.tone);sheetTitle();paintEd();$("#sheet textarea").focus();return}
+  $("#sheet").addEventListener("click",e=>{const us=e.target.closest("[data-unstage]");if(us){const[k,id]=us.dataset.unstage.split("|");STAGE[k]=(STAGE[k]||[]).filter(x=>x.id!==id);paintStage(k);return}
+    const st=e.target.closest("[data-stone]");if(st){ED.tone=st.dataset.stone;ls.s("rv.tone",ED.tone);sheetTitle();paintEd();$("#sheet textarea").focus();return}
     const t=e.target.closest("[data-s]");if(!t)return;
-    if(t.dataset.s==="cancel")return cancelDraft();
-    const txt=$("#sheet textarea").value.trim();if(!txt){$("#sheet textarea").focus();return}
-    const d=ED.whole?null:ED.draft;ED.draft=null;ED.whole=false;$("#sheet").classList.remove("on");addNote(ED.img,txt,d,ED.tone);paintEd();toast("Комментарий сохранён")});
+    if(t.dataset.s==="pick")return pickFiles("sheet");
+    if(t.dataset.s==="cancel"){clearStage("sheet");return cancelDraft()}
+    if(stageBusy("sheet"))return toast("Картинка ещё загружается");
+    const txt=$("#sheet textarea").value.trim(),pics=stageUrls("sheet");if(!txt&&!pics.length){$("#sheet textarea").focus();return}
+    const d=ED.whole?null:ED.draft;ED.draft=null;ED.whole=false;$("#sheet").classList.remove("on");addNote(ED.img,txt,d,ED.tone,pics);clearStage("sheet");paintEd();toast("Комментарий сохранён")});
   $("#sheet textarea").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))$('#sheet [data-s="save"]').click()});
   document.addEventListener("keydown",e=>{if(!ED.img||/INPUT|TEXTAREA/.test(e.target.tagName))return;
     if(e.key==="Escape")closeEd();if(e.key==="ArrowLeft")stepEd(-1);if(e.key==="ArrowRight")stepEd(1);
@@ -229,7 +267,7 @@ function bindEd(){
   // swipe between images (two fingers would conflict; only when not drawing: use nav buttons on touch)
 }
 function showPop(nid,e){const x=numbered(ED.img).find(n=>n.id===nid);if(!x)return;const p=$("#pop"),st=$("#ed .stage").getBoundingClientRect();
-  p.innerHTML=`<b style="color:${V[x.tone].hex}">${x.no}. ${T[x.tone]}</b> — ${esc(x.text)}<div style="color:var(--mut);font-size:12px;margin-top:3px">${esc(x.name)}</div>`+replies(x.id).map(r=>`<div style="font-size:12.5px;margin-top:3px">↳ ${esc(r.text)} <span style="color:var(--mut)">— ${esc(r.name)}</span></div>`).join("");
+  p.innerHTML=`<b style="color:${V[x.tone].hex}">${x.no}. ${T[x.tone]}</b> — ${esc(x.text)}${picsHtml(x.pics)}<div style="color:var(--mut);font-size:12px;margin-top:3px">${esc(x.name)}</div>`+replies(x.id).map(r=>`<div style="font-size:12.5px;margin-top:3px">↳ ${esc(r.text)} <span style="color:var(--mut)">— ${esc(r.name)}</span></div>`).join("");
   p.style.display="block";const l=Math.min(e.clientX-st.left+12,st.width-290);p.style.left=Math.max(6,l)+"px";p.style.top=Math.min(e.clientY-st.top+12,st.height-120)+"px";
   clearTimeout(showPop.h);showPop.h=setTimeout(()=>p.style.display="none",6000)}
 
