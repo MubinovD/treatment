@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <body>
 <header>
   <h1>Blocking · Agrobank Deposits</h1><button id="helpBtn" style="padding:3px 9px">Shortcuts ?</button><button id="pipBtn" style="padding:3px 9px">Preview (P)</button><button id="infoBtn" style="padding:3px 9px">Info (I)</button><button id="undoBtn" style="padding:3px 9px" title="Undo (⌘/Ctrl+Z)">↶ Undo</button><button id="redoBtn" style="padding:3px 9px" title="Redo (⌘/Ctrl+Shift+Z)">↷ Redo</button><button id="histBtn" style="padding:3px 9px">History (Y)</button>
-  <p class="hint">Press ? for shortcuts.</p><p class="hint" style="margin-left:auto" title="Build time, Tashkent. If it is older than expected, hard-reload: Cmd+Shift+R">build 01.12 00:55</p>
+  <p class="hint">Press ? for shortcuts.</p><p class="hint" style="margin-left:auto" title="Build time, Tashkent. If it is older than expected, hard-reload: Cmd+Shift+R">build 16.12 11:33</p>
 </header>
 <div class="wrap">
   <div class="panel" style="position:relative">
@@ -114,7 +114,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div id="textCtl"><label for="btext" style="margin-top:6px">Text at playhead</label><textarea id="btext" rows="2" style="min-height:48px"></textarea>
       <div class="btns" style="margin-top:4px"><button id="addTextKey">Change text here</button><button id="delTextKey">Remove change</button></div><div class="btns" style="margin-top:4px"><button id="dropIn">Drop in here</button><button id="liftOut">Fly out here</button></div></div>
       <label for="rot">Rotation <input type="range" id="rot" min="-180" max="180" step="1" value="0" list="rotTicks"><input type="text" id="rotV" aria-label="Rotation, degrees" style="width:64px;text-align:right" value="0°"></label><div id="leanCtl" style="display:none"><label for="lean">Lean (fall) <input type="range" id="lean" min="-90" max="90" step="1" value="0"><span id="leanV" class="tnum" style="min-width:36px;text-align:right">0°</span></label></div><datalist id="rotTicks"><option value="-90"></option><option value="0"></option><option value="90"></option></datalist>
-      <div id="camCtl"><label for="lens">Lens <input type="range" id="lens" min="14" max="135" step="1" value="35"><span id="lensV" class="tnum">35 mm</span></label><label for="ch">Height <input type="range" id="ch" min="20" max="220" step="1" value="120"><span id="chV" class="tnum">120 cm</span></label><label for="tilt">Tilt <input type="range" id="tilt" min="-45" max="45" step="1" value="0"><span id="tiltV" class="tnum">0°</span></label><label for="roll">Roll <input type="range" id="roll" min="-90" max="90" step="1" value="0"><span id="rollV" class="tnum">0°</span></label></div>
+      <div id="camCtl"><label for="lens">Lens <input type="range" id="lens" min="14" max="135" step="1" value="35"><span id="lensV" class="tnum">35 mm</span></label><label for="ch">Height <input type="range" id="ch" min="20" max="220" step="1" value="120"><span id="chV" class="tnum">120 cm</span></label><label for="tilt">Tilt <input type="range" id="tilt" min="-45" max="45" step="1" value="0"><span id="tiltV" class="tnum">0°</span></label><label for="roll">Roll <input type="range" id="roll" min="-90" max="90" step="1" value="0"><span id="rollV" class="tnum">0°</span></label><div class="row" style="margin-top:4px"><label title="The camera circles a fixed center and keeps looking at it. Angle and radius are keyed, so Play moves it along an arc."><input type="checkbox" id="orbOn"> Orbit around center</label></div><div id="orbCtl" style="display:none"><label for="orbA">Orbit <input type="range" id="orbA" min="-180" max="180" step="1" value="0"><span id="orbAV" class="tnum">0°</span></label><label for="orbR">Radius <input type="range" id="orbR" min="30" max="2000" step="1" value="300"><span id="orbRV" class="tnum">300 cm</span></label><label for="orbC">Center <select id="orbC" style="width:auto"></select></label><p class="hint" style="margin:4px 0 0">Plan: drag the camera to orbit, Shift keeps the radius, Alt+wheel on it changes the radius. Drag the ⊕ to move the center. Camera view: drag sideways to orbit, wheel to move closer or farther. Rotation now offsets the aim.</p></div></div>
       <div id="zCtl"><label for="zz">Elevation <input type="range" id="zz" min="0" max="340" step="1" value="110"><span id="zV" class="tnum">76 cm</span></label></div>
       <div class="row" style="margin-top:6px"><label><input type="checkbox" id="selOn"> In scene</label><label><input type="checkbox" id="selLock"> Locked</label></div>
       <div class="row" style="margin-top:6px"><label for="vin">In, s</label><input type="text" id="vin" style="width:70px"><label for="vout">Out, s</label><input type="text" id="vout" style="width:70px"></div>
@@ -232,7 +232,7 @@ function defaultScenes(){
     {id:'sc-trader',name:'Сон 2 · Трейдер',duration:10,objects:s2,marks:[],sceneNote:'Кадры 11–15. Две стены мониторов: за трейдером и за диваном. Трейдер входит слева и встаёт в центр.',env:{floor:[15,-85,870,770,'#9a9da3'],ground:'#7d8086',sky:'#d9dce0',wall:'#f1f1ef'}},
     {id:'sc-cars',name:'Сон 3 · Авторынок',duration:10,objects:s3,marks:[],sceneNote:'Кадры 16–23. Толпа за спинкой дивана, машина и продавец перед героями.',env:{ground:'#a3a3a5',sky:'#bfe0f5',wall:'#e4dac6'}}]}
 const LAYER={pack:5,kitchen:0,rails:0,door:1,table:1,chair:1,juice:2,plate:3,board:3,note:3,person:4,foamax:5,tripod:5,cam:6,cutboard:3,fruit:3,bowl:3,glass:3,house:0,rug:0,tree:0,wall:1,sofa:1,ctable:1,car:1,tdesk:1,monwall:2,kstack:2,pyramid:3,nameplate:3,kurpacha:3,money:5};
-const POSE=['x','y','r','sx','sy','sz','lens','ch','z','tilt','lean','roll'];
+const POSE=['x','y','r','sx','sy','sz','lens','ch','z','tilt','lean','roll','oa','od','oy'];
 let objs=defaults(),marks=[],t=0,dur=10,sel=null,playing=false;
 let scenes=defaultScenes(),active=0;
 function blankScene(){return[O('tripod','tripod','Штатив',450,520,0),O('cam','cam','Камера',450,520,-90,{lens:35,ch:120})]}
@@ -254,14 +254,41 @@ function byId(id){return objs.find(o=>o.id===id)}
 const stage=document.getElementById('stage');
 function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
 function txt(s,x,y,parent,opt={}){const e=el('text',Object.assign({x,y,'text-anchor':'middle','dominant-baseline':'central','font-family':'Nunito, sans-serif','font-size':opt.size||14,'font-weight':opt.w||700,fill:opt.fill||'#1e2a1b','pointer-events':'none'},opt.a||{}),parent);e.textContent=s;return e}
-function poseAt(o,time){
+function poseAt(o,time){const p=poseAt0(o,time);if(o.orb)orbApply(o,p);return p}
+function orbApply(o,p){const C=o.orb;if(!C||p.oa==null||p.od==null)return p;const a=p.oa*Math.PI/180;p.x=C.x+Math.cos(a)*p.od;p.y=C.y+Math.sin(a)*p.od;p.r=norm(p.oa+180+(p.oy||0));return p}
+function orbPatch(o,patch){const q=Object.assign({},patch),cur=poseAt(o,t),C=o.orb;
+  if(q.x!=null||q.y!=null){const x=q.x!=null?q.x:cur.x,y=q.y!=null?q.y:cur.y,a=Math.atan2(y-C.y,x-C.x)*180/Math.PI,pa=cur.oa||0;q.oa=+(pa+norm(a-pa)).toFixed(2);q.od=Math.max(20,Math.round(Math.hypot(x-C.x,y-C.y)));delete q.x;delete q.y}
+  if(q.r!=null){q.oy=+norm(q.r-((q.oa!=null?q.oa:cur.oa)+180)).toFixed(2);delete q.r}
+  return q}
+function camWorld(o,p){const q=Object.assign({x:o.x,y:o.y,r:o.r,oa:o.oa,od:o.od,oy:o.oy},p||{});if(o.orb)orbApply(o,q);return q}
+function orbRebase(o,C,aim){const list=[o,...o.keys.map(k=>k.p)],W=list.map(p=>camWorld(o,p===o?null:p));o.orb={x:Math.round(C.x),y:Math.round(C.y)};let prev=null;
+  list.forEach((p,i)=>{const w=W[i];let a=Math.atan2(w.y-o.orb.y,w.x-o.orb.x)*180/Math.PI;a=prev==null?norm(a):prev+norm(a-prev);if(i>0)prev=a;p.oa=+a.toFixed(2);p.od=Math.max(20,Math.round(Math.hypot(w.x-o.orb.x,w.y-o.orb.y)));p.oy=aim?0:+norm(w.r-(a+180)).toFixed(2);p.x=Math.round(w.x);p.y=Math.round(w.y);p.r=+norm(aim?a+180:w.r).toFixed(2)})}
+function orbGuess(o){const p=poseAt(o,t),a=p.r*Math.PI/180,fx=Math.cos(a),fy=Math.sin(a);let best=null,bd=1e9;
+  for(const q of stateAt(t)){if(q.type!=='person'||!q.on||!q.vis)continue;const dx=q.x-p.x,dy=q.y-p.y,al=dx*fx+dy*fy,sd=Math.abs(-dx*fy+dy*fx);if(al<40||sd>al*0.7)continue;if(al<bd){bd=al;best=q}}
+  return best?{x:best.x,y:best.y}:{x:p.x+fx*300,y:p.y+fy*300}}
+function orbOn(o){o.mount=null;orbRebase(o,orbGuess(o))}
+function orbOff(o){const list=[o,...o.keys.map(k=>k.p)],W=list.map(p=>camWorld(o,p===o?null:p));list.forEach((p,i)=>{const w=W[i];p.x=Math.round(w.x);p.y=Math.round(w.y);p.r=+norm(w.r).toFixed(2);delete p.oa;delete p.od;delete p.oy});delete o.orb}
+function viewCam(){const c=stateAt(t).find(o=>o.type==='cam'&&o.vis);return c?byId(c.id):null}
+function orbViewInput(cv){let d=null;
+  cv.addEventListener('pointerdown',ev=>{const o=viewCam();if(!o||!o.orb||ev.button!==0)return;ev.preventDefault();select(o.id);d={x:ev.clientX,o,p:poseAt(o,t)};cv.setPointerCapture(ev.pointerId);cv.style.cursor='grabbing'});
+  cv.addEventListener('pointermove',ev=>{if(!d)return;setPose(d.o,{oa:+(d.p.oa+(ev.clientX-d.x)*0.35).toFixed(2)});render()});
+  const up=()=>{if(!d)return;d=null;cv.style.cursor='grab';setTimeout(pushHist,0)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',ev=>{const o=viewCam();if(!o||!o.orb)return;ev.preventDefault();const p=poseAt(o,t);setPose(o,{od:Math.max(20,Math.min(5000,Math.round(p.od*Math.exp(Math.max(-60,Math.min(60,ev.deltaY))*0.004))))});render()},{passive:false})}
+function drawOrb(st){const o=byId(st.id),C=o.orb,L=nodes.orbLayer,isSel=sel===o.id,col='#534ab7';
+  el('circle',{cx:C.x,cy:C.y,r:st.od,fill:'none',stroke:col,'stroke-width':isSel?1.5:1,'stroke-dasharray':'6 6',opacity:isSel?.55:.25,'pointer-events':'none'},L);
+  el('line',{x1:C.x,y1:C.y,x2:st.x,y2:st.y,stroke:col,'stroke-width':1,opacity:isSel?.5:.25,'pointer-events':'none'},L);
+  if(o.keys.length>1){const pts=[];for(let i=0;i<=80;i++){const q=poseAt(o,dur*i/80);pts.push(q.x.toFixed(1)+','+q.y.toFixed(1))}el('polyline',{points:pts.join(' '),fill:'none',stroke:col,'stroke-width':2.5,opacity:isSel?.6:.3,'stroke-linecap':'round','pointer-events':'none'},L)}
+  const g=el('g',{transform:`translate(${C.x} ${C.y})`,style:isSel?'cursor:move':'','pointer-events':isSel?'':'none'},L);
+  el('circle',{r:isSel?10:5,fill:'#fff',stroke:col,'stroke-width':2},g);if(isSel){el('line',{x1:-6,y1:0,x2:6,y2:0,stroke:col,'stroke-width':2},g);el('line',{x1:0,y1:-6,x2:0,y2:6,stroke:col,'stroke-width':2},g);const tt=document.createElementNS(NS,'title');tt.textContent='Orbit center: drag to move, the camera stays where it is and turns to look at it. Snaps to people.';g.appendChild(tt)}
+  if(isSel)g.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;ev.preventDefault();ev.stopPropagation();drag={id:o.id,pivot:true};stage.setPointerCapture(ev.pointerId)})}
+function poseAt0(o,time){
   const p={};for(const k of POSE)if(o[k]!=null)p[k]=o[k];
   const K=o.keys;if(!K.length)return p;
   if(time<=K[0].t)return Object.assign(p,K[0].p);
   if(time>=K[K.length-1].t)return Object.assign(p,K[K.length-1].p);
   let i=0;while(K[i+1].t<time)i++;
   const a=K[i].p,b=K[i+1].p,u=(time-K[i].t)/(K[i+1].t-K[i].t),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
-  for(const k in a){if(b[k]==null){p[k]=a[k];continue}p[k]=k==='r'?a.r+norm(b.r-a.r)*e:a[k]+(b[k]-a[k])*e}
+  for(const k in a){if(b[k]==null){p[k]=a[k];continue}p[k]=(k==='r'||k==='oy')?a[k]+norm(b[k]-a[k])*e:a[k]+(b[k]-a[k])*e}
   return p;
 }
 function visibleAt(o,time){return o.on&&time>=(o.vin||0)-1e-6&&time<=(o.vout==null?dur:o.vout)+1e-6}
@@ -280,6 +307,7 @@ function snapPose(o){const p=poseAt(o,t),q={};for(const k of POSE)if(p[k]!=null)
 function keyIdx(o,time){return o.keys.findIndex(k=>Math.abs(k.t-time)<0.03)}
 let absMode=false;
 function setPose(o,patch){
+  if(o.orb)patch=orbPatch(o,patch);
   if(!o.keys.length){Object.assign(o,patch);return}
   if(absMode){const cur=poseAt(o,t);for(const k in patch){if(!POSE.includes(k)||typeof patch[k]!=='number'||typeof cur[k]!=='number'){o[k]=patch[k];continue}const d=patch[k]-cur[k];if(!d)continue;if(typeof o[k]==='number')o[k]+=d;for(const kf of o.keys)if(typeof kf.p[k]==='number')kf.p[k]+=d}return}
   const i=keyIdx(o,t);
@@ -343,12 +371,13 @@ function build(){
   for(const o of list){
     const g=el('g',{tabindex:0,style:'cursor:grab'},stage);drawShape(o,g);nodes.g[o.id]=g;
     g.addEventListener('pointerdown',ev=>startDrag(ev,o.id));
-    g.addEventListener('wheel',ev=>{if(!ev.altKey||ev.ctrlKey||ev.metaKey)return;ev.preventDefault();ev.stopPropagation();select(o.id);const p=poseAt(o,t);setPose(o,{r:norm(p.r+(ev.deltaY>0?5:-5))});render()},{passive:false});
+    g.addEventListener('wheel',ev=>{if(!ev.altKey||ev.ctrlKey||ev.metaKey)return;ev.preventDefault();ev.stopPropagation();select(o.id);const p=poseAt(o,t);if(o.orb)setPose(o,{od:Math.max(20,Math.round(p.od*(ev.deltaY>0?1.05:1/1.05)))});else setPose(o,{r:norm(p.r+(ev.deltaY>0?5:-5))});render()},{passive:false});
     g.addEventListener('focus',()=>select(o.id));
   }
   for(const o of list)nodes.lbl[o.id]=txt('',0,0,stage,{size:12,w:800});
   nodes.selRing=el('circle',{r:0,fill:'none',stroke:'#2f6e2c','stroke-width':2,'stroke-dasharray':'4 4','pointer-events':'none'},stage);
   nodes.lockLayer=el('g',{},stage);
+  nodes.orbLayer=el('g',{},stage);
   nodes.rotLine=el('line',{stroke:'#4c8bf5','stroke-width':1.5,'pointer-events':'none'},stage);
   nodes.rotH=el('circle',{r:0,fill:'#4c8bf5',stroke:'#fff','stroke-width':2,style:'cursor:grab'},stage);
   nodes.rotH.addEventListener('pointerdown',ev=>{if(!sel)return;ev.preventDefault();ev.stopPropagation();drag={id:sel,rot:true};stage.setPointerCapture(ev.pointerId)});
@@ -356,7 +385,7 @@ function build(){
 function labelFor(o){if(o.type==='person')return o.short||o.label.slice(0,1);if(['rails','juice','door','tripod','chair','fruit','sofa','pyramid','money','ctable','kurpacha','kstack','monwall','tdesk','car','tree','wall','rug','nameplate'].includes(o.type))return'';return o.label}
 function render(){
   scheduleDraft();schedHist();
-  const s=stateAt(t);nodes.fovLayer.innerHTML='';
+  const s=stateAt(t);nodes.fovLayer.innerHTML='';if(nodes.orbLayer){nodes.orbLayer.innerHTML='';for(const o of s)if(o.type==='cam'&&o.on&&o.orb)drawOrb(o)}
   for(const o of s){
     const g=nodes.g[o.id];if(!g)continue;g.setAttribute('transform',`translate(${o.x} ${o.y}) rotate(${o.r}) scale(${o.sx||1} ${o.sy||1})`);
     g.style.display=o.on?'':'none';g.style.opacity=o.vis?1:.18;if(o.type==='bowl'||o.type==='glass'){const fv=fillAt(o,t);for(const pg of g.querySelectorAll('[data-ph]'))pg.style.display=+pg.getAttribute('data-ph')===fv?'':'none'}g.style.pointerEvents=o.locked?'none':'';g.style.cursor=o.locked?'default':'grab';
@@ -384,10 +413,10 @@ function render(){
   }else{for(const id of ['hairCtl','actCtl','sitCtl','textCtl','carryCtl','zCtl','leanCtl'])document.getElementById(id).style.display='none';nodes.selRing.setAttribute('r',0);nodes.rotH.setAttribute('r',0);nodes.rotLine.style.display='none'}
   const zc=so&&['pack','board','fruit','bowl','cutboard','glass','money','pyramid','nameplate','kurpacha'].includes(so.type);document.getElementById('zCtl').style.display=zc?'':'none';if(zc){const zv=Math.round(so.z!=null?so.z:(so.type==='board'?130:76));document.getElementById('zz').value=zv;document.getElementById('zV').textContent=zv+' cm'}
   document.getElementById('camCtl').style.display=so&&so.type==='cam'?'':'none';
-  if(so&&so.type==='cam'){document.getElementById('lens').value=Math.round(so.lens);document.getElementById('lensV').textContent=Math.round(so.lens)+' mm';document.getElementById('ch').value=Math.round(so.ch||120);document.getElementById('chV').textContent=Math.round(so.ch||120)+' cm';document.getElementById('tilt').value=Math.round(so.tilt||0);document.getElementById('tiltV').textContent=Math.round(so.tilt||0)+'°';document.getElementById('roll').value=Math.round(so.roll||0);document.getElementById('rollV').textContent=Math.round(so.roll||0)+'°'}
+  if(so&&so.type==='cam'){document.getElementById('lens').value=Math.round(so.lens);document.getElementById('lensV').textContent=Math.round(so.lens)+' mm';document.getElementById('ch').value=Math.round(so.ch||120);document.getElementById('chV').textContent=Math.round(so.ch||120)+' cm';document.getElementById('tilt').value=Math.round(so.tilt||0);document.getElementById('tiltV').textContent=Math.round(so.tilt||0)+'°';document.getElementById('roll').value=Math.round(so.roll||0);document.getElementById('rollV').textContent=Math.round(so.roll||0)+'°';document.getElementById('orbOn').checked=!!so.orb;document.getElementById('orbCtl').style.display=so.orb?'':'none';if(so.orb){const ra=Math.round(norm(so.oa||0)),rd=Math.round(so.od||0);document.getElementById('orbA').value=ra;document.getElementById('orbAV').textContent=ra+'°';document.getElementById('orbR').value=rd;document.getElementById('orbRV').textContent=rd+' cm';const oc=document.getElementById('orbC');if(document.activeElement!==oc){const near=s.find(x=>x.on&&x.id!==so.id&&Math.hypot(x.x-so.orb.x,x.y-so.orb.y)<3&&x.type==='person');oc.innerHTML='<option value="">'+(near?near.label.replace(/</g,'&lt;'):'Point '+so.orb.x+', '+so.orb.y)+'</option>'+s.filter(x=>x.on&&x.id!==so.id&&!x.locked&&!['cam','tripod','rails','note'].includes(x.type)).map(x=>`<option value="${x.id}">→ ${x.label.replace(/</g,'&lt;')}</option>`).join('');oc.value=''}}}
   document.getElementById('tlabel').textContent=t.toFixed(2)+' s';const fl=document.getElementById('fLabel');if(fl)fl.textContent='f '+Math.round(t*fps);
   const vs=s.map(o=>Object.assign({},o,{on:o.vis}));
-  renderView(vs,vs.find(o=>o.type==='cam'&&o.on));renderTL();
+  renderView(vs,vs.find(o=>o.type==='cam'&&o.on));if(V3.renderer){const vc=vs.find(o=>o.type==='cam'&&o.on);const cv=V3.renderer.domElement;if(cv.style.cursor!=='grabbing')cv.style.cursor=vc&&vc.orb?'grab':''}renderTL();
   const m=marks.find(m=>Math.abs(m.t-t)<0.03);if(document.activeElement.id!=='keyNote')document.getElementById('keyNote').value=m?m.note:'';
 }
 // ---------- 3D camera view (Three.js) ----------
@@ -406,7 +435,7 @@ function initV3(){
   V3.renderer.shadowMap.enabled=true;V3.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   V3.renderer.outputEncoding=THREE.sRGBEncoding;
   host.insertBefore(V3.renderer.domElement,host.firstChild);
-  V3.renderer.domElement.style.cssText='display:block;width:100%;height:100%';
+  V3.renderer.domElement.style.cssText='display:block;width:100%;height:100%;touch-action:none';orbViewInput(V3.renderer.domElement);
   V3.scene=new THREE.Scene();V3.scene.background=new THREE.Color('#d8d2c6').convertSRGBToLinear();
   V3.cam=new THREE.PerspectiveCamera(40,16/9,2,9000);
   V3.scene.add(new THREE.HemisphereLight(new THREE.Color('#fff6e8'),new THREE.Color('#9c8a70'),0.9));
@@ -700,12 +729,14 @@ let rKey=false;addEventListener('keydown',e=>{if((e.key==='r'||e.key==='к')&&!/
 function railLine(r){const a=r.r*Math.PI/180,h=410*(r.sx||1);return{cx:r.x,cy:r.y,ux:Math.cos(a),uy:Math.sin(a),h}}
 function projectToRail(o,r){const L=railLine(r);let d=(o.x-L.cx)*L.ux+(o.y-L.cy)*L.uy;d=Math.max(-L.h,Math.min(L.h,d));return{x:Math.round(L.cx+L.ux*d),y:Math.round(L.cy+L.uy*d),dist:Math.abs(-(o.x-L.cx)*L.uy+(o.y-L.cy)*L.ux)}}
 stage.addEventListener('pointermove',ev=>{if(!drag)return;const p=pt(ev),o=byId(drag.id),cur=poseAt(o,t);
+  if(drag.pivot){let cx=p.x,cy=p.y;if(!ev.altKey){let bd=35;for(const q of stateAt(t)){if(q.type!=='person'||!q.on)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;cx=q.x;cy=q.y}}}orbRebase(o,{x:cx,y:cy},true);render();return}
+  if(o.type==='cam'&&o.orb&&!drag.rot){const nx=p.x+drag.dx,ny=p.y+drag.dy,C=o.orb,a=Math.atan2(ny-C.y,nx-C.x)*180/Math.PI,pa=cur.oa||0,q={oa:+(pa+norm(a-pa)).toFixed(2)};if(!ev.shiftKey)q.od=Math.max(20,Math.round(Math.hypot(nx-C.x,ny-C.y)));setPose(o,q);render();return}
   if(drag.rot){let a=Math.atan2(p.y-cur.y,p.x-cur.x)*180/Math.PI+(o.type==='cam'?0:90);a=norm(a);if(ev.shiftKey)a=Math.round(a/15)*15;setPose(o,{r:a});render();return}let nx=Math.round(p.x+drag.dx),ny=Math.round(p.y+drag.dy);
   if(o.type==='rails'){const ddx=nx-cur.x,ddy=ny-cur.y;for(const c of objs)if(c.type==='cam'&&c.mount===o.id){const cp=poseAt(c,t);setPose(c,{x:cp.x+ddx,y:cp.y+ddy})}}
   if(o.type==='cam'&&o.mount){const r=byId(o.mount);if(r){const q=projectToRail({x:nx,y:ny},poseAt(r,t));if(q.dist<60){nx=q.x;ny=q.y}else{o.mount=null;status('Camera detached from rails')}}}
   if(ev.shiftKey&&drag.sx0!=null){if(Math.abs(nx-drag.sx0)>Math.abs(ny-drag.sy0))ny=Math.round(drag.sy0);else nx=Math.round(drag.sx0)}
   setPose(o,{x:nx,y:ny});render()});
-stage.addEventListener('pointerup',()=>{if(drag)setTimeout(pushHist,0);if(drag&&!drag.rot){const po=byId(drag.id);if(po&&po.type==='person')setTimeout(()=>askSit(po),0)}if(drag){const o=byId(drag.id);if(o&&o.type==='cam'&&!o.mount){const cp=poseAt(o,t);for(const r of objs)if(r.type==='rails'&&r.on){const q=projectToRail(cp,poseAt(r,t));if(q.dist<25){setPose(o,{x:q.x,y:q.y});o.mount=r.id;status('Camera mounted on rails');render();break}}}}drag=null});
+stage.addEventListener('pointerup',()=>{if(drag)setTimeout(pushHist,0);if(drag&&!drag.rot){const po=byId(drag.id);if(po&&po.type==='person')setTimeout(()=>askSit(po),0)}if(drag){const o=byId(drag.id);if(o&&o.type==='cam'&&!o.mount&&!o.orb){const cp=poseAt(o,t);for(const r of objs)if(r.type==='rails'&&r.on){const q=projectToRail(cp,poseAt(r,t));if(q.dist<25){setPose(o,{x:q.x,y:q.y});o.mount=r.id;status('Camera mounted on rails');render();break}}}}drag=null});
 let vb={x:0,y:0,w:900,h:620},pan=null;
 function asp(){const r=stage.getBoundingClientRect();return r.width>10&&r.height>10?r.height/r.width:620/900}
 function setVB(){const cy=vb.y+vb.h/2;vb.h=vb.w*asp();vb.y=cy-vb.h/2;stage.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const zr=document.getElementById('zRange'),z=900/vb.w;if(zr&&document.activeElement!==zr)zr.value=Math.log2(z).toFixed(2);const zp=document.getElementById('zPct');if(zp)zp.textContent=Math.round(z*100)+'%'}
@@ -919,6 +950,10 @@ for(const [inp,k] of [['px','x'],['py','y']])document.getElementById(inp).onchan
 const RDEF={sx:1,sy:1,sz:1,lens:35,ch:120,tilt:0,ovx:0,zz:()=>{const o=sel&&byId(sel);return o&&o.type==='board'?130:76}};
 for(const id in RDEF){const el_=document.getElementById(id);if(!el_)continue;el_.addEventListener('dblclick',()=>{const v=typeof RDEF[id]==='function'?RDEF[id]():RDEF[id];el_.value=v;el_.dispatchEvent(new Event('input'));status('Reset to default')});el_.title='Double-click to reset'}
 document.getElementById('rot').title='Double-click to reset';
+document.getElementById('orbOn').onchange=e=>{const o=sel&&byId(sel);if(!o||o.type!=='cam')return;if(e.target.checked){orbOn(o);status('Orbit on: the camera circles the center and keeps looking at it')}else{orbOff(o);status('Orbit off')}render()};
+document.getElementById('orbA').oninput=e=>{const o=sel&&byId(sel);if(o&&o.orb){const c=poseAt(o,t);setPose(o,{oa:+(c.oa+norm(+e.target.value-c.oa)).toFixed(2)});render()}};
+document.getElementById('orbR').oninput=e=>{const o=sel&&byId(sel);if(o&&o.orb){setPose(o,{od:+e.target.value});render()}};
+document.getElementById('orbC').onchange=e=>{const o=sel&&byId(sel);if(!o||!o.orb||!e.target.value)return;const q=stateAt(t).find(x=>x.id===e.target.value);if(q){orbRebase(o,{x:q.x,y:q.y},true);status('Orbit center: '+q.label)}render()};
 document.getElementById('tilt').oninput=e=>{const o=sel&&byId(sel);if(o&&o.type==='cam'){let v=+e.target.value;if(Math.abs(v)<2)v=0;setPose(o,{tilt:v});render()}};
 document.getElementById('roll').oninput=e=>{const o=sel&&byId(sel);if(o&&o.type==='cam'){let v=+e.target.value;if(Math.abs(v)<2)v=0;setPose(o,{roll:v});render()}};
 document.getElementById('lean').oninput=e=>{const o=sel&&byId(sel);if(o&&o.type==='person'){let v=+e.target.value;if(Math.abs(v)<3)v=0;setPose(o,{lean:v});render()}};
@@ -934,7 +969,7 @@ document.getElementById('vin').onchange=e=>{if(!sel)return;const o=byId(sel),x=n
 document.getElementById('vout').onchange=e=>{if(!sel)return;const o=byId(sel),x=num(e.target.value);o.vout=x==null||x>=dur?null:Math.max((o.vin||0)+0.05,x);render()};
 document.getElementById('selLabel').oninput=e=>{if(!sel)return;const o=byId(sel);o.label=e.target.value;if(o.type==='person')o.short=(o.label.trim()[0]||'?').toUpperCase();render()};
 function addObj(type,from){
-  let o;if(from){o=clone(from);o.label=from.label+' 2';o.keys=o.keys.map(k=>{const c=clone(k);if(c.p.x!=null)c.p.x+=30;if(c.p.y!=null)c.p.y+=30;return c});o.x+=30;o.y+=30;o.mount=null}
+  let o;if(from){o=clone(from);o.label=from.label+' 2';o.keys=o.keys.map(k=>{const c=clone(k);if(c.p.x!=null)c.p.x+=30;if(c.p.y!=null)c.p.y+=30;return c});o.x+=30;o.y+=30;if(o.orb){o.orb.x+=30;o.orb.y+=30}o.mount=null}
   else{o=O('',type,TYPES_RU[type],450,380,0);if(type==='cam'){o.lens=35;o.ch=120}if(type==='pack')o.z=76;if(type==='fruit'){o.kind='apple';o.z=76}if(type==='cutboard')o.z=76;if(['money','pyramid','nameplate'].includes(type))o.z=76;if(type==='kurpacha'){o.z=43;o.fill=0;o.fillKeys=[]}if(type==='bowl'){o.z=76;o.fill=0;o.fillKeys=[]}if(type==='glass'){o.z=76;o.fill=3;o.fillKeys=[];const son=objs.find(x=>x.type==='person'&&/сын|брат/i.test(x.label));if(son){o.carrier=son.id;o.label='Стакан ('+son.label+')'}}if(type==='board'){o.text='Текст\nвторая строка';o.textKeys=[]}if(type==='person'){o.hair='short';o.sit=0;o.sitKeys=[];o.act='idle';o.actKeys=[];o.lookTarget=null;o.look=null;o.lookKeys=[]}if(type==='person'){o.c=objs.filter(x=>x.type==='person').length%COLORS.length;o.short='Г'}}
   o.id=type+'-'+Date.now().toString(36);objs.push(o);build();select(o.id);
 }
