@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MG — AI-кадры, итерация 2</title><meta name="robots" content="noindex">
+<meta property="og:title" content="MG — AI-кадры, итерация 2"><meta property="og:image" content="https://treatment.mubinov.uz/Synthesis-MG/ai-review-r2/t/MG_HS_30s_sh010_villa_A_v7_4608.jpg">
+<link rel="stylesheet" href="rv.css?v=1797404655"></head>
+<body data-page="review">
+<header class="top"><div class="wrap"><h1>MG · AI-кадры<small>итерация 2</small></h1><span class="sp"></span><a class="pill" href="summary/">Сводка</a><button class="pill" id="me">Представиться</button></div></header>
+<div class="wrap">
+<p class="intro">Новая итерация после правок. Кнопка «Было» на картинке показывает прошлую версию, под оценками — список прошлых правок: <b style="color:var(--ok)">✓</b> сделано, <b style="color:var(--fix)">~</b> частично, <b style="color:var(--no)">✗</b> не сделано. Ставьте каждому кадру оценку: <b style="color:var(--ok)">Подходит</b> — почти ничего не менять, <b style="color:var(--fix)">Доработать</b> — хорошо, но стоит доработать, <b style="color:var(--no)">Не подходит</b> — не подходит вообще. Нажмите на картинку, чтобы отметить место точкой, кистью, рамкой или стрелкой и написать, что работает и что нет. Всё сохраняется сразу и видно всем по этой ссылке.</p>
+<div class="prog" id="prog"><i></i></div><div class="who" id="progt" style="margin-top:6px"></div>
+<div class="filters" id="filters"></div>
+<main id="list"><div class="empty">Загружаю…</div></main>
+<div style="height:60px"></div>
+</div>
+<div id="ed">
+ <div class="bar"><button class="tool" data-x="close" title="Закрыть (Esc)">✕</button><span class="t"></span><span class="sp"></span><span id="tools" class="row" style="gap:6px"></span></div>
+ <div class="edbody"><div class="stage"><button class="nav p" data-x="prev" title="Предыдущий">‹</button><div class="frame"><img alt=""><svg preserveAspectRatio="none"></svg></div><button class="nav n" data-x="next" title="Следующий">›</button><div class="pop" id="pop" style="display:none"></div></div>
+ <aside id="edside">
+  <div id="edchk"></div><div class="sh">Оценка кадра</div><div class="vb" id="edvb"></div>
+  <div class="sh">Общий комментарий по кадру</div>
+  <div class="fts" id="edtone"></div>
+  <textarea id="edtxt" placeholder="Что работает, что нет и почему"></textarea>
+  <div class="pstage" data-stage="side"></div>
+  <div class="row" style="margin-top:6px"><button class="btn pk" data-side="pick" title="Можно вставить из буфера (⌘V) или перетащить файл"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9.2-9.2a3.7 3.7 0 015.2 5.2l-9.2 9.2a1.8 1.8 0 01-2.6-2.6l8.5-8.5"/></svg>Картинка</button><span class="sp"></span><button class="btn pri" data-side="send">Отправить</button></div>
+  <div class="sh" id="edn" style="margin-top:18px"></div>
+  <div id="edlist"></div>
+ </aside></div>
+ 
+</div>
+<div class="sheet" id="sheet"><div class="in"><div class="tl" style="margin-bottom:6px;font-size:14px"></div><textarea placeholder="Например: свет на лицах работает, тень от машины не совпадает с солнцем"></textarea><div class="pstage" data-stage="sheet"></div><div class="row"><button class="btn pk" data-s="pick" title="Можно вставить из буфера (⌘V) или перетащить файл"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9.2-9.2a3.7 3.7 0 015.2 5.2l-9.2 9.2a1.8 1.8 0 01-2.6-2.6l8.5-8.5"/></svg>Картинка</button><span class="who" style="margin:0">⌘+Enter — сохранить</span><span class="sp"></span><button class="btn" data-s="cancel">Отмена</button><button class="btn pri" data-s="save">Сохранить</button></div></div></div>
+<div class="modal" id="who"><div class="box"><h3>Как вас подписать?</h3><p>Имя увидят все рядом с оценками и комментариями.</p><input placeholder="Имя"><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn pri">Готово</button></div></div></div>
+<div id="toast"></div>
+<script src="data.js?v=1797404655"></script><script src="rv.js?v=1797404655"></script>
+</body></html>
