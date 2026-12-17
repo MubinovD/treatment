@@ -308,6 +308,7 @@ select{border-radius:8px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <div id="inv" hidden></div>
 <div id="bk" hidden></div><div id="mkP" hidden style="position:fixed;z-index:56;left:84px;bottom:150px;width:min(560px,calc(100vw - 110px));max-height:60vh;overflow:auto;background:#1d1f22;border:1px solid #444;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);padding:12px;display:flex;flex-direction:column;gap:8px"></div><div id="artP" hidden style="position:fixed;z-index:56;right:16px;top:64px;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow:auto;background:#1d1f22;border:1px solid #444;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);padding:12px;display:flex;flex-direction:column;gap:10px"></div>
 <div id="flg" hidden></div>
@@ -318,10 +319,10 @@ select{border-radius:8px}
 {
 const $=id=>document.getElementById(id);
 const SCENES={
- dvor1:{name:"Двор 1 — ховли (без огорода)",glb:"/_blob/6e173632723ac3c878634ae80ab4106d",map:[5,4,46],cams:[["cam_set_match",3.47,-7.12,4.11,36.6,55.4,0,14,"a35_46"],["cam_01_F",4.7,-9.1,2.25,6,80,0,16,"ff"],["cam_02_B",3.8,11.2,1.55,-180,88,0,18,"ff"],["cam_03_C1",12,4.6,1.6,92,88,0,22,"ff"]]},
- dvor2:{name:"Двор 2 — вилла",glb:"/_blob/131498c87158414cf8906896c4a6af5a",map:[0,-1,56],cams:[["cam_07_H",-2,-5.3,1.5,-22,88,0,20,"ff"],["cam_08_G",0.4,-0.3,1.6,-180,89,0,22,"ff"]]},
- choyxona:{name:"Чайхана 360°",glb:"/_blob/7c763d70cdcdf2415de6eaa29039f425",map:[-3,2,80],cams:[["cam_09_shot18",-1.5,-2.5,1.6,30,91,0,24,"ff"],["cam_10_shot21",-10.5,-2,1.6,-46,92,0,26,"ff"],["cam_10b_opposite",-10.5,-2,1.6,150,92,0,24,"ff"]]},
- chorsu:{name:"Чорсу",glb:"/_blob/86ec33360c35f73a6bc2680920530491",map:[2,-4,100],cams:[["boot_cam",4.7,-41.55,1.18,0,90,0,21,"ff"],["side_cam",5.2,-34,1.7,-40,89,0,28,"ff"]]}};
+ dvor1:{name:"Двор 1 — ховли (без огорода)",glb:"/_blob/01a995448d4d290ae46dee09bafb3428",map:[5,4,46],cams:[["cam_set_match",3.47,-7.12,4.11,36.6,55.4,0,14,"a35_46"],["cam_01_F",4.7,-9.1,2.25,6,80,0,16,"ff"],["cam_02_B",3.8,11.2,1.55,-180,88,0,18,"ff"],["cam_03_C1",12,4.6,1.6,92,88,0,22,"ff"]]},
+ dvor2:{name:"Двор 2 — вилла",glb:"/_blob/cbd6fa8f86e9bb411e3d276252a97226",map:[0,-1,56],cams:[["cam_07_H",-2,-5.3,1.5,-22,88,0,20,"ff"],["cam_08_G",0.4,-0.3,1.6,-180,89,0,22,"ff"]]},
+ choyxona:{name:"Чайхана 360°",glb:"/_blob/9d5ca323bfd072999867243a729cef92",map:[-3,2,80],cams:[["cam_09_shot18",-1.5,-2.5,1.6,30,91,0,24,"ff"],["cam_10_shot21",-10.5,-2,1.6,-46,92,0,26,"ff"],["cam_10b_opposite",-10.5,-2,1.6,150,92,0,24,"ff"]]},
+ chorsu:{name:"Чорсу",glb:"/_blob/4a17a63fe6fc68304cbb15ccdad8fcd5",map:[2,-4,100],cams:[["boot_cam",4.7,-41.55,1.18,0,90,0,21,"ff"],["side_cam",5.2,-34,1.7,-40,89,0,28,"ff"]]}};
 SCENES.dvor1.houses=[["house_left","Дом героев (слева)"],["house_right","Дом справа"],["house_back","Задний дом"],["garage","Гараж"],["side_nb_E","Сосед справа"],["bk_house6","Сосед сзади 1"],["bk_house-8","Сосед сзади 2"],["nb_house17","Через улицу 1"],["nb_house2","Через улицу 2"],["nb_house-14","Через улицу 3"]];
 SCENES.dvor2.houses=[["villa","Вилла"],["annex","Пристройка"],["nb_house0","Сосед 1"],["nb_house15","Сосед 2"],["nb_house-16","Сосед 3"]];
 SCENES.choyxona.houses=[["hall","Чайхана, зал"],["blockA","Чайхана, блок A"],["W_service","Подсобка"],["E_bld","Дом справа"]].concat([...Array(13)].map((_,i)=>["S_bld"+i,"Юг "+(i+1)]),[...Array(10)].map((_,i)=>["N_bld"+i,"Север "+(i+1)]));
@@ -349,11 +350,20 @@ const C=new THREE.PerspectiveCamera(50,16/9,0.05,2000);
 const W2T=(x,y,z)=>new THREE.Vector3(x,z,-y);
 let world=null;const marks=new THREE.Group();S.add(marks);const dress=new THREE.Group();S.add(dress);
 const loader=new THREE.GLTFLoader();
+try{if(THREE.DRACOLoader){const dl=new THREE.DRACOLoader();dl.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/");loader.setDRACOLoader(dl);window.__dracoPend=new Set();try{dl._initDecoder().catch(()=>{window.__dracoBad=true;for(const f of window.__dracoPend)f()})}catch(e){window.__dracoBad=true}}}catch(e){console.error("draco",e)}
+{const _ld=loader.load.bind(loader),FB={"/_blob/01a995448d4d290ae46dee09bafb3428":"/_blob/6e173632723ac3c878634ae80ab4106d","/_blob/cbd6fa8f86e9bb411e3d276252a97226":"/_blob/131498c87158414cf8906896c4a6af5a","/_blob/9d5ca323bfd072999867243a729cef92":"/_blob/7c763d70cdcdf2415de6eaa29039f425","/_blob/4a17a63fe6fc68304cbb15ccdad8fcd5":"/_blob/86ec33360c35f73a6bc2680920530491","/_blob/9a218c54bdb020da3f35b8bfd7e49050":"/_blob/45414e8914a1bd726c885c452bc010d3","/_blob/d422b46a3df6d1fd99e179385f92b63c":"/_blob/1e6da1b4e993674fc2c50cdde767c945","/_blob/05ca50ce2422b6c2e81b35e9e0e4ad46":"/_blob/687d1249a8d03aba0645ebda79e56c4e"};loader.load=function(url,onL0,onP,onE0){let done=false,onL=null;const onL1=g=>{if(done)return;done=true;onL0(g)};const fbk=()=>{if(done)return;done=true;if(FB[url]){console.warn("draco fallback",url);_ld(FB[url],onL0,onP,onE0)}else onE0&&onE0()};const onE=fbk;if(FB[url]){if(window.__dracoBad)setTimeout(fbk,0);else if(window.__dracoPend)window.__dracoPend.add(fbk)}
+  onL=onL1;
+  if(!/^\/_blob\//.test(url)||!window.caches)return _ld(url,onL,onP,onE);
+  (async()=>{let c=null,r=null;try{c=await caches.open("mblk-glb-v1");r=await c.match(url)}catch(e){c=null}
+   try{let ab;if(r)ab=await r.arrayBuffer();else{const res=await fetch(url);if(!res.ok)throw new Error(res.status);const tot=+res.headers.get("content-length")||0;
+     if(res.body&&res.body.getReader){const rd=res.body.getReader(),parts=[];let n=0;for(;;){const x=await rd.read();if(x.done)break;parts.push(x.value);n+=x.value.length;onP&&onP({loaded:n,total:tot>=n?tot:0})}const bl=new Blob(parts);ab=await bl.arrayBuffer();if(c)c.put(url,new Response(bl,{headers:{"content-type":"model/gltf-binary"}})).catch(()=>{})}
+     else{ab=await res.arrayBuffer()}}
+    loader.parse(ab,"",onL,onE);if(FB[url])setTimeout(()=>{if(!done)fbk()},45000)}catch(e){fbk()}})()}}
 let loadTok=0,loadingKey=null,lastProg=0,loadWatch=0,retries=0;
 function retryLoad(k,why){if(retries>=3){st("3D не загрузилось ("+why+") — обнови страницу");return}retries++;st("3D "+why+", пробую ещё раз ("+retries+")…");setTimeout(()=>{if(sceneKey===k&&!world)loadScene(k)},1500)}
 function loadScene(k){
   if(loadingKey===k&&!world)return;           // этот же двор уже грузится
-  const tok=++loadTok;loadingKey=k;
+  const tok=++loadTok;loadingKey=k;try{localStorage.setItem("mblk_lastsc",k)}catch(e){}
   sceneKey=k;$("scene").value=k;
   for(const o of [...S.children])if(o.userData.isWorld)S.remove(o);world=null;
   st("загружаю "+SCENES[k].name+"…");
@@ -1416,7 +1426,7 @@ function grassMesh(gr){const key=gr.x+"|"+gr.y+"|"+gr.r;const c=grassCache.get(g
   const disc=new THREE.Mesh(new THREE.CircleGeometry(gr.r*1.02,40),grassDiscMat);disc.rotation.x=-Math.PI/2;disc.position.y=0.012;disc.receiveShadow=true;o.add(disc);
   o.position.copy(W2T(gr.x,gr.y,0));grassCache.set(gr.id,{key,o});return o}
 // 3D-модели машин и героев (Meshy): длина/рост в метрах 1:1, у машин двери и багажник на петлях
-const MDL={car_zs:"/_blob/687d1249a8d03aba0645ebda79e56c4e",car_hs:"/_blob/45414e8914a1bd726c885c452bc010d3",car_mg5:"/_blob/1e6da1b4e993674fc2c50cdde767c945",man_zs_tohir:"/_blob/9e689ed6b3ffedf747d2281b8319b0ad",man_zs_heroine:"/_blob/a8355f86096923f0de52e6bd1e4a96ed",man_zs_husband:"/_blob/06dac4837b8d94e12631f965b1913b76",man_zs_grandpa:"/_blob/80e73936de33f43bc17a7f2bcb320259",man_zs_mother:"/_blob/1838a606d1b9dee30e2114e03640a84c",man_hs_maruf:"/_blob/61066d8e0956a8aa3858e92621e4ce4c",man_hs_hero:"/_blob/684e0a7d618d97ec50c307e77e1d0d77",man_hs_mother:"/_blob/17d51a41ebd208ced150abbb49ecbe72",man_hs_brother:"/_blob/e549c15b67ea3475e5543e891a774541",man_m5_izzat:"/_blob/b0653d93009a1e0b467b2c643c1e82d8",man_m5_bakho:"/_blob/5b516f07ab321ddfcc4e8528c628df25",man_m5_akmal:"/_blob/673d87c82e247b3112e840b9d0709ca7",man_m5_jasur:"/_blob/2070c3a32e5bfcee36a0753d522668ea"};const MDLN={zs:"MG ZS",hs:"MG HS",mg5:"MG5"};const CAST=[["zs_tohir","Тохир (отец)",1.74],["zs_heroine","Героиня (дочь)",1.65],["zs_husband","Муж героини",1.78],["zs_grandpa","Дедушка",1.70],["zs_mother","Мама героини",1.62],["hs_maruf","Маъруф (сосед)",1.76],["hs_hero","Сын Маъруфа",1.78],["hs_mother","Мама (HS)",1.64],["hs_brother","Младший брат",1.40],["m5_izzat","Иззат",1.78],["m5_bakho","Бахо",1.72],["m5_akmal","Акмаль",1.88],["m5_jasur","Жасур",1.76]];
+const MDL={car_zs:"/_blob/05ca50ce2422b6c2e81b35e9e0e4ad46",car_hs:"/_blob/9a218c54bdb020da3f35b8bfd7e49050",car_mg5:"/_blob/d422b46a3df6d1fd99e179385f92b63c",man_zs_tohir:"/_blob/9e689ed6b3ffedf747d2281b8319b0ad",man_zs_heroine:"/_blob/a8355f86096923f0de52e6bd1e4a96ed",man_zs_husband:"/_blob/06dac4837b8d94e12631f965b1913b76",man_zs_grandpa:"/_blob/80e73936de33f43bc17a7f2bcb320259",man_zs_mother:"/_blob/1838a606d1b9dee30e2114e03640a84c",man_hs_maruf:"/_blob/61066d8e0956a8aa3858e92621e4ce4c",man_hs_hero:"/_blob/684e0a7d618d97ec50c307e77e1d0d77",man_hs_mother:"/_blob/17d51a41ebd208ced150abbb49ecbe72",man_hs_brother:"/_blob/e549c15b67ea3475e5543e891a774541",man_m5_izzat:"/_blob/b0653d93009a1e0b467b2c643c1e82d8",man_m5_bakho:"/_blob/5b516f07ab321ddfcc4e8528c628df25",man_m5_akmal:"/_blob/673d87c82e247b3112e840b9d0709ca7",man_m5_jasur:"/_blob/2070c3a32e5bfcee36a0753d522668ea"};const MDLN={zs:"MG ZS",hs:"MG HS",mg5:"MG5"};const CAST=[["zs_tohir","Тохир (отец)",1.74],["zs_heroine","Героиня (дочь)",1.65],["zs_husband","Муж героини",1.78],["zs_grandpa","Дедушка",1.70],["zs_mother","Мама героини",1.62],["hs_maruf","Маъруф (сосед)",1.76],["hs_hero","Сын Маъруфа",1.78],["hs_mother","Мама (HS)",1.64],["hs_brother","Младший брат",1.40],["m5_izzat","Иззат",1.78],["m5_bakho","Бахо",1.72],["m5_akmal","Акмаль",1.88],["m5_jasur","Жасур",1.76]];
 const mdlCache={};
 function mdlGet(k){const u=MDL[k];if(!u)return null;let c=mdlCache[k];if(!c){c=mdlCache[k]={st:0};loader.load(LOCAL?"glb/"+k+".glb":u,g=>{c.scene=g.scene;c.st=2;g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.metalness=Math.min(o.material.metalness||0,.2);o.material.roughness=Math.max(o.material.roughness||.6,.45)}}});buildMarks();draw();drawMap()},undefined,e=>{c.st=-1;console.warn("модель не загрузилась",k,e)})}return c.st===2?c.scene:null}
 // цвет кузова: маска краски лежит рядом с моделью, перекрашиваем текстуру с сохранением бликов и теней
@@ -2281,7 +2291,7 @@ function tick0(t){
     else if(kd!=="win"&&sel.x!=null){sel.x=+(sel.x+dx).toFixed(3);sel.y=+(sel.y+dy).toFixed(3);if(kd==="sobj"){if(dr)sel.rot=+wrap((sel.rot||0)+dr).toFixed(1);if(ds)sel.s=+clamp((sel.s||1)*(1+ds),.2,4).toFixed(3)}else if(dr&&cur.props&&cur.props.includes(sel))sel.yaw=+wrap((sel.yaw||0)+dr).toFixed(1);else if(dr&&cur.people&&cur.people.includes(sel))sel.rot=+wrap((sel.rot||0)+dr).toFixed(1)}
     changed();requestAnimationFrame(tick);return}
   if(nudgeOn){nudgeOn=false;commitHist()}
-  if(!held.size||!cur||(!fly.on&&isLocked())){moving=false;return}
+  if(held.size&&cur&&!fly.on&&isLocked()&&Date.now()-lockHintT>2500){lockHintT=Date.now();st("камера шота закреплена 🔒 — нажми «🔒 Камера», чтобы двигать, или «🕊 Полёт», чтобы полетать");const lb=document.querySelector("[id^=lock],#camLock");}if(!held.size||!cur||(!fly.on&&isLocked())){moving=false;return}
   const dt=Math.min(0.05,(t-last)/1000);last=t;
   const c=fly.on?fly.cam:cur.cam,m=(kb.shift?4:1)*(kb.alt?0.2:1)*(fly.on?2.5:1)*camSp;
   const v=2.0*m*dt,rot=40*m*dt,yw=c.yaw*Math.PI/180,r2c=x=>+(+x).toFixed(2);
@@ -2487,7 +2497,7 @@ async function loadSnaps(){
   else try{const L=await IDB.all("snaps");snaps=L.map(x=>Object.assign({},x,{url:URL.createObjectURL(x.blob),plan:x.pblob?URL.createObjectURL(x.pblob):null,bg:x.bblob?URL.createObjectURL(x.bblob):null,car:x.cblob?URL.createObjectURL(x.cblob):null,blob:undefined,pblob:undefined,bblob:undefined,cblob:undefined}));renderSnaps()}catch(e){renderSnaps()}}
 
 // ---------- start ----------
-loadScene("dvor1");renderList();
+{let k0="dvor1";try{const v=localStorage.getItem("mblk_lastsc");if(v&&SCENES[v])k0=v}catch(e){}loadScene(k0)}renderList();
 (async()=>{
   const use=n=>(typeof claude!=="undefined"&&claude.use)?Promise.resolve(claude.use(n)).catch(()=>null):Promise.resolve(null);
   [db,assets,downloads]=await Promise.all([use("db"),use("assets"),use("downloads")]);
@@ -2588,6 +2598,8 @@ function keysUI(){const el=$("keys");if(!el)return;const K=(k,t)=>`<span><kbd>${
   ["pointerup","pointercancel","lostpointercapture"].forEach(t=>pad.addEventListener(t,e=>{if(e.pointerId===pid)end()}));
   J.querySelectorAll(".ud button").forEach(b=>{const k=b.dataset.k;b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();b.setPointerCapture(e.pointerId);b.classList.add("on");press(k)});["pointerup","pointercancel","lostpointercapture"].forEach(t=>b.addEventListener(t,()=>{b.classList.remove("on");rel(k)}))});
   J.addEventListener("pointerdown",e=>e.stopPropagation());
+  // выбор объекта: показать его настройки
+  const sp=$("sel");if(sp){let was=sp.hidden;new MutationObserver(()=>{if(was&&!sp.hidden){if(B.classList.contains("tab")&&B.classList.contains("noside")){B.classList.remove("noside");bS.classList.add("on");relay()}setTimeout(()=>{try{const sc=sp.closest("aside")||sp.parentNode,md=$("mapDock"),off=md&&/sticky|fixed/.test(getComputedStyle(md).position)?md.offsetHeight:0;sc.scrollTo({top:sp.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-off-8,behavior:"smooth"})}catch(e){}},60)}was=sp.hidden}).observe(sp,{attributes:true,attributeFilter:["hidden"]})}
   apply();
 }catch(e){console.error("tablet",e)}})();
 }
