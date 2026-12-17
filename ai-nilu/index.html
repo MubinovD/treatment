@@ -1814,7 +1814,7 @@ function dayPanel(){const p=cur(),o=SCH,rel=dayRel(p),now=nowMin(),ru=lang==='ru
     L.push([T('By plan now','По плану сейчас'),planNow?`${esc(planNow.s.shotNo)} · ${fhm(planNow.a)}–${fhm(planNow.b)}`:srv?esc(srv.name):now>=o.wrap?T('wrap','конец смены'):'—']);
     if(nx)L.push([T('Actually on','На самом деле'),`${esc(nx.s.shotNo)} · ${T('plan','план')} ${fhm(nx.a)}–${fhm(nx.b)}${nx.b<=now?' · '+T('overdue by','просрочен на')+' '+durF(now-nx.b):nx.a<=now?' · '+T('in progress','снимаем'):' · '+T('ahead of plan','раньше плана')}`]);
     const late=open.filter(x=>x.b<=now);if(late.length>1)L.push([T('Overdue','Просрочены'),late.map(x=>esc(x.s.shotNo)).join(', ')]);
-    const nr=rows.find(r=>r.a>now);if(nr)L.push([T('Next move','Дальше'),`${esc(nr.name)} · ${fhm(nr.a)} · ${T('in','через')} ${durF(nr.a-now)}`]);
+    const PS=[...o.P].sort((x,y)=>x.a-y.a),nr=rows.find(r=>{if(!(r.d>0))return false;const nx=PS.find(x=>x.a>=r.a);return !!nx&&PS.some(x=>x.a===nx.a&&!closed(x.s))});if(nr)L.push([T('Next move','Дальше'),`${esc(nr.name)} · ${T('plan','план')} ${fhm(nr.a)}${nr.a>now?' · '+T('in','через')+' '+durF(nr.a-now):''}`]);
     {const sf=pShots().filter(q=>q.safe&&!closed(q));if(sf.length)L.push([T('Safe shots left','Сейв-кадры не сняты'),sf.map(q=>esc(q.shotNo)).join(', ')])}
     L.push([T('Work left','Осталось работы'),`${T('shots','кадры')} ${durF(R.sh)} + ${T('setups','перестановки')} ${durF(R.rw)}${R.n?' ('+R.n+')':''} = <b>${durF(R.sh+R.rw)}</b>`]);L.push([T('Wrap at this rate','Конец, если идти по плановым минутам'),`${T('with setups','с перестановками')} ≈ <b style="${now+R.sh+R.rw>o.wrap+4?'color:var(--rec)':''}">${fhm(now+R.sh+R.rw)}</b>${now+R.sh+R.rw>o.wrap+4?' · '+T('over by ','перебор ')+durF(Math.round(now+R.sh+R.rw-o.wrap)):now+R.sh+R.rw<o.wrap-4?' · '+T('spare ','запас ')+durF(Math.round(o.wrap-now-R.sh-R.rw)):''} · ${T('without','без')} ≈ ${fhm(now+R.sh)}`]);
     L.push([T('Wrap','Конец смены'),`${T('plan','план')} ${fhm(o.wrap)}${o.end!=null?' · '+T('my plan','мой план')+' '+fhm(o.end):''}${l>4||l<-4?' · '+T('forecast','прогноз')+' ≈ '+fhm((o.end??o.wrap)+l):''}`]);
@@ -1909,7 +1909,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12172235';
+const BUILD='12172255';
 function offList(){const o=new Set(),add=u=>{if(!u||typeof u!=='string'||/^(blob:|data:|\/_blob\/)/.test(u))return;try{o.add(new URL(u,location.href).href)}catch(_){}};
   for(const s of shots){for(const k of ['mediaFile','poster','preview'])add(s[k]);for(const q of s.srcs||[])for(const k of ['mediaFile','poster','preview'])add(q[k]);for(const q of s.srcs||[])if(q.aud&&q.aud.url)add(q.aud.url);if(s.ov&&s.ov.url)add(s.ov.url);for(const a of s.fbA||[])add(a.url)}
   const au=audioUrl(cur());add(au);if(/(^|\/)a\/animatic\.mp4$/.test(au)){add(au.replace(/animatic\.mp4$/,'master.mp4'));add(au+'.wave.json')}return [...o]}
