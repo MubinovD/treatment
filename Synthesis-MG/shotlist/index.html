@@ -826,6 +826,7 @@ function schedInfo(){const p=cur();buildPlan();const P=PLAN?PLAN.seq.map(id=>{co
 function planRows(){const p=cur(),ru=lang==='ru';if(!p)return [];return PLAN?[...PLAN.B.pre.map(r=>({a:r.a,d:r.d,name:ru&&r.r.t_ru?r.r.t_ru:r.r.t})),...PLAN.items.filter(x=>x.k!=='s').map(x=>({a:x.a,d:x.d,name:svName(x)}))]:(p.rows||[]).map(r=>({a:hm(r.time),d:rdur(r.dur),name:ru&&r.t_ru?r.t_ru:r.t})).filter(r=>r.a!=null).sort((x,y)=>x.a-y.a)}
 function remInfo(o){const P=[...o.P].sort((x,y)=>x.a-y.a),op=P.filter(x=>!closed(x.s));let sh=0,e=-1e9;for(const x of op){const a=Math.max(x.a,e);if(x.b>a){sh+=x.b-a;e=x.b}}
   let rw=0;const names=[];for(const r of planRows()){if(!(r.d>0))continue;const nx=P.find(x=>x.a>=r.a);if(!nx)continue;if(P.some(x=>x.a===nx.a&&!closed(x.s))){rw+=r.d;names.push(r.name)}}return {sh,rw,n:names.length}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-dref]'))$('#updBtn').click()});
 document.querySelector('.brand').addEventListener('click',()=>{const q=$('#brandq');q.hidden=!q.hidden});
 function renderSched(){SCH=schedInfo();const row=$('#schedRow'),el=$('#sched');document.body.classList.toggle('v-day',view==='day');if(!SCH||!SCH.live||view==='day'){row.hidden=true;return}
   const o=SCH,ru=lang==='ru',T=(e,r)=>ru?r:e;row.hidden=false;let h='',cls='';
@@ -1822,7 +1823,7 @@ function dayPanel(){const p=cur(),o=SCH,rel=dayRel(p),now=nowMin(),ru=lang==='ru
     <div class="gl"><span>${T('Closed','Закрыто')} ${done} ${T('of','из')} ${total}</span><span>${T('Plan by now','По плану к этому времени')}: ${o.due}</span></div>
     <div class="dpl two">${L.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`}
   return `<button class="dph ${cls}" data-dpt aria-expanded="${dpOpen}"><i></i><span>${head}</span><em>${dpOpen?'–':'+'}</em></button>
-  <div class="dpb" ${dpOpen?'':'hidden'}><button class="dinfo" data-dset><span>${dstr}${o?` · ${T('roll','мотор')} ${fhm(o.start)} · ${T('wrap','конец')} ${fhm(o.wrap)}`:''}</span><em aria-label="${T('Shift settings','Настройки смены')}">⚙\uFE0E</em></button>${body}</div>`}
+  <div class="dpb" ${dpOpen?'':'hidden'}><button class="dinfo" data-dset><span>${dstr}${o?` · ${T('roll','мотор')} ${fhm(o.start)} · ${T('wrap','конец')} ${fhm(o.wrap)}`:''}</span><em aria-label="${T('Shift settings','Настройки смены')}">⚙\uFE0E</em></button>${body}<button class="ib" data-dref style="width:100%;margin-top:10px">⟳ ${T('Refresh','Обновить')}</button></div>`}
 function openShiftPop(){const p=cur();if(!p)return;let P=$('#pop2');if(!P){P=document.createElement('div');P.id='pop2';P.className='pop';document.body.appendChild(P);
     P.addEventListener('click',e=>{if(e.target===P||e.target.closest('[data-popx]')){P.classList.remove('open');renderAll()}});
     P.addEventListener('change',e=>{const p=cur();if(!p)return;if(e.target.id==='spDate')p.date=e.target.value;else if(e.target.id==='spWrap')p.wrap=e.target.value.trim();else return;saveProj(p)})}
@@ -1909,7 +1910,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12172255';
+const BUILD='12172300';
 function offList(){const o=new Set(),add=u=>{if(!u||typeof u!=='string'||/^(blob:|data:|\/_blob\/)/.test(u))return;try{o.add(new URL(u,location.href).href)}catch(_){}};
   for(const s of shots){for(const k of ['mediaFile','poster','preview'])add(s[k]);for(const q of s.srcs||[])for(const k of ['mediaFile','poster','preview'])add(q[k]);for(const q of s.srcs||[])if(q.aud&&q.aud.url)add(q.aud.url);if(s.ov&&s.ov.url)add(s.ov.url);for(const a of s.fbA||[])add(a.url)}
   const au=audioUrl(cur());add(au);if(/(^|\/)a\/animatic\.mp4$/.test(au)){add(au.replace(/animatic\.mp4$/,'master.mp4'));add(au+'.wave.json')}return [...o]}
