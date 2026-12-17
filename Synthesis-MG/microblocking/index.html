@@ -367,7 +367,7 @@ function loadScene(k){
   sceneKey=k;$("scene").value=k;
   for(const o of [...S.children])if(o.userData.isWorld)S.remove(o);world=null;
   st("загружаю "+SCENES[k].name+"…");
-  loader.load(SCENES[k].glb,g=>{if(tok!==loadTok)return;for(const o of [...S.children])if(o.userData.isWorld)S.remove(o);world=g.scene;world.userData.isWorld=true;loadingKey=null;retries=0;clearInterval(loadWatch);buildHouses(k);world.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});S.add(world);st(SCENES[k].name+" · готово");renderTop();draw()},
+  loader.load(SCENES[k].glb,g=>{if(tok!==loadTok)return;for(const o of [...S.children])if(o.userData.isWorld)S.remove(o);world=g.scene;world.userData.isWorld=true;loadingKey=null;retries=0;clearInterval(loadWatch);buildHouses(k);world.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});S.add(world);try{applyMatCol()}catch(e){}st(SCENES[k].name+" · готово");renderTop();draw()},
     e=>{if(tok!==loadTok)return;lastProg=Date.now();if(e.total)st("загружаю 3D · "+Math.round(e.loaded/e.total*100)+"%");else st("загружаю 3D · "+Math.round(e.loaded/1e6)+" МБ")},
     ()=>{if(tok!==loadTok)return;loadingKey=null;retryLoad(k,"не загрузилось")});
   lastProg=Date.now();clearInterval(loadWatch);loadWatch=setInterval(()=>{if(tok!==loadTok||world){clearInterval(loadWatch);return}if(Date.now()-lastProg>20000){clearInterval(loadWatch);loadingKey=null;retryLoad(k,"зависло")}},3000);
@@ -538,7 +538,7 @@ function wscUI(el,o){const names=wGroup(o.wobj),Ws=names.map(n=>WB.find(q=>q.n==
   const cap=document.createElement("span");cap.className="legend";cap.style.width="100%";cap.textContent=`Размер: сейчас ${(Math.max(lx,ly)*(rec0[wide]||1)).toFixed(2)} × ${(Math.min(lx,ly)*(rec0[deep]||1)).toFixed(2)} м`;el.appendChild(cap);
   for(const [t,f,tt] of[["Ширина",wide,"Ширина этой части локации (ступени, клумба, столб), % от модели. Меняется от середины"],["Глубина",deep,"Глубина, % от модели"],["Высота","sy","Высота, % от модели. Низ остаётся на месте"]]){const lb=document.createElement("label");lb.className="sc";lb.title=tt;lb.innerHTML=`<b>${t}</b><input type="number" step="5" min="10" max="800" value="${Math.round((rec0[f]||1)*100)}"><i>%</i>`;const i=lb.querySelector("input");i.onkeydown=e=>e.stopPropagation();i.onfocus=()=>commitHist();i.onchange=()=>{commitHist();select(o)};
     i.oninput=()=>{const v=+i.value;if(!(v>=10))return;const S0=SCS();S0.wsc=S0.wsc||{};for(const n of names){const r=S0.wsc[n]=S0.wsc[n]||Object.assign({},piv);r[f]=clamp(v/100,.1,8);if((r.sx||1)===1&&(r.sy||1)===1&&(r.sz||1)===1)delete S0.wsc[n]}changed()};el.appendChild(lb)}}
-function applyMoves(){if(!cur)return;gatesReset();wscReset();applyRoad();applyDrive();applyWmv();applySizes();applyWsc();applyWcol();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180;h.g.updateMatrixWorld(true)}applyStretch();applyParts();applyFacades();applyWinStyles();applyCanopy();applyRoofT();applyEave();applyParts();applyDecals();applyIvy();applyBase();applyCornerDeco();applyColors();applyHidden();applyBase();applyRoofCut()}
+function applyMoves(){if(!cur)return;gatesReset();wscReset();applyRoad();applyDrive();applyWmv();applySizes();applyWsc();applyWcol();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180;h.g.updateMatrixWorld(true)}applyStretch();applyParts();applyFacades();applyWinStyles();applyCanopy();applyRoofT();applyEave();applyParts();applyDecals();applyIvy();applyBase();applyCornerDeco();applyColors();applyMatCol();applyHidden();applyBase();applyRoofCut()}
 // ---------- растягивание домов: стены тянутся, окна и двери остаются своего размера и разъезжаются пропорционально ----------
 const EXP=()=>(cur&&cur.exp)||null;
 function splitOf(pre){const E=EXP();return E&&E.split&&E.split[pre]||null}
@@ -604,6 +604,13 @@ function greyTex(t){if(greyCache.has(t.uuid))return greyCache.get(t.uuid);const 
     for(let i=0;i<a.length;i+=4){const v=Math.min(255,a[i]*k);a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0);
     out=new THREE.CanvasTexture(cv);out.wrapS=t.wrapS;out.wrapT=t.wrapT;out.repeat.copy(t.repeat);out.offset.copy(t.offset);out.flipY=t.flipY;out.encoding=t.encoding;out.anisotropy=t.anisotropy}catch(e){out=null}
   greyCache.set(t.uuid,out);return out}
+// ---------- цвета материалов локации (фасад чайханы и т.п.) ----------
+const MATGRP={choyxona:[["Фасад чайханы",["plaster_darkgrey"],"#dcdcd8"],["Соседние дома",["plaster_cream","plaster_peach","plaster_white"],""],["Рамы окон соседей",["frame_white"],""],["Козырёк и карниз",["white_paint"],""]]};
+function matCols(k){k=k||(cur?cur.scene:sceneKey);const o={},G=MATGRP[k]||[],mc=SCS(k).matcol||{};for(const [,mats,def] of G)for(const m of mats){const v=mc[m]!==undefined?mc[m]:def;if(v)o[m]=v}return o}
+function applyMatCol(){if(!world)return;const C=matCols();world.traverse(m=>{if(!m.isMesh)return;if(m.userData.m0&&m.material!==m.userData.m0&&!m.userData.mcT)return;const base=m.userData.m0||m.userData.mc0||(m.userData.mc0=m.material);if(Array.isArray(base))return;const hex=C[base.name];
+  if(!hex){if(m.userData.mcT){m.material=base;m.userData.mcT=false}return}
+  const key=base.uuid+"|mc|"+hex;let mm=tintCache.get(key);if(!mm){mm=base.clone();if(base.map){const g=greyTex(base.map);mm.map=g||null}mm.color=new THREE.Color(hex).convertSRGBToLinear();mm.needsUpdate=true;tintCache.set(key,mm)}
+  if(m.material!==mm){m.material=mm;m.userData.mcT=true}})}
 // ---------- основной пол двора из модели: покрытие и узор ----------
 const BASE_RE=/^(paving\d*|ground_paving)$/,PAT_RE=/^paving_/;
 function baseNodes(){const b=[],p=[];if(world)for(const o of world.children){if(BASE_RE.test(o.name))b.push(o);else if(PAT_RE.test(o.name))p.push(o)}return{b,p}}
@@ -1878,14 +1885,18 @@ function renderBk(){const el=$("bk");if(el.hidden)return;const L=[...bks].sort((
   $("bkNew").onclick=()=>bkSave($("bkName").value.trim()||"Копия "+bkDate(Date.now()));
   $("bkFile").onclick=()=>$("bkIn").click();$("bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const js=await f.text();JSON.parse(js);await bkSave("Авто: перед загрузкой файла",true);bkBusy=true;await bkApply(js);st("проект загружен из файла")}catch(er){st("файл не подошёл: "+(er.message||er))}finally{bkBusy=false;renderBk()}}}
 // ---------- художка: варианты вида локации + общий экспорт ----------
-const ART_K=["colors","plinth","plH","parts","wst","winG","base","canopy","eave","roofT","ivy"];
+const ART_K=["colors","plinth","plH","parts","wst","winG","base","canopy","eave","roofT","ivy","matcol"];
 function artSnap(){const S0=SCS(),d={};for(const k of ART_K)if(S0[k]!==undefined)d[k]=JSON.parse(JSON.stringify(S0[k]));return d}
 function artApply(d){const S0=SCS();for(const k of ART_K){if(d[k]!==undefined)S0[k]=JSON.parse(JSON.stringify(d[k]));else delete S0[k]}SCS();changed()}
 function renderArt(){const el=$("artP"),A=SCS().arts||[],n=[...shots.values()].filter(q=>q.scene===cur.scene).length;
-  el.innerHTML=`<b>Художка локации</b><span class="legend">Вариант запоминает цвета и отделку домов, окна, цоколи, свесы и пол двора. Планировка, объекты и камеры общие для всех вариантов.</span><div class="cols"><input id="artN" placeholder="Название, например «Тёплая»" style="flex:1;min-width:160px"><button class="btn" id="artAdd">Сохранить текущий вид</button></div>`+
+  const MG=MATGRP[cur.scene]||[],MC=matCols();const mcH=MG.length?`<b>Цвета локации</b>`+MG.map(([lab,mats,def],i)=>`<div class="cols" data-mg="${i}"><span style="flex:1">${lab}</span><input type="color" value="${MC[mats[0]]||"#cccccc"}" style="width:46px;height:32px;padding:0;border:0;background:none"><button class="btn" data-mr title="Как было: ${def?"по умолчанию":"как в модели"}">↺</button></div>`).join("")+`<span class="legend">${MG.some(g=>!MC[g[1][0]])?"Без цвета — как в модели. ":""}Цвет сохраняется в шоте и в вариантах художки.</span><hr style="border:0;border-top:1px solid var(--line);margin:8px 0">`:"";
+  el.innerHTML=mcH+`<b>Художка локации</b><span class="legend">Вариант запоминает цвета и отделку домов, окна, цоколи, свесы и пол двора. Планировка, объекты и камеры общие для всех вариантов.</span><div class="cols"><input id="artN" placeholder="Название, например «Тёплая»" style="flex:1;min-width:160px"><button class="btn" id="artAdd">Сохранить текущий вид</button></div>`+
    (A.length?A.map((a,i)=>`<div class="cols" data-i="${i}"><span style="flex:1">${a.name}</span><button class="btn" data-a="use">Показать</button><button class="btn" data-a="upd" title="Записать в этот вариант то, что сейчас на экране">Перезаписать</button><button class="btn" data-a="del">✕</button></div>`).join(""):`<span class="legend">Вариантов пока нет.</span>`)+
    `<div class="cols"><button class="btn" id="artEx" title="Каждый шот локации сохранится картинкой; если есть варианты художки — по картинке на каждый вариант">Экспорт локации: ${n} шот. × ${Math.max(1,A.length)} вар. = ${n*Math.max(1,A.length)} JPG</button></div><span class="legend" id="artSt"></span>`;
   el.querySelector("#artN").onkeydown=e=>e.stopPropagation();
+  el.querySelectorAll("[data-mg]").forEach(r=>{const g=MG[+r.dataset.mg],inp=r.querySelector("input"),set=v=>{const S0=SCS();S0.matcol=S0.matcol||{};for(const m of g[1])S0.matcol[m]=v;applyMatCol();draw()};
+    inp.oninput=()=>set(inp.value);inp.onchange=()=>{commitHist();changed()};inp.onkeydown=e=>e.stopPropagation();
+    r.querySelector("[data-mr]").onclick=()=>{const S0=SCS();if(S0.matcol)for(const m of g[1])delete S0.matcol[m];applyMatCol();commitHist();changed();renderArt()}});
   el.querySelector("#artAdd").onclick=()=>{commitHist();const S0=SCS();S0.arts=S0.arts||[];S0.arts.push({id:uid(),name:(el.querySelector("#artN").value||"Вариант "+(S0.arts.length+1)).trim().slice(0,40),d:artSnap()});commitHist();changed();renderArt()};
   el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const S0=SCS(),i=+b.closest("[data-i]").dataset.i,a=S0.arts[i];commitHist();if(b.dataset.a==="use"){artApply(a.d);st("художка: "+a.name)}else if(b.dataset.a==="upd"){a.d=artSnap();st("вариант «"+a.name+"» перезаписан")}else S0.arts.splice(i,1);commitHist();changed();renderArt()});
   el.querySelector("#artEx").onclick=exportLoc}
