@@ -512,10 +512,13 @@ async function bootSB(){const c=window.SBCFG,sb=window.supabase.createClient(c.u
   assets={upload:async f=>{const ext=(f.name.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase();const path=uid()+ext;const r=await sb.storage.from('media').upload(path,f,{contentType:f.type,cacheControl:'31536000'});if(r.error)throw r.error;return {id:'',url:sb.storage.from('media').getPublicUrl(path).data.publicUrl,contentType:f.type}}};
   if(!projects.find(p=>p.id===pid&&!p.arch))pid=null;
   sb.channel('shotlist').on('postgres_changes',{event:'*',schema:'public',table:'shots'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id)return;
-      if(m.eventType==='DELETE'){shots=shots.filter(x=>x.id!==id)}else{if(timers[id]||inflight[id])return;const v={...m.new.data,id};const k=shots.findIndex(x=>x.id===id);if(k>=0){if((shots[k].upd||0)>(v.upd||0))return;shots[k]=v}else shots.push(v)}renderAll()})
+      if(m.eventType==='DELETE'){shots=shots.filter(x=>x.id!==id)}else{if(timers[id]||inflight[id])return;const v={...m.new.data,id};const k=shots.findIndex(x=>x.id===id);if(k>=0){if((shots[k].upd||0)>=(v.upd||0))return;shots[k]=v}else shots.push(v)}rtRender()})
     .on('postgres_changes',{event:'*',schema:'public',table:'projects'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id)return;
-      if(m.eventType==='DELETE'){projects=projects.filter(x=>x.id!==id)}else{const v={...m.new.data,id};const k=projects.findIndex(x=>x.id===id);if(k>=0)projects[k]=v;else projects.push(v)}renderAll()}).subscribe();
+      if(m.eventType==='DELETE'){projects=projects.filter(x=>x.id!==id)}else{const v={...m.new.data,id};const k=projects.findIndex(x=>x.id===id);if(k>=0){if(JSON.stringify(projects[k])===JSON.stringify(v))return;projects[k]=v}else projects.push(v)}rtRender()}).subscribe();
   renderAll()}
+let RTP=false;const typing=()=>{const a=document.activeElement;return !!(a&&((a.tagName==='TEXTAREA')||(a.tagName==='INPUT'&&!/^(range|file|checkbox|radio|button)$/.test(a.type))||a.isContentEditable))};
+function rtRender(){if(typing()){RTP=true;return}renderAll()}
+document.addEventListener('focusout',()=>{if(RTP)setTimeout(()=>{if(RTP&&!typing()){RTP=false;renderAll()}},120)});
 function write(col,obj){
   if(local){const arr=col==='projects'?projects:shots;ls.set('sl.'+col,arr);return}
   if(!db&&!remote)return;
@@ -1791,7 +1794,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12170811';
+const BUILD='12170931';
 function offList(){const o=new Set(),add=u=>{if(!u||typeof u!=='string'||/^(blob:|data:|\/_blob\/)/.test(u))return;try{o.add(new URL(u,location.href).href)}catch(_){}};
   for(const s of shots){for(const k of ['mediaFile','poster','preview'])add(s[k]);for(const q of s.srcs||[])for(const k of ['mediaFile','poster','preview'])add(q[k]);for(const q of s.srcs||[])if(q.aud&&q.aud.url)add(q.aud.url);for(const a of s.fbA||[])add(a.url)}
   const au=audioUrl(cur());add(au);if(/(^|\/)a\/animatic\.mp4$/.test(au)){add(au.replace(/animatic\.mp4$/,'master.mp4'));add(au+'.wave.json')}return [...o]}
