@@ -1430,10 +1430,10 @@ function renderAt(s,lt){const F=M.F,st=$('#stage');if(!F||!st)return;ovStage(s,s
     else{const fast=M.scrubbing&&!M.playing&&F.off!=null&&v.fastSeek;if(!v.seeking&&(Math.abs(dr)>(RT?0.22:0.5)||(!M.playing&&Math.abs(dr)>(fast?0.21:0.05)))){try{if(fast)v.fastSeek(mt);else v.currentTime=mt}catch(e){}}if(M.playing&&v.paused&&!v.ended)v.play().catch(()=>{})}}}else drawFrame(st.querySelector('canvas'),F,m0);
   const ph=$('#mPh');if(ph)ph.textContent=phaseName(s,m0)}
 const R1={z:1,cx:.5,cy:.5},EASE={lin:p=>p,in:p=>p*p,out:p=>1-(1-p)*(1-p),io:p=>p*p*(3-2*p)};
-function fxNorm(f){if(!f)return null;if(f.c||f.A||f.B)return {flip:!!f.flip,c:f.c||R1,mo:!!f.mo,A:f.A||R1,B:f.B||R1,ease:f.ease||'lin'};
+function fxNorm(f){if(!f)return null;if(f.c||f.A||f.B)return {flip:!!f.flip,c:f.c||R1,mo:!!f.mo&&!f.pos,A:f.A||R1,B:f.B||R1,ease:f.ease||'lin',pos:!!f.pos,PA:f.PA||{cx:(f.c||R1).cx,cy:(f.c||R1).cy},PB:f.PB||{cx:(f.c||R1).cx,cy:(f.c||R1).cy}};
   const cv=a=>{const z=(a&&a.z)||1;return {z,cx:.5+((a&&a.x)||0)*(1-1/z)/2,cy:.5+((a&&a.y)||0)*(1-1/z)/2}};
   return f.mo?{flip:!!f.flip,c:R1,mo:true,A:cv(f.a),B:cv(f.b),ease:'lin'}:{flip:!!f.flip,c:cv(f.a),mo:false,A:R1,B:R1,ease:'lin'}}
-function fxOf(f,p){if(!f)return null;let r=R1;if(f.mo){const q=(EASE[f.ease]||EASE.lin)(Math.max(0,Math.min(1,p||0))),w=1/f.A.z+(1/f.B.z-1/f.A.z)*q;r={z:1/w,cx:f.A.cx+(f.B.cx-f.A.cx)*q,cy:f.A.cy+(f.B.cy-f.A.cy)*q}}
+function fxOf(f,p){if(!f)return null;if(f.pos&&f.PA&&f.PB){const q=(EASE[f.ease]||EASE.lin)(Math.max(0,Math.min(1,p||0))),z=f.c.z,h=.5/z,cl=v=>Math.max(h,Math.min(1-h,v));return {z,cx:cl(f.PA.cx+(f.PB.cx-f.PA.cx)*q),cy:cl(f.PA.cy+(f.PB.cy-f.PA.cy)*q),flip:f.flip}}let r=R1;if(f.mo){const q=(EASE[f.ease]||EASE.lin)(Math.max(0,Math.min(1,p||0))),w=1/f.A.z+(1/f.B.z-1/f.A.z)*q;r={z:1/w,cx:f.A.cx+(f.B.cx-f.A.cx)*q,cy:f.A.cy+(f.B.cy-f.A.cy)*q}}
   return {z:f.c.z*r.z,cx:f.c.cx+(r.cx-.5)/f.c.z,cy:f.c.cy+(r.cy-.5)/f.c.z,flip:f.flip}}
 function fxAt(s,p){return fxOf(fxNorm(s&&s.fx),p)}
 const fxCss=t=>t&&(Math.abs(t.z-1)>0.001||t.flip||Math.abs(t.cx-.5)>0.001||Math.abs(t.cy-.5)>0.001)?`translate(${((.5-t.cx)*t.z*100).toFixed(3)}%,${((.5-t.cy)*t.z*100).toFixed(3)}%) scale(${(t.flip?-t.z:t.z).toFixed(4)},${t.z.toFixed(4)})`:'';
@@ -1528,21 +1528,22 @@ function openFx(id){const s=shots.find(x=>x.id===id);if(!s)return;stop();let P=$
     P.addEventListener('click',e=>{const X=P._x;if(!X)return;const t=e.target.closest('button');if(e.target===P||(t&&'popx' in t.dataset)){X.close();return}if(!t)return;const d=t.dataset,f=X.f;
       if(d.ft){X.tab=d.ft;X.play=false;X.render();return}
       if(d.fsel){X.sel=d.fsel;X.render();return}
-      if('fall' in d){f.flip=false;f.c={...R1};f.mo=false;f.A={...R1};f.B={z:1.3,cx:.5,cy:.5};f.ease='lin';X.play=false;X.commit();X.render();toast(T('Framing and animation of this shot are reset','Кадрирование и анимация этого кадра сброшены'),2500);return}
+      if('fall' in d){f.flip=false;f.c={...R1};f.mo=false;f.pos=false;f.PA={cx:.5,cy:.5};f.PB={cx:.5,cy:.5};f.A={...R1};f.B={z:1.3,cx:.5,cy:.5};f.ease='lin';X.play=false;X.commit();X.render();toast(T('Framing and animation of this shot are reset','Кадрирование и анимация этого кадра сброшены'),2500);return}
       if('fflip' in d)f.flip=!f.flip;else if('freset' in d){f.c={...R1};f.flip=false}
-      else if('fmo' in d){f.mo=!f.mo}
+      else if('fmo' in d){f.mo=!f.mo;if(f.mo)f.pos=false}else if('fpos' in d){f.pos=!f.pos;if(f.pos){f.mo=false;f.PA=f.PA||{cx:f.c.cx,cy:f.c.cy};f.PB=f.PB||{cx:f.c.cx,cy:f.c.cy};X.sel='B';if(f.c.z<1.02)toast(T('Position needs room to move: first zoom in on step 1','Позиции нужно место для движения: сначала увеличь масштаб на шаге 1'),5000)}}else if(d.fpre==='swap'&&f.pos){const q=f.PA;f.PA=f.PB;f.PB=q}
       else if(d.fpre==='in'){f.mo=true;const k=f.B.z>1.01?f.B:f.A.z>1.01?f.A:{z:1.3,cx:.5,cy:.5};f.B={...k};f.A={...R1};X.sel='B'}else if(d.fpre==='out'){f.mo=true;const k=f.A.z>1.01?f.A:f.B.z>1.01?f.B:{z:1.3,cx:.5,cy:.5};f.A={...k};f.B={...R1};X.sel='A'}else if(d.fpre==='swap'){const q=f.A;f.A=f.B;f.B=q}
       else if(d.fease)f.ease=d.fease;else if('fplay' in d){X.play=!X.play;X.render();return}else return;
       X.commit();X.render()});
     P.addEventListener('input',e=>{const X=P._x;if(!X||e.target.id!=='fxz')return;X.f.c.z=+e.target.value;fxClamp(X.f.c);X.commit();X.paint()});
     P.addEventListener('pointerdown',e=>{const X=P._x;if(!X||X.play)return;const v=e.target.closest('#fxv');if(!v)return;e.preventDefault();try{v.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(X.tab==='c'){const a=[...pts.values()];g={m:'c',z:X.f.c.z,cx:X.f.c.cx,cy:X.f.c.cy,x:e.clientX,y:e.clientY,d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}}
-      else{if(!X.f.mo){g=null;return}const a=[...pts.values()];
+      else{if(X.f.pos){const k=X.sel==='A'?'PA':'PB';g={m:'q',k,x:e.clientX,y:e.clientY,cx:X.f[k].cx,cy:X.f[k].cy};return}if(!X.f.mo){g=null;return}const a=[...pts.values()];
         if(a.length>1){const k=X.sel;g={m:'p',k,z:X.f[k].z,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};return}
         const k=X.sel,q=X.f[k];
         if(e.target.tagName==='I'&&e.target.closest('.fxr.on')){const[sx,sy]=e.target.dataset.c.split(',').map(Number);g={m:'s',k,sx,sy,ox:q.cx-sx*.5/q.z,oy:q.cy-sy*.5/q.z}}else g={m:'r',k,x:e.clientX,y:e.clientY,z:q.z,cx:q.cx,cy:q.cy};X.paint()}});
     P.addEventListener('pointermove',e=>{const X=P._x;if(!X||!g||!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const b=box(),a=[...pts.values()];
       if(g.m==='c'){const c=X.f.c;if(a.length>1&&g.d>0){c.z=g.z*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g.d}else if(a.length===1){c.cx=g.cx-(e.clientX-g.x)/(b.width*c.z);c.cy=g.cy-(e.clientY-g.y)/(b.height*c.z)}fxClamp(c)}
+      else if(g.m==='q'){const c=X.f.c,r=X.f[g.k],h=.5/c.z;r.cx=Math.max(h,Math.min(1-h,g.cx-(e.clientX-g.x)/(b.width*c.z)));r.cy=Math.max(h,Math.min(1-h,g.cy-(e.clientY-g.y)/(b.height*c.z)))}
       else{const r=X.f[g.k];
         if(g.m==='p'){if(a.length>1&&g.d>0)r.z=g.z*g.d/Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
         else if(g.m==='s'){const px=(e.clientX-b.left)/b.width,py=(e.clientY-b.top)/b.height;let w=Math.max((px-g.ox)*g.sx,(py-g.oy)*g.sy);w=Math.max(.25,Math.min(w,g.sx>0?1-g.ox:g.ox,g.sy>0?1-g.oy:g.oy,1));r.z=1/w;r.cx=g.ox+g.sx*w/2;r.cy=g.oy+g.sy*w/2}
@@ -1555,9 +1556,9 @@ function openFx(id){const s=shots.find(x=>x.id===id);if(!s)return;stop();let P=$
     const S=segs(s),t0=(S?S[0][0]:0)+(F.off||0),len=Math.max(.1,S?S.reduce((t,[x,y])=>t+y-x,0):.1);
     const f=JSON.parse(JSON.stringify(fxNorm(s.fx)||{flip:false,c:R1,mo:false,A:R1,B:{z:1.3,cx:.5,cy:.5},ease:'lin'}));if(!f.mo&&f.A.z===1&&f.B.z===1)f.B={z:1.3,cx:.5,cy:.5};
     const X=P._x={s,F,f,tab:'c',sel:'B',play:false,raf:0,
-      commit(){const e=!f.flip&&!f.mo&&Math.abs(f.c.z-1)<.002;if(e)delete s.fx;else s.fx={flip:f.flip,c:f.c,mo:f.mo,A:f.A,B:f.B,ease:f.ease};saveShot(s)},
+      commit(){const e=!f.flip&&!f.mo&&!f.pos&&Math.abs(f.c.z-1)<.002;if(e)delete s.fx;else{s.fx={flip:f.flip,c:f.c,mo:f.mo,A:f.A,B:f.B,ease:f.ease};if(f.pos){s.fx.pos=true;s.fx.PA=f.PA;s.fx.PB=f.PB}}saveShot(s)},
       close(){cancelAnimationFrame(X.raf);X.play=false;P.querySelector('video')?.pause();P.classList.remove('open');P._x=null;saveShot(s,0);M.pos=null;renderCut()},
-      paint(){const v=P.querySelector('#fxv video');if(!v)return;if(!X.play)v.style.transform=fxCss({z:f.c.z,cx:f.c.cx,cy:f.c.cy,flip:f.flip});
+      paint(){const v=P.querySelector('#fxv video');if(!v)return;if(!X.play){const q=X.tab==='a'&&f.pos?f[X.sel==='A'?'PA':'PB']:f.c,h=.5/f.c.z,cl=v=>Math.max(h,Math.min(1-h,v));v.style.transform=fxCss({z:f.c.z,cx:cl(q.cx),cy:cl(q.cy),flip:f.flip})}
         for(const k of ['A','B']){const el=P.querySelector('.fxr[data-r="'+k+'"]');if(!el)continue;const r=f[k];el.hidden=!(X.tab==='a'&&f.mo&&!X.play);el.classList.toggle('on',X.sel===k);el.style.zIndex=X.sel===k?5:1;el.style.width=el.style.height=(100/r.z)+'%';el.style.left=((r.cx-.5/r.z)*100)+'%';el.style.top=((r.cy-.5/r.z)*100)+'%'}
         const zl=$('#fxzl');if(zl)zl.textContent=f.c.z.toFixed(2)+'×'},
       render(){cancelAnimationFrame(X.raf);const ch=(k,l,on)=>`<button class="chip" ${k} aria-pressed="${!!on}">${l}</button>`;
@@ -1566,8 +1567,9 @@ function openFx(id){const s=shots.find(x=>x.id===id);if(!s)return;stop();let P=$
         <div class="fxv" id="fxv"><video muted playsinline preload="auto" src="${esc(F.url)}"></video><div class="fxr a" data-r="A" hidden><b>A</b><i data-c="-1,-1"></i><i data-c="1,-1"></i><i data-c="-1,1"></i><i data-c="1,1"></i></div><div class="fxr b" data-r="B" hidden><b>B</b><i data-c="-1,-1"></i><i data-c="1,-1"></i><i data-c="-1,1"></i><i data-c="1,1"></i></div></div>
         ${X.tab==='c'?`<label class="fxs"><span>${T('Zoom','Масштаб')}</span><input type="range" id="fxz" min="1" max="4" step="0.01" value="${f.c.z}"><b id="fxzl"></b></label>
           <div class="erow">${ch('data-fflip',T('Mirror','Отразить'),f.flip)}<button class="ib ic" data-freset aria-label="${T('Reset','Сбросить')}">↺</button><span class="note">${T('Drag the picture with a finger, pinch to zoom.','Двигай картинку пальцем, двумя пальцами меняй масштаб.')}</span></div>`
-        :`<div class="erow">${ch('data-fmo','Dynamic Zoom',f.mo)}${f.mo?`${ch('data-fsel="A"',T('Frame A','Рамка A'),X.sel==='A')}${ch('data-fsel="B"',T('Frame B','Рамка B'),X.sel==='B')}${ch('data-fpre="in"',T('Push in','Наезд'))}${ch('data-fpre="out"',T('Pull out','Отъезд'))}${ch('data-fpre="swap"','A ⇄ B')}`:''}</div>
-          ${f.mo?`<div class="erow">${ch('data-fease="lin"',T('Even','Ровно'),f.ease==='lin')}${ch('data-fease="in"','Ease in',f.ease==='in')}${ch('data-fease="out"','Ease out',f.ease==='out')}${ch('data-fease="io"','Ease in-out',f.ease==='io')}<button class="ib" data-fplay>${X.play?'■ '+T('Stop','Стоп'):'▶ '+T('Preview','Смотреть')}</button></div>
+        :`<div class="erow">${ch('data-fmo','Dynamic Zoom',f.mo)}${ch('data-fpos',T('Position','Позиция'),f.pos)}${f.pos?`${ch('data-fsel="A"',T('Start','Начало'),X.sel==='A')}${ch('data-fsel="B"',T('End','Конец'),X.sel==='B')}${ch('data-fpre="swap"',T('Start ⇄ End','Начало ⇄ Конец'))}`:''}${f.mo?`${ch('data-fsel="A"',T('Frame A','Рамка A'),X.sel==='A')}${ch('data-fsel="B"',T('Frame B','Рамка B'),X.sel==='B')}${ch('data-fpre="in"',T('Push in','Наезд'))}${ch('data-fpre="out"',T('Pull out','Отъезд'))}${ch('data-fpre="swap"','A ⇄ B')}`:''}</div>
+          ${f.pos?`<div class="erow">${ch('data-fease="lin"',T('Even','Ровно'),f.ease==='lin')}${ch('data-fease="in"','Ease in',f.ease==='in')}${ch('data-fease="out"','Ease out',f.ease==='out')}${ch('data-fease="io"','Ease in-out',f.ease==='io')}<button class="ib" data-fplay>${X.play?'■ '+T('Stop','Стоп'):'▶ '+T('Preview','Смотреть')}</button></div>
+          <p class="note">${T('Scale stays as set on step 1 (','Масштаб остаётся как на шаге 1 (')}${f.c.z.toFixed(2)}×). ${T('Pick Start, drag the picture to where the shot begins; pick End, drag it to where it ends. The picture slides between them.','Выбери «Начало» и подвинь картинку туда, где кадр начинается; выбери «Конец» и подвинь туда, где заканчивается. Картинка проедет между ними.')}</p>`:f.mo?`<div class="erow">${ch('data-fease="lin"',T('Even','Ровно'),f.ease==='lin')}${ch('data-fease="in"','Ease in',f.ease==='in')}${ch('data-fease="out"','Ease out',f.ease==='out')}${ch('data-fease="io"','Ease in-out',f.ease==='io')}<button class="ib" data-fplay>${X.play?'■ '+T('Stop','Стоп'):'▶ '+T('Preview','Смотреть')}</button></div>
           <p class="note">${s.hold>0?T('The move runs across the whole shot, the freeze frame included. ','Движение идёт на всю длину кадра, включая стоп-кадр. '):''}${T('Green A is the frame at the start, red B at the end. Pick frame A or B with the buttons, then pull its corner to resize, drag anywhere to move it, pinch with two fingers.','Зелёная рамка A — кадр в начале, красная B — в конце. Выбери рамку кнопкой A или B, потом за угол меняй размер, в любом месте кадра двигай её, двумя пальцами сжимай и растягивай.')}</p>`:`<p class="note">${T('Turn Dynamic Zoom on to move the picture between two frames, inside what you framed on step 1.','Включи Dynamic Zoom, чтобы картинка шла от одной рамки к другой внутри того, что ты выбрал на шаге 1.')}</p>`}`}
         <div style="display:flex;gap:8px"><button class="ib" data-fall>↺ ${T('Reset this shot','Сбросить весь кадр')}</button><button class="ib pri" style="flex:1" data-popx>${T('Done','Готово')}</button></div></div>`;
         const v=P.querySelector('#fxv video');const seek=()=>{try{v.currentTime=t0}catch(_){}};v.addEventListener('loadedmetadata',()=>{seek();if(X.play)v.play().catch(()=>{});else{const p=v.play();if(p&&p.then)p.then(()=>{if(!X.play){v.pause();seek()}}).catch(()=>{})}},{once:true});
@@ -1816,7 +1818,7 @@ document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowR
 /* ---------- hints ---------- */
 {let hints=ls.get('sl.hints',false);const ap=()=>{document.body.classList.toggle('hints',hints);$('#hintBtn').setAttribute('aria-pressed',hints)};ap();$('#hintBtn').onclick=()=>{hints=!hints;ls.set('sl.hints',hints);ap();toast(hints?T('Hints and button names are on','Подсказки и подписи кнопок включены'):T('Hints are off','Подсказки выключены'),2200)}}
 /* ---------- refresh ---------- */
-const BUILD='12171335';
+const BUILD='12171339';
 function offList(){const o=new Set(),add=u=>{if(!u||typeof u!=='string'||/^(blob:|data:|\/_blob\/)/.test(u))return;try{o.add(new URL(u,location.href).href)}catch(_){}};
   for(const s of shots){for(const k of ['mediaFile','poster','preview'])add(s[k]);for(const q of s.srcs||[])for(const k of ['mediaFile','poster','preview'])add(q[k]);for(const q of s.srcs||[])if(q.aud&&q.aud.url)add(q.aud.url);if(s.ov&&s.ov.url)add(s.ov.url);for(const a of s.fbA||[])add(a.url)}
   const au=audioUrl(cur());add(au);if(/(^|\/)a\/animatic\.mp4$/.test(au)){add(au.replace(/animatic\.mp4$/,'master.mp4'));add(au+'.wave.json')}return [...o]}
