@@ -176,9 +176,18 @@ section.grp h2 span{color:var(--mut);font-weight:400}
 }
 .pop .addb{display:block;width:100%;margin-top:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:7px;min-height:36px;cursor:pointer;font-size:14px}
 .pop{max-height:70%;overflow:auto}
-.fig .was{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.7);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;min-height:34px;padding:0 14px;cursor:pointer;font-size:13.5px;line-height:1}
-.fig .was.on{background:var(--acc);color:#111;border-color:var(--acc)}
 details.chk{margin:8px 0 2px;font-size:13.5px}details.chk summary{cursor:pointer;color:var(--mut)}
 details.chk ul{list-style:none;margin:6px 0 0;padding:0}details.chk li{display:flex;gap:8px;padding:3px 0}details.chk li b{flex:0 0 14px;text-align:center}
 #edchk details.chk{margin:0 0 6px}
 .vidc{margin:14px 0 0;max-width:720px}.vidc video{width:100%;border-radius:10px;display:block;background:#000}
+.vsw{display:flex;gap:0;margin:0 0 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:100%}
+.vsw button{flex:1;min-height:40px;border:0;background:transparent;color:var(--mut);font-size:14px;cursor:pointer}
+.vsw button+button{border-left:1px solid var(--line)}
+.vsw button.on{background:var(--fg);color:#111;font-weight:500}
+.vsw button[data-ver=old].on{background:var(--acc);color:#111}
+.vbadge{display:none;position:absolute;left:10px;top:10px;background:var(--acc);color:#111;border-radius:999px;padding:6px 13px;font:600 13.5px/1 -apple-system,Inter,sans-serif;pointer-events:none;z-index:2}
+.fig.old .vbadge,.frame.old .vbadge{display:block}
+.fig.old,#ed .frame.old{outline:4px solid var(--acc);outline-offset:-4px}
+.fig.old img{opacity:.92}
+#edchk .vsw{margin-bottom:12px}
+.fig.old .hint{display:none}
