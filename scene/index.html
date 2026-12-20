@@ -37,6 +37,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .tab.add{color:var(--accent);font-weight:700;padding:0 10px}
 .tb{height:36px;min-width:36px;padding:0 9px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel);white-space:nowrap}
 .tb:disabled{opacity:.35;cursor:default}
+#b-upd.new{background:#c8372d;border-color:#c8372d;color:#fff}
 .tb.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .tb svg,.tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:640px){#brand{display:none}.tb .t{display:none}}
@@ -45,6 +46,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <header id="top">
   <button class="tb" id="b-proj" title="Проекты"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span id="proj-name">Проект</span></button>
   <div id="tabs" role="tablist" aria-label="Сцены"></div>
+  <button class="tb" id="b-upd" hidden aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
   <button class="tb" id="b-undo" aria-label="Отменить" title="Отменить"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></svg></button>
   <button class="tb" id="b-redo" aria-label="Вернуть" title="Вернуть"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12"/></svg></button>
   <button class="tb pri" id="b-png" title="План картинкой"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="t">Экспорт</span></button>
@@ -105,6 +107,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #gal-n{font-variant-numeric:tabular-nums;color:var(--accent)}
 .float{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
 .float[hidden]{display:none}
+#penbar label{display:flex;align-items:center;gap:10px;padding:0 6px;font-weight:500}
 .chip{height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 #f-label{height:38px;width:150px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--paper);-webkit-user-select:text;user-select:text}
@@ -140,6 +143,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div id="toast" role="status" hidden></div>
   <div id="ask" hidden><span id="ask-t" role="status"></span><div id="ask-c"></div></div>
   <div id="presets" class="float" hidden aria-label="Что поставить"></div>
+  <div id="penbar" class="float" hidden><label><input class="tg" type="checkbox" id="p-smart"><span>Автораспознавание</span></label><button class="chip" id="p-wiz">Мастер жестов</button></div>
 
   <div id="insp" class="float" hidden aria-label="Выбранный объект">
     <span id="f-count" hidden></span>
@@ -180,6 +184,12 @@ dialog h3{margin:18px 0 2px;font-size:11px;font-weight:600;letter-spacing:.08em;
 .prow{gap:8px}.prow input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--paper);-webkit-user-select:text;user-select:text}
 .prow[aria-current] input{border-color:var(--accent);font-weight:600}
 .prow small{flex:none;white-space:nowrap}.prow .ib{flex:none}.prow .ib:disabled{opacity:.3}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips .chip{height:36px;padding:0 10px}
+#wiz-pad{display:block;width:100%;height:240px;border:1.5px dashed var(--grid2);border-radius:12px;background:var(--paper);touch-action:none}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.thumbs canvas{border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+#wiz-ideas svg{width:42px;height:42px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;border:1px solid var(--line);border-radius:8px;padding:7px}
+#wiz-home[hidden],#wiz-draw[hidden]{display:none}#wiz-msg{color:#c8372d;font-size:13px;min-height:18px}#wiz-title{font-size:15px;text-transform:none;letter-spacing:0;color:var(--ink);margin-top:0}
+#wiz-list .row>span{flex:none;width:34%}#wiz-list .thumbs{flex:1;margin:0}
 dialog p.note{font-size:12px;margin:6px 0 4px}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}
 .acts .tb{height:auto;min-height:42px;padding:8px 10px;white-space:normal;text-align:center;line-height:1.2}
@@ -207,7 +217,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
   <h2>Настройки</h2>
   <h3>Рисование</h3>
   <label class="row"><span>Умное перо<small>Фигуры превращаются в объекты</small></span><input class="tg" type="checkbox" id="o-smart"></label>
-  <div class="acts"><button class="tb" id="m-gest">Настроить жесты</button></div>
+  <div class="acts"><button class="tb" id="m-wiz">Мастер жестов</button><button class="tb" id="m-gest">Таблица жестов</button></div>
   <label class="row"><span>Рисовать пальцем<small>Если под рукой нет Pencil</small></span><input class="tg" type="checkbox" id="o-finger"></label>
   <h3>План</h3>
   <div class="row"><span>Вид сетки</span><div class="seg" id="o-gmode"><button class="chip" data-m="lines">Линии</button><button class="chip" data-m="dots">Точки</button><button class="chip" data-m="none">Нет</button></div></div>
@@ -220,6 +230,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
   <p class="note">Хранится в этом браузере. Сцену, проект или картинку можно вставить из буфера.</p>
   <div class="acts"><button class="tb" id="m-paste">Вставить из буфера</button><button class="tb" id="m-copy">Скопировать проект</button><button class="tb" id="m-load">Загрузить файл</button><input type="file" id="m-file" accept=".json,application/json,text/plain" hidden></div>
   <p id="file-msg" role="status"></p>
+  <p class="note" id="ver"></p>
   <div class="acts"><button class="tb pri" id="m-ok">Готово</button></div>
 </dialog>
 <dialog id="d-proj">
@@ -228,6 +239,28 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
   <p id="proj-msg" role="status"></p>
   <div class="acts"><button class="tb" id="proj-new">Новый проект</button><button class="tb" id="proj-file">Из файла</button><button class="tb pri" id="proj-ok">Готово</button></div>
   <p class="note">Проекты хранятся в этом браузере на этом устройстве. Копию проекта можно снять в настройках: «Скопировать проект».</p>
+</dialog>
+<dialog id="d-wiz">
+  <h2>Мастер жестов</h2>
+  <div id="wiz-home">
+    <p class="note">Выберите, для чего жест, и нарисуйте его три раза. Ваши жесты главнее встроенных.</p>
+    <div class="chips" id="wiz-acts"></div>
+    <h3>Ваши жесты</h3>
+    <p class="note" id="wiz-none">Пока нет ни одного.</p>
+    <div id="wiz-list"></div>
+    <p id="wiz-info" role="status"></p>
+    <div class="acts"><button class="tb" id="wiz-copy">Скопировать для Claude</button><button class="tb pri" id="wiz-ok">Готово</button></div>
+  </div>
+  <div id="wiz-draw" hidden>
+    <h3 id="wiz-title"></h3>
+    <p class="note" id="wiz-count"></p>
+    <canvas id="wiz-pad" aria-label="Поле для жеста"></canvas>
+    <div class="thumbs" id="wiz-thumbs"></div>
+    <p id="wiz-msg" role="status"></p>
+    <p class="note">Идеи фигур, которые система хорошо различает:</p>
+    <div class="thumbs" id="wiz-ideas"></div>
+    <div class="acts"><button class="tb" id="wiz-back">Назад</button><button class="tb" id="wiz-undo">Стереть последний</button><button class="tb pri" id="wiz-save">Сохранить</button></div>
+  </div>
 </dialog>
 <dialog id="d-gest">
   <h2>Жесты пера</h2>
@@ -254,6 +287,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
 /* ───────── модель ─────────
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
+const BUILD = '20.12 17:02', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const PRESETS = [
@@ -438,7 +472,7 @@ function label(c, t, x, y, col, px, P) {
 function drawObj(c, o, P) {
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.setLineDash([]);
   if (o.type === 'wall') { c.strokeStyle = P.ink; c.lineWidth = 12; c.lineCap = 'square'; c.beginPath(); c.moveTo(o.x1, o.y1); c.lineTo(o.x2, o.y2); c.stroke(); }
-  else if (o.type === 'ink') { c.strokeStyle = o.color || P.ink; c.lineWidth = 3; smooth(c, o.pts); c.stroke(); }
+  else if (o.type === 'ink') { c.strokeStyle = o.color || P.ink; c.lineWidth = o.wall ? 10 : 3; smooth(c, o.pts); c.stroke(); }
   else if (o.type === 'arrow') {
     const col = o.color || P.accent, p = o.pts, n = p.length, e = p[n - 1], ghost = o.erot != null;
     c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3.5; c.setLineDash([12, 9]); smooth(c, p); c.stroke(); c.setLineDash([]);
@@ -649,16 +683,16 @@ function makeMove(d, src) {
 }
 /* Жесты: classify() называет фигуру штриха, perform() строит объект по назначенному действию (state.gest, по умолчанию GDEF). */
 const GESTURES = [['dot', 'Точка'], ['circle', 'Круг'], ['bigCircle', 'Большой круг, от 1,5 м'], ['oval', 'Овал'], ['triangle', 'Треугольник'], ['vee', 'Галочка V'], ['rect', 'Прямоугольник'], ['bigRect', 'Большой прямоугольник, от 2,5 м'], ['line', 'Прямая'], ['polyline', 'Ломаная с углами'], ['arc', 'Дуга'], ['spiral', 'Спираль'], ['zigzag', 'Зигзаг Z'], ['scribble', 'Каракули поверх объектов'], ['fromObj', 'Линия от камеры или актёра']];
-const GDEF = { dot: 'ink', circle: 'person', bigCircle: 'p:Круглый стол', oval: 'p:Круглый стол', triangle: 'camera', vee: 'camera', rect: 'p:Блок', bigRect: 'room', line: 'wall', polyline: 'walls', arc: 'p:Дверь', spiral: 'p:Свет', zigzag: 'p:Окно', scribble: 'delete', fromObj: 'move' };
+const GDEF = { dot: 'ink', circle: 'person', bigCircle: 'p:Круглый стол', oval: 'p:Круглый стол', triangle: 'camera', vee: 'camera', rect: 'p:Блок', bigRect: 'ink', line: 'ink', polyline: 'ink', arc: 'p:Дверь', spiral: 'sun', zigzag: 'p:Окно', scribble: 'delete', fromObj: 'move' };
 const GLYPH = { dot: '<circle cx="12" cy="12" r="2" fill="currentColor"/>', circle: '<circle cx="12" cy="12" r="6"/>', bigCircle: '<circle cx="12" cy="12" r="10"/>', oval: '<ellipse cx="12" cy="12" rx="10" ry="6"/>', triangle: '<path d="M4 18 12 5l8 13z"/>', vee: '<path d="M5 6l7 13 7-13"/>', rect: '<rect x="5" y="8" width="14" height="9"/>', bigRect: '<rect x="2" y="3" width="20" height="18"/>', line: '<path d="M4 18 20 6"/>', polyline: '<path d="M5 5v14h15"/>', arc: '<path d="M5 20A15 15 0 0 1 20 5"/>', spiral: '<path d="M12 12a2 2 0 1 1 3-2 5 5 0 1 1-8 3 8 8 0 1 1 13-3"/>', zigzag: '<path d="M5 7h13L6 17h14"/>', scribble: '<path d="M2 12l3-6 3 12 3-12 3 12 3-12 3 6"/>', fromObj: '<rect x="3" y="14" width="6" height="6"/><path d="M9 14C13 8 16 8 21 5" stroke-dasharray="3 2"/>' };
-const actions = () => [['ink', 'Оставить линией'], ['person', 'Актёр'], ['camera', 'Камера'], ['wall', 'Стена'], ['walls', 'Стены по линии'], ['room', 'Комната'], ['move', 'Движение'], ['text', 'Текст'], ['delete', 'Удалить'], ...PRESETS.map(p => ['p:' + p.n, p.n])];
+const actions = () => [['ink', 'Оставить линией'], ['person', 'Актёр'], ['camera', 'Камера'], ['wall', 'Стена'], ['walls', 'Стены по линии'], ['room', 'Комната'], ['move', 'Движение'], ['sun', 'Солнце'], ['text', 'Текст'], ['delete', 'Удалить'], ...PRESETS.map(p => ['p:' + p.n, p.n])];
 const gest = k => { const v = state.gest && state.gest[k]; return v && actions().some(a => a[0] === v) ? v : GDEF[k]; };
 const near90 = v => Math.abs(v - Math.round(v / (Math.PI / 2)) * Math.PI / 2) < .14, sq = v => near90(v) ? Math.round(v / (Math.PI / 2)) * Math.PI / 2 : v;
 function resample(p, st) { const out = [p[0]]; let acc = 0; for (let i = 1; i < p.length; i++) { let ax = p[i - 1][0], ay = p[i - 1][1]; const bx = p[i][0], by = p[i][1]; let d = Math.hypot(bx - ax, by - ay); while (d > 0 && acc + d >= st) { const t = (st - acc) / d; ax += (bx - ax) * t; ay += (by - ay) * t; out.push([ax, ay]); d = Math.hypot(bx - ax, by - ay); acc = 0; } acc += d; } return out; }
 function winding(q) { let w = 0, abs = 0; for (let i = 2; i < q.length; i++) { let d = Math.atan2(q[i][1] - q[i - 1][1], q[i][0] - q[i - 1][0]) - Math.atan2(q[i - 1][1] - q[i - 2][1], q[i - 1][0] - q[i - 2][0]); while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; w += d; abs += Math.abs(d); } return [w, abs]; }
 function circle3(a, m, b) { const D = 2 * (a[0] * (m[1] - b[1]) + m[0] * (b[1] - a[1]) + b[0] * (a[1] - m[1])); if (Math.abs(D) < 1e-6) return null; const A2 = a[0] * a[0] + a[1] * a[1], M2 = m[0] * m[0] + m[1] * m[1], B2 = b[0] * b[0] + b[1] * b[1], cx = (A2 * (m[1] - b[1]) + M2 * (b[1] - a[1]) + B2 * (a[1] - m[1])) / D, cy = (A2 * (b[0] - m[0]) + M2 * (a[0] - b[0]) + B2 * (m[0] - a[0])) / D; return { cx, cy, r: Math.hypot(a[0] - cx, a[1] - cy) }; }
-function classify(p) {
-  const n = p.length, k = view.k, len = pathLen(p), a = p[0], b = p[n - 1], chord = Math.hypot(b[0] - a[0], b[1] - a[1]);
+function classify(p, raw) {
+  const n = p.length, k = raw ? 1 : view.k, len = pathLen(p), a = p[0], b = p[n - 1], chord = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const xs = p.map(q => q[0]), ys = p.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), diag = Math.hypot(x1 - x0, y1 - y0) || 1;
   const h = hull(p), r = h.length >= 3 ? minRect(h) : { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, rot: 0, A: 1 };
   const G = { a, b, len, chord, diag, dir: Math.atan2(b[1] - a[1], b[0] - a[0]), x: r.x, y: r.y, w: r.w, h: r.h, rot: r.rot, box: [x0, y0, x1, y1], pts: p, closed: false };
@@ -684,7 +718,7 @@ function classify(p) {
     if (kind === 'circle' || fill < .82) { if (r.w / r.h > .7 && r.w / r.h < 1.43) { G.rot = 0; return [Math.max(r.w, r.h) < 150 ? 'circle' : 'bigCircle', G]; } return ['oval', G]; }
     return [Math.min(r.w, r.h) > 250 ? 'bigRect' : 'rect', G];
   }
-  const src = pick(a[0], a[1], 10 / k, ['camera', 'person']);
+  const src = raw ? null : pick(a[0], a[1], 10 / k, ['camera', 'person']);
   if (src && chord * k > 36) { G.src = src; return ['fromObj', G]; }
   if (chord / len > .94 && len * k > 40) return ['line', G];
   const cs = rdp(p, Math.max(14 / k, .07 * diag)), ts = [];
@@ -709,6 +743,7 @@ function perform(act, G) {
   if (act === 'walls') { if (!open) return room(); const cs = (G.corners || rdp(G.pts, Math.max(14 / k, .07 * G.diag))).map(q => snapWall(q[0], q[1])), add = []; for (let i = 1; i < cs.length; i++) if (Math.hypot(cs[i].x - cs[i - 1].x, cs[i].y - cs[i - 1].y) > 5) add.push(wall(cs[i - 1], cs[i])); return add.length ? { add } : null; }
   if (act === 'delete') { const [x0, y0, x1, y1] = G.box, rm = objs().filter(o => { if (o.pts === G.pts) return false; const q = bounds(o), cx = q.x + q.w / 2, cy = q.y + q.h / 2; return cx > x0 && cx < x1 && cy > y0 && cy < y1 || o.type !== 'wall' && G.pts.some(t => hit(o, t[0], t[1], 2 / k)); }).map(o => o.id); return rm.length ? { add: [], remove: rm } : null; }
   if (act === 'move') { const src = G.src || pick(a[0], a[1], 10 / k, ['camera', 'person']), pts = rdp(G.pts, 2.5 / k), m = src ? makeMove({ pts }, src) : { id: uid(), type: 'arrow', pts, color: null }; return { add: [m], select: src && src.type === 'camera' ? m.id : null }; }
+  if (act === 'sun') { const q = allBounds(objs().filter(o => o.pts !== G.pts)) || { x: 0, y: 0, w: 600, h: 400 }; return { add: [], sun: Math.atan2(G.y - (q.y + q.h / 2), G.x - (q.x + q.w / 2)) }; }
   if (act === 'text') { const t = make('text', G.x, G.y); return { add: [t], select: t.id }; }
   const pi = PRESETS.findIndex(p => 'p:' + p.n === act); if (pi < 0) return null;
   const P = PRESETS[pi], sv = preset; preset = pi; const o = make('prop', G.x, G.y); preset = sv;
@@ -720,10 +755,22 @@ function perform(act, G) {
   else if (G.closed && !['light', 'window', 'door'].includes(P.shape)) { let w = G.w, h = G.h, rot = sq(G.rot); if ((P.w >= P.h) !== (w >= h)) { [w, h] = [h, w]; rot += Math.PI / 2; } o.w = Math.round(Math.max(24, w)); o.h = Math.round(Math.max(24, h)); o.rot = rot; }
   return { add: [o] };
 }
+/* Свои жесты из мастера: каждый образец хранится как 32 точки, приведённые к единому размеру. Свой жест главнее встроенного. */
+const CUSTOM_MAX = .17;
+let custom = [];
+function resampleN(p, n) { const L = pathLen(p), out = [p[0]]; if (!L) { while (out.length < n) out.push(p[0]); return out; } const st = L / (n - 1); let acc = 0; for (let i = 1; i < p.length; i++) { let a = p[i - 1]; const b = p[i]; let d = Math.hypot(b[0] - a[0], b[1] - a[1]); while (d > 0 && acc + d >= st - 1e-9 && out.length < n - 1) { const t = (st - acc) / d; a = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; out.push(a); d = Math.hypot(b[0] - a[0], b[1] - a[1]); acc = 0; } acc += d; } while (out.length < n) out.push(p[p.length - 1]); return out; }
+function normStroke(p) { const q = resampleN(p, 32); let cx = 0, cy = 0; for (const t of q) { cx += t[0]; cy += t[1]; } cx /= 32; cy /= 32; const xs = q.map(t => t[0]), ys = q.map(t => t[1]), sc = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) || 1; return q.map(t => [Math.round((t[0] - cx) / sc * 1000) / 1000, Math.round((t[1] - cy) / sc * 1000) / 1000]); }
+function strokeDist(a, b) { let d1 = 0, d2 = 0; for (let i = 0; i < 32; i++) { d1 += Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]); d2 += Math.hypot(a[i][0] - b[31 - i][0], a[i][1] - b[31 - i][1]); } return Math.min(d1, d2) / 32; }
+function matchCustom(p, skipAct) { if (!custom.length) return null; const q = normStroke(p); let best = null; for (const t of custom) { if (t.act === skipAct) continue; const d = strokeDist(q, t.pts); if (!best || d < best.d) best = { d, act: t.act }; } return best; }
+const saveCustom = () => idb.set('gestures', JSON.parse(JSON.stringify(custom))).catch(() => {});
+const actName = v => (actions().find(q => q[0] === v) || [0, v])[1];
+const applySun = r => { if (r.sun != null) { const v = env(); v.sun = r.sun; v.time = 'day'; syncEnv(); } };
 function recognize(d) {
-  const [g, G] = lastCls = classify(d.pts); if (!g) return null;
+  const [g, G] = lastCls = classify(d.pts);
+  if (G.len * view.k >= 28) { const m = matchCustom(d.pts); if (m && m.d < CUSTOM_MAX) { const r = perform(m.act, G); if (r) { lastCls = [null, G]; r.act = m.act; r.toast = 'Ваш жест → ' + actName(m.act); return r; } } }
+  if (!g) return null;
   const act = gest(g); if (act === 'ink') return null;
-  const r = perform(act, G); if (r) r.toast = GESTURES.find(q => q[0] === g)[1] + ' → ' + actions().find(q => q[0] === act)[1];
+  const r = perform(act, G); if (r) { r.act = act; r.toast = GESTURES.find(q => q[0] === g)[1] + ' → ' + actName(act); }
   return r;
 }
 /* Рисунок поверх картинки-референса: пометка, привязанная к картинке, а не объект сцены. */
@@ -757,7 +804,7 @@ function applyAsk(v) {
   if (v !== 'ink') {
     const G = a.G; G.pts = ink.pts; if (G.src) G.src = byId(G.src.id);
     const r = perform(v, G);
-    if (r) { commit(); const rm = new Set([ink.id, ...(r.remove || [])]); shot().objects = objs().filter(o => !rm.has(o.id)); objs().push(...r.add); select(r.select || null); }
+    if (r) { commit(); applySun(r); const rm = new Set([ink.id, ...(r.remove || [])]); shot().objects = objs().filter(o => !rm.has(o.id)); objs().push(...r.add); select(r.select || null); }
     else toast('Из этой линии так не получится');
   }
   changed(); syncBtns();
@@ -805,7 +852,7 @@ cv.addEventListener('pointerdown', e => {
     else { select(null); g = { ...base, type: 'marq' }; }
   } else if (t === 'pen' || t === 'arrow') { draft = { id: uid(), type: t === 'pen' ? 'ink' : 'arrow', pts: [[r1(p.x), r1(p.y)]], color: null }; g = { ...base, type: 'draw' }; }
   else if (t === 'eraser') { g = { ...base, type: 'erase' }; eraseAt(p, tol); }
-  else if (t === 'wall') { const s = snapWall(p.x, p.y); draft = { id: uid(), type: 'wall', x1: s.x, y1: s.y, x2: s.x, y2: s.y }; g = { ...base, type: 'wall' }; }
+  else if (t === 'wall') { draft = { id: uid(), type: 'ink', pts: [[r1(p.x), r1(p.y)]], color: null, wall: true }; g = { ...base, type: 'wdraw' }; }
   else { draft = make(t, p.x, p.y); g = { ...base, type: 'place' }; }
   render();
 });
@@ -845,7 +892,7 @@ cv.addEventListener('pointermove', e => {
     else { const sn = snapWall(p.x, p.y, o.id); if (g.kind === 'p1') { o.x1 = sn.x; o.y1 = sn.y; } else { o.x2 = sn.x; o.y2 = sn.y; } }
     applyKids(g, o); changed(); return;
   }
-  else if (g.type === 'draw') { const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of (ev.length ? ev : [e])) { const q = pos(c); draft.pts.push([r1(q.x), r1(q.y)]); } }
+  else if (g.type === 'draw' || g.type === 'wdraw') { const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of (ev.length ? ev : [e])) { const q = pos(c); draft.pts.push([r1(q.x), r1(q.y)]); } }
   else if (g.type === 'erase') eraseAt(p, (touch ? 18 : 10) / view.k);
   else if (g.type === 'wall') {
     let s = snapWall(p.x, p.y);
@@ -869,9 +916,19 @@ function endPointer(e) {
       if (host) { d.on = host.id; d.color = COLORS[1]; }
       commit(); objs().push(d);
       const r = !state.smart ? null : host ? annotate(d, host) : recognize(d); /* первая отмена вернёт исходный штрих, вторая уберёт и его */
-      if (r) { commit(); const rm = new Set([d.id, ...(r.remove || [])]); shot().objects = objs().filter(o => !rm.has(o.id)); objs().push(...r.add); select(r.select || null); if (host) { if (r.toast) toast(r.toast); } else if (lastCls) showAsk({ inkId: d.id, g: lastCls[0], G: lastCls[1], act: gest(lastCls[0]), title: r.toast, done: true }); }
+      if (r) { commit(); applySun(r); const rm = new Set([d.id, ...(r.remove || [])]); shot().objects = objs().filter(o => !rm.has(o.id)); objs().push(...r.add); select(r.select || null); if (host) { if (r.toast) toast(r.toast); } else if (lastCls) showAsk({ inkId: d.id, g: lastCls[0], G: lastCls[1], act: r.act, title: r.toast, done: true }); }
       else if (state.smart && !host && lastCls && !lastCls[0] && lastCls[1].len * view.k >= 28) showAsk({ inkId: d.id, g: null, G: lastCls[1], act: null, done: false });
       changed();
+    }
+  }
+  else if (g.type === 'wdraw') {
+    const k = view.k, p = d.pts, len = pathLen(p), a = p[0], b = p[p.length - 1];
+    if (len * k > 12) {
+      const xs = p.map(q => q[0]), ys = p.map(q => q[1]), diag = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) || 1;
+      const closed = Math.hypot(b[0] - a[0], b[1] - a[1]) < Math.max(len * .12, 20 / k) && len * k > 120;
+      const cs = rdp(p, Math.max(12 / k, .045 * diag)).map(q => snapWall(q[0], q[1])); if (closed) cs[cs.length - 1] = cs[0];
+      const add = []; for (let i = 1; i < cs.length; i++) if (Math.hypot(cs[i].x - cs[i - 1].x, cs[i].y - cs[i - 1].y) > 5) add.push({ id: uid(), type: 'wall', x1: cs[i - 1].x, y1: cs[i - 1].y, x2: cs[i].x, y2: cs[i].y });
+      if (add.length) { commit(); objs().push(...add); changed(); }
     }
   }
   else if (g.type === 'wall') { if (Math.hypot(d.x2 - d.x1, d.y2 - d.y1) > 10) { commit(); objs().push(d); changed(); } }
@@ -899,6 +956,7 @@ function select(id) { multi.clear(); sel = id; syncInsp(); render(); }
 function syncInsp() {
   const o = sel && byId(sel), many = multi.size > 0, insp = $('insp'), pre = $('presets'), lab = $('f-label'), cols = $('f-colors');
   pre.hidden = !!o || many || tool !== 'prop'; insp.hidden = !o && !many;
+  $('penbar').hidden = !!o || many || tool !== 'pen'; $('p-smart').checked = !!state.smart;
   $('f-count').hidden = !many && !o; $('f-multi').hidden = many;
   if (many) { $('f-count').textContent = 'Выбрано: ' + multi.size; lab.hidden = true; for (const id of ['g-num', 'g-fov', 'g-mm', 'g-move', 'g-size', 'g-img']) $(id).hidden = true; cols.style.display = ''; cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; }
   if (!o) return;
@@ -997,10 +1055,46 @@ function openGallery() {
 $('b-gal').onclick = openGallery; $('gal-ok').onclick = () => $('d-gal').close();
 
 /* меню, файл */
-$('b-menu').onclick = () => { $('o-snap').checked = state.snap; $('o-finger').checked = state.finger; $('o-focal').checked = state.focal; $('o-smart').checked = state.smart; syncGrid(); syncTheme(); $('file-msg').textContent = ''; $('d-menu').showModal(); };
+$('b-menu').onclick = () => { $('o-snap').checked = state.snap; $('o-finger').checked = state.finger; $('o-focal').checked = state.focal; $('o-smart').checked = state.smart; $('ver').textContent = 'Версия ' + BUILD + (canUpd ? '. Кнопка со стрелкой по кругу вверху краснеет, когда на сайте новая версия.' : ''); syncGrid(); syncTheme(); $('file-msg').textContent = ''; $('d-menu').showModal(); };
 $('m-ok').onclick = () => $('d-menu').close();
 $('o-snap').onchange = e => { state.snap = e.target.checked; changed(); };
 $('o-finger').onchange = e => { state.finger = e.target.checked; hint(); changed(); };
+const IDEAS = [GLYPH.spiral, '<path d="M12 3l2.6 6.3 6.4.5-4.9 4.2 1.6 6.5L12 17l-5.7 3.5 1.6-6.5L3 9.8l6.4-.5z"/>', '<path d="M4 18C14 18 18 8 13 6s-7 6 7 12"/>', '<path d="M3 6l4 12 5-9 5 9 4-12"/>', '<path d="M14 3 6 13h6l-2 8 8-11h-6z"/>', GLYPH.zigzag, '<path d="M5 12a7 7 0 1 1 7 7M12 19V8"/>'];
+$('wiz-ideas').innerHTML = IDEAS.map(q => '<svg viewBox="0 0 24 24" aria-hidden="true">' + q + '</svg>').join('');
+let wiz = null;
+function thumb(pts, size) { const c = document.createElement('canvas'); c.width = c.height = size * 2; c.style.width = c.style.height = size + 'px'; const x = c.getContext('2d'); x.strokeStyle = C.accent; x.lineWidth = 3; x.lineCap = x.lineJoin = 'round'; x.beginPath(); pts.forEach((t, i) => { const px = size + t[0] * size * 1.5, py = size + t[1] * size * 1.5; if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.stroke(); return c; }
+function wizHome() {
+  wiz = null; $('wiz-home').hidden = false; $('wiz-draw').hidden = true;
+  const acts = $('wiz-acts'); acts.textContent = '';
+  for (const [v, t] of actions()) { if (v === 'ink') continue; const b = document.createElement('button'); b.className = 'chip'; b.textContent = t; b.setAttribute('aria-pressed', custom.some(q => q.act === v)); b.onclick = () => wizStart(v); acts.appendChild(b); }
+  const list = $('wiz-list'), mine = [...new Set(custom.map(q => q.act))]; list.textContent = ''; $('wiz-none').hidden = mine.length > 0;
+  for (const a of mine) { const row = document.createElement('div'); row.className = 'row'; const sp = document.createElement('span'); sp.textContent = actName(a); const th = document.createElement('div'); th.className = 'thumbs'; custom.filter(q => q.act === a).forEach(q => th.appendChild(thumb(q.pts, 22))); const del = document.createElement('button'); del.className = 'ib danger'; del.textContent = '✕'; del.setAttribute('aria-label', 'Удалить жест'); del.onclick = () => { custom = custom.filter(q => q.act !== a); saveCustom(); wizHome(); }; row.append(sp, th, del); list.appendChild(row); }
+}
+function wizPad() { const c = $('wiz-pad'), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); return x; }
+function wizSync(msg) { const n = wiz.samples.length; $('wiz-count').textContent = n < 3 ? 'Нарисуйте одним штрихом. Нужно три раза: ' + (n + 1) + ' из 3.' : 'Образцов: ' + n + '. Можно сохранить или добавить ещё вариант.'; $('wiz-msg').textContent = msg; $('wiz-save').disabled = n < 3; $('wiz-undo').disabled = !n; const th = $('wiz-thumbs'); th.textContent = ''; wiz.samples.forEach(q => th.appendChild(thumb(normStroke(q), 26))); }
+function wizStart(act) { wiz = { act, samples: [] }; $('wiz-home').hidden = true; $('wiz-draw').hidden = false; $('wiz-title').textContent = 'Жест для «' + actName(act) + '»'; wizPad(); wizSync(''); }
+(() => {
+  const c = $('wiz-pad'); let pts = null, x = null;
+  c.addEventListener('pointerdown', e => { e.preventDefault(); if (!wiz) return; try { c.setPointerCapture(e.pointerId); } catch (_) {} x = wizPad(); const r = c.getBoundingClientRect(); pts = [[e.clientX - r.left, e.clientY - r.top]]; x.strokeStyle = C.accent; x.lineWidth = 4; x.lineCap = x.lineJoin = 'round'; });
+  c.addEventListener('pointermove', e => { if (!pts) return; const r = c.getBoundingClientRect(), p = [e.clientX - r.left, e.clientY - r.top], l = pts[pts.length - 1]; x.beginPath(); x.moveTo(l[0], l[1]); x.lineTo(p[0], p[1]); x.stroke(); pts.push(p); });
+  const end = () => {
+    if (!pts) return; const p = pts; pts = null;
+    if (pathLen(p) < 40) { wizSync('Слишком коротко. Нарисуйте фигуру крупнее.'); return; }
+    let msg = ''; const other = matchCustom(p, wiz.act), g = classify(p, true)[0], cur = g && gest(g);
+    if (wiz.samples.length && strokeDist(normStroke(p), normStroke(wiz.samples[0])) > .25) msg = 'Этот вариант заметно отличается от первого. Система запомнит оба, но надёжнее рисовать одинаково.';
+    if (other && other.d < CUSTOM_MAX) msg = 'Похоже на ваш жест «' + actName(other.act) + '». Их будут путать, лучше выбрать другую фигуру.';
+    else if (!msg && cur && cur !== 'ink' && cur !== wiz.act) msg = 'Сейчас такая фигура ставит «' + actName(cur) + '». После сохранения ваш жест будет главнее.';
+    wiz.samples.push(p); wizSync(msg);
+  };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+})();
+$('wiz-undo').onclick = () => { wiz.samples.pop(); wizPad(); wizSync(''); };
+$('wiz-back').onclick = wizHome;
+$('wiz-save').onclick = () => { custom = custom.filter(q => q.act !== wiz.act); for (const p of wiz.samples) custom.push({ id: uid(), act: wiz.act, pts: normStroke(p) }); saveCustom(); wizHome(); };
+$('wiz-copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ app: 'Mubinov Scene', build: BUILD, gest: state.gest || {}, custom })); $('wiz-info').textContent = 'Скопировано. Вставьте это в чат с Claude: он проверит жесты и вошьёт их в приложение.'; } catch (e) { $('wiz-info').textContent = 'Браузер не дал скопировать. Откройте приложение на сайте и повторите.'; } };
+$('wiz-ok').onclick = () => $('d-wiz').close();
+const openWiz = () => { $('wiz-info').textContent = ''; $('d-wiz').showModal(); wizHome(); };
+$('m-wiz').onclick = openWiz; $('p-wiz').onclick = openWiz;
 function fillGest() {
   const el = $('gest-list'); el.textContent = '';
   for (const [k, name] of GESTURES) {
@@ -1017,7 +1111,8 @@ $('gest-reset').onclick = () => { state.gest = {}; fillGest(); changed(); };
 function syncGrid() { $('o-grid').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === (state.grid || 50))); $('o-gmode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (state.gridMode || 'lines'))); }
 $('o-gmode').querySelectorAll('button').forEach(b => b.onclick = () => { state.gridMode = b.dataset.m; syncGrid(); changed(); });
 $('o-grid').querySelectorAll('button').forEach(b => b.onclick = () => { state.grid = +b.dataset.g; syncGrid(); changed(); });
-$('o-smart').onchange = e => { state.smart = e.target.checked; changed(); };
+$('o-smart').onchange = e => { state.smart = e.target.checked; hint(); syncInsp(); changed(); };
+$('p-smart').onchange = e => { state.smart = e.target.checked; hint(); changed(); };
 $('o-focal').onchange = e => { state.focal = e.target.checked; syncInsp(); changed(); };
 const hostTheme = document.documentElement.getAttribute('data-theme');
 function syncTheme() { const t = state.theme, r = document.documentElement; if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t); else if (hostTheme) r.setAttribute('data-theme', hostTheme); else r.removeAttribute('data-theme'); $('o-theme').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === (t || 'auto'))); readTheme(); render(); }
@@ -1058,8 +1153,18 @@ $('m-paste').onclick = async () => {
   } catch (e) { msg.textContent = 'Браузер не дал прочитать буфер. Закройте окно и вставьте на плане: Cmd+V или «Вставить» в меню iPad.'; }
 };
 $('d-copy').onclick = async () => { const imgs = {}; scene().shots.forEach(h => h.objects.forEach(o => { if (o.img) imgs[o.img] = state.images[o.img]; })); try { await navigator.clipboard.writeText(JSON.stringify({ ...scene(), images: imgs })); $('d-copy').textContent = 'Скопирована'; } catch (e) { $('d-copy').textContent = 'Не скопировалась'; } };
-const TIPS = { select: 'Тап выбирает, перетаскивание двигает. Рамка пером выбирает несколько, двойной тап открывает подпись.', pen: 'Рисуйте фигуру одним штрихом: круг, треугольник, прямоугольник, линию. Непонятное система переспросит.', wall: 'Проведите линию. Концы липнут к сетке и соседним стенам.', person: 'Тап ставит актёра, протяжка задаёт взгляд.', camera: 'Тап ставит камеру, протяжка задаёт направление.', prop: 'Выберите предмет внизу и тапните по плану. Протяжка поворачивает.', arrow: 'Ведите линию от камеры или актёра, движение подпишется само.', text: 'Тапните там, где нужна подпись.', eraser: 'Проведите по линиям, стенам и стрелкам.' };
-function hint() { $('hint').textContent = TIPS[tool] + (state.finger ? ' Палец рисует, два пальца двигают план.' : ''); }
+const TIPS = { select: 'Тап выбирает, перетаскивание двигает. Рамка пером выбирает несколько, двойной тап открывает подпись.', pen: 'Рисуйте фигуру одним штрихом: круг, треугольник, прямоугольник, линию. Непонятное система переспросит.', wall: 'Ведите линию: прямая станет стеной, с углами получится цепочка стен, замкнутая станет комнатой.', person: 'Тап ставит актёра, протяжка задаёт взгляд.', camera: 'Тап ставит камеру, протяжка задаёт направление.', prop: 'Выберите предмет внизу и тапните по плану. Протяжка поворачивает.', arrow: 'Ведите линию от камеры или актёра, движение подпишется само.', text: 'Тапните там, где нужна подпись.', eraser: 'Проведите по линиям, стенам и стрелкам.' };
+function hint() { $('hint').textContent = (tool === 'pen' && !state.smart ? 'Перо рисует свободные линии. Включите автораспознавание, чтобы фигуры становились объектами.' : TIPS[tool]) + (state.finger ? ' Палец рисует, два пальца двигают план.' : ''); }
+async function checkUpdate(go) {
+  if (!canUpd) return;
+  try {
+    const v = (await (await fetch('v.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim(), fresh = !!v && v.length < 40 && v !== BUILD;
+    $('b-upd').classList.toggle('new', fresh); $('b-upd').title = fresh ? 'Есть новая версия ' + v + '. Нажмите, чтобы обновить' : 'Версия ' + BUILD + ', последняя';
+    if (go && fresh) { clearTimeout(saveT); await saveNow(); location.replace(location.pathname + '?v=' + encodeURIComponent(v)); }
+    else if (go) toast('У вас последняя версия: ' + BUILD);
+  } catch (e) { if (go) toast('Нет связи с сайтом, проверить версию не удалось'); }
+}
+$('b-upd').onclick = () => checkUpdate(true);
 function zoomBy(m) { const cx = cv.clientWidth / 2, cy = cv.clientHeight / 2, k = clamp(view.k * m, .12, 6); view.x = cx - (cx - view.x) / view.k * k; view.y = cy - (cy - view.y) / view.k * k; view.k = k; render(); }
 $('z-in').onclick = () => zoomBy(1.25); $('z-out').onclick = () => zoomBy(.8); $('z-fit').onclick = () => fit();
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); }));
@@ -1117,10 +1222,12 @@ function start(d) {
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { readTheme(); render(); });
   new MutationObserver(() => { readTheme(); render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  if (canUpd) { $('b-upd').hidden = false; checkUpdate(false); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(false); }); }
   window.claude?.hot?.snapshot?.(() => ({ ...state, images: {} }));
 }
 async function boot(hot) {
   let st = null;
+  try { const cg = await idb.get('gestures'); if (Array.isArray(cg)) custom = cg; } catch (e) {}
   try { const idx = await idb.get('index'); if (idx && idx.list && idx.list.length) { proj = idx; if (!proj.list.some(q => q.id === proj.cur)) proj.cur = proj.list[0].id; st = await idb.get('p:' + proj.cur); } else { st = await idb.get('state'); const id = uid(); proj = { cur: id, list: [{ id, name: 'Мой проект', t: Date.now() }] }; } } catch (e) {}
   start(valid(st) ? st : hot);
 }
