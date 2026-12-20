@@ -28,7 +28,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:auto 1fr;height:100%}
 #top{grid-column:1/3;display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
 #brand{font-weight:700;letter-spacing:.02em;padding:0 6px 0 2px;white-space:nowrap}
-#brand i{font-style:normal;color:var(--accent)}
+#proj-name{max-width:170px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+@media (max-width:640px){#proj-name{display:none}#top{gap:6px;padding:6px 8px}}
 #tabs{display:flex;gap:4px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none;padding:2px}
 #tabs::-webkit-scrollbar{display:none}
 .tab{height:36px;padding:0 12px;border-radius:8px;white-space:nowrap;color:var(--muted);border:1px solid transparent}
@@ -42,11 +43,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 </style>
 <div id="app">
 <header id="top">
-  <div id="brand">Mubinov <i>Scene</i></div>
+  <button class="tb" id="b-proj" title="Проекты"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span id="proj-name">Проект</span></button>
   <div id="tabs" role="tablist" aria-label="Сцены"></div>
   <button class="tb" id="b-undo" aria-label="Отменить" title="Отменить"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></svg></button>
   <button class="tb" id="b-redo" aria-label="Вернуть" title="Вернуть"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12"/></svg></button>
-  <button class="tb pri" id="b-png" title="План картинкой"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="t">Картинка</span></button>
+  <button class="tb pri" id="b-png" title="План картинкой"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="t">Экспорт</span></button>
   <button class="tb" id="b-menu" aria-label="Настройки и файл" title="Настройки и файл"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
 </header>
 
@@ -79,6 +80,10 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #bg,#gifs{pointer-events:none}
 #gifs{position:absolute;inset:0;overflow:hidden}
 #gifs img{position:absolute;display:block;max-width:none}
+#empty{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(80%,340px);text-align:center;color:var(--muted);font-size:13px;font-weight:400;pointer-events:none}
+#empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}#empty[hidden]{display:none}
+#zoom{position:absolute;left:12px;bottom:36px;display:flex;gap:4px}
+#zoom .ib{width:36px;height:34px;background:var(--panel);font-size:14px}#zoom #z-fit{width:54px;font-size:12px;font-variant-numeric:tabular-nums}
 #scale{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;pointer-events:none}
 #scale b{display:block;width:50px;height:6px;border:1.5px solid var(--muted);border-top:0}
 #hint{position:absolute;right:12px;bottom:12px;max-width:min(46%,340px);text-align:right;color:var(--muted);font-size:12px;pointer-events:none}
@@ -86,12 +91,17 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #shotbar{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;pointer-events:none}
 #shots{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding:2px}
 #shots::-webkit-scrollbar{display:none}
+@media (max-width:640px){#shotbar{flex-wrap:wrap}#shots{flex-basis:100%}#ask,#toast{top:100px}}
 #shotbar .chip{pointer-events:auto;background:var(--panel);display:inline-flex;align-items:center;gap:6px;flex:none;height:36px}
 #shotbar .chip[aria-pressed="true"]{background:var(--ink)}
 #shotbar .chip.plus{color:var(--accent);font-weight:600}
 #shotbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 #toast{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:999px;font-size:13px;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)}
-#toast[hidden]{display:none}
+#toast[hidden],#ask[hidden]{display:none}
+#ask{position:absolute;top:54px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px 8px;display:flex;align-items:center;gap:8px}
+#ask-t{font-size:13px;font-weight:600;white-space:nowrap;padding-left:4px}
+#ask-c{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}#ask-c::-webkit-scrollbar{display:none}
+#ask .chip{height:34px;flex:none;padding:0 10px}
 #gal-n{font-variant-numeric:tabular-nums;color:var(--accent)}
 .float{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
 .float[hidden]{display:none}
@@ -110,21 +120,25 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .ib{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
 .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ib.danger{color:#c8372d}
-#f-count{font-weight:600;padding:0 6px}#f-count[hidden]{display:none}
+#f-count{font-weight:600;font-size:12px;color:var(--muted);padding:0 4px;white-space:nowrap}#f-count[hidden]{display:none}
 #f-fov{width:120px;accent-color:var(--accent)}
 </style>
 <main id="stage">
   <canvas id="bg" aria-hidden="true"></canvas>
   <div id="gifs" aria-hidden="true"></div>
   <canvas id="cv" aria-label="План сцены сверху"></canvas>
+  <div id="empty" hidden><b>Пустой кадр</b>Нарисуйте пером комнату одним штрихом или поставьте объекты инструментами слева.</div>
+  <div id="zoom"><button class="ib" id="z-out" aria-label="Мельче">−</button><button class="ib" id="z-fit" title="Показать весь план" aria-label="Показать весь план">100%</button><button class="ib" id="z-in" aria-label="Крупнее">+</button></div>
   <div id="scale"><b></b>клетка 0,5 м</div>
   <div id="hint">Pencil рисует выбранным инструментом. Палец двигает объекты и план, два пальца меняют масштаб.</div>
 
   <div id="shotbar"><div id="shots" aria-label="Кадры сцены"></div>
+    <button class="chip" id="b-env" title="Интерьер или экстерьер, день или ночь, солнце">ИНТ · ДЕНЬ</button>
     <button class="chip" id="b-snap" title="Запомнить эту расстановку"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span id="snap-t">Снимок</span></button>
     <button class="chip" id="b-gal" title="Все снимки">Снимки <b id="gal-n">0</b></button></div>
 
   <div id="toast" role="status" hidden></div>
+  <div id="ask" hidden><span id="ask-t" role="status"></span><div id="ask-c"></div></div>
   <div id="presets" class="float" hidden aria-label="Что поставить"></div>
 
   <div id="insp" class="float" hidden aria-label="Выбранный объект">
@@ -155,6 +169,7 @@ dialog h3{margin:18px 0 2px;font-size:11px;font-weight:600;letter-spacing:.08em;
 .row small{display:block;margin:2px 0 0;font-size:12px}
 .tg{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:14px;background:var(--grid2);position:relative;cursor:pointer;transition:background .15s}
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.tg:disabled{opacity:.4}#d-env[hidden]{display:none}#b-env{font-size:12px;letter-spacing:.04em;color:var(--muted)}
 .tg:checked{background:var(--accent)}.tg:checked::after{transform:translateX(20px)}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;padding:10px 12px;margin:8px 0 0;border-radius:10px;background:var(--paper);font-size:13px;color:var(--muted);font-weight:400}
 .legend b{color:var(--ink);font-weight:600}.legend b::after{content:" →";color:var(--accent)}
@@ -162,6 +177,9 @@ dialog h3{margin:18px 0 2px;font-size:11px;font-weight:600;letter-spacing:.08em;
 #gest-list svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #gest-list .row>span{flex:1;font-size:13px}
 #gest-list select{flex:none;width:46%;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;padding:0 8px}
+.prow{gap:8px}.prow input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--paper);-webkit-user-select:text;user-select:text}
+.prow[aria-current] input{border-color:var(--accent);font-weight:600}
+.prow small{flex:none;white-space:nowrap}.prow .ib{flex:none}.prow .ib:disabled{opacity:.3}
 dialog p.note{font-size:12px;margin:6px 0 4px}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}
 .acts .tb{height:auto;min-height:42px;padding:8px 10px;white-space:normal;text-align:center;line-height:1.2}
@@ -178,6 +196,11 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
 <dialog id="d-scene">
   <h2 id="d-title">Сцена</h2>
   <input id="d-name" type="text" autocomplete="off" aria-label="Название сцены">
+  <div id="d-env">
+    <div class="row"><span>Локация</span><div class="seg" id="e-loc"><button class="chip" data-v="int">Интерьер</button><button class="chip" data-v="ext">Экстерьер</button></div></div>
+    <div class="row"><span>Время</span><div class="seg" id="e-time"><button class="chip" data-v="day">День</button><button class="chip" data-v="night">Ночь</button></div></div>
+    <label class="row"><span>Солнце<small>Значок появится у края плана. Тяните его вокруг, чтобы показать, откуда светит.</small></span><input class="tg" type="checkbox" id="e-sun"></label>
+  </div>
   <div class="acts"><button class="tb" id="d-dup">Дублировать</button><button class="tb" id="d-copy">Скопировать сцену</button><button class="tb" id="d-del">Удалить сцену</button><button class="tb pri" id="d-ok">Готово</button></div>
 </dialog>
 <dialog id="d-menu">
@@ -187,7 +210,8 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
   <div class="acts"><button class="tb" id="m-gest">Настроить жесты</button></div>
   <label class="row"><span>Рисовать пальцем<small>Если под рукой нет Pencil</small></span><input class="tg" type="checkbox" id="o-finger"></label>
   <h3>План</h3>
-  <div class="row"><span>Сетка</span><div class="seg" id="o-grid"><button class="chip" data-g="25">25 см</button><button class="chip" data-g="50">50 см</button><button class="chip" data-g="100">1 м</button></div></div>
+  <div class="row"><span>Вид сетки</span><div class="seg" id="o-gmode"><button class="chip" data-m="lines">Линии</button><button class="chip" data-m="dots">Точки</button><button class="chip" data-m="none">Нет</button></div></div>
+  <div class="row"><span>Шаг сетки</span><div class="seg" id="o-grid"><button class="chip" data-g="25">25 см</button><button class="chip" data-g="50">50 см</button><button class="chip" data-g="100">1 м</button></div></div>
   <label class="row"><span>Стены липнут к сетке</span><input class="tg" type="checkbox" id="o-snap"></label>
   <label class="row"><span>Фокусное у камер<small>Выключите, чтобы работать только углами</small></span><input class="tg" type="checkbox" id="o-focal"></label>
   <div class="row"><span>Тема</span><div class="seg" id="o-theme"><button class="chip" data-th="auto">Авто</button><button class="chip" data-th="light">Светлая</button><button class="chip" data-th="dark">Тёмная</button></div></div>
@@ -197,6 +221,13 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
   <div class="acts"><button class="tb" id="m-paste">Вставить из буфера</button><button class="tb" id="m-copy">Скопировать проект</button><button class="tb" id="m-load">Загрузить файл</button><input type="file" id="m-file" accept=".json,application/json,text/plain" hidden></div>
   <p id="file-msg" role="status"></p>
   <div class="acts"><button class="tb pri" id="m-ok">Готово</button></div>
+</dialog>
+<dialog id="d-proj">
+  <h2>Mubinov Scene · проекты</h2>
+  <div id="proj-list"></div>
+  <p id="proj-msg" role="status"></p>
+  <div class="acts"><button class="tb" id="proj-new">Новый проект</button><button class="tb" id="proj-file">Из файла</button><button class="tb pri" id="proj-ok">Готово</button></div>
+  <p class="note">Проекты хранятся в этом браузере на этом устройстве. Копию проекта можно снять в настройках: «Скопировать проект».</p>
 </dialog>
 <dialog id="d-gest">
   <h2>Жесты пера</h2>
@@ -240,6 +271,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r1 = v => Math.round(v * 10) / 10;
 
+const DEF = () => ({ v: 1, cur: 0, snap: true, finger: false, focal: true, smart: true, theme: 'auto', grid: 50, gridMode: 'lines' });
 let state, view = { x: 0, y: 0, k: 1 }, tool = 'select', sel = null, preset = 0;
 let undo = [], redo = [], draft = null, multi = new Set();
 const scene = () => state.scenes[state.cur];
@@ -259,6 +291,20 @@ const selObjs = () => multi.size ? objs().filter(o => multi.has(o.id)) : byId(se
 /* Локация общая для всех кадров сцены: стены, окна, двери, картинки и пометки на них. */
 const isLoc = o => o.type === 'wall' || !!o.on || o.type === 'prop' && ['window', 'door', 'image'].includes(o.shape);
 function syncLoc() { const sc = scene(); if (sc.shots.length < 2) return; const j = JSON.stringify(objs().filter(isLoc)); sc.shots.forEach((h, i) => { if (i !== sc.shot) h.objects = JSON.parse(j).concat(h.objects.filter(o => !isLoc(o))); }); }
+const env = () => scene().env || (scene().env = { loc: 'int', time: 'day', sun: null });
+const envLabel = () => (env().loc === 'ext' ? 'ЭКСТ' : 'ИНТ') + ' · ' + (env().time === 'night' ? 'НОЧЬ' : 'ДЕНЬ');
+function sunGeom(list) { const e = env(); if (e.sun == null || e.time === 'night') return null; const b = allBounds(list) || { x: 0, y: 0, w: 600, h: 400 }, cx = b.x + b.w / 2, cy = b.y + b.h / 2, R = Math.hypot(b.w, b.h) / 2 + 90; return { cx, cy, a: e.sun, x: cx + Math.cos(e.sun) * R, y: cy + Math.sin(e.sun) * R }; }
+function fullBounds(list) { const b = allBounds(list), sg = sunGeom(list); if (!b || !sg) return b; const x0 = Math.min(b.x, sg.x - 60), y0 = Math.min(b.y, sg.y - 60), x1 = Math.max(b.x + b.w, sg.x + 60), y1 = Math.max(b.y + b.h, sg.y + 60); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
+function drawSun(c, P, list) {
+  const sg = sunGeom(list); if (!sg) return; const col = '#e5a823';
+  c.save(); c.translate(sg.x, sg.y); c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 3; c.lineCap = 'round'; c.setLineDash([]);
+  c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fill();
+  for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; c.beginPath(); c.moveTo(Math.cos(t) * 23, Math.sin(t) * 23); c.lineTo(Math.cos(t) * 31, Math.sin(t) * 31); c.stroke(); }
+  c.rotate(sg.a + Math.PI); c.lineWidth = 2.5;
+  for (const off of [-24, 0, 24]) { c.setLineDash([10, 8]); c.beginPath(); c.moveTo(44, off); c.lineTo(150, off); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(162, off); c.lineTo(147, off - 7); c.lineTo(147, off + 7); c.closePath(); c.fill(); }
+  c.restore(); label(c, 'Солнце', sg.x, sg.y + 46, P.ink, 12, P);
+}
+function syncEnv() { const e = env(); $('e-loc').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.loc)); $('e-time').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.time)); $('e-sun').checked = e.sun != null && e.time !== 'night'; $('e-sun').disabled = e.time === 'night'; $('b-env').textContent = envLabel() + (e.sun != null && e.time !== 'night' ? ' · солнце' : ''); }
 const isGif = id => (state.images[id] || '').startsWith('data:image/gif');
 const imgAt = (x, y) => objs().filter(o => o.shape === 'image' && !o.under && hit(o, x, y, 0)).pop();
 const kidsOf = o => o.shape === 'image' ? objs().filter(q => q.on === o.id).map(q => JSON.stringify(q)) : null;
@@ -367,6 +413,7 @@ async function addImages(files) {
 const idb = {
   open() { return new Promise((ok, no) => { const r = indexedDB.open('mizanscena', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
   async get(k) { const d = await this.open(); return new Promise((ok, no) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); },
+  async del(k) { const d = await this.open(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = ok; t.onerror = () => no(t.error); }); },
   async set(k, v) { const d = await this.open(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
 };
 
@@ -504,7 +551,9 @@ function paint() {
   let step = state.grid || 50; while (step * view.k < 14) step *= 2;
   const N = step < M ? Math.round(M / step) : step === M ? 5 : 2;
   const x0 = Math.floor(-view.x / view.k / step) * step, y0 = Math.floor(-view.y / view.k / step) * step;
-  for (const major of [false, true]) {
+  const gm = state.gridMode || 'lines';
+  if (gm === 'dots') for (let x = x0; x * view.k + view.x < w; x += step) { const sx = Math.round(x * view.k + view.x), mx = Math.round(x / step) % N === 0; for (let y = y0; y * view.k + view.y < h; y += step) { const big = mx && Math.round(y / step) % N === 0, r = big ? 3 : 2; bx.fillStyle = big ? C.muted : C.grid2; bx.fillRect(sx - r / 2, Math.round(y * view.k + view.y) - r / 2, r, r); } }
+  else if (gm === 'lines') for (const major of [false, true]) {
     bx.strokeStyle = major ? C.grid2 : C.grid; bx.lineWidth = 1; bx.beginPath();
     for (let x = x0; x * view.k + view.x < w; x += step) { if ((Math.round(x / step) % N === 0) !== major) continue; const sx = Math.round(x * view.k + view.x) + .5; bx.moveTo(sx, 0); bx.lineTo(sx, h); }
     for (let y = y0; y * view.k + view.y < h; y += step) { if ((Math.round(y / step) % N === 0) !== major) continue; const sy = Math.round(y * view.k + view.y) + .5; bx.moveTo(0, sy); bx.lineTo(w, sy); }
@@ -513,7 +562,7 @@ function paint() {
   $('scale').firstElementChild.style.width = clamp(step * view.k, 10, 240) + 'px';
   $('scale').lastChild.textContent = 'клетка ' + String(step / M).replace('.', ',') + ' м';
   ctx.translate(view.x, view.y); ctx.scale(view.k, view.k);
-  drawAll(ctx, C);
+  drawAll(ctx, C); drawSun(ctx, C);
   if (draft) { ctx.globalAlpha = .75; drawObj(ctx, draft, C); ctx.globalAlpha = 1; }
   const s = sel && byId(sel); if (s) drawSel(ctx, s);
   if (multi.size || g && g.type === 'marq') {
@@ -523,17 +572,46 @@ function paint() {
     ctx.restore();
   }
   syncGifs();
+  $('empty').hidden = objs().length > 0 || !!draft; $('z-fit').textContent = Math.round(view.k * 100) + '%';
 }
 
 /* ───────── история и хранение ───────── */
 const snap = () => JSON.stringify({ scenes: state.scenes, cur: state.cur });
 function commit() { undo.push(snap()); if (undo.length > 120) undo.shift(); redo = []; syncBtns(); }
 function restore(j) { const d = JSON.parse(j); state.scenes = d.scenes; state.cur = clamp(d.cur, 0, d.scenes.length - 1); if (!byId(sel)) sel = null; multi.clear(); changed(); renderTabs(); syncInsp(); }
-function doUndo() { if (!undo.length) return; redo.push(snap()); restore(undo.pop()); syncBtns(); }
+function doUndo() { hideAsk(); if (!undo.length) return; redo.push(snap()); restore(undo.pop()); syncBtns(); }
 function doRedo() { if (!redo.length) return; undo.push(snap()); restore(redo.pop()); syncBtns(); }
 function syncBtns() { $('b-undo').disabled = !undo.length; $('b-redo').disabled = !redo.length; }
 let saveT = 0;
-function changed() { syncLoc(); render(); clearTimeout(saveT); saveT = setTimeout(() => { idb.set('state', JSON.parse(JSON.stringify(state))).catch(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }); }, 300); }
+function changed() { syncLoc(); render(); clearTimeout(saveT); saveT = setTimeout(saveNow, 300); }
+/* Проекты: список в IndexedDB под ключом index, данные каждого под p:<id>. */
+let proj = { cur: 'local', list: [{ id: 'local', name: 'Мой проект', t: Date.now() }] };
+const projName = () => (proj.list.find(q => q.id === proj.cur) || {}).name || 'Проект';
+function saveNow() { const me = proj.list.find(q => q.id === proj.cur); if (me) me.t = Date.now(); return idb.set('p:' + proj.cur, JSON.parse(JSON.stringify(state))).then(() => idb.set('index', JSON.parse(JSON.stringify(proj)))).catch(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }); }
+function openState(st) {
+  state = norm(Object.assign(DEF(), st)); state.cur = clamp(state.cur | 0, 0, state.scenes.length - 1);
+  undo = []; redo = []; sel = null; multi.clear(); hideAsk();
+  syncTheme(); renderTabs(); syncBtns(); hint(); syncInsp(); $('proj-name').textContent = projName(); if (cv.clientWidth) fit();
+}
+function blank() { const st = { v: 1, cur: 0, scenes: [{ id: uid(), name: 'Сцена 1', shot: 0, shots: [{ id: uid(), name: 'Кадр 1', objects: [] }] }] }; for (const k of ['snap', 'finger', 'focal', 'smart', 'theme', 'grid', 'gridMode', 'gest']) if (state && state[k] !== undefined) st[k] = state[k]; return st; }
+async function loadProj(id) { let st = null; try { st = await idb.get('p:' + id); } catch (e) {} proj.cur = id; openState(valid(st) ? st : blank()); await saveNow(); }
+async function newProject(name, data) { clearTimeout(saveT); await saveNow(); const id = uid(), st = data || blank(); proj.list.unshift({ id, name, t: Date.now() }); proj.cur = id; openState(st); await saveNow(); }
+async function openProject(id) { if (id === proj.cur) return; clearTimeout(saveT); await saveNow(); await loadProj(id); }
+async function delProject(id) { if (proj.list.length < 2) return; clearTimeout(saveT); proj.list = proj.list.filter(q => q.id !== id); try { await idb.del('p:' + id); } catch (e) {} if (proj.cur === id) await loadProj(proj.list[0].id); else await saveNow(); }
+async function dupProject(id) { const q = proj.list.find(t => t.id === id); let st = null; if (id === proj.cur) st = JSON.parse(JSON.stringify(state)); else try { st = await idb.get('p:' + id); } catch (e) {} if (q && valid(st)) await newProject(q.name + ' копия', st); }
+function renderProjects() {
+  const el = $('proj-list'); el.textContent = '';
+  for (const q of proj.list) {
+    const row = document.createElement('div'); row.className = 'row prow'; if (q.id === proj.cur) row.setAttribute('aria-current', 'true');
+    const inp = document.createElement('input'); inp.type = 'text'; inp.value = q.name; inp.setAttribute('aria-label', 'Название проекта'); inp.autocomplete = 'off';
+    inp.oninput = () => { q.name = inp.value || 'Проект'; if (q.id === proj.cur) $('proj-name').textContent = q.name; clearTimeout(saveT); saveT = setTimeout(saveNow, 300); };
+    const date = document.createElement('small'); date.textContent = q.id === proj.cur ? 'открыт' : stamp(q.t);
+    const btn = (t, label, fn, cls) => { const b = document.createElement('button'); b.className = 'ib' + (cls || ''); b.textContent = t; b.title = label; b.setAttribute('aria-label', label); b.onclick = fn; return b; };
+    const open = btn('→', 'Открыть проект', async () => { await openProject(q.id); $('d-proj').close(); }); open.disabled = q.id === proj.cur;
+    const del = btn('✕', 'Удалить проект', async () => { if (del.dataset.sure) { await delProject(q.id); renderProjects(); } else { del.dataset.sure = 1; del.textContent = 'Точно?'; del.style.width = 'auto'; del.style.padding = '0 8px'; } }, ' danger'); del.disabled = proj.list.length < 2;
+    row.append(inp, date, open, btn('⧉', 'Дублировать проект', async () => { await dupProject(q.id); renderProjects(); }), del); el.appendChild(row);
+  }
+}
 function valid(d) { return d && Array.isArray(d.scenes) && d.scenes.length && d.scenes.every(s => Array.isArray(s.objects) || Array.isArray(s.shots)); }
 
 /* ───────── создание объектов ───────── */
@@ -612,7 +690,7 @@ function classify(p) {
   const cs = rdp(p, Math.max(14 / k, .07 * diag)), ts = [];
   for (let i = 1; i < cs.length - 1; i++) { let d = Math.atan2(cs[i + 1][1] - cs[i][1], cs[i + 1][0] - cs[i][0]) - Math.atan2(cs[i][1] - cs[i - 1][1], cs[i][0] - cs[i - 1][0]); while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; ts.push(d); }
   G.corners = cs;
-  if (ts.length && ts.every(t => Math.abs(t) > .87) && pathLen(cs) / len > .9 && rs.reduce((q, t) => q + distPoly(cs, t[0], t[1]), 0) / rs.length < Math.max(4.5 / k, .018 * diag)) {
+  if (ts.length && ts.every(t => Math.abs(t) > .87) && pathLen(cs) / len > .9 && rs.reduce((q, t) => q + distPoly(cs, t[0], t[1]), 0) / rs.length < Math.max(3.5 / k, .014 * diag)) {
     if (ts.length === 1 && Math.abs(ts[0]) > 1.83) { const o = cs[1], mx = (cs[0][0] + cs[2][0]) / 2, my = (cs[0][1] + cs[2][1]) / 2; G.apex = { x: o[0], y: o[1], rot: Math.atan2(my - o[1], mx - o[0]), fov: Math.round(clamp((Math.PI - Math.abs(ts[0])) * 180 / Math.PI, 8, 110)), range: Math.round(clamp(Math.hypot(mx - o[0], my - o[1]), 120, 1500)) }; return ['vee', G]; }
     if (ts.length <= 3 && ts.length >= 2 && ts.every((t, i) => Math.abs(t) > 1.75 && (!i || Math.sign(t) !== Math.sign(ts[i - 1])))) return ['zigzag', G];
     return ['polyline', G];
@@ -643,7 +721,7 @@ function perform(act, G) {
   return { add: [o] };
 }
 function recognize(d) {
-  const [g, G] = classify(d.pts); if (!g) return null;
+  const [g, G] = lastCls = classify(d.pts); if (!g) return null;
   const act = gest(g); if (act === 'ink') return null;
   const r = perform(act, G); if (r) r.toast = GESTURES.find(q => q[0] === g)[1] + ' → ' + actions().find(q => q[0] === act)[1];
   return r;
@@ -656,6 +734,34 @@ function annotate(d, host) {
   if (g === 'scribble') { const r = perform('delete', G), rm = r ? r.remove.filter(id => { const o = byId(id); return o && o.on === host.id; }) : []; return { add: [], remove: rm, toast: rm.length ? 'Пометки стёрты' : '' }; }
   return null;
 }
+/* Если фигура не распознана, система спрашивает, что это. Распознанное можно поправить кнопкой «Не то». */
+let ask = null, askT = 0, lastCls = null;
+function hideAsk() { ask = null; clearTimeout(askT); $('ask').hidden = true; }
+function showAsk(a) {
+  ask = a; const known = !!a.act, c = $('ask-c'); c.textContent = '';
+  $('ask-t').textContent = known ? a.title : a.was ? 'Что это?' : 'Не понял фигуру. Что это?';
+  const chip = (t, fn) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = t; b.onclick = fn; c.appendChild(b); return b; };
+  if (known) chip('Не то', () => { a.was = a.act; a.act = null; showAsk(a); });
+  else {
+    if (a.g) { const b = chip('Всегда для: ' + GESTURES.find(q => q[0] === a.g)[1].split(',')[0].toLowerCase(), () => { a.always = !a.always; b.setAttribute('aria-pressed', a.always); }); b.setAttribute('aria-pressed', 'false'); }
+    for (const [v, t] of actions()) if (v !== 'ink' && v !== a.was) chip(t, () => applyAsk(v));
+    chip('Оставить линией', () => applyAsk('ink'));
+  }
+  $('ask').hidden = false; clearTimeout(askT); askT = setTimeout(hideAsk, known ? 4500 : 12000);
+}
+function applyAsk(v) {
+  const a = ask; if (!a) return; hideAsk();
+  if (a.done) { if (!undo.length) return; restore(undo.pop()); }
+  const ink = byId(a.inkId); if (!ink) { syncBtns(); return; }
+  if (a.always && a.g) state.gest = { ...(state.gest || {}), [a.g]: v };
+  if (v !== 'ink') {
+    const G = a.G; G.pts = ink.pts; if (G.src) G.src = byId(G.src.id);
+    const r = perform(v, G);
+    if (r) { commit(); const rm = new Set([ink.id, ...(r.remove || [])]); shot().objects = objs().filter(o => !rm.has(o.id)); objs().push(...r.add); select(r.select || null); }
+    else toast('Из этой линии так не получится');
+  }
+  changed(); syncBtns();
+}
 let toastT = 0;
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 1600); }
 
@@ -664,7 +770,7 @@ const ptrs = new Map(); let g = null;
 function pos(e) { const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top; return { sx, sy, x: (sx - view.x) / view.k, y: (sy - view.y) / view.k }; }
 function cancelGesture() {
   if (!g) return;
-  const back = g.moved && ['drag', 'handle', 'mdrag'].includes(g.type);
+  const back = g.moved && ['drag', 'handle', 'mdrag', 'sun'].includes(g.type);
   draft = null; g = null;
   if (back && undo.length) { restore(undo.pop()); syncBtns(); }
   render();
@@ -672,7 +778,7 @@ function cancelGesture() {
 function startPinch() { const [a, b] = [...ptrs.values()]; g = { type: 'pinch', d: Math.hypot(a.sx - b.sx, a.sy - b.sy) || 1, cx: (a.sx + b.sx) / 2, cy: (a.sy + b.sy) / 2, v: { ...view } }; }
 
 cv.addEventListener('pointerdown', e => {
-  e.preventDefault();
+  e.preventDefault(); hideAsk();
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const touch = e.pointerType === 'touch', p = pos(e);
   if (touch) {
@@ -685,6 +791,7 @@ cv.addEventListener('pointerdown', e => {
   const t = touch && !state.finger ? 'select' : tool, tol = (touch ? 18 : 10) / view.k;
   const base = { pid: e.pointerId, pen: !touch, sx: p.sx, sy: p.sy, x: p.x, y: p.y, moved: false };
   if (t === 'select') {
+    const sg = sunGeom(); if (sg && Math.hypot(p.x - sg.x, p.y - sg.y) < 34 + (touch ? 14 : 6) / view.k) { select(null); g = { ...base, type: 'sun', cx: sg.cx, cy: sg.cy }; return; }
     const s = sel && byId(sel);
     if (s) for (const h of handles(s)) if (Math.hypot(p.x - h.x, p.y - h.y) < (touch ? 24 : 16) / view.k) { g = { ...base, type: 'handle', kind: h.kind, id: s.id, src: JSON.stringify(s), kids: kidsOf(s) }; return; }
     const o = pick(p.x, p.y, tol);
@@ -729,6 +836,7 @@ cv.addEventListener('pointermove', e => {
     for (const js of g.srcs) { const src = JSON.parse(js), o = byId(src.id); if (o) moveObj(o, src, p.x - g.x, p.y - g.y); } changed(); return;
   }
   else if (g.type === 'marq') { if (far) { g.x2 = p.x; g.y2 = p.y; } }
+  else if (g.type === 'sun') { if (!g.moved) { if (!far) return; commit(); g.moved = true; } env().sun = Math.atan2(p.y - g.cy, p.x - g.cx); changed(); return; }
   else if (g.type === 'handle') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
     const o = byId(g.id); if (!o) return;
@@ -761,7 +869,8 @@ function endPointer(e) {
       if (host) { d.on = host.id; d.color = COLORS[1]; }
       commit(); objs().push(d);
       const r = !state.smart ? null : host ? annotate(d, host) : recognize(d); /* первая отмена вернёт исходный штрих, вторая уберёт и его */
-      if (r) { commit(); const rm = new Set([d.id, ...(r.remove || [])]); shot().objects = objs().filter(o => !rm.has(o.id)); objs().push(...r.add); select(r.select || null); if (r.toast) toast(r.toast); }
+      if (r) { commit(); const rm = new Set([d.id, ...(r.remove || [])]); shot().objects = objs().filter(o => !rm.has(o.id)); objs().push(...r.add); select(r.select || null); if (host) { if (r.toast) toast(r.toast); } else if (lastCls) showAsk({ inkId: d.id, g: lastCls[0], G: lastCls[1], act: gest(lastCls[0]), title: r.toast, done: true }); }
+      else if (state.smart && !host && lastCls && !lastCls[0] && lastCls[1].len * view.k >= 28) showAsk({ inkId: d.id, g: null, G: lastCls[1], act: null, done: false });
       changed();
     }
   }
@@ -773,6 +882,7 @@ function endPointer(e) {
     const ids = objs().filter(o => { const q = bounds(o), cx = q.x + q.w / 2, cy = q.y + q.h / 2; return cx > x0 && cx < x1 && cy > y0 && cy < y1; }).map(o => o.id);
     if (ids.length === 1) select(ids[0]); else if (ids.length) { sel = null; multi = new Set(ids); syncInsp(); }
   }
+  if (g.type === 'drag' && !g.moved) { const now = performance.now(), fl = $('f-label'); if (lastTap.id === g.id && now - lastTap.t < 420 && !fl.hidden) { fl.focus(); fl.select(); } lastTap = { id: g.id, t: now }; }
   g = null; render();
 }
 cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel', endPointer);
@@ -781,7 +891,7 @@ for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, 
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ───────── панели ───────── */
-function setTool(t) { tool = t; document.querySelectorAll('.tool[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); cv.style.cursor = t === 'select' ? 'default' : 'crosshair'; syncInsp(); }
+function setTool(t) { tool = t; if (state) hint(); document.querySelectorAll('.tool[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); cv.style.cursor = t === 'select' ? 'default' : 'crosshair'; syncInsp(); }
 document.querySelectorAll('.tool[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
 $('b-img').onclick = () => $('img-file').click();
 $('img-file').onchange = e => { addImages(e.target.files); e.target.value = ''; };
@@ -789,9 +899,10 @@ function select(id) { multi.clear(); sel = id; syncInsp(); render(); }
 function syncInsp() {
   const o = sel && byId(sel), many = multi.size > 0, insp = $('insp'), pre = $('presets'), lab = $('f-label'), cols = $('f-colors');
   pre.hidden = !!o || many || tool !== 'prop'; insp.hidden = !o && !many;
-  $('f-count').hidden = !many; $('f-multi').hidden = many;
+  $('f-count').hidden = !many && !o; $('f-multi').hidden = many;
   if (many) { $('f-count').textContent = 'Выбрано: ' + multi.size; lab.hidden = true; for (const id of ['g-num', 'g-fov', 'g-mm', 'g-move', 'g-size', 'g-img']) $(id).hidden = true; cols.style.display = ''; cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; }
   if (!o) return;
+  $('f-count').textContent = kindName(o);
   const hasLabel = ['person', 'camera', 'prop', 'text', 'arrow'].includes(o.type);
   lab.hidden = !hasLabel; if (document.activeElement !== lab) lab.value = o.type === 'text' ? o.text : o.label || '';
   lab.placeholder = o.type === 'person' ? 'Имя' : o.type === 'camera' ? 'Крупность, заметка' : o.type === 'arrow' ? 'Движение' : 'Подпись';
@@ -836,6 +947,8 @@ addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); }
   else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delSel(); }
   else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); sel = null; multi = new Set(objs().map(o => o.id)); syncInsp(); render(); }
+  else if (!e.metaKey && !e.ctrlKey && !e.altKey && { KeyV: 'select', KeyP: 'pen', KeyW: 'wall', KeyA: 'person', KeyC: 'camera', KeyR: 'prop', KeyM: 'arrow', KeyT: 'text', KeyE: 'eraser' }[e.code]) setTool({ KeyV: 'select', KeyP: 'pen', KeyW: 'wall', KeyA: 'person', KeyC: 'camera', KeyR: 'prop', KeyM: 'arrow', KeyT: 'text', KeyE: 'eraser' }[e.code]);
+  else if (e.code === 'Digit0') fit();
   else if (e.key === 'Escape') { select(null); setTool('select'); }
 });
 
@@ -847,10 +960,13 @@ function renderTabs() {
   renderShots();
 }
 let dlgMode = 'scene';
-function openDlg(mode) { dlgMode = mode; const sh = mode === 'shot'; $('d-title').textContent = sh ? 'Кадр' : 'Сцена'; $('d-name').value = (sh ? shot() : scene()).name; $('d-del').textContent = sh ? 'Удалить кадр' : 'Удалить сцену'; $('d-del').disabled = (sh ? scene().shots : state.scenes).length < 2; $('d-copy').hidden = sh; $('d-copy').textContent = 'Скопировать сцену'; $('d-scene').showModal(); }
+function openDlg(mode) { dlgMode = mode; const sh = mode === 'shot'; $('d-title').textContent = sh ? 'Кадр' : 'Сцена'; $('d-name').value = (sh ? shot() : scene()).name; $('d-del').textContent = sh ? 'Удалить кадр' : 'Удалить сцену'; $('d-del').disabled = (sh ? scene().shots : state.scenes).length < 2; $('d-copy').hidden = $('d-env').hidden = sh; syncEnv(); $('d-copy').textContent = 'Скопировать сцену'; $('d-scene').showModal(); }
 const openScene = () => openDlg('scene');
 $('d-name').addEventListener('input', e => { if (dlgMode === 'shot') shot().name = e.target.value || 'Кадр'; else scene().name = e.target.value || 'Сцена'; renderTabs(); changed(); });
 $('d-ok').onclick = () => $('d-scene').close();
+for (const [id, key] of [['e-loc', 'loc'], ['e-time', 'time']]) $(id).querySelectorAll('button').forEach(b => b.onclick = () => { commit(); env()[key] = b.dataset.v; syncEnv(); changed(); });
+$('e-sun').onchange = e => { commit(); const v = env(); if (e.target.checked) v.sun = v.lastSun ?? -2.3; else { v.lastSun = v.sun; v.sun = null; } syncEnv(); changed(); };
+$('b-env').onclick = () => openDlg('scene');
 function addShot() { commit(); const n = JSON.parse(JSON.stringify(shot())); n.id = uid(); n.name = 'Кадр ' + (scene().shots.length + 1); n.objects.forEach(o => o.id = uid()); scene().shots.splice(scene().shot + 1, 0, n); scene().shot++; sel = null; multi.clear(); renderTabs(); syncInsp(); changed(); }
 $('d-dup').onclick = () => {
   if (dlgMode === 'shot') addShot();
@@ -868,7 +984,7 @@ function renderShots() {
   const el = $('shots'); el.textContent = '';
   scene().shots.forEach((h, i) => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', i === scene().shot); b.textContent = h.name; b.onclick = () => { if (i === scene().shot) openDlg('shot'); else { scene().shot = i; sel = null; multi.clear(); renderShots(); syncInsp(); changed(); } }; el.appendChild(b); });
   const a = document.createElement('button'); a.className = 'chip plus'; a.textContent = '+ Кадр'; a.title = 'Новый кадр с копией этой расстановки'; a.onclick = addShot; el.appendChild(a);
-  $('gal-n').textContent = state.snaps.length;
+  $('gal-n').textContent = state.snaps.length; syncEnv();
 }
 const stamp = t => new Date(t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 $('b-snap').onclick = () => { state.snaps.push({ id: uid(), title: scene().name + ' · ' + shot().name, t: Date.now(), objects: JSON.parse(JSON.stringify(objs())) }); renderShots(); changed(); const l = $('snap-t'); l.textContent = 'Сохранён'; clearTimeout(l._t); l._t = setTimeout(() => l.textContent = 'Снимок', 1100); };
@@ -898,7 +1014,8 @@ function fillGest() {
 $('m-gest').onclick = () => { fillGest(); $('d-gest').showModal(); };
 $('gest-ok').onclick = () => $('d-gest').close();
 $('gest-reset').onclick = () => { state.gest = {}; fillGest(); changed(); };
-function syncGrid() { $('o-grid').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === (state.grid || 50))); }
+function syncGrid() { $('o-grid').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === (state.grid || 50))); $('o-gmode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (state.gridMode || 'lines'))); }
+$('o-gmode').querySelectorAll('button').forEach(b => b.onclick = () => { state.gridMode = b.dataset.m; syncGrid(); changed(); });
 $('o-grid').querySelectorAll('button').forEach(b => b.onclick = () => { state.grid = +b.dataset.g; syncGrid(); changed(); });
 $('o-smart').onchange = e => { state.smart = e.target.checked; changed(); };
 $('o-focal').onchange = e => { state.focal = e.target.checked; syncInsp(); changed(); };
@@ -909,7 +1026,11 @@ $('m-fit').onclick = () => { fit(); $('d-menu').close(); };
 $('m-clear').onclick = () => { if (objs().length) { commit(); shot().objects = []; select(null); changed(); } $('d-menu').close(); };
 $('m-copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(state)); $('file-msg').textContent = 'Проект скопирован. Вставьте его в заметку или файл .json.'; } catch (e) { $('file-msg').textContent = 'Браузер не дал скопировать. Откройте страницу в Safari и повторите.'; } };
 $('m-load').onclick = () => $('m-file').click();
-$('m-file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!valid(d)) throw 0; commit(); state = norm(Object.assign({ v: 1, cur: 0, snap: true, finger: false, focal: true, smart: true, theme: 'auto', grid: 50 }, d)); state.cur = clamp(state.cur | 0, 0, state.scenes.length - 1); sel = null; multi.clear(); renderTabs(); syncInsp(); fit(); changed(); $('d-menu').close(); } catch (_) { $('file-msg').textContent = 'Это не файл проекта. Нужен текст, скопированный кнопкой «Скопировать проект».'; } e.target.value = ''; };
+$('m-file').onchange = async e => { const fl = e.target.files[0]; if (!fl) return; try { const d = JSON.parse(await fl.text()); if (!valid(d)) throw 0; await newProject(fl.name.replace(/\.[^.]+$/, '') || 'Импорт', d); $('d-menu').close(); $('d-proj').close(); } catch (_) { $('file-msg').textContent = $('proj-msg').textContent = 'Это не файл проекта. Нужен текст, скопированный кнопкой «Скопировать проект».'; } e.target.value = ''; };
+$('b-proj').onclick = () => { $('proj-msg').textContent = ''; renderProjects(); $('d-proj').showModal(); };
+$('proj-ok').onclick = () => $('d-proj').close();
+$('proj-new').onclick = async () => { await newProject('Проект ' + (proj.list.length + 1)); renderProjects(); };
+$('proj-file').onclick = () => $('m-file').click();
 /* буфер обмена: картинка ложится референсом на план, скопированная сцена или проект добавляются вкладками */
 function importText(t) {
   let d; try { d = JSON.parse(t); } catch (e) { return false; }
@@ -937,23 +1058,30 @@ $('m-paste').onclick = async () => {
   } catch (e) { msg.textContent = 'Браузер не дал прочитать буфер. Закройте окно и вставьте на плане: Cmd+V или «Вставить» в меню iPad.'; }
 };
 $('d-copy').onclick = async () => { const imgs = {}; scene().shots.forEach(h => h.objects.forEach(o => { if (o.img) imgs[o.img] = state.images[o.img]; })); try { await navigator.clipboard.writeText(JSON.stringify({ ...scene(), images: imgs })); $('d-copy').textContent = 'Скопирована'; } catch (e) { $('d-copy').textContent = 'Не скопировалась'; } };
-function hint() { $('hint').textContent = state.finger ? 'Палец рисует выбранным инструментом. Два пальца двигают план и меняют масштаб.' : 'Pencil рисует выбранным инструментом. Палец двигает объекты и план, два пальца меняют масштаб.'; }
-
-/* вид и экспорт */
+const TIPS = { select: 'Тап выбирает, перетаскивание двигает. Рамка пером выбирает несколько, двойной тап открывает подпись.', pen: 'Рисуйте фигуру одним штрихом: круг, треугольник, прямоугольник, линию. Непонятное система переспросит.', wall: 'Проведите линию. Концы липнут к сетке и соседним стенам.', person: 'Тап ставит актёра, протяжка задаёт взгляд.', camera: 'Тап ставит камеру, протяжка задаёт направление.', prop: 'Выберите предмет внизу и тапните по плану. Протяжка поворачивает.', arrow: 'Ведите линию от камеры или актёра, движение подпишется само.', text: 'Тапните там, где нужна подпись.', eraser: 'Проведите по линиям, стенам и стрелкам.' };
+function hint() { $('hint').textContent = TIPS[tool] + (state.finger ? ' Палец рисует, два пальца двигают план.' : ''); }
+function zoomBy(m) { const cx = cv.clientWidth / 2, cy = cv.clientHeight / 2, k = clamp(view.k * m, .12, 6); view.x = cx - (cx - view.x) / view.k * k; view.y = cy - (cy - view.y) / view.k * k; view.k = k; render(); }
+$('z-in').onclick = () => zoomBy(1.25); $('z-out').onclick = () => zoomBy(.8); $('z-fit').onclick = () => fit();
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); }));
+const KIND = { person: 'Актёр', wall: 'Стена', ink: 'Линия', text: 'Текст' }, SHAPE = { image: 'Картинка', window: 'Окно', door: 'Дверь', light: 'Свет', sofa: 'Диван', car: 'Авто', money: 'Деньги' };
+const kindName = o => o.type === 'camera' ? 'Камера ' + o.num : o.type === 'arrow' ? (o.on ? 'Стрелка' : 'Движение') : o.type === 'prop' ? SHAPE[o.shape] || (o.on ? 'Пометка' : 'Реквизит') : KIND[o.type];
+let lastTap = { id: null, t: 0 };
 function allBounds(src) { const b = (src || objs()).map(bounds); if (!b.length) return null; const x = Math.min(...b.map(q => q.x)), y = Math.min(...b.map(q => q.y)); return { x, y, w: Math.max(...b.map(q => q.x + q.w)) - x, h: Math.max(...b.map(q => q.y + q.h)) - y }; }
-function fit() { const b = allBounds(), w = cv.clientWidth, h = cv.clientHeight; if (!b || !w) { view = { x: w / 2 - 300, y: h / 2 - 200, k: 1 }; render(); return; } const k = clamp(Math.min((w - 60) / b.w, (h - 150) / b.h), .12, 2.2); view = { k, x: (w - b.w * k) / 2 - b.x * k, y: (h - 60 - b.h * k) / 2 - b.y * k + 10 }; render(); }
+function fit() { const b = fullBounds(), w = cv.clientWidth, h = cv.clientHeight; if (!b || !w) { view = { x: w / 2 - 300, y: h / 2 - 200, k: 1 }; render(); return; } const k = clamp(Math.min((w - 60) / b.w, (h - 150) / b.h), .12, 2.2); view = { k, x: (w - b.w * k) / 2 - b.x * k, y: (h - 60 - b.h * k) / 2 - b.y * k + 10 }; render(); }
 function makeCanvas(list, title, maxPx) {
-  const b = allBounds(list) || { x: 0, y: 0, w: 600, h: 400 }, pad = 60, head = title ? 56 : 0, s = Math.min(2, maxPx / Math.max(b.w + pad * 2, b.h + pad * 2 + head));
+  const b = fullBounds(list) || { x: 0, y: 0, w: 600, h: 400 }, pad = 60, head = title ? 56 : 0, s = Math.min(2, maxPx / Math.max(b.w + pad * 2, b.h + pad * 2 + head));
   const c = document.createElement('canvas'); c.width = Math.round((b.w + pad * 2) * s); c.height = Math.round((b.h + pad * 2 + head) * s);
   const x = c.getContext('2d'); x.scale(s, s); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
   if (title) { x.font = FONT(22, 700); x.fillStyle = LIGHT.ink; x.textBaseline = 'middle'; x.fillText(title, pad, 34);
-    x.font = FONT(13, 500); x.fillStyle = LIGHT.muted; x.textAlign = 'right'; x.fillText('клетка ' + ((b.w + b.h) / (state.grid || 50) > 300 ? 100 : state.grid || 50) + ' см', b.w + pad, 34); x.textAlign = 'left'; }
+    x.font = FONT(13, 500); x.fillStyle = LIGHT.muted; x.textAlign = 'right'; x.fillText(envLabel() + '   клетка ' + ((b.w + b.h) / (state.grid || 50) > 300 ? 100 : state.grid || 50) + ' см', b.w + pad, 34); x.textAlign = 'left'; }
   x.translate(pad - b.x, pad + head - b.y);
   x.strokeStyle = LIGHT.grid; x.lineWidth = 1; x.beginPath();
   const G = (b.w + b.h) / (state.grid || 50) > 300 ? M : state.grid || 50;
   for (let gx = Math.ceil((b.x - pad) / G) * G; gx <= b.x + b.w + pad; gx += G) { x.moveTo(gx, b.y - pad / 2); x.lineTo(gx, b.y + b.h + pad / 2); }
   for (let gy = Math.ceil((b.y - pad / 2) / G) * G; gy <= b.y + b.h + pad / 2; gy += G) { x.moveTo(b.x - pad, gy); x.lineTo(b.x + b.w + pad, gy); }
-  x.stroke(); drawAll(x, LIGHT, list);
+  if ((state.gridMode || 'lines') === 'lines') x.stroke();
+  else if (state.gridMode === 'dots') { x.fillStyle = LIGHT.grid2; for (let gx = Math.ceil((b.x - pad) / G) * G; gx <= b.x + b.w + pad; gx += G) for (let gy = Math.ceil((b.y - pad / 2) / G) * G; gy <= b.y + b.h + pad / 2; gy += G) x.fillRect(gx - 1.5, gy - 1.5, 3, 3); }
+  drawAll(x, LIGHT, list); drawSun(x, LIGHT, list);
   return c;
 }
 const makeImage = (list, title, maxPx) => makeCanvas(list, title, maxPx).toDataURL('image/png');
@@ -968,7 +1096,7 @@ async function exportPDF() {
       for (const h of sc.shots) page(makeCanvas(h.objects, sc.name + ' · ' + h.name, 2600));
       for (const h of sc.shots) for (const o of h.objects) { const im = o.img && !seen.has(o.img) && imgEl(o.img); if (!im) continue; seen.add(o.img); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); page(c); }
     }
-    doc.save('Mubinov Scene ' + state.scenes[0].name.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').trim() + '.pdf'); msg.textContent = 'PDF готов: ' + n + ' стр.';
+    doc.save(projName().replace(/[^\p{L}\p{N} ._-]+/gu, ' ').trim() + '.pdf'); msg.textContent = 'PDF готов: ' + n + ' стр.';
   } catch (e) { msg.textContent = 'PDF не собрался. Проверьте интернет и повторите.'; }
 }
 $('png-pdf').onclick = exportPDF;
@@ -982,16 +1110,20 @@ $('png-del').onclick = () => { state.snaps = state.snaps.filter(q => q.id !== cu
 function start(d) {
   let s = valid(d) ? d : null;
   if (!s) try { const j = JSON.parse(localStorage.getItem(KEY)); if (valid(j)) s = j; } catch (e) {}
-  state = norm(Object.assign({ v: 1, cur: 0, snap: true, finger: false, focal: true, smart: true, theme: 'auto', grid: 50 }, s || sample()));
+  state = norm(Object.assign(DEF(), s || sample()));
   state.cur = clamp(state.cur | 0, 0, state.scenes.length - 1);
-  syncTheme(); renderTabs(); syncBtns(); hint(); syncInsp();
+  syncTheme(); renderTabs(); syncBtns(); hint(); syncInsp(); $('proj-name').textContent = projName();
   new ResizeObserver(() => { if (!start.fitted && cv.clientWidth) { start.fitted = true; fit(); } render(); }).observe(cv);
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { readTheme(); render(); });
   new MutationObserver(() => { readTheme(); render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
   window.claude?.hot?.snapshot?.(() => ({ ...state, images: {} }));
 }
-async function boot(hot) { let j = null; try { j = await idb.get('state'); } catch (e) {} start(valid(j) ? j : hot); }
+async function boot(hot) {
+  let st = null;
+  try { const idx = await idb.get('index'); if (idx && idx.list && idx.list.length) { proj = idx; if (!proj.list.some(q => q.id === proj.cur)) proj.cur = proj.list[0].id; st = await idb.get('p:' + proj.cur); } else { st = await idb.get('state'); const id = uid(); proj = { cur: id, list: [{ id, name: 'Мой проект', t: Date.now() }] }; } } catch (e) {}
+  start(valid(st) ? st : hot);
+}
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 </script>
 </body>
