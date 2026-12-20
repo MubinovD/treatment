@@ -170,7 +170,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <span id="f-count" hidden></span>
     <input id="f-label" type="text" placeholder="Подпись" autocomplete="off" aria-label="Подпись"><button class="chip" id="f-off" aria-pressed="false" title="Стоит здесь, но в кадр не входит: серым и полупрозрачным">За кадром</button>
     <div class="grp" id="g-num"><span>№</span><button class="ib" id="f-num-dn" aria-label="Номер меньше">−</button><output id="f-num">1</output><button class="ib" id="f-num-up" aria-label="Номер больше">+</button></div>
-    <div class="grp" id="g-fov"><span>Угол</span><input id="f-fov" type="range" min="8" max="110" step="1" aria-label="Угол обзора"><output id="f-fov-out"></output></div>
+    <div class="grp" id="g-fov"><span title="Сколько видно в кадре. С оптикой не связано">Покрытие</span><input id="f-fov" type="range" min="8" max="110" step="1" aria-label="Покрытие кадра"><output id="f-fov-out"></output></div>
     <div class="grp" id="g-size"><button class="ib" id="f-size-dn" aria-label="Текст меньше">A−</button><output id="f-size">16</output><button class="ib" id="f-size-up" aria-label="Текст больше">A+</button><button class="chip" id="f-bold" aria-pressed="false">Жирный</button><button class="chip" id="f-bg" aria-pressed="false">Плашка</button></div>
     <div class="grp" id="g-mon"><span>Мониторов</span><button class="ib" id="f-mon-dn" aria-label="Меньше мониторов">−</button><output id="f-mon">1</output><button class="ib" id="f-mon-up" aria-label="Больше мониторов">+</button></div>
     <div class="grp" id="g-door"><button class="chip" data-lv="1" aria-pressed="false">Одинарная</button><button class="chip" data-lv="2" aria-pressed="false">Двойная</button></div>
@@ -178,6 +178,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <div class="grp" id="g-img"><button class="chip" id="f-replace" title="Поставить другую картинку из ассетов">Заменить</button><button class="chip" id="f-hide" aria-pressed="false" title="Картинка скрыта, пометки на ней остаются">Скрыть</button><button class="chip" id="f-under" aria-pressed="false" title="Рисунок поверх подложки становится объектами сцены, а не пометками">Подложка плана</button></div>
     <div class="grp" id="g-move" aria-label="Тип движения камеры"></div>
     <div class="grp" id="g-mm" aria-label="Фокусное расстояние, мм"><span>мм</span></div>
+    <div class="grp" id="g-lens"><label class="mmv">Оптика <input id="f-mmv" type="number" inputmode="numeric" min="4" max="1200" placeholder="мм" aria-label="Фокусное расстояние вручную, мм"></label><div class="seg" id="f-zoom"><button class="chip" data-z="0" aria-pressed="false">Фикс</button><button class="chip" data-z="1" aria-pressed="false">Зум</button></div><input id="f-kit" type="text" autocomplete="off" placeholder="На что снимаем: Alexa 35 · Cooke S4" aria-label="Камера и объективы"></div>
     <div class="sw" id="f-colors" aria-label="Цвет"></div>
     <button class="chip" id="f-move" aria-pressed="false" title="Показать, куда объект перемещается">Движение</button>
     <button class="ib" id="f-multi" aria-label="Выбрать ещё объекты" title="Выбрать ещё объекты"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="11" height="11" rx="2" stroke-dasharray="3 2"/><path d="M17 13v8M13 17h8"/></svg></button>
@@ -194,6 +195,7 @@ dialog h2{margin:0 0 12px;font-size:17px;text-wrap:balance}
 dialog p,.row small{margin:8px 0;color:var(--muted);font-weight:400}
 dialog h3{margin:18px 0 2px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line)}
+#g-lens{gap:8px;flex-wrap:wrap}#g-lens .mmv{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}#f-mmv{width:70px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px}#f-kit{flex:1;min-width:200px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .row.col{flex-direction:column;align-items:stretch}#d-desc{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;width:100%}#d-tag{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:160px}.sk{display:flex;gap:8px;align-items:center}.sk img{height:44px;border-radius:6px}
 .row>span{min-width:0}
 .row small{display:block;margin:2px 0 0;font-size:12px}
@@ -361,7 +363,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 21:32', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 21:38', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -696,11 +698,11 @@ function drawMove(c, o, P) {
   const m = o.move, cam = o.type === 'camera', col = cam ? P.accent : o.color, pts = movePts(o);
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = 3; c.setLineDash([12, 9]); smooth(c, pts); c.stroke(); c.setLineDash([]);
   c.translate(m.x, m.y); c.rotate(m.rot); c.lineWidth = 2; c.fillStyle = P.paper;
-  if (cam) { const fb = (m.fov || o.fov) * Math.PI / 360, rb = m.range || o.range; c.save(); c.fillStyle = rgba(col, .07); c.strokeStyle = rgba(col, .5); c.lineWidth = 1.5; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, rb, -fb, fb); c.closePath(); c.fill(); c.stroke(); c.restore(); c.fillStyle = P.paper;
+  if (cam) { const fb = o.fov * Math.PI / 360, rb = m.range || o.range; c.save(); c.fillStyle = rgba(col, .07); c.strokeStyle = rgba(col, .5); c.lineWidth = 1.5; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, rb, -fb, fb); c.closePath(); c.fill(); c.stroke(); c.restore(); c.fillStyle = P.paper;
     c.beginPath(); c.roundRect(-50, -15, 36, 30, 5); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-15, -7); c.lineTo(0, -13); c.lineTo(0, 13); c.lineTo(-15, 7); c.closePath(); c.fill(); c.stroke(); }
   else { c.beginPath(); c.ellipse(0, 0, PR * .62, PR * 1.25, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(PR * .5, -PR * .34); c.lineTo(PR * 1.02, 0); c.lineTo(PR * .5, PR * .34); c.stroke(); c.beginPath(); c.arc(0, 0, PR * .56, 0, 7); c.fill(); c.stroke(); }
   c.restore();
-  if (cam) { c.save(); c.font = FONT(15, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(o.num + 'B', m.x - Math.cos(m.rot) * 32, m.y - Math.sin(m.rot) * 32 + 1); c.restore(); const fb = Math.round(m.fov || o.fov); label(c, (state.focal ? (m.fov ? Math.round(12.45 / Math.tan(m.fov * Math.PI / 360)) : camMM(o)) + ' мм · ' : '') + fb + '°', m.x - Math.cos(m.rot) * 32, m.y - Math.sin(m.rot) * 32 + 30, col, 12, P); }
+  if (cam) { c.save(); c.font = FONT(15, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(o.num + 'B', m.x - Math.cos(m.rot) * 32, m.y - Math.sin(m.rot) * 32 + 1); c.restore(); if (o.lensSet) label(c, lensText(o), m.x - Math.cos(m.rot) * 32, m.y - Math.sin(m.rot) * 32 + 30, col, 12, P); }
   const nm = moveName(o); if (nm) label(c, nm, pts[8][0], pts[8][1] - 16, col, 13, P);
 }
 function drawObj(c, o, P) {
@@ -785,7 +787,7 @@ function drawObj(c, o, P) {
     c.beginPath(); c.moveTo(-15, -7); c.lineTo(0, -13); c.lineTo(0, 13); c.lineTo(-15, 7); c.closePath(); c.fill();
     c.rotate(-o.rot); c.translate(-o.x, -o.y);
     const b = camBody(o); c.font = FONT(16, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(String(o.num), b.x, b.y + 1);
-    label(c, [state.focal ? camMM(o) + ' мм' : '', o.label].filter(Boolean).join(' · '), b.x, b.y + 34, P.ink, 12, P);
+    label(c, [lensText(o), o.label].filter(Boolean).join(' · '), b.x, b.y + 34, P.ink, 12, P); if (o.kit) label(c, o.kit, b.x, b.y + 52, P.muted || P.ink, 11, P);
   }
   c.restore();
 }
@@ -1322,10 +1324,10 @@ cv.addEventListener('pointermove', e => {
   else if (g.type === 'handle') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
     const o = byId(g.id); if (!o) return;
-    if (g.kind === 'rot') { o.rot = Math.atan2(p.y - o.y, p.x - o.x); if (o.type === 'camera') { const src = JSON.parse(g.src); o.range = Math.round(clamp(Math.hypot(p.x - o.x, p.y - o.y), 80, 1500)); o.fov = zoomFov(src.fov, src.range, o.range); delete o.mm; } }
+    if (g.kind === 'rot') { o.rot = Math.atan2(p.y - o.y, p.x - o.x); if (o.type === 'camera') { const src = JSON.parse(g.src); o.range = Math.round(clamp(Math.hypot(p.x - o.x, p.y - o.y), 80, 1500)); } }
     else if (g.kind === 'size') { if (o.shape === 'monitors' && !o.n) o.n = monN(o); const l = toLocal(o, p.x, p.y); o.w = Math.round(Math.max(24, Math.abs(l.x) * 2)); o.h = o.shape === 'door' && o.leaves === 2 ? Math.round(o.w / 2) : SQ.includes(o.shape) ? o.w : o.shape === 'gate' ? Math.round(o.w / 2) : o.shape === 'image' ? Math.round(o.w * o.ar) : Math.round(Math.max(24, Math.abs(l.y) * 2)); }
     else if (g.kind === 'mv') { o.move.x = r1(p.x); o.move.y = r1(p.y); delete o.move.label; }
-    else if (g.kind === 'mvrot') { const m = o.move, src = JSON.parse(g.src).move; m.rot = Math.atan2(p.y - m.y, p.x - m.x); if (o.type === 'camera') { m.range = Math.round(clamp(Math.hypot(p.x - m.x, p.y - m.y), 80, 1500)); m.fov = zoomFov(src.fov || o.fov, src.range || o.range, m.range); } }
+    else if (g.kind === 'mvrot') { const m = o.move, src = JSON.parse(g.src).move; m.rot = Math.atan2(p.y - m.y, p.x - m.x); if (o.type === 'camera') { m.range = Math.round(clamp(Math.hypot(p.x - m.x, p.y - m.y), 80, 1500)); delete m.fov; } }
     else if (g.kind === 'mvmid') { const m = o.move; if (distSeg(p.x, p.y, o.x, o.y, m.x, m.y) < 10 / view.k) { delete m.cx; delete m.cy; } else { m.cx = r1(2 * p.x - (o.x + m.x) / 2); m.cy = r1(2 * p.y - (o.y + m.y) / 2); } }
     else if (g.kind === 'p1') { const src = JSON.parse(g.src); g.js = g.js || jointsAt(src.x1, src.y1, o.id); const sn = wallEnd(o.x2, o.y2, p.x, p.y, o.id); o.x1 = sn.x; o.y1 = sn.y; moveJoints(g.js, sn.x, sn.y); }
     else { const src = JSON.parse(g.src); g.js = g.js || jointsAt(src.x2, src.y2, o.id); const sn = wallEnd(o.x1, o.y1, p.x, p.y, o.id); o.x2 = sn.x; o.y2 = sn.y; moveJoints(g.js, sn.x, sn.y); }
@@ -1432,7 +1434,7 @@ function syncInsp() {
   $('penbar').hidden = !!o || many || tool !== 'pen'; $('p-smart').checked = !!state.smart;
   $('f-count').hidden = !many && !o; $('f-multi').hidden = many;
   { const ls = many ? [...multi].map(byId).filter(Boolean) : [o].filter(Boolean); $('f-off').setAttribute('aria-pressed', ls.length > 0 && ls.every(q => q.off)); }
-  if (many) { $('f-count').textContent = 'Выбрано: ' + multi.size; lab.hidden = true; for (const id of ['g-num', 'g-fov', 'g-mm', 'g-move', 'g-size', 'g-img', 'f-move', 'g-door', 'g-dim', 'g-mon']) $(id).hidden = true; cols.style.display = ''; cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; }
+  if (many) { $('f-count').textContent = 'Выбрано: ' + multi.size; lab.hidden = true; for (const id of ['g-num', 'g-fov', 'g-mm', 'g-move', 'g-size', 'g-img', 'f-move', 'g-door', 'g-dim', 'g-mon', 'g-lens']) $(id).hidden = true; cols.style.display = ''; cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; }
   if (!o) return;
   $('f-count').textContent = kindName(o);
   const isW = o.type === 'wall', isP = o.type === 'prop' && o.shape !== 'image' && !o.on, one = isP && ONE_DIM.includes(o.shape);
@@ -1449,8 +1451,8 @@ function syncInsp() {
   $('g-size').hidden = o.type !== 'text'; $('f-bold').setAttribute('aria-pressed', !!o.bold); $('f-bg').setAttribute('aria-pressed', !!o.bg); if (o.type === 'text') $('f-size').textContent = o.size;
   $('g-img').hidden = o.shape !== 'image'; $('f-under').setAttribute('aria-pressed', !!o.under); $('f-hide').setAttribute('aria-pressed', !!o.hid);
   $('g-num').hidden = $('g-fov').hidden = o.type !== 'camera';
-  $('g-mm').hidden = o.type !== 'camera' || !state.focal;
-  if (o.type === 'camera') { $('f-num').textContent = o.num; $('f-fov').value = Math.round(o.fov); $('f-fov-out').textContent = Math.round(o.fov) + '°' + (state.focal ? ' · ' + camMM(o) + ' мм' : ''); $('g-mm').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mm === camMM(o))); }
+  $('g-mm').hidden = o.type !== 'camera' || !state.focal; $('g-lens').hidden = o.type !== 'camera';
+  if (o.type === 'camera') { $('f-num').textContent = o.num; $('f-fov').value = Math.round(o.fov); $('f-fov-out').textContent = Math.round(o.fov) + '°'; $('g-mm').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!o.lensSet && +b.dataset.mm === o.mm)); if (document.activeElement !== $('f-mmv')) $('f-mmv').value = o.lensSet ? o.mm : ''; if (document.activeElement !== $('f-kit')) $('f-kit').value = o.kit || ''; $('f-zoom').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.z ? !!o.zoom : !o.zoom && !!(o.lensSet || o.fix))); }
   const noCol = ['camera', 'wall'].includes(o.type) || ['image', 'window', 'door'].includes(o.shape); cols.style.display = noCol ? 'none' : '';
   cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === o.color));
 }
@@ -1478,10 +1480,17 @@ function stepNum(d) { const o = byId(sel); if (!o) return; commit(); o.num = cla
 $('f-num-dn').onclick = () => stepNum(-1); $('f-num-up').onclick = () => stepNum(1);
 let fovDirty = false;
 $('f-fov').addEventListener('pointerdown', () => fovDirty = false);
-$('f-fov').addEventListener('input', e => { const o = byId(sel); if (!o) return; if (!fovDirty) { commit(); fovDirty = true; } o.fov = +e.target.value; delete o.mm; syncInsp(); changed(); });
+$('f-fov').addEventListener('input', e => { const o = byId(sel); if (!o) return; if (!fovDirty) { commit(); fovDirty = true; } o.fov = +e.target.value; syncInsp(); changed(); });
 MOVES.forEach(v => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = v; b.onclick = () => { const o = byId(sel); if (!o) return; commit(); if (o.type === 'camera') { camMove(o, v); } else { o.label = o.label === v ? '' : v; $('f-label').value = o.label; } syncInsp(); changed(); }; $('g-move').appendChild(b); });
 $('f-move').onclick = () => { const o = byId(sel); if (!o) return; commit(); if (o.move) delete o.move; else { o.move = { x: r1(o.x + Math.cos(o.rot) * 170), y: r1(o.y + Math.sin(o.rot) * 170), rot: o.rot }; toast('Тяните контурную копию туда, где остановится ' + (o.type === 'camera' ? 'камера' : 'актёр')); } syncInsp(); changed(); };
-MMS.forEach(v => { const b = document.createElement('button'); b.className = 'chip'; b.dataset.mm = v; b.textContent = v; b.setAttribute('aria-label', v + ' мм'); b.onclick = () => { const o = byId(sel); if (!o) return; commit(); o.mm = v; o.fov = r1(2 * Math.atan(12.45 / v) * 180 / Math.PI); syncInsp(); changed(); }; $('g-mm').appendChild(b); });
+MMS.forEach(v => { const b = document.createElement('button'); b.className = 'chip'; b.dataset.mm = v; b.textContent = v; b.setAttribute('aria-label', v + ' мм'); b.onclick = () => { const o = byId(sel); if (!o) return; commit(); setLens(o, v); syncInsp(); changed(); }; $('g-mm').appendChild(b); });
+/* Оптика, вбитая руками, точная: она видна на плане, на странице просмотра и в PDF, даже когда показ мм выключен. */
+function setLens(o, v) { o.mm = v; o.lensSet = true; }
+const lensText = o => [o.lensSet ? o.mm + ' мм' : '', o.zoom ? 'зум' : o.lensSet ? 'фикс' : ''].filter(Boolean).join(' ');
+{ let dirty = false; $('f-mmv').addEventListener('focus', () => dirty = false); $('f-mmv').addEventListener('input', e => { const o = byId(sel); if (!o || o.type !== 'camera') return; const v = Math.round(+e.target.value); if (!dirty) { commit(); dirty = true; } if (v >= 4 && v <= 1200) setLens(o, v); else if (!e.target.value) { delete o.lensSet; delete o.zoom; } syncInsp(); changed(); }); }
+$('f-zoom').querySelectorAll('button').forEach(b => b.onclick = () => { const o = byId(sel); if (!o || o.type !== 'camera') return; commit(); if (+b.dataset.z) o.zoom = true; else { delete o.zoom; o.fix = true; } syncInsp(); changed(); });
+/* «На что снимаем» одно у камеры с этим номером во всех кадрах сцены. */
+{ let dirty = false; $('f-kit').addEventListener('focus', () => dirty = false); $('f-kit').addEventListener('input', e => { const o = byId(sel); if (!o || o.type !== 'camera') return; if (!dirty) { commit(); dirty = true; } const v = e.target.value; for (const sh of scene().shots) for (const q of sh.objects) if (q.type === 'camera' && q.num === o.num) { if (v.trim()) q.kit = v; else delete q.kit; } changed(); }); }
 $('f-fov').addEventListener('change', () => fovDirty = false);
 function delSel() { const l = selObjs(); if (!l.length) return; commit(); const rm = new Set(l.map(o => o.id)); for (const o of objs()) if (rm.has(o.on)) delete o.on; shot().objects = objs().filter(o => !rm.has(o.id)); select(null); changed(); }
 $('f-del').onclick = delSel;
