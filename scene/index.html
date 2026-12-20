@@ -74,7 +74,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 <style>
 #stage{position:relative;min-width:0;min-height:0;overflow:hidden}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#cv,#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cv{touch-action:none;cursor:crosshair}
+#bg,#gifs{pointer-events:none}
+#gifs{position:absolute;inset:0;overflow:hidden}
+#gifs img{position:absolute;display:block;max-width:none}
 #scale{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;pointer-events:none}
 #scale b{display:block;width:50px;height:6px;border:1.5px solid var(--muted);border-top:0}
 #hint{position:absolute;right:12px;bottom:12px;max-width:min(46%,340px);text-align:right;color:var(--muted);font-size:12px;pointer-events:none}
@@ -86,6 +90,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #shotbar .chip[aria-pressed="true"]{background:var(--ink)}
 #shotbar .chip.plus{color:var(--accent);font-weight:600}
 #shotbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+#toast{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:999px;font-size:13px;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)}
+#toast[hidden]{display:none}
 #gal-n{font-variant-numeric:tabular-nums;color:var(--accent)}
 .float{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
 .float[hidden]{display:none}
@@ -104,9 +110,12 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .ib{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
 .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ib.danger{color:#c8372d}
+#f-count{font-weight:600;padding:0 6px}#f-count[hidden]{display:none}
 #f-fov{width:120px;accent-color:var(--accent)}
 </style>
 <main id="stage">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="gifs" aria-hidden="true"></div>
   <canvas id="cv" aria-label="План сцены сверху"></canvas>
   <div id="scale"><b></b>клетка 0,5 м</div>
   <div id="hint">Pencil рисует выбранным инструментом. Палец двигает объекты и план, два пальца меняют масштаб.</div>
@@ -115,15 +124,20 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="chip" id="b-snap" title="Запомнить эту расстановку"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span id="snap-t">Снимок</span></button>
     <button class="chip" id="b-gal" title="Все снимки">Снимки <b id="gal-n">0</b></button></div>
 
+  <div id="toast" role="status" hidden></div>
   <div id="presets" class="float" hidden aria-label="Что поставить"></div>
 
   <div id="insp" class="float" hidden aria-label="Выбранный объект">
+    <span id="f-count" hidden></span>
     <input id="f-label" type="text" placeholder="Подпись" autocomplete="off" aria-label="Подпись">
     <div class="grp" id="g-num"><span>№</span><button class="ib" id="f-num-dn" aria-label="Номер меньше">−</button><output id="f-num">1</output><button class="ib" id="f-num-up" aria-label="Номер больше">+</button></div>
     <div class="grp" id="g-fov"><span>Угол</span><input id="f-fov" type="range" min="8" max="110" step="1" aria-label="Угол обзора"><output id="f-fov-out"></output></div>
+    <div class="grp" id="g-size"><button class="ib" id="f-size-dn" aria-label="Текст меньше">A−</button><output id="f-size">16</output><button class="ib" id="f-size-up" aria-label="Текст больше">A+</button><button class="chip" id="f-bold" aria-pressed="false">Жирный</button><button class="chip" id="f-bg" aria-pressed="false">Плашка</button></div>
+    <div class="grp" id="g-img"><button class="chip" id="f-under" aria-pressed="false" title="Рисунок поверх подложки становится объектами сцены, а не пометками">Подложка плана</button></div>
     <div class="grp" id="g-move" aria-label="Тип движения камеры"></div>
     <div class="grp" id="g-mm" aria-label="Фокусное расстояние, мм"><span>мм</span></div>
     <div class="sw" id="f-colors" aria-label="Цвет"></div>
+    <button class="ib" id="f-multi" aria-label="Выбрать ещё объекты" title="Выбрать ещё объекты"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="11" height="11" rx="2" stroke-dasharray="3 2"/><path d="M17 13v8M13 17h8"/></svg></button>
     <button class="ib" id="f-dup" aria-label="Дублировать" title="Дублировать"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
     <button class="ib danger" id="f-del" aria-label="Удалить" title="Удалить"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>
   </div>
@@ -144,6 +158,10 @@ dialog h3{margin:18px 0 2px;font-size:11px;font-weight:600;letter-spacing:.08em;
 .tg:checked{background:var(--accent)}.tg:checked::after{transform:translateX(20px)}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;padding:10px 12px;margin:8px 0 0;border-radius:10px;background:var(--paper);font-size:13px;color:var(--muted);font-weight:400}
 .legend b{color:var(--ink);font-weight:600}.legend b::after{content:" →";color:var(--accent)}
+#gest-list .row{min-height:48px;padding:5px 0}
+#gest-list svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#gest-list .row>span{flex:1;font-size:13px}
+#gest-list select{flex:none;width:46%;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;padding:0 8px}
 dialog p.note{font-size:12px;margin:6px 0 4px}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}
 .acts .tb{height:auto;min-height:42px;padding:8px 10px;white-space:normal;text-align:center;line-height:1.2}
@@ -166,8 +184,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
   <h2>Настройки</h2>
   <h3>Рисование</h3>
   <label class="row"><span>Умное перо<small>Фигуры превращаются в объекты</small></span><input class="tg" type="checkbox" id="o-smart"></label>
-  <div class="legend"><span><b>Круг</b> актёр</span><span><b>Треугольник</b> камера</span><span><b>Прямоугольник</b> реквизит</span><span><b>Большой прямоугольник</b> комната</span><span><b>Прямая</b> стена</span><span><b>Линия от камеры</b> движение</span><span><b>Каракули</b> удалить</span></div>
-  <p class="note">Треугольник: острый угол там, где стоит камера, раскрытие в сторону взгляда.</p>
+  <div class="acts"><button class="tb" id="m-gest">Настроить жесты</button></div>
   <label class="row"><span>Рисовать пальцем<small>Если под рукой нет Pencil</small></span><input class="tg" type="checkbox" id="o-finger"></label>
   <h3>План</h3>
   <div class="row"><span>Сетка</span><div class="seg" id="o-grid"><button class="chip" data-g="25">25 см</button><button class="chip" data-g="50">50 см</button><button class="chip" data-g="100">1 м</button></div></div>
@@ -180,6 +197,12 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
   <div class="acts"><button class="tb" id="m-paste">Вставить из буфера</button><button class="tb" id="m-copy">Скопировать проект</button><button class="tb" id="m-load">Загрузить файл</button><input type="file" id="m-file" accept=".json,application/json,text/plain" hidden></div>
   <p id="file-msg" role="status"></p>
   <div class="acts"><button class="tb pri" id="m-ok">Готово</button></div>
+</dialog>
+<dialog id="d-gest">
+  <h2>Жесты пера</h2>
+  <p class="note">Слева фигура, которую вы рисуете одним штрихом, справа то, во что она превращается. Треугольник и галочка для камеры: острый угол там, где стоит камера, раскрытие в сторону взгляда.</p>
+  <div id="gest-list"></div>
+  <div class="acts"><button class="tb" id="gest-reset">Вернуть как было</button><button class="tb pri" id="gest-ok">Готово</button></div>
 </dialog>
 <dialog id="d-gal">
   <h2>Снимки</h2>
@@ -206,19 +229,19 @@ const PRESETS = [
   { n: 'Диван', shape: 'sofa', w: 200, h: 90 }, { n: 'Журн. столик', l: 'Столик', shape: 'rect', w: 110, h: 60 },
   { n: 'Стол', shape: 'rect', w: 140, h: 80 }, { n: 'Круглый стол', shape: 'ellipse', w: 110, h: 110 },
   { n: 'Стул', shape: 'rect', w: 45, h: 45 }, { n: 'Кровать', shape: 'rect', w: 200, h: 160 },
-  { n: 'Окно', l: '', shape: 'window', w: 120, h: 16 }, { n: 'Пирамида денег', l: 'Деньги', shape: 'money', w: 90, h: 90, c: 2 },
+  { n: 'Окно', l: '', shape: 'window', w: 120, h: 16 }, { n: 'Дверь', l: '', shape: 'door', w: 90, h: 90 }, { n: 'Пирамида денег', l: 'Деньги', shape: 'money', w: 90, h: 90, c: 2 },
   { n: 'Автомобиль', l: 'Авто', shape: 'car', w: 450, h: 180 }, { n: 'Блок', l: '', shape: 'rect', w: 100, h: 100 },
   { n: 'Свет', shape: 'light', w: 50, h: 50, c: 3 }
 ];
 const LAYER = { prop: 0, wall: 1, ink: 2, arrow: 3, camera: 4, person: 5, text: 6 };
-const lay = o => o.type === 'prop' ? (o.shape === 'image' ? -1 : o.shape === 'window' ? 1.5 : 0) : LAYER[o.type];
+const lay = o => o.type === 'prop' ? (o.shape === 'image' ? -1 : o.shape === 'window' || o.shape === 'door' ? 1.5 : 0) : LAYER[o.type];
 const $ = id => document.getElementById(id);
 const uid = () => Math.random().toString(36).slice(2, 9);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r1 = v => Math.round(v * 10) / 10;
 
 let state, view = { x: 0, y: 0, k: 1 }, tool = 'select', sel = null, preset = 0;
-let undo = [], redo = [], draft = null;
+let undo = [], redo = [], draft = null, multi = new Set();
 const scene = () => state.scenes[state.cur];
 const shot = () => scene().shots[scene().shot];
 const objs = () => shot().objects;
@@ -232,6 +255,19 @@ function norm(st) {
   return st;
 }
 const byId = id => objs().find(o => o.id === id);
+const selObjs = () => multi.size ? objs().filter(o => multi.has(o.id)) : byId(sel) ? [byId(sel)] : [];
+/* Локация общая для всех кадров сцены: стены, окна, двери, картинки и пометки на них. */
+const isLoc = o => o.type === 'wall' || !!o.on || o.type === 'prop' && ['window', 'door', 'image'].includes(o.shape);
+function syncLoc() { const sc = scene(); if (sc.shots.length < 2) return; const j = JSON.stringify(objs().filter(isLoc)); sc.shots.forEach((h, i) => { if (i !== sc.shot) h.objects = JSON.parse(j).concat(h.objects.filter(o => !isLoc(o))); }); }
+const isGif = id => (state.images[id] || '').startsWith('data:image/gif');
+const imgAt = (x, y) => objs().filter(o => o.shape === 'image' && !o.under && hit(o, x, y, 0)).pop();
+const kidsOf = o => o.shape === 'image' ? objs().filter(q => q.on === o.id).map(q => JSON.stringify(q)) : null;
+function transformKid(kid, ks, A, B) {
+  const sc = B.w / A.w, map = (x, y) => { const l = toLocal(A, x, y); return fromLocal(B, l.x * sc, l.y * sc); };
+  if (ks.pts) kid.pts = ks.pts.map(q => { const m = map(q[0], q[1]); return [r1(m.x), r1(m.y)]; });
+  else { const m = map(ks.x, ks.y); kid.x = r1(m.x); kid.y = r1(m.y); if (ks.w) { kid.w = Math.round(ks.w * sc); kid.h = Math.round(ks.h * sc); } if ('rot' in ks) kid.rot = ks.rot + B.rot - A.rot; if (ks.size) kid.size = Math.max(6, Math.round(ks.size * sc)); }
+}
+function applyKids(g, o) { if (!g.kids) return; const A = JSON.parse(g.src); for (const ks of g.kids) { const src = JSON.parse(ks), kid = byId(src.id); if (kid) transformKid(kid, src, A, o); } }
 
 function sample() {
   const a = (x1, y1, x2, y2) => ({ id: uid(), type: 'wall', x1, y1, x2, y2 });
@@ -260,7 +296,7 @@ const camMM = o => o.mm || Math.round(12.45 / Math.tan(o.fov * Math.PI / 360)); 
 const MMS = [14, 18, 24, 35, 50, 85, 135];
 const mctx = document.createElement('canvas').getContext('2d');
 const FONT = (px, w) => (w || 600) + ' ' + px + 'px "Golos Text",system-ui,sans-serif';
-function textW(o) { mctx.font = FONT(o.size); return Math.max(20, mctx.measureText(o.text || ' ').width); }
+function textW(o) { mctx.font = FONT(o.size, o.bold ? 700 : 500); return Math.max(20, mctx.measureText(o.text || ' ').width); }
 
 function bounds(o) {
   let xs = [], ys = [], pad = 6;
@@ -318,9 +354,10 @@ async function addImages(files) {
       const url = URL.createObjectURL(file), im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
       const k = Math.min(1, 1500 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      const gif = file.type === 'image/gif' && file.size < 15e6 ? await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(file); }) : null;
       if (first) { commit(); first = false; }
       const id = uid(), ar = c.height / c.width, w = Math.round(Math.min(cv.clientWidth * .4, cv.clientHeight * .4 / ar) / view.k);
-      state.images[id] = c.toDataURL('image/jpeg', .86);
+      state.images[id] = gif || c.toDataURL('image/jpeg', .86);
       last = { id: uid(), type: 'prop', shape: 'image', img: id, ar, x: r1((cv.clientWidth / 2 - view.x) / view.k + n * 30), y: r1((cv.clientHeight / 2 - view.y) / view.k + n * 30), w, h: Math.round(w * ar), rot: 0, label: '', color: COLORS[5] };
       objs().push(last); n++;
     } catch (e) {}
@@ -365,7 +402,7 @@ function drawObj(c, o, P) {
       c.font = FONT(15, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText((o.num || '') + '′', e[0] - Math.cos(o.erot) * 32, e[1] - Math.sin(o.erot) * 32 + 1);
     } else if (n > 1) { let j = n - 2; while (j > 0 && Math.hypot(e[0] - p[j][0], e[1] - p[j][1]) < 14) j--; const a = Math.atan2(e[1] - p[j][1], e[0] - p[j][0]); c.translate(e[0], e[1]); c.rotate(a); c.beginPath(); c.moveTo(8, 0); c.lineTo(-12, -9); c.lineTo(-12, 9); c.closePath(); c.fill(); }
   }
-  else if (o.type === 'text') { c.font = FONT(o.size); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = o.color || P.ink; c.fillText(o.text, o.x, o.y); }
+  else if (o.type === 'text') { c.font = FONT(o.size, o.bold ? 700 : 500); c.textAlign = 'left'; c.textBaseline = 'middle'; if (o.bg) { const w = c.measureText(o.text).width; c.fillStyle = P.paper; c.strokeStyle = o.color || P.ink; c.lineWidth = Math.max(1.5, o.size / 12); c.beginPath(); c.roundRect(o.x - o.size * .5, o.y - o.size * .8, w + o.size, o.size * 1.6, o.size * .35); c.fill(); c.stroke(); } c.fillStyle = o.color || P.ink; c.fillText(o.text, o.x, o.y); }
   else if (o.type === 'prop') {
     c.translate(o.x, o.y); c.rotate(o.rot); c.lineWidth = 2.5; c.strokeStyle = o.color;
     if (o.shape === 'light') {
@@ -373,11 +410,15 @@ function drawObj(c, o, P) {
       c.fillStyle = P.paper; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.stroke();
       c.beginPath(); c.moveTo(-r * .6, -r * .6); c.lineTo(r * .6, r * .6); c.moveTo(-r * .6, r * .6); c.lineTo(r * .6, -r * .6); c.stroke();
     } else if (o.shape === 'image') {
-      const im = imgEl(o.img); if (im) c.drawImage(im, -o.w / 2, -o.h / 2, o.w, o.h); else { c.fillStyle = P.grid; c.fillRect(-o.w / 2, -o.h / 2, o.w, o.h); }
+      const im = imgEl(o.img); if (im && !(P === C && isGif(o.img))) c.drawImage(im, -o.w / 2, -o.h / 2, o.w, o.h); else if (!im) { c.fillStyle = P.grid; c.fillRect(-o.w / 2, -o.h / 2, o.w, o.h); }
       c.lineWidth = 1; c.strokeStyle = P.grid2; c.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h);
     } else if (o.shape === 'window') {
       c.fillStyle = P.paper; c.fillRect(-o.w / 2, -o.h / 2, o.w, o.h); c.strokeStyle = P.ink; c.lineWidth = 2; c.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h);
       c.beginPath(); c.moveTo(-o.w / 2, 0); c.lineTo(o.w / 2, 0); c.stroke();
+    } else if (o.shape === 'door') {
+      const w = o.w, h = o.h; c.fillStyle = P.paper; c.fillRect(-w / 2, h / 2 - 8, w, 16); c.strokeStyle = P.ink;
+      c.lineWidth = 3; c.beginPath(); c.moveTo(-w / 2, h / 2); c.lineTo(-w / 2, -h / 2); c.stroke();
+      c.lineWidth = 1.5; c.beginPath(); c.arc(-w / 2, h / 2, w, -Math.PI / 2, 0); c.stroke();
     } else if (o.shape === 'car') {
       const w = o.w, h = o.h; c.fillStyle = P.ink;
       for (const fx of [-.3, .3]) for (const sy of [-1, 1]) c.fillRect(fx * w - w * .07, sy * h / 2 - h * .045, w * .14, h * .09);
@@ -442,20 +483,32 @@ function drawSel(c, o) {
   }
   c.restore();
 }
+const gifEls = {};
+function syncGifs() {
+  const box = $('gifs'), live = new Set();
+  for (const o of objs()) {
+    if (o.shape !== 'image' || !isGif(o.img)) continue; live.add(o.id);
+    let el = gifEls[o.id]; if (!el || el.dataset.img !== o.img) { if (el) el.remove(); el = gifEls[o.id] = new Image(); el.dataset.img = o.img; el.alt = ''; el.src = state.images[o.img]; box.appendChild(el); }
+    const w = o.w * view.k, h = o.h * view.k; el.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + (o.x * view.k + view.x - w / 2) + 'px;top:' + (o.y * view.k + view.y - h / 2) + 'px;transform:rotate(' + o.rot + 'rad)';
+  }
+  for (const id in gifEls) if (!live.has(id)) { gifEls[id].remove(); delete gifEls[id]; }
+}
 let raf = 0;
 function render() { if (!raf) raf = requestAnimationFrame(paint); }
 function paint() {
   raf = 0; const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
+  const bg = $('bg'); if (bg.width !== cv.width || bg.height !== cv.height) { bg.width = cv.width; bg.height = cv.height; }
+  const bx = bg.getContext('2d'); bx.setTransform(dpr, 0, 0, dpr, 0, 0); bx.fillStyle = C.paper; bx.fillRect(0, 0, w, h);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
   let step = state.grid || 50; while (step * view.k < 14) step *= 2;
   const N = step < M ? Math.round(M / step) : step === M ? 5 : 2;
   const x0 = Math.floor(-view.x / view.k / step) * step, y0 = Math.floor(-view.y / view.k / step) * step;
   for (const major of [false, true]) {
-    ctx.strokeStyle = major ? C.grid2 : C.grid; ctx.lineWidth = 1; ctx.beginPath();
-    for (let x = x0; x * view.k + view.x < w; x += step) { if ((Math.round(x / step) % N === 0) !== major) continue; const sx = Math.round(x * view.k + view.x) + .5; ctx.moveTo(sx, 0); ctx.lineTo(sx, h); }
-    for (let y = y0; y * view.k + view.y < h; y += step) { if ((Math.round(y / step) % N === 0) !== major) continue; const sy = Math.round(y * view.k + view.y) + .5; ctx.moveTo(0, sy); ctx.lineTo(w, sy); }
-    ctx.stroke();
+    bx.strokeStyle = major ? C.grid2 : C.grid; bx.lineWidth = 1; bx.beginPath();
+    for (let x = x0; x * view.k + view.x < w; x += step) { if ((Math.round(x / step) % N === 0) !== major) continue; const sx = Math.round(x * view.k + view.x) + .5; bx.moveTo(sx, 0); bx.lineTo(sx, h); }
+    for (let y = y0; y * view.k + view.y < h; y += step) { if ((Math.round(y / step) % N === 0) !== major) continue; const sy = Math.round(y * view.k + view.y) + .5; bx.moveTo(0, sy); bx.lineTo(w, sy); }
+    bx.stroke();
   }
   $('scale').firstElementChild.style.width = clamp(step * view.k, 10, 240) + 'px';
   $('scale').lastChild.textContent = 'клетка ' + String(step / M).replace('.', ',') + ' м';
@@ -463,17 +516,24 @@ function paint() {
   drawAll(ctx, C);
   if (draft) { ctx.globalAlpha = .75; drawObj(ctx, draft, C); ctx.globalAlpha = 1; }
   const s = sel && byId(sel); if (s) drawSel(ctx, s);
+  if (multi.size || g && g.type === 'marq') {
+    ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5 / view.k; ctx.setLineDash([6 / view.k, 5 / view.k]);
+    for (const o of selObjs()) { const q = bounds(o); ctx.strokeRect(q.x, q.y, q.w, q.h); }
+    if (g && g.type === 'marq' && g.x2 != null) { ctx.fillStyle = rgba(LIGHT.accent, .08); ctx.fillRect(g.x, g.y, g.x2 - g.x, g.y2 - g.y); ctx.strokeRect(g.x, g.y, g.x2 - g.x, g.y2 - g.y); }
+    ctx.restore();
+  }
+  syncGifs();
 }
 
 /* ───────── история и хранение ───────── */
 const snap = () => JSON.stringify({ scenes: state.scenes, cur: state.cur });
 function commit() { undo.push(snap()); if (undo.length > 120) undo.shift(); redo = []; syncBtns(); }
-function restore(j) { const d = JSON.parse(j); state.scenes = d.scenes; state.cur = clamp(d.cur, 0, d.scenes.length - 1); if (!byId(sel)) sel = null; changed(); renderTabs(); syncInsp(); }
+function restore(j) { const d = JSON.parse(j); state.scenes = d.scenes; state.cur = clamp(d.cur, 0, d.scenes.length - 1); if (!byId(sel)) sel = null; multi.clear(); changed(); renderTabs(); syncInsp(); }
 function doUndo() { if (!undo.length) return; redo.push(snap()); restore(undo.pop()); syncBtns(); }
 function doRedo() { if (!redo.length) return; undo.push(snap()); restore(redo.pop()); syncBtns(); }
 function syncBtns() { $('b-undo').disabled = !undo.length; $('b-redo').disabled = !redo.length; }
 let saveT = 0;
-function changed() { render(); clearTimeout(saveT); saveT = setTimeout(() => { idb.set('state', JSON.parse(JSON.stringify(state))).catch(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }); }, 300); }
+function changed() { syncLoc(); render(); clearTimeout(saveT); saveT = setTimeout(() => { idb.set('state', JSON.parse(JSON.stringify(state))).catch(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }); }, 300); }
 function valid(d) { return d && Array.isArray(d.scenes) && d.scenes.length && d.scenes.every(s => Array.isArray(s.objects) || Array.isArray(s.shots)); }
 
 /* ───────── создание объектов ───────── */
@@ -509,50 +569,105 @@ function makeMove(d, src) {
   } else { const ang = Math.acos(clamp((vx * fx + vy * fy) / chord, -1, 1)) * 180 / Math.PI; o.label = ang < 40 ? 'Dolly in' : ang > 140 ? 'Dolly out' : fx * vy - fy * vx > 0 ? 'Truck right' : 'Truck left'; }
   return o;
 }
-function recognize(d) {
-  const p = d.pts, n = p.length, k = view.k; if (n < 2) return null;
-  const len = pathLen(p), a = p[0], b = p[n - 1], chord = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len * k < 28) return null;
+/* Жесты: classify() называет фигуру штриха, perform() строит объект по назначенному действию (state.gest, по умолчанию GDEF). */
+const GESTURES = [['dot', 'Точка'], ['circle', 'Круг'], ['bigCircle', 'Большой круг, от 1,5 м'], ['oval', 'Овал'], ['triangle', 'Треугольник'], ['vee', 'Галочка V'], ['rect', 'Прямоугольник'], ['bigRect', 'Большой прямоугольник, от 2,5 м'], ['line', 'Прямая'], ['polyline', 'Ломаная с углами'], ['arc', 'Дуга'], ['spiral', 'Спираль'], ['zigzag', 'Зигзаг Z'], ['scribble', 'Каракули поверх объектов'], ['fromObj', 'Линия от камеры или актёра']];
+const GDEF = { dot: 'ink', circle: 'person', bigCircle: 'p:Круглый стол', oval: 'p:Круглый стол', triangle: 'camera', vee: 'camera', rect: 'p:Блок', bigRect: 'room', line: 'wall', polyline: 'walls', arc: 'p:Дверь', spiral: 'p:Свет', zigzag: 'p:Окно', scribble: 'delete', fromObj: 'move' };
+const GLYPH = { dot: '<circle cx="12" cy="12" r="2" fill="currentColor"/>', circle: '<circle cx="12" cy="12" r="6"/>', bigCircle: '<circle cx="12" cy="12" r="10"/>', oval: '<ellipse cx="12" cy="12" rx="10" ry="6"/>', triangle: '<path d="M4 18 12 5l8 13z"/>', vee: '<path d="M5 6l7 13 7-13"/>', rect: '<rect x="5" y="8" width="14" height="9"/>', bigRect: '<rect x="2" y="3" width="20" height="18"/>', line: '<path d="M4 18 20 6"/>', polyline: '<path d="M5 5v14h15"/>', arc: '<path d="M5 20A15 15 0 0 1 20 5"/>', spiral: '<path d="M12 12a2 2 0 1 1 3-2 5 5 0 1 1-8 3 8 8 0 1 1 13-3"/>', zigzag: '<path d="M5 7h13L6 17h14"/>', scribble: '<path d="M2 12l3-6 3 12 3-12 3 12 3-12 3 6"/>', fromObj: '<rect x="3" y="14" width="6" height="6"/><path d="M9 14C13 8 16 8 21 5" stroke-dasharray="3 2"/>' };
+const actions = () => [['ink', 'Оставить линией'], ['person', 'Актёр'], ['camera', 'Камера'], ['wall', 'Стена'], ['walls', 'Стены по линии'], ['room', 'Комната'], ['move', 'Движение'], ['text', 'Текст'], ['delete', 'Удалить'], ...PRESETS.map(p => ['p:' + p.n, p.n])];
+const gest = k => { const v = state.gest && state.gest[k]; return v && actions().some(a => a[0] === v) ? v : GDEF[k]; };
+const near90 = v => Math.abs(v - Math.round(v / (Math.PI / 2)) * Math.PI / 2) < .14, sq = v => near90(v) ? Math.round(v / (Math.PI / 2)) * Math.PI / 2 : v;
+function resample(p, st) { const out = [p[0]]; let acc = 0; for (let i = 1; i < p.length; i++) { let ax = p[i - 1][0], ay = p[i - 1][1]; const bx = p[i][0], by = p[i][1]; let d = Math.hypot(bx - ax, by - ay); while (d > 0 && acc + d >= st) { const t = (st - acc) / d; ax += (bx - ax) * t; ay += (by - ay) * t; out.push([ax, ay]); d = Math.hypot(bx - ax, by - ay); acc = 0; } acc += d; } return out; }
+function winding(q) { let w = 0, abs = 0; for (let i = 2; i < q.length; i++) { let d = Math.atan2(q[i][1] - q[i - 1][1], q[i][0] - q[i - 1][0]) - Math.atan2(q[i - 1][1] - q[i - 2][1], q[i - 1][0] - q[i - 2][0]); while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; w += d; abs += Math.abs(d); } return [w, abs]; }
+function circle3(a, m, b) { const D = 2 * (a[0] * (m[1] - b[1]) + m[0] * (b[1] - a[1]) + b[0] * (a[1] - m[1])); if (Math.abs(D) < 1e-6) return null; const A2 = a[0] * a[0] + a[1] * a[1], M2 = m[0] * m[0] + m[1] * m[1], B2 = b[0] * b[0] + b[1] * b[1], cx = (A2 * (m[1] - b[1]) + M2 * (b[1] - a[1]) + B2 * (a[1] - m[1])) / D, cy = (A2 * (b[0] - m[0]) + M2 * (a[0] - b[0]) + B2 * (m[0] - a[0])) / D; return { cx, cy, r: Math.hypot(a[0] - cx, a[1] - cy) }; }
+function classify(p) {
+  const n = p.length, k = view.k, len = pathLen(p), a = p[0], b = p[n - 1], chord = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const xs = p.map(q => q[0]), ys = p.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), diag = Math.hypot(x1 - x0, y1 - y0) || 1;
+  const h = hull(p), r = h.length >= 3 ? minRect(h) : { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, rot: 0, A: 1 };
+  const G = { a, b, len, chord, diag, dir: Math.atan2(b[1] - a[1], b[0] - a[0]), x: r.x, y: r.y, w: r.w, h: r.h, rot: r.rot, box: [x0, y0, x1, y1], pts: p, closed: false };
+  if (len * k < 14) { G.x = a[0]; G.y = a[1]; return ['dot', G]; }
+  if (len * k < 28) return [null, G];
   let tx = 0, ty = 0, px = 0, py = 0;
   for (let i = 1; i < n; i++) { const dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1]; if (Math.abs(dx) * k > 4) { if (px && Math.sign(dx) !== px) tx++; px = Math.sign(dx); } if (Math.abs(dy) * k > 4) { if (py && Math.sign(dy) !== py) ty++; py = Math.sign(dy); } }
-  if (Math.max(tx, ty) >= 4 && len / diag > 2.6) { const rm = objs().filter(o => { if (o === d) return false; const q = bounds(o), cx = q.x + q.w / 2, cy = q.y + q.h / 2; return cx > x0 && cx < x1 && cy > y0 && cy < y1 || o.type !== 'wall' && p.some(t => hit(o, t[0], t[1], 2 / k)); }).map(o => o.id); return rm.length ? { add: [], remove: rm } : null; }
-  const closed = chord < Math.max(len * .2, 18 / k) && len * k > 90;
-  if (!closed) {
-    const src = pick(a[0], a[1], 10 / k, ['camera', 'person']);
-    if (src && chord * k > 36) { const m = makeMove({ pts: rdp(p, 2.5 / k) }, src); return { add: [m], select: src.type === 'camera' ? m.id : null }; }
-    if (chord / len > .94 && len > 45) { const s1 = snapWall(a[0], a[1]), s2 = snapWall(b[0], b[1]); return { add: [{ id: uid(), type: 'wall', x1: s1.x, y1: s1.y, x2: s2.x, y2: s2.y }] }; }
-    return null;
+  const rs = resample(p, 10 / k), [W, Wabs] = winding(rs);
+  if (Math.abs(W) > 3 * Math.PI && Wabs < Math.abs(W) * 1.7) return ['spiral', G];
+  if (Math.max(tx, ty) >= 4 && len / diag > 2.6) return ['scribble', G];
+  if (chord < Math.max(len * .2, 18 / k) && len * k > 90) {
+    G.closed = true; if (h.length < 3) return [null, G];
+    const A = polyArea(h), P = h.reduce((s, q, i) => { const t = h[(i + 1) % h.length]; return s + Math.hypot(t[0] - q[0], t[1] - q[1]); }, 0), circ = 4 * Math.PI * A / (P * P), fill = A / r.A;
+    const kind = fill > .86 ? 'rect' : circ > .88 ? 'circle' : fill < .66 || circ < .7 ? 'tri' : circ > .8 ? 'circle' : 'rect';
+    if (kind === 'tri') {
+      const t = maxTri(h); if (!t) return [null, G];
+      const ang = i => { const o = t[i], u = t[(i + 1) % 3], w = t[(i + 2) % 3]; return Math.acos(clamp(((u[0] - o[0]) * (w[0] - o[0]) + (u[1] - o[1]) * (w[1] - o[1])) / (Math.hypot(u[0] - o[0], u[1] - o[1]) * Math.hypot(w[0] - o[0], w[1] - o[1])), -1, 1)); };
+      let ai = 0; for (let i = 1; i < 3; i++) if (ang(i) < ang(ai)) ai = i;
+      const o = t[ai], u = t[(ai + 1) % 3], w = t[(ai + 2) % 3], mx = (u[0] + w[0]) / 2, my = (u[1] + w[1]) / 2;
+      G.apex = { x: o[0], y: o[1], rot: Math.atan2(my - o[1], mx - o[0]), fov: Math.round(clamp(ang(ai) * 180 / Math.PI, 8, 110)), range: Math.round(clamp(Math.hypot(mx - o[0], my - o[1]), 120, 1500)) };
+      return ['triangle', G];
+    }
+    if (kind === 'circle' || fill < .82) { if (r.w / r.h > .7 && r.w / r.h < 1.43) { G.rot = 0; return [Math.max(r.w, r.h) < 150 ? 'circle' : 'bigCircle', G]; } return ['oval', G]; }
+    return [Math.min(r.w, r.h) > 250 ? 'bigRect' : 'rect', G];
   }
-  const h = hull(p); if (h.length < 3) return null;
-  const A = polyArea(h), P = h.reduce((s, q, i) => { const r = h[(i + 1) % h.length]; return s + Math.hypot(r[0] - q[0], r[1] - q[1]); }, 0), circ = 4 * Math.PI * A / (P * P), r = minRect(h), fill = A / r.A;
-  const kind = fill > .86 ? 'rect' : circ > .88 ? 'circle' : fill < .66 || circ < .7 ? 'tri' : circ > .8 ? 'circle' : 'rect';
-  const near = (v, st) => Math.abs(v - Math.round(v / st) * st) < .14, sq = v => near(v, Math.PI / 2) ? Math.round(v / (Math.PI / 2)) * Math.PI / 2 : v;
-  if (kind === 'tri') {
-    const t = maxTri(h); if (!t) return null;
-    const ang = i => { const o = t[i], u = t[(i + 1) % 3], w = t[(i + 2) % 3]; return Math.acos(clamp(((u[0] - o[0]) * (w[0] - o[0]) + (u[1] - o[1]) * (w[1] - o[1])) / (Math.hypot(u[0] - o[0], u[1] - o[1]) * Math.hypot(w[0] - o[0], w[1] - o[1])), -1, 1)); };
-    let ai = 0; for (let i = 1; i < 3; i++) if (ang(i) < ang(ai)) ai = i;
-    const o = t[ai], u = t[(ai + 1) % 3], w = t[(ai + 2) % 3], mx = (u[0] + w[0]) / 2, my = (u[1] + w[1]) / 2, cam = make('camera', o[0], o[1]);
-    cam.rot = Math.atan2(my - o[1], mx - o[0]); cam.fov = Math.round(clamp(ang(ai) * 180 / Math.PI, 8, 110)); delete cam.mm; cam.range = Math.round(clamp(Math.hypot(mx - o[0], my - o[1]), 120, 1500));
-    return { add: [cam] };
+  const src = pick(a[0], a[1], 10 / k, ['camera', 'person']);
+  if (src && chord * k > 36) { G.src = src; return ['fromObj', G]; }
+  if (chord / len > .94 && len * k > 40) return ['line', G];
+  const cs = rdp(p, Math.max(14 / k, .07 * diag)), ts = [];
+  for (let i = 1; i < cs.length - 1; i++) { let d = Math.atan2(cs[i + 1][1] - cs[i][1], cs[i + 1][0] - cs[i][0]) - Math.atan2(cs[i][1] - cs[i - 1][1], cs[i][0] - cs[i - 1][0]); while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; ts.push(d); }
+  G.corners = cs;
+  if (ts.length && ts.every(t => Math.abs(t) > .87) && pathLen(cs) / len > .9 && rs.reduce((q, t) => q + distPoly(cs, t[0], t[1]), 0) / rs.length < Math.max(4.5 / k, .018 * diag)) {
+    if (ts.length === 1 && Math.abs(ts[0]) > 1.83) { const o = cs[1], mx = (cs[0][0] + cs[2][0]) / 2, my = (cs[0][1] + cs[2][1]) / 2; G.apex = { x: o[0], y: o[1], rot: Math.atan2(my - o[1], mx - o[0]), fov: Math.round(clamp((Math.PI - Math.abs(ts[0])) * 180 / Math.PI, 8, 110)), range: Math.round(clamp(Math.hypot(mx - o[0], my - o[1]), 120, 1500)) }; return ['vee', G]; }
+    if (ts.length <= 3 && ts.length >= 2 && ts.every((t, i) => Math.abs(t) > 1.75 && (!i || Math.sign(t) !== Math.sign(ts[i - 1])))) return ['zigzag', G];
+    return ['polyline', G];
   }
-  if (kind === 'circle' || fill < .82) {
-    const round = r.w / r.h > .7 && r.w / r.h < 1.43;
-    if (round && Math.max(r.w, r.h) < 150) return { add: [make('person', r.x, r.y)] };
-    return { add: [{ id: uid(), type: 'prop', shape: 'ellipse', x: r1(r.x), y: r1(r.y), w: Math.round(r.w), h: Math.round(r.h), rot: round ? 0 : sq(r.rot), label: '', color: COLORS[5] }] };
-  }
-  const rot = sq(r.rot);
-  if (Math.min(r.w, r.h) > 250) { const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const q = fromLocal({ x: r.x, y: r.y, rot }, i * r.w / 2, j * r.h / 2); return rot === r.rot ? { x: r1(q.x), y: r1(q.y) } : snapWall(q.x, q.y); }); return { add: cs.map((q, i) => ({ id: uid(), type: 'wall', x1: q.x, y1: q.y, x2: cs[(i + 1) % 4].x, y2: cs[(i + 1) % 4].y })) }; }
-  return { add: [{ id: uid(), type: 'prop', shape: 'rect', x: r1(r.x), y: r1(r.y), w: Math.round(Math.max(24, r.w)), h: Math.round(Math.max(24, r.h)), rot, label: '', color: COLORS[5] }] };
+  if (Math.abs(W) > .8 && Math.abs(W) < 3.7 && Wabs < Math.abs(W) * 2.2) { G.arc = circle3(a, midPt(p), b); if (G.arc) return ['arc', G]; }
+  return [null, G];
 }
+function perform(act, G) {
+  const k = view.k, a = G.a, b = G.b, open = !G.closed, long = open && G.chord * k > 30, mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const wall = (q, t) => ({ id: uid(), type: 'wall', x1: q.x, y1: q.y, x2: t.x, y2: t.y });
+  const room = () => { const rot = sq(G.rot), cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const q = fromLocal({ x: G.x, y: G.y, rot }, i * G.w / 2, j * G.h / 2); return near90(rot) ? snapWall(q.x, q.y) : { x: r1(q.x), y: r1(q.y) }; }); return { add: cs.map((q, i) => wall(q, cs[(i + 1) % 4])) }; };
+  if (act === 'person') { const o = make('person', G.x, G.y); if (long) { o.x = r1(a[0]); o.y = r1(a[1]); o.rot = G.dir; } return { add: [o] }; }
+  if (act === 'camera') { const c = make('camera', G.x, G.y); if (G.apex) { c.x = r1(G.apex.x); c.y = r1(G.apex.y); c.rot = G.apex.rot; c.fov = G.apex.fov; delete c.mm; c.range = G.apex.range; } else if (long) { c.x = r1(a[0]); c.y = r1(a[1]); c.rot = G.dir; c.range = Math.round(clamp(G.chord, 120, 1500)); } return { add: [c] }; }
+  if (act === 'room') return room();
+  if (act === 'wall') return open ? { add: [wall(snapWall(a[0], a[1]), snapWall(b[0], b[1]))] } : room();
+  if (act === 'walls') { if (!open) return room(); const cs = (G.corners || rdp(G.pts, Math.max(14 / k, .07 * G.diag))).map(q => snapWall(q[0], q[1])), add = []; for (let i = 1; i < cs.length; i++) if (Math.hypot(cs[i].x - cs[i - 1].x, cs[i].y - cs[i - 1].y) > 5) add.push(wall(cs[i - 1], cs[i])); return add.length ? { add } : null; }
+  if (act === 'delete') { const [x0, y0, x1, y1] = G.box, rm = objs().filter(o => { if (o.pts === G.pts) return false; const q = bounds(o), cx = q.x + q.w / 2, cy = q.y + q.h / 2; return cx > x0 && cx < x1 && cy > y0 && cy < y1 || o.type !== 'wall' && G.pts.some(t => hit(o, t[0], t[1], 2 / k)); }).map(o => o.id); return rm.length ? { add: [], remove: rm } : null; }
+  if (act === 'move') { const src = G.src || pick(a[0], a[1], 10 / k, ['camera', 'person']), pts = rdp(G.pts, 2.5 / k), m = src ? makeMove({ pts }, src) : { id: uid(), type: 'arrow', pts, color: null }; return { add: [m], select: src && src.type === 'camera' ? m.id : null }; }
+  if (act === 'text') { const t = make('text', G.x, G.y); return { add: [t], select: t.id }; }
+  const pi = PRESETS.findIndex(p => 'p:' + p.n === act); if (pi < 0) return null;
+  const P = PRESETS[pi], sv = preset; preset = pi; const o = make('prop', G.x, G.y); preset = sv;
+  if (P.shape === 'door' && G.arc) {
+    const c = G.arc, ta = Math.atan2(a[1] - c.cy, a[0] - c.cx), tb = Math.atan2(b[1] - c.cy, b[0] - c.cx);
+    o.rot = Math.sin(ta - tb) < 0 ? tb : ta; o.w = o.h = Math.round(clamp(c.r, 40, 300)); const q = fromLocal({ x: c.cx, y: c.cy, rot: o.rot }, o.w / 2, -o.h / 2); o.x = r1(q.x); o.y = r1(q.y);
+  } else if (long && P.shape === 'light') { o.x = r1(a[0]); o.y = r1(a[1]); o.rot = G.dir; }
+  else if (long) { o.x = r1(mid[0]); o.y = r1(mid[1]); o.rot = sq(G.dir); if (P.shape === 'window' || P.shape === 'door') { o.w = Math.round(Math.max(30, G.chord)); if (P.shape === 'door') o.h = o.w; } }
+  else if (G.closed && !['light', 'window', 'door'].includes(P.shape)) { let w = G.w, h = G.h, rot = sq(G.rot); if ((P.w >= P.h) !== (w >= h)) { [w, h] = [h, w]; rot += Math.PI / 2; } o.w = Math.round(Math.max(24, w)); o.h = Math.round(Math.max(24, h)); o.rot = rot; }
+  return { add: [o] };
+}
+function recognize(d) {
+  const [g, G] = classify(d.pts); if (!g) return null;
+  const act = gest(g); if (act === 'ink') return null;
+  const r = perform(act, G); if (r) r.toast = GESTURES.find(q => q[0] === g)[1] + ' → ' + actions().find(q => q[0] === act)[1];
+  return r;
+}
+/* Рисунок поверх картинки-референса: пометка, привязанная к картинке, а не объект сцены. */
+function annotate(d, host) {
+  const [g, G] = classify(d.pts), base = { id: uid(), on: host.id, color: COLORS[1], label: '' };
+  if (['circle', 'bigCircle', 'oval', 'rect', 'bigRect'].includes(g)) { const el = g !== 'rect' && g !== 'bigRect', o = { ...base, type: 'prop', shape: el ? 'ellipse' : 'rect', x: r1(G.x), y: r1(G.y), w: Math.round(Math.max(24, G.w)), h: Math.round(Math.max(24, G.h)), rot: g === 'circle' || g === 'bigCircle' ? 0 : sq(G.rot) }; return { add: [o], select: o.id, toast: 'Пометка на картинке' }; }
+  if (g === 'line') { const o = { ...base, type: 'arrow', pts: [G.a, G.b] }; return { add: [o], select: o.id, toast: 'Стрелка на картинке' }; }
+  if (g === 'scribble') { const r = perform('delete', G), rm = r ? r.remove.filter(id => { const o = byId(id); return o && o.on === host.id; }) : []; return { add: [], remove: rm, toast: rm.length ? 'Пометки стёрты' : '' }; }
+  return null;
+}
+let toastT = 0;
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 1600); }
 
 /* ───────── жесты ───────── */
 const ptrs = new Map(); let g = null;
 function pos(e) { const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top; return { sx, sy, x: (sx - view.x) / view.k, y: (sy - view.y) / view.k }; }
 function cancelGesture() {
   if (!g) return;
-  if ((g.type === 'drag' || g.type === 'handle') && g.moved) { const o = byId(g.id); if (o) { for (const k in o) delete o[k]; Object.assign(o, JSON.parse(g.src)); } undo.pop(); syncBtns(); }
-  if (g.type === 'erase' && g.moved) { /* стёртое остаётся, отмена вернёт */ }
-  draft = null; g = null; render();
+  const back = g.moved && ['drag', 'handle', 'mdrag'].includes(g.type);
+  draft = null; g = null;
+  if (back && undo.length) { restore(undo.pop()); syncBtns(); }
+  render();
 }
 function startPinch() { const [a, b] = [...ptrs.values()]; g = { type: 'pinch', d: Math.hypot(a.sx - b.sx, a.sy - b.sy) || 1, cx: (a.sx + b.sx) / 2, cy: (a.sy + b.sy) / 2, v: { ...view } }; }
 
@@ -571,10 +686,16 @@ cv.addEventListener('pointerdown', e => {
   const base = { pid: e.pointerId, pen: !touch, sx: p.sx, sy: p.sy, x: p.x, y: p.y, moved: false };
   if (t === 'select') {
     const s = sel && byId(sel);
-    if (s) for (const h of handles(s)) if (Math.hypot(p.x - h.x, p.y - h.y) < (touch ? 24 : 16) / view.k) { g = { ...base, type: 'handle', kind: h.kind, id: s.id, src: JSON.stringify(s) }; return; }
+    if (s) for (const h of handles(s)) if (Math.hypot(p.x - h.x, p.y - h.y) < (touch ? 24 : 16) / view.k) { g = { ...base, type: 'handle', kind: h.kind, id: s.id, src: JSON.stringify(s), kids: kidsOf(s) }; return; }
     const o = pick(p.x, p.y, tol);
-    if (o) { select(o.id); g = { ...base, type: 'drag', id: o.id, src: JSON.stringify(o) }; }
-    else { select(null); g = { ...base, type: 'pan', v: { ...view } }; }
+    if (o && (multi.size || e.shiftKey)) {
+      if (!multi.size && sel && sel !== o.id) { const keep = sel; multi.add(keep); }
+      const added = !multi.has(o.id); multi.add(o.id); sel = null; syncInsp();
+      g = { ...base, type: 'mdrag', hitId: o.id, added, srcs: objs().filter(q => multi.has(q.id)).map(q => JSON.stringify(q)) };
+    }
+    else if (o) { select(o.id); g = { ...base, type: 'drag', id: o.id, src: JSON.stringify(o), kids: kidsOf(o) }; }
+    else if (touch || e.altKey) { select(null); g = { ...base, type: 'pan', v: { ...view } }; }
+    else { select(null); g = { ...base, type: 'marq' }; }
   } else if (t === 'pen' || t === 'arrow') { draft = { id: uid(), type: t === 'pen' ? 'ink' : 'arrow', pts: [[r1(p.x), r1(p.y)]], color: null }; g = { ...base, type: 'draw' }; }
   else if (t === 'eraser') { g = { ...base, type: 'erase' }; eraseAt(p, tol); }
   else if (t === 'wall') { const s = snapWall(p.x, p.y); draft = { id: uid(), type: 'wall', x1: s.x, y1: s.y, x2: s.x, y2: s.y }; g = { ...base, type: 'wall' }; }
@@ -601,15 +722,20 @@ cv.addEventListener('pointermove', e => {
   if (g.type === 'pan') { view.x = g.v.x + p.sx - g.sx; view.y = g.v.y + p.sy - g.sy; }
   else if (g.type === 'drag') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
-    const o = byId(g.id); if (o) moveObj(o, JSON.parse(g.src), p.x - g.x, p.y - g.y); changed(); return;
+    const o = byId(g.id); if (o) { moveObj(o, JSON.parse(g.src), p.x - g.x, p.y - g.y); applyKids(g, o); } changed(); return;
   }
+  else if (g.type === 'mdrag') {
+    if (!g.moved) { if (!far) return; commit(); g.moved = true; }
+    for (const js of g.srcs) { const src = JSON.parse(js), o = byId(src.id); if (o) moveObj(o, src, p.x - g.x, p.y - g.y); } changed(); return;
+  }
+  else if (g.type === 'marq') { if (far) { g.x2 = p.x; g.y2 = p.y; } }
   else if (g.type === 'handle') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
     const o = byId(g.id); if (!o) return;
     if (g.kind === 'rot') { o.rot = Math.atan2(p.y - o.y, p.x - o.x); if (o.type === 'camera') o.range = Math.round(clamp(Math.hypot(p.x - o.x, p.y - o.y), 80, 1500)); }
-    else if (g.kind === 'size') { const l = toLocal(o, p.x, p.y); o.w = Math.round(Math.max(24, Math.abs(l.x) * 2)); o.h = o.shape === 'light' ? o.w : o.shape === 'image' ? Math.round(o.w * o.ar) : Math.round(Math.max(24, Math.abs(l.y) * 2)); }
-    else { const s = snapWall(p.x, p.y, o.id); if (g.kind === 'p1') { o.x1 = s.x; o.y1 = s.y; } else { o.x2 = s.x; o.y2 = s.y; } }
-    changed(); return;
+    else if (g.kind === 'size') { const l = toLocal(o, p.x, p.y); o.w = Math.round(Math.max(24, Math.abs(l.x) * 2)); o.h = o.shape === 'light' || o.shape === 'door' ? o.w : o.shape === 'image' ? Math.round(o.w * o.ar) : Math.round(Math.max(24, Math.abs(l.y) * 2)); }
+    else { const sn = snapWall(p.x, p.y, o.id); if (g.kind === 'p1') { o.x1 = sn.x; o.y1 = sn.y; } else { o.x2 = sn.x; o.y2 = sn.y; } }
+    applyKids(g, o); changed(); return;
   }
   else if (g.type === 'draw') { const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of (ev.length ? ev : [e])) { const q = pos(c); draft.pts.push([r1(q.x), r1(q.y)]); } }
   else if (g.type === 'erase') eraseAt(p, (touch ? 18 : 10) / view.k);
@@ -626,20 +752,27 @@ function endPointer(e) {
   if (touch) { ptrs.delete(e.pointerId); if (g && g.type === 'pinch') { if (ptrs.size < 2) g = null; return; } }
   if (!g || e.pointerId !== g.pid) return;
   const d = draft; draft = null;
-  if (e.type === 'pointercancel') { g.moved && (g.type === 'drag' || g.type === 'handle') ? (draft = d, cancelGesture()) : (g = null); render(); return; }
+  if (e.type === 'pointercancel') { cancelGesture(); return; }
   if (g.type === 'draw') {
     d.pts = rdp(d.pts, (d.type === 'arrow' ? 2.5 : .9) / view.k);
-    const len = d.pts.reduce((s, p, i) => i ? s + Math.hypot(p[0] - d.pts[i - 1][0], p[1] - d.pts[i - 1][1]) : 0, 0);
-    if (d.type === 'arrow') { if (len > 20 / view.k) { const src = pick(d.pts[0][0], d.pts[0][1], 10 / view.k, ['camera', 'person']), o = src ? makeMove(d, src) : d; commit(); objs().push(o); if (src && src.type === 'camera') select(o.id); changed(); } }
+    const len = pathLen(d.pts), host = imgAt(d.pts[0][0], d.pts[0][1]);
+    if (d.type === 'arrow') { if (len > 20 / view.k) { const src = pick(d.pts[0][0], d.pts[0][1], 10 / view.k, ['camera', 'person']), o = src ? makeMove(d, src) : d; if (!src && host) { o.on = host.id; o.color = COLORS[1]; } commit(); objs().push(o); if (src && src.type === 'camera') select(o.id); changed(); } }
     else {
+      if (host) { d.on = host.id; d.color = COLORS[1]; }
       commit(); objs().push(d);
-      const r = state.smart ? recognize(d) : null; /* первая отмена вернёт исходный штрих, вторая уберёт и его */
-      if (r) { commit(); const rm = new Set([d.id, ...(r.remove || [])]); shot().objects = objs().filter(o => !rm.has(o.id)); objs().push(...r.add); if (sel && rm.has(sel)) sel = null; select(r.select || sel); }
+      const r = !state.smart ? null : host ? annotate(d, host) : recognize(d); /* первая отмена вернёт исходный штрих, вторая уберёт и его */
+      if (r) { commit(); const rm = new Set([d.id, ...(r.remove || [])]); shot().objects = objs().filter(o => !rm.has(o.id)); objs().push(...r.add); select(r.select || null); if (r.toast) toast(r.toast); }
       changed();
     }
   }
   else if (g.type === 'wall') { if (Math.hypot(d.x2 - d.x1, d.y2 - d.y1) > 10) { commit(); objs().push(d); changed(); } }
-  else if (g.type === 'place') { commit(); objs().push(d); select(d.id); changed(); if (d.type === 'text') { const f = $('f-label'); f.focus(); f.select(); } }
+  else if (g.type === 'place') { const host = d.type === 'text' && imgAt(d.x, d.y); if (host) { d.on = host.id; d.color = COLORS[1]; } commit(); objs().push(d); select(d.id); changed(); if (d.type === 'text') { const fl = $('f-label'); fl.focus(); fl.select(); } }
+  else if (g.type === 'mdrag') { if (!g.moved && !g.added) { multi.delete(g.hitId); if (!multi.size) select(null); } syncInsp(); }
+  else if (g.type === 'marq' && g.x2 != null) {
+    const x0 = Math.min(g.x, g.x2), x1 = Math.max(g.x, g.x2), y0 = Math.min(g.y, g.y2), y1 = Math.max(g.y, g.y2);
+    const ids = objs().filter(o => { const q = bounds(o), cx = q.x + q.w / 2, cy = q.y + q.h / 2; return cx > x0 && cx < x1 && cy > y0 && cy < y1; }).map(o => o.id);
+    if (ids.length === 1) select(ids[0]); else if (ids.length) { sel = null; multi = new Set(ids); syncInsp(); }
+  }
   g = null; render();
 }
 cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel', endPointer);
@@ -652,21 +785,26 @@ function setTool(t) { tool = t; document.querySelectorAll('.tool[data-tool]').fo
 document.querySelectorAll('.tool[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
 $('b-img').onclick = () => $('img-file').click();
 $('img-file').onchange = e => { addImages(e.target.files); e.target.value = ''; };
-function select(id) { sel = id; syncInsp(); render(); }
+function select(id) { multi.clear(); sel = id; syncInsp(); render(); }
 function syncInsp() {
-  const o = sel && byId(sel), insp = $('insp'), pre = $('presets');
-  pre.hidden = !!o || tool !== 'prop'; insp.hidden = !o; if (!o) return;
-  const lab = $('f-label'), hasLabel = ['person', 'camera', 'prop', 'text', 'arrow'].includes(o.type);
+  const o = sel && byId(sel), many = multi.size > 0, insp = $('insp'), pre = $('presets'), lab = $('f-label'), cols = $('f-colors');
+  pre.hidden = !!o || many || tool !== 'prop'; insp.hidden = !o && !many;
+  $('f-count').hidden = !many; $('f-multi').hidden = many;
+  if (many) { $('f-count').textContent = 'Выбрано: ' + multi.size; lab.hidden = true; for (const id of ['g-num', 'g-fov', 'g-mm', 'g-move', 'g-size', 'g-img']) $(id).hidden = true; cols.style.display = ''; cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; }
+  if (!o) return;
+  const hasLabel = ['person', 'camera', 'prop', 'text', 'arrow'].includes(o.type);
   lab.hidden = !hasLabel; if (document.activeElement !== lab) lab.value = o.type === 'text' ? o.text : o.label || '';
   lab.placeholder = o.type === 'person' ? 'Имя' : o.type === 'camera' ? 'Крупность, заметка' : o.type === 'arrow' ? 'Движение' : 'Подпись';
-  $('g-move').hidden = o.type !== 'arrow'; $('g-move').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === o.label));
+  $('g-move').hidden = o.type !== 'arrow' || !!o.on; $('g-move').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === o.label));
+  $('g-size').hidden = o.type !== 'text'; $('f-bold').setAttribute('aria-pressed', !!o.bold); $('f-bg').setAttribute('aria-pressed', !!o.bg); if (o.type === 'text') $('f-size').textContent = o.size;
+  $('g-img').hidden = o.shape !== 'image'; $('f-under').setAttribute('aria-pressed', !!o.under);
   $('g-num').hidden = $('g-fov').hidden = o.type !== 'camera';
   $('g-mm').hidden = o.type !== 'camera' || !state.focal;
   if (o.type === 'camera') { $('f-num').textContent = o.num; $('f-fov').value = Math.round(o.fov); $('f-fov-out').textContent = Math.round(o.fov) + '°' + (state.focal ? ' · ' + camMM(o) + ' мм' : ''); $('g-mm').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mm === camMM(o))); }
-  const cols = $('f-colors'); cols.hidden = ['camera', 'wall'].includes(o.type) || o.shape === 'image' || o.shape === 'window'; cols.style.display = cols.hidden ? 'none' : '';
+  const noCol = ['camera', 'wall'].includes(o.type) || ['image', 'window', 'door'].includes(o.shape); cols.style.display = noCol ? 'none' : '';
   cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === o.color));
 }
-COLORS.forEach(c => { const b = document.createElement('button'); b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', 'Цвет ' + c); b.setAttribute('aria-pressed', 'false'); b.onclick = () => { const o = byId(sel); if (!o) return; commit(); o.color = c; syncInsp(); changed(); }; $('f-colors').appendChild(b); });
+COLORS.forEach(c => { const b = document.createElement('button'); b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', 'Цвет ' + c); b.setAttribute('aria-pressed', 'false'); b.onclick = () => { const l = selObjs().filter(o => o.type !== 'camera' && o.type !== 'wall'); if (!l.length) return; commit(); l.forEach(o => o.color = c); syncInsp(); changed(); }; $('f-colors').appendChild(b); });
 PRESETS.forEach((p, i) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = p.n; b.setAttribute('aria-pressed', i === 0); b.onclick = () => { preset = i; $('presets').querySelectorAll('button').forEach((x, j) => x.setAttribute('aria-pressed', j === i)); }; $('presets').appendChild(b); });
 let labelDirty = false;
 $('f-label').addEventListener('focus', () => labelDirty = false);
@@ -681,22 +819,31 @@ $('f-fov').addEventListener('input', e => { const o = byId(sel); if (!o) return;
 MOVES.forEach(v => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = v; b.onclick = () => { const o = byId(sel); if (!o) return; commit(); o.label = o.label === v ? '' : v; $('f-label').value = o.label; syncInsp(); changed(); }; $('g-move').appendChild(b); });
 MMS.forEach(v => { const b = document.createElement('button'); b.className = 'chip'; b.dataset.mm = v; b.textContent = v; b.setAttribute('aria-label', v + ' мм'); b.onclick = () => { const o = byId(sel); if (!o) return; commit(); o.mm = v; o.fov = r1(2 * Math.atan(12.45 / v) * 180 / Math.PI); syncInsp(); changed(); }; $('g-mm').appendChild(b); });
 $('f-fov').addEventListener('change', () => fovDirty = false);
-function delSel() { const o = byId(sel); if (!o) return; commit(); shot().objects = objs().filter(x => x !== o); select(null); changed(); }
+function delSel() { const l = selObjs(); if (!l.length) return; commit(); const rm = new Set(l.map(o => o.id)); shot().objects = objs().filter(o => !rm.has(o.id) && !rm.has(o.on)); select(null); changed(); }
 $('f-del').onclick = delSel;
-$('f-dup').onclick = () => { const o = byId(sel); if (!o) return; commit(); const n = JSON.parse(JSON.stringify(o)); n.id = uid(); moveObj(n, o, 40, 40); if (n.type === 'camera') n.num = nextCam(); if (n.type === 'person') n.label = nextLetter(); objs().push(n); select(n.id); changed(); };
+$('f-dup').onclick = () => {
+  const l = selObjs(); if (!l.length) return; commit(); const ids = [];
+  for (const o of l) { const c = JSON.parse(JSON.stringify(o)); c.id = uid(); moveObj(c, o, 40, 40); if (c.type === 'camera') c.num = nextCam(); if (c.type === 'person') c.label = nextLetter(); objs().push(c); ids.push(c.id); }
+  if (ids.length === 1) select(ids[0]); else { sel = null; multi = new Set(ids); syncInsp(); } changed();
+};
+$('f-multi').onclick = () => { if (!sel) return; const keep = sel; sel = null; multi = new Set([keep]); syncInsp(); render(); toast('Касайтесь объектов, чтобы добавить к выбору'); };
+function textSize(m) { const o = byId(sel); if (!o || o.type !== 'text') return; commit(); o.size = clamp(Math.round(o.size * m), 8, 240); syncInsp(); changed(); }
+$('f-size-dn').onclick = () => textSize(1 / 1.25); $('f-size-up').onclick = () => textSize(1.25);
+for (const [id, key] of [['f-bold', 'bold'], ['f-bg', 'bg'], ['f-under', 'under']]) $(id).onclick = () => { const o = byId(sel); if (!o) return; commit(); o[key] = !o[key]; syncInsp(); changed(); };
 $('b-undo').onclick = doUndo; $('b-redo').onclick = doRedo;
 addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); }
   else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delSel(); }
+  else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); sel = null; multi = new Set(objs().map(o => o.id)); syncInsp(); render(); }
   else if (e.key === 'Escape') { select(null); setTool('select'); }
 });
 
 /* сцены */
 function renderTabs() {
   const el = $('tabs'); el.textContent = '';
-  state.scenes.forEach((s, i) => { const b = document.createElement('button'); b.className = 'tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === state.cur); b.textContent = s.name; b.onclick = () => { if (i === state.cur) openScene(); else { state.cur = i; sel = null; renderTabs(); syncInsp(); fit(); changed(); } }; el.appendChild(b); });
-  const a = document.createElement('button'); a.className = 'tab add'; a.textContent = '+ Сцена'; a.onclick = () => { commit(); state.scenes.push({ id: uid(), name: 'Сцена ' + (state.scenes.length + 1), shot: 0, shots: [{ id: uid(), name: 'Кадр 1', objects: [] }] }); state.cur = state.scenes.length - 1; sel = null; view = { x: cv.clientWidth / 2 - 300, y: cv.clientHeight / 2 - 200, k: 1 }; renderTabs(); syncInsp(); changed(); }; el.appendChild(a);
+  state.scenes.forEach((s, i) => { const b = document.createElement('button'); b.className = 'tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === state.cur); b.textContent = s.name; b.onclick = () => { if (i === state.cur) openScene(); else { state.cur = i; sel = null; multi.clear(); renderTabs(); syncInsp(); fit(); changed(); } }; el.appendChild(b); });
+  const a = document.createElement('button'); a.className = 'tab add'; a.textContent = '+ Сцена'; a.onclick = () => { commit(); state.scenes.push({ id: uid(), name: 'Сцена ' + (state.scenes.length + 1), shot: 0, shots: [{ id: uid(), name: 'Кадр 1', objects: [] }] }); state.cur = state.scenes.length - 1; sel = null; multi.clear(); view = { x: cv.clientWidth / 2 - 300, y: cv.clientHeight / 2 - 200, k: 1 }; renderTabs(); syncInsp(); changed(); }; el.appendChild(a);
   renderShots();
 }
 let dlgMode = 'scene';
@@ -704,22 +851,22 @@ function openDlg(mode) { dlgMode = mode; const sh = mode === 'shot'; $('d-title'
 const openScene = () => openDlg('scene');
 $('d-name').addEventListener('input', e => { if (dlgMode === 'shot') shot().name = e.target.value || 'Кадр'; else scene().name = e.target.value || 'Сцена'; renderTabs(); changed(); });
 $('d-ok').onclick = () => $('d-scene').close();
-function addShot() { commit(); const n = JSON.parse(JSON.stringify(shot())); n.id = uid(); n.name = 'Кадр ' + (scene().shots.length + 1); n.objects.forEach(o => o.id = uid()); scene().shots.splice(scene().shot + 1, 0, n); scene().shot++; sel = null; renderTabs(); syncInsp(); changed(); }
+function addShot() { commit(); const n = JSON.parse(JSON.stringify(shot())); n.id = uid(); n.name = 'Кадр ' + (scene().shots.length + 1); n.objects.forEach(o => o.id = uid()); scene().shots.splice(scene().shot + 1, 0, n); scene().shot++; sel = null; multi.clear(); renderTabs(); syncInsp(); changed(); }
 $('d-dup').onclick = () => {
   if (dlgMode === 'shot') addShot();
-  else { commit(); const n = JSON.parse(JSON.stringify(scene())); n.id = uid(); n.name += ' 2'; n.shots.forEach(h => { h.id = uid(); h.objects.forEach(o => o.id = uid()); }); state.scenes.splice(state.cur + 1, 0, n); state.cur++; sel = null; renderTabs(); changed(); }
+  else { commit(); const n = JSON.parse(JSON.stringify(scene())); n.id = uid(); n.name += ' 2'; n.shots.forEach(h => { h.id = uid(); h.objects.forEach(o => o.id = uid()); }); state.scenes.splice(state.cur + 1, 0, n); state.cur++; sel = null; multi.clear(); renderTabs(); changed(); }
   $('d-scene').close();
 };
 $('d-del').onclick = () => {
-  if (dlgMode === 'shot') { if (scene().shots.length < 2) return; commit(); scene().shots.splice(scene().shot, 1); scene().shot = Math.max(0, scene().shot - 1); sel = null; renderTabs(); syncInsp(); changed(); }
-  else { if (state.scenes.length < 2) return; commit(); state.scenes.splice(state.cur, 1); state.cur = Math.max(0, state.cur - 1); sel = null; renderTabs(); syncInsp(); fit(); changed(); }
+  if (dlgMode === 'shot') { if (scene().shots.length < 2) return; commit(); scene().shots.splice(scene().shot, 1); scene().shot = Math.max(0, scene().shot - 1); sel = null; multi.clear(); renderTabs(); syncInsp(); changed(); }
+  else { if (state.scenes.length < 2) return; commit(); state.scenes.splice(state.cur, 1); state.cur = Math.max(0, state.cur - 1); sel = null; multi.clear(); renderTabs(); syncInsp(); fit(); changed(); }
   $('d-scene').close();
 };
 
 /* кадры и снимки */
 function renderShots() {
   const el = $('shots'); el.textContent = '';
-  scene().shots.forEach((h, i) => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', i === scene().shot); b.textContent = h.name; b.onclick = () => { if (i === scene().shot) openDlg('shot'); else { scene().shot = i; sel = null; renderShots(); syncInsp(); changed(); } }; el.appendChild(b); });
+  scene().shots.forEach((h, i) => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', i === scene().shot); b.textContent = h.name; b.onclick = () => { if (i === scene().shot) openDlg('shot'); else { scene().shot = i; sel = null; multi.clear(); renderShots(); syncInsp(); changed(); } }; el.appendChild(b); });
   const a = document.createElement('button'); a.className = 'chip plus'; a.textContent = '+ Кадр'; a.title = 'Новый кадр с копией этой расстановки'; a.onclick = addShot; el.appendChild(a);
   $('gal-n').textContent = state.snaps.length;
 }
@@ -738,6 +885,19 @@ $('b-menu').onclick = () => { $('o-snap').checked = state.snap; $('o-finger').ch
 $('m-ok').onclick = () => $('d-menu').close();
 $('o-snap').onchange = e => { state.snap = e.target.checked; changed(); };
 $('o-finger').onchange = e => { state.finger = e.target.checked; hint(); changed(); };
+function fillGest() {
+  const el = $('gest-list'); el.textContent = '';
+  for (const [k, name] of GESTURES) {
+    const row = document.createElement('label'); row.className = 'row'; row.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + GLYPH[k] + '</svg>';
+    const sp = document.createElement('span'); sp.textContent = name; const se = document.createElement('select'); se.id = 'gs-' + k;
+    for (const [v, t] of actions()) { const o = document.createElement('option'); o.value = v; o.textContent = t; se.appendChild(o); }
+    se.value = gest(k); se.onchange = () => { state.gest = { ...(state.gest || {}), [k]: se.value }; changed(); };
+    row.append(sp, se); el.appendChild(row);
+  }
+}
+$('m-gest').onclick = () => { fillGest(); $('d-gest').showModal(); };
+$('gest-ok').onclick = () => $('d-gest').close();
+$('gest-reset').onclick = () => { state.gest = {}; fillGest(); changed(); };
 function syncGrid() { $('o-grid').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === (state.grid || 50))); }
 $('o-grid').querySelectorAll('button').forEach(b => b.onclick = () => { state.grid = +b.dataset.g; syncGrid(); changed(); });
 $('o-smart').onchange = e => { state.smart = e.target.checked; changed(); };
@@ -749,7 +909,7 @@ $('m-fit').onclick = () => { fit(); $('d-menu').close(); };
 $('m-clear').onclick = () => { if (objs().length) { commit(); shot().objects = []; select(null); changed(); } $('d-menu').close(); };
 $('m-copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(state)); $('file-msg').textContent = 'Проект скопирован. Вставьте его в заметку или файл .json.'; } catch (e) { $('file-msg').textContent = 'Браузер не дал скопировать. Откройте страницу в Safari и повторите.'; } };
 $('m-load').onclick = () => $('m-file').click();
-$('m-file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!valid(d)) throw 0; commit(); state = norm(Object.assign({ v: 1, cur: 0, snap: true, finger: false, focal: true, smart: true, theme: 'auto', grid: 50 }, d)); state.cur = clamp(state.cur | 0, 0, state.scenes.length - 1); sel = null; renderTabs(); syncInsp(); fit(); changed(); $('d-menu').close(); } catch (_) { $('file-msg').textContent = 'Это не файл проекта. Нужен текст, скопированный кнопкой «Скопировать проект».'; } e.target.value = ''; };
+$('m-file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!valid(d)) throw 0; commit(); state = norm(Object.assign({ v: 1, cur: 0, snap: true, finger: false, focal: true, smart: true, theme: 'auto', grid: 50 }, d)); state.cur = clamp(state.cur | 0, 0, state.scenes.length - 1); sel = null; multi.clear(); renderTabs(); syncInsp(); fit(); changed(); $('d-menu').close(); } catch (_) { $('file-msg').textContent = 'Это не файл проекта. Нужен текст, скопированный кнопкой «Скопировать проект».'; } e.target.value = ''; };
 /* буфер обмена: картинка ложится референсом на план, скопированная сцена или проект добавляются вкладками */
 function importText(t) {
   let d; try { d = JSON.parse(t); } catch (e) { return false; }
@@ -757,7 +917,7 @@ function importText(t) {
   const tmp = norm({ scenes: JSON.parse(JSON.stringify(scs)), snaps: [], images: Object.assign({}, d.images) });
   commit(); Object.assign(state.images, tmp.images);
   tmp.scenes.forEach(sc => { sc.id = uid(); sc.name = sc.name || 'Сцена'; sc.shots.forEach(h => { h.id = uid(); h.objects.forEach(o => o.id = uid()); }); });
-  state.cur = state.scenes.length; state.scenes.push(...tmp.scenes); sel = null; renderTabs(); syncInsp(); fit(); changed(); return true;
+  state.cur = state.scenes.length; state.scenes.push(...tmp.scenes); sel = null; multi.clear(); renderTabs(); syncInsp(); fit(); changed(); return true;
 }
 addEventListener('paste', e => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
@@ -815,7 +975,7 @@ $('png-pdf').onclick = exportPDF;
 let curSnap = null;
 function showPNG(list, title, snapId) { curSnap = snapId || null; $('png-restore').hidden = $('png-del').hidden = !curSnap; $('png-title').textContent = title; const src = makeImage(list, title, 4000), dl = $('png-dl'); $('png-img').src = src; dl.href = src; dl.download = title.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').trim() + '.png'; dl.hidden = $('png-pdf').hidden = window.self !== window.top; $('png-msg').textContent = ''; $('d-png').showModal(); }
 $('b-png').onclick = () => showPNG(objs(), scene().name + ' · ' + shot().name); $('png-ok').onclick = () => $('d-png').close();
-$('png-restore').onclick = () => { const sn = state.snaps.find(q => q.id === curSnap); if (!sn) return; commit(); shot().objects = JSON.parse(JSON.stringify(sn.objects)).map(o => (o.id = uid(), o)); sel = null; syncInsp(); changed(); $('d-png').close(); $('d-gal').close(); };
+$('png-restore').onclick = () => { const sn = state.snaps.find(q => q.id === curSnap); if (!sn) return; commit(); shot().objects = JSON.parse(JSON.stringify(sn.objects)).map(o => (o.id = uid(), o)); sel = null; multi.clear(); syncInsp(); changed(); $('d-png').close(); $('d-gal').close(); };
 $('png-del').onclick = () => { state.snaps = state.snaps.filter(q => q.id !== curSnap); renderShots(); changed(); $('d-png').close(); openGallery(); };
 
 /* ───────── запуск ───────── */
