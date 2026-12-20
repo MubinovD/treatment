@@ -349,7 +349,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 19:17', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 19:26', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -395,6 +395,7 @@ function norm(st) {
   if (!Array.isArray(st.snaps)) st.snaps = [];
   if (!st.images || typeof st.images !== 'object') st.images = {};
   if (!Array.isArray(st.assets)) st.assets = [];
+  for (const a of st.assets) { if (!st.images[a.img] && a.src) st.images[a.img] = a.src; if (/^https?:/.test(st.images[a.img] || '')) a.src = st.images[a.img]; }
   const used = new Set(st.assets.map(a => a.img)); for (const l of [...st.scenes.flatMap(sc => sc.shots.map(h => h.objects)), ...st.snaps.map(q => q.objects)]) for (const o of l) if (o.img) used.add(o.img);
   for (const k of Object.keys(st.images)) if (!used.has(k)) delete st.images[k];
   return st;
@@ -1617,11 +1618,12 @@ const isSampleSt = st => !st || st.scenes.length === 1 && /^Пример/.test(s
 let pushT = 0, pushing = false, syncing = false, trash = [];
 function schedPush(ms) { if (!cloudOn) return; clearTimeout(pushT); setCloud('wait'); pushT = setTimeout(pushNow, ms ?? 1500); }
 async function pushProj(me, st) {
-  for (const [k, v] of Object.entries(st.images || {})) if (/^data:/.test(v)) { let url; try { url = await cloudImg(k, v); } catch (e) { continue; } st.images[k] = url; if (st !== state && state.images[k] === v) state.images[k] = url; }
+  for (const [k, v] of Object.entries(st.images || {})) if (/^data:/.test(v)) { let url; try { url = await cloudImg(k, v); } catch (e) { continue; } st.images[k] = url; for (const a of st.assets || []) if (a.img === k) a.src = url; if (st !== state && state.images[k] === v) state.images[k] = url; }
   const t = me.t || Date.now(); await cloudPut('scene-' + me.id, { projectId: CPID, kind: 'mubinov-scene', name: me.name, upd: t, state: JSON.parse(JSON.stringify(st)) }); me.synced = t;
 }
+let stale = false;
 async function pushNow() {
-  if (!cloudOn) return; if (pushing || syncing) { schedPush(900); return; }
+  if (!cloudOn || stale) return; if (pushing || syncing) { schedPush(900); return; }
   const me = proj.list.find(q => q.id === proj.cur); if (!me || !me.edited && isSampleSt(state)) { setCloud('ok'); return; }
   pushing = true; try { await pushProj(me, state); await idb.set('index', JSON.parse(JSON.stringify(proj))); await idb.set('p:' + me.id, JSON.parse(JSON.stringify(state))); setCloud((me.t || 0) > (me.synced || 0) ? 'wait' : 'ok'); if ((me.t || 0) > (me.synced || 0)) schedPush(); }
   catch (e) { setCloud('off'); schedPush(15000); } finally { pushing = false; }
@@ -1664,6 +1666,7 @@ async function checkUpdate(go) {
   if (!canUpd) return;
   try {
     const v = (await (await fetch('v.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim(), fresh = !!v && v.length < 40 && v !== BUILD;
+    if (fresh && !go && cloudOn) { stale = true; clearTimeout(saveT); await idb.set('p:' + proj.cur, JSON.parse(JSON.stringify(state))).catch(() => {}); location.replace(location.pathname + '?v=' + encodeURIComponent(v)); return; }
     $('b-upd').classList.toggle('new', fresh); $('b-upd').title = fresh ? 'Есть новая версия ' + v + '. Нажмите, чтобы обновить' : 'Версия ' + BUILD + ', последняя';
     if (go && fresh) { clearTimeout(saveT); await saveNow(); clearTimeout(pushT); await pushNow(); location.replace(location.pathname + '?v=' + encodeURIComponent(v)); }
     else if (go) toast('У вас последняя версия: ' + BUILD);
