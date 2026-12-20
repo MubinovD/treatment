@@ -86,7 +86,7 @@ function openPick(id){PICK=id;const b=$("#appr"),m=BYID[id],cur=CMP[id];
   $(".grid",b).innerHTML=`<div class="gh">Утверждённые</div>`+PREV.filter(c=>c.ok).map(card).join("")+[4,3,2,1].map(n=>`<div class="gh">Итерация ${n}</div>`+PREV.filter(c=>c.it===n&&!c.ok).map(card).join("")).join("");
   b.classList.add("on")}
 const prevSrc=m=>m.prev.includes("/")?"../"+m.prev+".jpg":"../ai-review/img/"+m.prev+".jpg";
-const prevLabel=m=>!m.prev?"":/ai-review-r(\d)/.test(m.prev)?"итерация "+m.prev.match(/ai-review-r(\d)/)[1]:"итерация 1";
+const prevLabel=m=>!m.prev?"":m.prevName?m.prevName:/ai-review-r(\d)/.test(m.prev)?"итерация "+m.prev.match(/ai-review-r(\d)/)[1]:"итерация 1";
 const VER={};
 function setVer(id,v,scope){VER[id]=v;const m=BYID[id],old=v==="old";
   (scope?[scope]:$$(`.card[data-img="${id}"] .fig`)).forEach(f=>{const im=$("img",f);im.src=old?prevSrc(m):BASE+"img/"+m.id+".jpg";f.classList.toggle("old",old);const sv=$("svg",f);if(sv)sv.style.visibility=old?"hidden":""});
@@ -163,7 +163,7 @@ function cardHtml(m){
     ${duo(m,`<div class="fig" data-open="${m.id}" style="aspect-ratio:${m.w}/${m.h}"><img src="${BASE}img/${m.id}.jpg" loading="lazy" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}<span class="hint">Отметить на кадре</span><span class="vbadge">Прошлая версия · ${prevLabel(m)}</span></div>`)}
     <div class="body">
       ${m.prev?`<div class="vsw" data-sw="${m.id}"><button data-ver="new" class="on">Новая</button><button data-ver="old">Прошлая · ${prevLabel(m)}</button></div>`:""}
-      <div class="row"><span class="var">${esc(m.var)}</span><span class="sp"></span><span class="ov">${ovText(o)}${o.n?` · ${o.n}`:""}</span></div>
+      ${m.nw?`<div class="nwb">${esc(m.nw)}</div>`:""}<div class="row"><span class="var">${esc(m.var)}</span><span class="sp"></span><span class="ov">${ovText(o)}${o.n?` · ${o.n}`:""}</span></div>
       <div class="vb">${["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-v="${k}" data-img="${m.id}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("")}</div>
       ${whoLine(m.id)}
       ${chkHtml(m)}
