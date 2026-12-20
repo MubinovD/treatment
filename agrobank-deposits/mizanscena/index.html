@@ -1948,7 +1948,7 @@ const isFlip = si => (CFG.flip || []).includes(state.scenes[si].name.trim().toUp
 /* Всё, что нужно для кадра, уже развёрнутое, если сцена смотрится на 180°: разворот вокруг центра всей локации. */
 function geo(s) {
   const full0 = sceneBox(s.si), cx = full0.x + full0.w / 2, cy = full0.y + full0.h / 2, f = isFlip(s.si), sc = state.scenes[s.si];
-  let list = planList(s.sh), env = sc.env, fb = focusBox(s);
+  let list = planList(s.sh).filter(o => o.type !== 'text' || o.x > full0.x - 200 && o.x < full0.x + full0.w + 200 && o.y > full0.y - 200 && o.y < full0.y + full0.h + 200), env = sc.env, fb = focusBox(s);
   if (f) { list = rotList(list, cx, cy); if (env) env = rotEnv(env, cx, cy); fb = { ...fb, x: 2 * cx - fb.x - fb.w, y: 2 * cy - fb.y - fb.h, kx: 2 * cx - fb.kx - fb.kw, ky: 2 * cy - fb.ky - fb.kh }; }
   let full = { ...full0 }; const e0 = sc.env; sc.env = env; state.cur = s.si; const sg = sunGeom(list); sc.env = e0;
   if (sg) { const x0 = Math.min(full.x, sg.x - 60), y0 = Math.min(full.y, sg.y - 60), x1 = Math.max(full.x + full.w, sg.x + 60), y1 = Math.max(full.y + full.h, sg.y + 80); full = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
