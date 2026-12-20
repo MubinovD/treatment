@@ -329,7 +329,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 18:59', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 19:07', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -1191,7 +1191,9 @@ cv.addEventListener('pointermove', e => {
   if (e.pointerId !== g.pid) return;
   e.preventDefault();
   const far = Math.hypot(p.sx - g.sx, p.sy - g.sy) > 6;
-  if (g.type === 'maybe') { if (!far) return; clearTimeout(holdT); const t = g.tool; startTool(t, { x: g.x, y: g.y }, { pid: g.pid, pen: g.pen, sx: g.sx, sy: g.sy, x: g.x, y: g.y, moved: false }, 10 / view.k); }
+  if (g.type === 'maybe') { if (Math.hypot(p.sx - g.sx, p.sy - g.sy) < 12) return; clearTimeout(holdT); const t = g.tool;
+    if (['pen', 'arrow', 'wall'].includes(t)) startTool(t, { x: g.x, y: g.y }, { pid: g.pid, pen: g.pen, sx: g.sx, sy: g.sy, x: g.x, y: g.y, moved: false }, 10 / view.k);
+    else { const o = byId(g.obj); if (!o) { g = null; return; } setTool('select'); select(o.id); g = { pid: g.pid, pen: g.pen, sx: g.sx, sy: g.sy, x: g.x, y: g.y, moved: false, type: 'drag', id: o.id, src: JSON.stringify(o), kids: kidsOf(o) }; } }
   if (g.type === 'pan') { view.x = g.v.x + p.sx - g.sx; view.y = g.v.y + p.sy - g.sy; }
   else if (g.type === 'drag') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
@@ -1262,10 +1264,10 @@ function endPointer(e) {
   else if (g.type === 'sdraw') {
     finishPts(d.pts, g.last); const pts = trimHooks(d.pts), body = arrowSplit(pts) || pts, a = body[0], b = body[body.length - 1], q = planBounds() || { x: 0, y: 0, w: 600, h: 400 };
     const ang = pathLen(body) * view.k > 30 ? Math.atan2(a[1] - b[1], a[0] - b[0]) : Math.atan2(a[1] - (q.y + q.h / 2), a[0] - (q.x + q.w / 2));
-    commit(); const v = env(); v.sun = ang; v.time = 'day'; syncEnv(); changed(); toast(pathLen(body) * view.k > 30 ? 'Солнце светит по стрелке' : 'Солнце с этой стороны');
+    commit(); const v = env(); v.sun = ang; v.time = 'day'; syncEnv(); setTool('select'); changed(); toast('Солнце у края плана, лучи показывают, куда падает свет. Значок можно тянуть по кругу');
   }
-  else if (g.type === 'place' && d.type !== 'text' && g.pts && pathLen(g.pts) * view.k > 34 && (() => { finishPts(g.pts, g.last); const pts = trimHooks(g.pts), act = d.type === 'prop' ? 'p:' + PRESETS[preset].n : d.type, [, G] = classify(pts); G.pts = pts; const r = perform(act, G); if (!r || !r.add || !r.add.length) return false; commit(); applySun(r); objs().push(...r.add); select(r.add[0].id); changed(); if (r.after) r.after(); return true; })()) {}
-  else if (g.type === 'place') { if (d.type === 'prop' && WALLMOUNT.includes(d.shape)) mountOnWall(d, d.x, d.y); const host = d.type === 'text' && imgAt(d.x, d.y); if (host) { d.on = host.id; d.color = COLORS[1]; } commit(); objs().push(d); select(d.id); changed(); if (d.type === 'text') { const fl = $('f-label'); fl.focus(); fl.select(); } }
+  else if (g.type === 'place' && d.type !== 'text' && g.pts && pathLen(g.pts) * view.k > 34 && (() => { finishPts(g.pts, g.last); const pts = trimHooks(g.pts), act = d.type === 'prop' ? 'p:' + PRESETS[preset].n : d.type, [, G] = classify(pts); G.pts = pts; const r = perform(act, G); if (!r || !r.add || !r.add.length) return false; commit(); applySun(r); objs().push(...r.add); setTool('select'); select(r.add[0].id); changed(); if (r.after) r.after(); return true; })()) {}
+  else if (g.type === 'place') { if (d.type === 'prop' && WALLMOUNT.includes(d.shape)) mountOnWall(d, d.x, d.y); const host = d.type === 'text' && imgAt(d.x, d.y); if (host) { d.on = host.id; d.color = COLORS[1]; } commit(); objs().push(d); setTool('select'); select(d.id); changed(); if (d.type === 'text') { const fl = $('f-label'); fl.focus(); fl.select(); } }
   else if (g.type === 'mdrag') { if (!g.moved && !g.added) { multi.delete(g.hitId); if (!multi.size) select(null); } syncInsp(); }
   else if (g.type === 'marq' && g.x2 != null) {
     const x0 = Math.min(g.x, g.x2), x1 = Math.max(g.x, g.x2), y0 = Math.min(g.y, g.y2), y1 = Math.max(g.y, g.y2);
@@ -1525,7 +1527,7 @@ $('m-paste').onclick = async () => {
   } catch (e) { msg.textContent = 'Браузер не дал прочитать буфер. Закройте окно и вставьте на плане: Cmd+V или «Вставить» в меню iPad.'; }
 };
 $('d-copy').onclick = async () => { const imgs = {}; scene().shots.forEach(h => h.objects.forEach(o => { if (o.img) imgs[o.img] = state.images[o.img]; })); try { await navigator.clipboard.writeText(JSON.stringify({ ...scene(), images: imgs })); $('d-copy').textContent = 'Скопирована'; } catch (e) { $('d-copy').textContent = 'Не скопировалась'; } };
-const TIPS = { select: 'Тап пером выбирает, перетаскивание двигает, рамка выбирает несколько. Два тапа — перо, три тапа — последний инструмент.', pen: 'Рисуйте фигуру одним штрихом. Вокруг пера появятся догадки: тапните нужную или «Линия». Следующий штрих принимает выделенную.', wall: 'Ведите линию: прямая станет стеной, с углами получится цепочка стен, замкнутая станет комнатой.', person: 'Тап ставит актёра. Круг ставит его в центр, линия от точки задаёт взгляд. У выбранного актёра кнопка «Движение» показывает, куда он идёт.', camera: 'Тап ставит камеру. Линия задаёт направление, галочка V ставит камеру в острие и смотрит в раскрытие. Выберите камеру и нажмите «Движение», чтобы показать, куда она едет.', prop: 'Выберите предмет внизу. Тап ставит его, обводка задаёт размер и поворот, подкова ставит диван спинкой к закрытой стороне.', arrow: 'Ведите линию от камеры или актёра, движение подпишется само.', text: 'Тапните там, где нужна подпись.', sun: 'Проведите стрелку, куда падает свет. Тап ставит солнце с той стороны от плана.', eraser: 'Проведите по линиям, стенам и стрелкам.' };
+const TIPS = { select: 'Тап пером выбирает, перетаскивание двигает, рамка выбирает несколько. Два тапа — перо, три тапа — последний инструмент.', pen: 'Рисуйте фигуру одним штрихом. Вокруг пера появятся догадки: тапните нужную или «Линия». Следующий штрих принимает выделенную.', wall: 'Ведите линию: прямая станет стеной, с углами получится цепочка стен, замкнутая станет комнатой.', person: 'Тап ставит актёра. Круг ставит его в центр, линия от точки задаёт взгляд. У выбранного актёра кнопка «Движение» показывает, куда он идёт.', camera: 'Тап ставит камеру. Линия задаёт направление, галочка V ставит камеру в острие и смотрит в раскрытие. Выберите камеру и нажмите «Движение», чтобы показать, куда она едет.', prop: 'Выберите предмет внизу. Тап по пустому месту ставит его и возвращает к выбору (три тапа — снова реквизит), обводка задаёт размер и поворот, подкова ставит диван спинкой к закрытой стороне.', arrow: 'Ведите линию от камеры или актёра, движение подпишется само.', text: 'Тапните там, где нужна подпись.', sun: 'Проведите стрелку, куда падает свет: солнце встанет у края плана, откуда начата стрелка. Потом значок солнца можно тянуть по кругу. Выключить солнце или сделать ночь — кнопка «ИНТ · ДЕНЬ» над планом.', eraser: 'Проведите по линиям, стенам и стрелкам.' };
 const WTIPS = { wall: 'Протяните линию. Угол сам встаёт на 0, 45 или 90°, длина видна рядом, концы липнут к соседним стенам.', room: 'Протяните прямоугольник: получится комната из четырёх стен, размер виден внутри.', window: 'Тапните по стене: окно встанет на неё само.', door: 'Тапните по стене и потяните в ту сторону, куда дверь открывается.', gap: 'Тапните по стене: арка, проём без двери.' };
 $('ring-keep').onclick = () => { hideRing(); toast('Оставлено линией'); };
 function hint() { $('hint').textContent = (state.stage === 'plan' && tool === 'pen' ? 'План: проведите по стене — окно, дверь или арка, линия в стороне — стена, большой прямоугольник — комната. ' : '') + (tool === 'pen' && !state.smart ? 'Перо рисует свободные линии. Включите автораспознавание, чтобы фигуры становились объектами.' : tool === 'wall' ? WTIPS[wallMode] : TIPS[tool]) + (state.finger ? ' Палец рисует, два пальца двигают план.' : ''); }
