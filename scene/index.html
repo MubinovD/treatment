@@ -99,7 +99,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .grp[hidden]{display:none}
 .grp .chip{height:34px;padding:0 8px;color:var(--ink);font-variant-numeric:tabular-nums}
 .grp .chip[aria-pressed="true"]{color:var(--panel)}
-.grp{flex-wrap:wrap;justify-content:center}.seg{display:flex;gap:4px}.seg .chip{height:34px}
+.grp{flex-wrap:wrap;justify-content:center}.seg{display:flex;gap:4px;flex:none}.seg .chip{height:36px;padding:0 10px}
 .grp output{color:var(--ink);font-variant-numeric:tabular-nums;min-width:20px;text-align:center;font-weight:600;font-size:14px}
 .ib{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
 .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -135,11 +135,19 @@ dialog{max-height:92vh;overflow-y:auto;border:1px solid var(--line);border-radiu
 dialog::backdrop{background:rgba(10,18,26,.45)}
 dialog h2{margin:0 0 12px;font-size:17px;text-wrap:balance}
 dialog p,.row small{margin:8px 0;color:var(--muted);font-weight:400}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
-.row:last-of-type{border-bottom:0}
-.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.acts .tb{flex:1}
+dialog h3{margin:18px 0 2px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row>span{min-width:0}
+.row small{display:block;margin:2px 0 0;font-size:12px}
+.tg{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:14px;background:var(--grid2);position:relative;cursor:pointer;transition:background .15s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.tg:checked{background:var(--accent)}.tg:checked::after{transform:translateX(20px)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;padding:10px 12px;margin:8px 0 0;border-radius:10px;background:var(--paper);font-size:13px;color:var(--muted);font-weight:400}
+.legend b{color:var(--ink);font-weight:600}.legend b::after{content:" →";color:var(--accent)}
+dialog p.note{font-size:12px;margin:6px 0 4px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}
+.acts .tb{height:auto;min-height:42px;padding:8px 10px;white-space:normal;text-align:center;line-height:1.2}
+.acts .tb[hidden]{display:none}
 #d-name{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--paper);-webkit-user-select:text;user-select:text}
 #d-png,#d-gal{width:min(94vw,860px)}
 #gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:60vh;overflow-y:auto}
@@ -155,17 +163,23 @@ dialog p,.row small{margin:8px 0;color:var(--muted);font-weight:400}
   <div class="acts"><button class="tb" id="d-dup">Дублировать</button><button class="tb" id="d-copy">Скопировать сцену</button><button class="tb" id="d-del">Удалить сцену</button><button class="tb pri" id="d-ok">Готово</button></div>
 </dialog>
 <dialog id="d-menu">
-  <h2>Настройки и файл</h2>
-  <label class="row"><span>Стены по сетке 25 см</span><input type="checkbox" id="o-snap"></label>
-  <label class="row"><span>Умное перо<br><small>Круг → актёр. Треугольник → камера: острый угол стоит на месте камеры, раскрытие задаёт взгляд и угол. Прямоугольник → реквизит, большой → комната. Прямая → стена. Линия от камеры или актёра → движение. Каракули поверх объектов → удалить.</small></span><input type="checkbox" id="o-smart"></label>
-  <label class="row"><span>Рисовать пальцем, без Pencil</span><input type="checkbox" id="o-finger"></label>
-  <label class="row"><span>Фокусное расстояние у камер<br><small>Выключите, чтобы работать только углами. Значения сохранятся.</small></span><input type="checkbox" id="o-focal"></label>
+  <h2>Настройки</h2>
+  <h3>Рисование</h3>
+  <label class="row"><span>Умное перо<small>Фигуры превращаются в объекты</small></span><input class="tg" type="checkbox" id="o-smart"></label>
+  <div class="legend"><span><b>Круг</b> актёр</span><span><b>Треугольник</b> камера</span><span><b>Прямоугольник</b> реквизит</span><span><b>Большой прямоугольник</b> комната</span><span><b>Прямая</b> стена</span><span><b>Линия от камеры</b> движение</span><span><b>Каракули</b> удалить</span></div>
+  <p class="note">Треугольник: острый угол там, где стоит камера, раскрытие в сторону взгляда.</p>
+  <label class="row"><span>Рисовать пальцем<small>Если под рукой нет Pencil</small></span><input class="tg" type="checkbox" id="o-finger"></label>
+  <h3>План</h3>
+  <div class="row"><span>Сетка</span><div class="seg" id="o-grid"><button class="chip" data-g="25">25 см</button><button class="chip" data-g="50">50 см</button><button class="chip" data-g="100">1 м</button></div></div>
+  <label class="row"><span>Стены липнут к сетке</span><input class="tg" type="checkbox" id="o-snap"></label>
+  <label class="row"><span>Фокусное у камер<small>Выключите, чтобы работать только углами</small></span><input class="tg" type="checkbox" id="o-focal"></label>
   <div class="row"><span>Тема</span><div class="seg" id="o-theme"><button class="chip" data-th="auto">Авто</button><button class="chip" data-th="light">Светлая</button><button class="chip" data-th="dark">Тёмная</button></div></div>
-  <div class="acts"><button class="tb" id="m-fit">Показать весь план</button><button class="tb" id="m-clear">Очистить сцену</button></div>
-  <p>Проект хранится в этом браузере. Скопированную сцену, проект или картинку можно вставить из буфера: сцены встанут новыми вкладками, картинка ляжет на план.</p>
+  <div class="acts"><button class="tb" id="m-fit">Показать весь план</button><button class="tb" id="m-clear">Очистить кадр</button></div>
+  <h3>Проект</h3>
+  <p class="note">Хранится в этом браузере. Сцену, проект или картинку можно вставить из буфера.</p>
   <div class="acts"><button class="tb" id="m-paste">Вставить из буфера</button><button class="tb" id="m-copy">Скопировать проект</button><button class="tb" id="m-load">Загрузить файл</button><input type="file" id="m-file" accept=".json,application/json,text/plain" hidden></div>
   <p id="file-msg" role="status"></p>
-  <div class="acts"><button class="tb pri" id="m-ok">Закрыть</button></div>
+  <div class="acts"><button class="tb pri" id="m-ok">Готово</button></div>
 </dialog>
 <dialog id="d-gal">
   <h2>Снимки</h2>
@@ -290,7 +304,7 @@ function moveObj(o, src, dx, dy) {
 function snapWall(x, y, skipId) {
   const tol = 14 / view.k;
   for (const o of objs()) if (o.type === 'wall' && o.id !== skipId) for (const [ex, ey] of [[o.x1, o.y1], [o.x2, o.y2]]) if (Math.hypot(x - ex, y - ey) < tol) return { x: ex, y: ey };
-  if (state.snap) { const g = M / 4; return { x: Math.round(x / g) * g, y: Math.round(y / g) * g }; }
+  if (state.snap) { const g = (state.grid || 50) / 2; return { x: Math.round(x / g) * g, y: Math.round(y / g) * g }; }
   return { x: r1(x), y: r1(y) };
 }
 
@@ -434,12 +448,13 @@ function paint() {
   raf = 0; const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
-  let step = M / 2; while (step * view.k < 14) step *= 2;
+  let step = state.grid || 50; while (step * view.k < 14) step *= 2;
+  const N = step < M ? Math.round(M / step) : step === M ? 5 : 2;
   const x0 = Math.floor(-view.x / view.k / step) * step, y0 = Math.floor(-view.y / view.k / step) * step;
   for (const major of [false, true]) {
     ctx.strokeStyle = major ? C.grid2 : C.grid; ctx.lineWidth = 1; ctx.beginPath();
-    for (let x = x0; x * view.k + view.x < w; x += step) { if ((Math.round(x / step) % 2 === 0) !== major) continue; const sx = Math.round(x * view.k + view.x) + .5; ctx.moveTo(sx, 0); ctx.lineTo(sx, h); }
-    for (let y = y0; y * view.k + view.y < h; y += step) { if ((Math.round(y / step) % 2 === 0) !== major) continue; const sy = Math.round(y * view.k + view.y) + .5; ctx.moveTo(0, sy); ctx.lineTo(w, sy); }
+    for (let x = x0; x * view.k + view.x < w; x += step) { if ((Math.round(x / step) % N === 0) !== major) continue; const sx = Math.round(x * view.k + view.x) + .5; ctx.moveTo(sx, 0); ctx.lineTo(sx, h); }
+    for (let y = y0; y * view.k + view.y < h; y += step) { if ((Math.round(y / step) % N === 0) !== major) continue; const sy = Math.round(y * view.k + view.y) + .5; ctx.moveTo(0, sy); ctx.lineTo(w, sy); }
     ctx.stroke();
   }
   $('scale').firstElementChild.style.width = clamp(step * view.k, 10, 240) + 'px';
@@ -719,10 +734,12 @@ function openGallery() {
 $('b-gal').onclick = openGallery; $('gal-ok').onclick = () => $('d-gal').close();
 
 /* меню, файл */
-$('b-menu').onclick = () => { $('o-snap').checked = state.snap; $('o-finger').checked = state.finger; $('o-focal').checked = state.focal; $('o-smart').checked = state.smart; syncTheme(); $('file-msg').textContent = ''; $('d-menu').showModal(); };
+$('b-menu').onclick = () => { $('o-snap').checked = state.snap; $('o-finger').checked = state.finger; $('o-focal').checked = state.focal; $('o-smart').checked = state.smart; syncGrid(); syncTheme(); $('file-msg').textContent = ''; $('d-menu').showModal(); };
 $('m-ok').onclick = () => $('d-menu').close();
 $('o-snap').onchange = e => { state.snap = e.target.checked; changed(); };
 $('o-finger').onchange = e => { state.finger = e.target.checked; hint(); changed(); };
+function syncGrid() { $('o-grid').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === (state.grid || 50))); }
+$('o-grid').querySelectorAll('button').forEach(b => b.onclick = () => { state.grid = +b.dataset.g; syncGrid(); changed(); });
 $('o-smart').onchange = e => { state.smart = e.target.checked; changed(); };
 $('o-focal').onchange = e => { state.focal = e.target.checked; syncInsp(); changed(); };
 const hostTheme = document.documentElement.getAttribute('data-theme');
@@ -732,7 +749,7 @@ $('m-fit').onclick = () => { fit(); $('d-menu').close(); };
 $('m-clear').onclick = () => { if (objs().length) { commit(); shot().objects = []; select(null); changed(); } $('d-menu').close(); };
 $('m-copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(state)); $('file-msg').textContent = 'Проект скопирован. Вставьте его в заметку или файл .json.'; } catch (e) { $('file-msg').textContent = 'Браузер не дал скопировать. Откройте страницу в Safari и повторите.'; } };
 $('m-load').onclick = () => $('m-file').click();
-$('m-file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!valid(d)) throw 0; commit(); state = norm(Object.assign({ v: 1, cur: 0, snap: true, finger: false, focal: true, smart: true, theme: 'auto' }, d)); state.cur = clamp(state.cur | 0, 0, state.scenes.length - 1); sel = null; renderTabs(); syncInsp(); fit(); changed(); $('d-menu').close(); } catch (_) { $('file-msg').textContent = 'Это не файл проекта. Нужен текст, скопированный кнопкой «Скопировать проект».'; } e.target.value = ''; };
+$('m-file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!valid(d)) throw 0; commit(); state = norm(Object.assign({ v: 1, cur: 0, snap: true, finger: false, focal: true, smart: true, theme: 'auto', grid: 50 }, d)); state.cur = clamp(state.cur | 0, 0, state.scenes.length - 1); sel = null; renderTabs(); syncInsp(); fit(); changed(); $('d-menu').close(); } catch (_) { $('file-msg').textContent = 'Это не файл проекта. Нужен текст, скопированный кнопкой «Скопировать проект».'; } e.target.value = ''; };
 /* буфер обмена: картинка ложится референсом на план, скопированная сцена или проект добавляются вкладками */
 function importText(t) {
   let d; try { d = JSON.parse(t); } catch (e) { return false; }
@@ -770,11 +787,12 @@ function makeCanvas(list, title, maxPx) {
   const c = document.createElement('canvas'); c.width = Math.round((b.w + pad * 2) * s); c.height = Math.round((b.h + pad * 2 + head) * s);
   const x = c.getContext('2d'); x.scale(s, s); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
   if (title) { x.font = FONT(22, 700); x.fillStyle = LIGHT.ink; x.textBaseline = 'middle'; x.fillText(title, pad, 34);
-    x.font = FONT(13, 500); x.fillStyle = LIGHT.muted; x.textAlign = 'right'; x.fillText('клетка 1 м', b.w + pad, 34); x.textAlign = 'left'; }
+    x.font = FONT(13, 500); x.fillStyle = LIGHT.muted; x.textAlign = 'right'; x.fillText('клетка ' + ((b.w + b.h) / (state.grid || 50) > 300 ? 100 : state.grid || 50) + ' см', b.w + pad, 34); x.textAlign = 'left'; }
   x.translate(pad - b.x, pad + head - b.y);
   x.strokeStyle = LIGHT.grid; x.lineWidth = 1; x.beginPath();
-  for (let gx = Math.ceil((b.x - pad) / M) * M; gx <= b.x + b.w + pad; gx += M) { x.moveTo(gx, b.y - pad / 2); x.lineTo(gx, b.y + b.h + pad / 2); }
-  for (let gy = Math.ceil((b.y - pad / 2) / M) * M; gy <= b.y + b.h + pad / 2; gy += M) { x.moveTo(b.x - pad, gy); x.lineTo(b.x + b.w + pad, gy); }
+  const G = (b.w + b.h) / (state.grid || 50) > 300 ? M : state.grid || 50;
+  for (let gx = Math.ceil((b.x - pad) / G) * G; gx <= b.x + b.w + pad; gx += G) { x.moveTo(gx, b.y - pad / 2); x.lineTo(gx, b.y + b.h + pad / 2); }
+  for (let gy = Math.ceil((b.y - pad / 2) / G) * G; gy <= b.y + b.h + pad / 2; gy += G) { x.moveTo(b.x - pad, gy); x.lineTo(b.x + b.w + pad, gy); }
   x.stroke(); drawAll(x, LIGHT, list);
   return c;
 }
@@ -804,7 +822,7 @@ $('png-del').onclick = () => { state.snaps = state.snaps.filter(q => q.id !== cu
 function start(d) {
   let s = valid(d) ? d : null;
   if (!s) try { const j = JSON.parse(localStorage.getItem(KEY)); if (valid(j)) s = j; } catch (e) {}
-  state = norm(Object.assign({ v: 1, cur: 0, snap: true, finger: false, focal: true, smart: true, theme: 'auto' }, s || sample()));
+  state = norm(Object.assign({ v: 1, cur: 0, snap: true, finger: false, focal: true, smart: true, theme: 'auto', grid: 50 }, s || sample()));
   state.cur = clamp(state.cur | 0, 0, state.scenes.length - 1);
   syncTheme(); renderTabs(); syncBtns(); hint(); syncInsp();
   new ResizeObserver(() => { if (!start.fitted && cv.clientWidth) { start.fitted = true; fit(); } render(); }).observe(cv);
