@@ -211,3 +211,13 @@ details.chk ul{list-style:none;margin:6px 0 0;padding:0}details.chk li{display:f
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:70;display:none;align-items:center;justify-content:center;cursor:zoom-out}#zoom.on{display:flex}#zoom img{max-width:100%;max-height:100%}
 
 .nwb{display:inline-block;font-size:12px;color:#000;background:var(--acc);border-radius:6px;padding:3px 8px;margin-bottom:8px}
+
+.ovl{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+#ed .frame .ovl{max-width:none;max-height:none}
+.wline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--acc);pointer-events:none;display:none}
+.mbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0 0}
+.mbar .seg{display:flex;border:1px solid var(--line,#333);border-radius:9px;overflow:hidden}
+.mbar .seg button{font:inherit;font-size:13px;padding:8px 11px;min-height:38px;background:none;border:0;color:inherit;cursor:pointer}
+.mbar .seg button+button{border-left:1px solid var(--line,#333)}.mbar .seg button.on{background:var(--acc);color:#000}
+.mbar input[type=range]{flex:1;min-width:140px;accent-color:var(--acc);height:32px}
+.mlbl{width:100%;font-size:12px;color:var(--mut)}.mlbl:empty{display:none}
