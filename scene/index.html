@@ -329,7 +329,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 18:56', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 18:59', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -386,7 +386,7 @@ function syncLoc() { const sc = scene(); if (sc.shots.length < 2) return; const 
 const env = () => scene().env || (scene().env = { loc: 'int', time: 'day', sun: null });
 const envLabel = () => (env().loc === 'ext' ? 'ЭКСТ' : 'ИНТ') + ' · ' + (env().time === 'night' ? 'НОЧЬ' : 'ДЕНЬ');
 function planBounds(list) { list = list || objs(); const core = list.filter(o => o.shape !== 'image' && !o.on); return allBounds(core.length ? core : list); }
-function sunGeom(list) { const e = env(); if (e.sun == null || e.time === 'night') return null; const b = planBounds(list) || { x: 0, y: 0, w: 600, h: 400 }, cx = b.x + b.w / 2, cy = b.y + b.h / 2, R = Math.hypot(b.w, b.h) / 2 + 90; return { cx, cy, a: e.sun, x: cx + Math.cos(e.sun) * R, y: cy + Math.sin(e.sun) * R }; }
+function sunGeom(list) { const e = env(); if (e.sun == null || e.time === 'night') return null; const b = planBounds(list) || { x: 0, y: 0, w: 600, h: 400 }, cx = b.x + b.w / 2, cy = b.y + b.h / 2, cs = Math.abs(Math.cos(e.sun)) || 1e-6, sn = Math.abs(Math.sin(e.sun)) || 1e-6, R = Math.min(b.w / 2 / cs, b.h / 2 / sn) + 55; return { cx, cy, a: e.sun, x: cx + Math.cos(e.sun) * R, y: cy + Math.sin(e.sun) * R }; }
 function fullBounds(list) { const b = allBounds(list), sg = sunGeom(list); if (!b || !sg) return b; const x0 = Math.min(b.x, sg.x - 60), y0 = Math.min(b.y, sg.y - 60), x1 = Math.max(b.x + b.w, sg.x + 60), y1 = Math.max(b.y + b.h, sg.y + 60); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
 function drawDims(c, P, list) {
   if (state.dims === false) return; list = list || objs(); const ws = list.filter(o => o.type === 'wall'); if (!ws.length) return;
