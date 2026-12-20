@@ -27,7 +27,7 @@ header h1{margin:0;font-size:17px;font-weight:600;white-space:nowrap}header h1 s
 aside{background:#fff;border-radius:14px;padding:18px;overflow:auto}
 .hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}#vw-num{color:#e2542b;font-weight:700;font-size:15px}#vw-title{margin:2px 0 0;font-size:22px;font-weight:700}
 .sub{color:#66758a;margin:4px 0 12px}.note[hidden]{display:none}.note{display:inline-block;background:#e2542b;color:#fff;font-weight:600;border-radius:999px;padding:4px 12px;margin:0 0 12px}
-#vw-gif img{width:100%;border-radius:10px;display:block;background:#eef1f4}.empty{padding:40px;text-align:center;color:#8a97a8;background:#f4f6f8;border-radius:10px}
+#vw-gif img,#vw-gif video{width:100%;border-radius:10px;display:block;background:#eef1f4;aspect-ratio:16/9;object-fit:cover}.empty{padding:40px;text-align:center;color:#8a97a8;background:#f4f6f8;border-radius:10px}
 #vw-ab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#vw-ab figure{margin:0;position:relative}#vw-ab img{width:100%;border-radius:8px;display:block}
 #vw-ab figcaption{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;font-weight:700;font-size:12px;padding:2px 7px;border-radius:5px}
 #vw-refs h4{margin:16px 0 8px;font-size:13px;color:#66758a;font-weight:600}#vw-refs a{display:inline-block;width:31%;margin:0 2% 2% 0}#vw-refs img{width:100%;border-radius:6px;display:block}
@@ -2051,7 +2051,7 @@ function openShot(s) {
   curShot = s; document.querySelectorAll('#vw-strip .shot').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === s.si + '-' + s.hi));
   $v('vw-num').textContent = 'Кадр ' + s.n; $v('vw-title').textContent = s.title; $v('vw-scn').textContent = s.sc.name;
   $v('vw-move').textContent = (s.move ? 'Камера: ' + s.move : 'Камера стоит') + (s.optics ? ' · ' + s.optics : ''); $v('vw-note').textContent = s.note; $v('vw-note').hidden = !s.note; $v('vw-desc').textContent = s.desc; $v('vw-desc').hidden = !s.desc;
-  const g = $v('vw-gif'); g.innerHTML = s.gif ? `<img src="${esc(s.gif)}" alt="Кадр ${esc(s.n)}">` : '<div class="empty">Нет гифки</div>';
+  const g = $v('vw-gif'); g.innerHTML = s.video ? `<video src="${esc(s.video)}" poster="${esc(s.ab[0] || '')}" autoplay muted loop playsinline preload="auto"></video>` : s.gif ? `<img src="${esc(s.gif)}" alt="Кадр ${esc(s.n)}">` : '<div class="empty">Нет гифки</div>';
   const ab = $v('vw-ab'); ab.innerHTML = ''; s.ab.forEach((u, i) => { const f = el('figure', '', `<img src="${esc(u)}" alt=""><figcaption>${s.ab.length > 1 ? (i ? 'B' : 'A') : 'Стоп'}</figcaption>`); ab.appendChild(f); });
   const rf = $v('vw-refs'); rf.innerHTML = s.refs.length ? '<h4>Референсы</h4>' : ''; for (const u of s.refs) { const a = el('a', '', `<img src="${esc(u)}" alt="">`); a.href = u; a.onclick = e => { e.preventDefault(); zoomImg(s.refs, s.refs.indexOf(u)); }; rf.appendChild(a); }
   const same = G && G.si === s.si; G = geo(s); G.si = s.si; if (!same) { vbox = null; vmode = 'full'; } goView(vmode === 'free' ? 'zone' : vmode, !same);
@@ -2159,12 +2159,17 @@ async function vwBoot() {
   CFG.title = CFG.title || name.replace(/\s*\(восстановлен\)\s*/, '') || 'Мизансцены'; CFG.file = CFG.file || CFG.title + ' мизансцены'; CFG.by = CFG.by || '';
   document.title = CFG.title + ' · мизансцены'; document.querySelector('header h1').firstChild.textContent = CFG.title;
   state = norm(Object.assign(DEF(), JSON.parse(JSON.stringify(d)))); state.focal = false;
-  shotsAll = collect(); $v('vw-load').hidden = true;
+  shotsAll = collect();
+  /* Целые дубли из режиссёрского шут-листа: кадр NN = место NN в монтаже. Показываем выбранный дубль целиком, а не нарезку. */
+  if (CFG.shotlist) try { const r = await fetch(CFG.sb + '/rest/v1/shots?project_id=eq.' + encodeURIComponent(CFG.shotlist) + '&select=data', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key } });
+    if (r.ok) { const byCut = {}; for (const { data: q } of await r.json()) { if (q.arch || !q.cut) continue; const t = (q.srcs || []).find(x => x.id === q.act && x.kind === 'take'); if (t && t.mediaFile) byCut[String(q.cut).padStart(2, '0')] = t.mediaFile; }
+      for (const s of shotsAll) if (byCut[s.n]) s.video = byCut[s.n]; } } catch (e) {}
+  $v('vw-load').hidden = true;
   wireMap();
   $v('vw-prev').onclick = () => stepShot(-1); $v('vw-next').onclick = () => stepShot(1);
   document.querySelectorAll('#vw-order button').forEach(b => b.onclick = () => { allOrder = b.dataset.o; renderAll(); });
   $v('vw-intro-n').textContent = state.scenes.length + ' ' + (state.scenes.length < 5 ? 'сцены' : 'сцен') + ' · ' + shotsAll.length + ' кадр' + (shotsAll.length % 10 === 1 && shotsAll.length % 100 !== 11 ? '' : shotsAll.length % 10 > 1 && shotsAll.length % 10 < 5 && (shotsAll.length % 100 < 10 || shotsAll.length % 100 > 20) ? 'а' : 'ов');
-  $v('vw-gif').onclick = () => curShot && curShot.gif && zoomImg([curShot.gif, ...curShot.ab], 0);
+  $v('vw-gif').onclick = () => { if (!curShot || curShot.video) return; if (curShot.gif) zoomImg([curShot.gif, ...curShot.ab], 0); };
   $v('vw-ab').onclick = e => { const f = e.target.closest('figure'); if (f && curShot) zoomImg(curShot.ab, [...$v('vw-ab').children].indexOf(f)); };
   /* клавиши редактора на этой странице не работают: перехватываем раньше него */
   for (const t of ['keyup', 'paste', 'copy', 'cut']) window.addEventListener(t, e => e.stopImmediatePropagation(), true);
