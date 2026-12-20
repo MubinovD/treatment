@@ -351,7 +351,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 19:41', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 19:44', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -427,16 +427,17 @@ function drawDims(c, P, list) {
     c.save(); c.translate(mx + nx * 26, my + ny * 26); c.rotate(ang); label(c, mtr(L), 0, 0, P.muted, 12, P); c.restore();
   }
 }
+let sunOn = false;
 function drawSun(c, P, list) {
-  const sg = sunGeom(list); if (!sg) return; const col = '#e5a823';
+  const sg = sunGeom(list); if (!sg) return; const col = '#e5a823', faint = !list && !sunOn && tool !== 'sun';
   c.save(); c.translate(sg.x, sg.y); c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 3; c.lineCap = 'round'; c.setLineDash([]);
   c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fill();
   for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; c.beginPath(); c.moveTo(Math.cos(t) * 23, Math.sin(t) * 23); c.lineTo(Math.cos(t) * 31, Math.sin(t) * 31); c.stroke(); }
   const reach = clamp(Math.hypot(sg.x - sg.cx, sg.y - sg.cy) - 30, 70, 2000);
-  c.rotate(sg.a + Math.PI); c.lineWidth = 2.5;
+  c.rotate(sg.a + Math.PI); c.lineWidth = 2.5; if (faint) c.globalAlpha = .22;
   for (const off of [-24, 0, 24]) { c.setLineDash([10, 8]); c.beginPath(); c.moveTo(44, off); c.lineTo(reach - 12, off); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(reach, off); c.lineTo(reach - 15, off - 7); c.lineTo(reach - 15, off + 7); c.closePath(); c.fill(); }
   c.restore(); label(c, 'Солнце', sg.x, sg.y + 46, P.ink, 12, P);
-  c.save(); c.strokeStyle = col; c.lineWidth = 2; c.globalAlpha = .9; c.beginPath(); c.arc(sg.cx, sg.cy, 13, 0, 7); c.moveTo(sg.cx - 20, sg.cy); c.lineTo(sg.cx + 20, sg.cy); c.moveTo(sg.cx, sg.cy - 20); c.lineTo(sg.cx, sg.cy + 20); c.stroke(); c.restore();
+  c.save(); c.strokeStyle = col; c.lineWidth = 2; c.globalAlpha = faint ? .18 : .9; c.beginPath(); c.arc(sg.cx, sg.cy, 13, 0, 7); c.moveTo(sg.cx - 20, sg.cy); c.lineTo(sg.cx + 20, sg.cy); c.moveTo(sg.cx, sg.cy - 20); c.lineTo(sg.cx, sg.cy + 20); c.stroke(); c.restore();
 }
 function syncEnv() { const e = env(); $('e-loc').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.loc)); $('e-time').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.time)); $('e-sun').checked = e.sun != null && e.time !== 'night'; $('e-sun').disabled = e.time === 'night'; $('b-env').textContent = envLabel() + (e.sun != null && e.time !== 'night' ? ' · солнце' : ''); }
 const isGif = id => /^data:image\/gif|\.gif($|\?)/.test(state.images[id] || '');
@@ -1204,8 +1205,8 @@ cv.addEventListener('pointerdown', e => {
   const t = touch && !state.finger ? 'select' : tool, tol = (touch ? 18 : 10) / view.k;
   const base = { pid: e.pointerId, pen: !touch, sx: p.sx, sy: p.sy, x: p.x, y: p.y, moved: false };
   if (t === 'select') {
-    const sg = sunGeom(); if (sg && Math.hypot(p.x - sg.x, p.y - sg.y) < 34 + (touch ? 14 : 6) / view.k) { select(null); g = { ...base, type: 'sun', cx: sg.cx, cy: sg.cy }; return; }
-    if (sg && Math.hypot(p.x - sg.cx, p.y - sg.cy) < 22 + (touch ? 14 : 6) / view.k) { select(null); g = { ...base, type: 'aim' }; return; }
+    const sg = sunGeom(); if (sg && Math.hypot(p.x - sg.x, p.y - sg.y) < 34 + (touch ? 14 : 6) / view.k) { select(null); sunOn = true; render(); g = { ...base, type: 'sun', cx: sg.cx, cy: sg.cy }; return; }
+    if (sg && sunOn && Math.hypot(p.x - sg.cx, p.y - sg.cy) < 22 + (touch ? 14 : 6) / view.k) { select(null); sunOn = true; g = { ...base, type: 'aim' }; return; }
     const s = sel && byId(sel);
     if (s) for (const h of handles(s)) if (Math.hypot(p.x - h.x, p.y - h.y) < (touch ? 24 : 16) / view.k) { g = { ...base, type: 'handle', kind: h.kind, id: s.id, src: JSON.stringify(s), kids: kidsOf(s) }; return; }
     const gh = !multi.size && objs().find(q => { if (!q.move) return false; const c0 = fromLocal({ x: q.move.x, y: q.move.y, rot: q.move.rot }, q.type === 'camera' ? -32 : 0, 0); return Math.hypot(p.x - c0.x, p.y - c0.y) < 30 + tol * .5; });
@@ -1345,7 +1346,7 @@ function endPointer(e) {
   else if (g.type === 'sdraw') {
     finishPts(d.pts, g.last); const pts = trimHooks(d.pts), body = arrowSplit(pts) || pts, a = body[0], b = body[body.length - 1], q = planBounds() || { x: 0, y: 0, w: 600, h: 400 };
     const ang = pathLen(body) * view.k > 30 ? Math.atan2(a[1] - b[1], a[0] - b[0]) : Math.atan2(a[1] - (q.y + q.h / 2), a[0] - (q.x + q.w / 2));
-    commit(); const v = env(); v.sun = ang; if (pathLen(body) * view.k > 30) setSun({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }); else setSun({ x: a[0], y: a[1] }); setTool('select'); changed(); toast('Солнце стоит в начале стрелки и светит в крестик. Оба можно двигать');
+    commit(); const v = env(); v.sun = ang; if (pathLen(body) * view.k > 30) setSun({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }); else setSun({ x: a[0], y: a[1] }); setTool('select'); sunOn = true; changed(); toast('Солнце стоит в начале стрелки и светит в крестик. Оба можно двигать');
   }
   else if (g.type === 'place' && d.type !== 'text' && g.pts && pathLen(g.pts) * view.k > 34 && (() => { finishPts(g.pts, g.last); const pts = trimHooks(g.pts), act = d.type === 'prop' ? 'p:' + PRESETS[preset].n : d.type, [, G] = classify(pts); G.pts = pts; const r = perform(act, G); if (!r || !r.add || !r.add.length) return false; commit(); applySun(r); objs().push(...r.add); setTool('select'); select(r.add[0].id); changed(); if (r.after) r.after(); return true; })()) {}
   else if (g.type === 'place' && d.type === 'prop' && ['window', 'door', 'gap', 'gate'].includes(d.shape) && (() => {
@@ -1385,7 +1386,7 @@ function openAssets(rid) { replaceId = rid || null; $('as-msg').textContent = ''
 $('f-replace').onclick = () => { if (sel) openAssets(sel); };
 $('b-img').onclick = () => { replaceId = null; $('as-msg').textContent = ''; renderAssets(); $('as-hint').textContent = 'Тап по картинке кладёт её на кадр «' + shot().name + '» сцены «' + scene().name + '». На другие кадры она не попадёт.'; $('d-assets').showModal(); };
 $('img-file').onchange = e => { addImages(e.target.files); e.target.value = ''; };
-function select(id) { multi.clear(); sel = id; syncInsp(); render(); }
+function select(id) { multi.clear(); sel = id; sunOn = false; syncInsp(); render(); }
 function syncInsp() {
   const o = sel && byId(sel), many = multi.size > 0, insp = $('insp'), pre = $('presets'), lab = $('f-label'), cols = $('f-colors');
   pre.hidden = !!o || many || tool !== 'prop'; insp.hidden = !o && !many;
