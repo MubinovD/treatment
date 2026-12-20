@@ -325,7 +325,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 18:44', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 18:48', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Улица', 'Площадка', 'Предметы'];
@@ -1102,7 +1102,17 @@ cv.addEventListener('pointerdown', e => {
     else if (o) { select(o.id); g = { ...base, type: 'drag', id: o.id, src: JSON.stringify(o), kids: kidsOf(o) }; }
     else if (touch || e.altKey) { select(null); g = { ...base, type: 'pan', v: { ...view } }; }
     else { select(null); g = { ...base, type: 'marq' }; }
-  } else if (t === 'pen' || t === 'arrow') { draft = { id: uid(), type: t === 'pen' ? 'ink' : 'arrow', pts: [[r1(p.x), r1(p.y)]], color: null }; g = { ...base, type: 'draw' }; }
+  } else {
+    /* Касание объекта пером ничего не создаёт: тап выбирает, удержание берёт и двигает. Рисование начинается, только когда перо поехало. */
+    const ho = !['eraser', 'wall', 'sun'].includes(t) && !(t === 'text') && pick(p.x, p.y, tol);
+    if (ho) { g = { ...base, type: 'maybe', obj: ho.id, tool: t }; clearTimeout(holdT); holdT = setTimeout(() => { if (g && g.type === 'maybe') { const o = byId(g.obj); if (!o) return; select(o.id); Object.assign(g, { type: 'drag', id: o.id, src: JSON.stringify(o), kids: kidsOf(o) }); render(); } }, 320); render(); return; }
+    startTool(t, p, base, tol);
+  }
+  render();
+});
+let holdT = 0;
+function startTool(t, p, base, tol) {
+  if (t === 'pen' || t === 'arrow') { draft = { id: uid(), type: t === 'pen' ? 'ink' : 'arrow', pts: [[r1(p.x), r1(p.y)]], color: null }; g = { ...base, type: 'draw' }; }
   else if (t === 'eraser') { g = { ...base, type: 'erase' }; eraseAt(p, tol); }
   else if (t === 'wall') {
     if (wallMode === 'room') g = { ...base, type: 'room' };
@@ -1111,8 +1121,7 @@ cv.addEventListener('pointerdown', e => {
   }
   else if (t === 'sun') { draft = { id: uid(), type: 'ink', pts: [[r1(p.x), r1(p.y)]], color: '#e5a823' }; g = { ...base, type: 'sdraw' }; }
   else { draft = make(t, p.x, p.y); g = { ...base, type: 'place', pts: [[r1(p.x), r1(p.y)]] }; }
-  render();
-});
+}
 function eraseAt(p, tol) {
   const o = pick(p.x, p.y, tol, ['ink', 'arrow', 'wall']); if (!o) return;
   if (!g.moved) { commit(); g.moved = true; }
@@ -1130,6 +1139,7 @@ cv.addEventListener('pointermove', e => {
   if (e.pointerId !== g.pid) return;
   e.preventDefault();
   const far = Math.hypot(p.sx - g.sx, p.sy - g.sy) > 6;
+  if (g.type === 'maybe') { if (!far) return; clearTimeout(holdT); const t = g.tool; startTool(t, { x: g.x, y: g.y }, { pid: g.pid, pen: g.pen, sx: g.sx, sy: g.sy, x: g.x, y: g.y, moved: false }, 10 / view.k); }
   if (g.type === 'pan') { view.x = g.v.x + p.sx - g.sx; view.y = g.v.y + p.sy - g.sy; }
   else if (g.type === 'drag') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
@@ -1166,9 +1176,11 @@ function endPointer(e) {
   if (touch) { ptrs.delete(e.pointerId); if (g && g.type === 'pinch') { if (ptrs.size < 2) g = null; return; } }
   if (!g || e.pointerId !== g.pid) return;
   const d = draft; draft = null;
-  if (e.type === 'pointercancel') { cancelGesture(); return; }
+  if (e.type === 'pointercancel') { clearTimeout(holdT); cancelGesture(); return; }
+  if (g.type === 'maybe') { clearTimeout(holdT); select(g.obj); g = null; render(); return; }
   if (g.type === 'draw') {
     finishPts(d.pts, g.last);
+    if (pathLen(d.pts) * view.k < 10) { select(null); g = null; render(); return; }
     d.pts = rdp(d.pts, (d.type === 'arrow' ? 2.5 : .9) / view.k);
     const len = pathLen(d.pts), host = imgAt(d.pts[0][0], d.pts[0][1]);
     if (d.type === 'arrow') { if (len > 20 / view.k) { const src = pick(d.pts[0][0], d.pts[0][1], 10 / view.k, ['camera', 'person']); commit(); if (src) { setMove(src, d.pts); select(src.id); } else { if (host) { d.on = host.id; d.color = COLORS[1]; } objs().push(d); } changed(); } }
