@@ -172,6 +172,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <div class="grp" id="g-num"><span>№</span><button class="ib" id="f-num-dn" aria-label="Номер меньше">−</button><output id="f-num">1</output><button class="ib" id="f-num-up" aria-label="Номер больше">+</button></div>
     <div class="grp" id="g-fov"><span>Угол</span><input id="f-fov" type="range" min="8" max="110" step="1" aria-label="Угол обзора"><output id="f-fov-out"></output></div>
     <div class="grp" id="g-size"><button class="ib" id="f-size-dn" aria-label="Текст меньше">A−</button><output id="f-size">16</output><button class="ib" id="f-size-up" aria-label="Текст больше">A+</button><button class="chip" id="f-bold" aria-pressed="false">Жирный</button><button class="chip" id="f-bg" aria-pressed="false">Плашка</button></div>
+    <div class="grp" id="g-mon"><span>Мониторов</span><button class="ib" id="f-mon-dn" aria-label="Меньше мониторов">−</button><output id="f-mon">1</output><button class="ib" id="f-mon-up" aria-label="Больше мониторов">+</button></div>
     <div class="grp" id="g-door"><button class="chip" data-lv="1" aria-pressed="false">Одинарная</button><button class="chip" data-lv="2" aria-pressed="false">Двойная</button></div>
     <div class="grp" id="g-dim"><label><span id="l-w">Ш</span> <input id="f-w" type="number" inputmode="decimal" step="any"></label><label id="l-hw"><span>Г</span> <input id="f-h" type="number" inputmode="decimal" step="any"></label><span id="dim-u">см</span></div>
     <div class="grp" id="g-img"><button class="chip" id="f-replace" title="Поставить другую картинку из ассетов">Заменить</button><button class="chip" id="f-hide" aria-pressed="false" title="Картинка скрыта, пометки на ней остаются">Скрыть</button><button class="chip" id="f-under" aria-pressed="false" title="Рисунок поверх подложки становится объектами сцены, а не пометками">Подложка плана</button></div>
@@ -351,7 +352,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 19:58', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 19:59', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -379,6 +380,8 @@ function mountOnWall(o, px, py) {
 const mtr = v => (v / 100).toFixed(2).replace('.', ',').replace(/,?0+$/, '') + ' м';
 const LAYER = { prop: 0, wall: 1, ink: 2, arrow: 3, camera: 4, person: 5, text: 6 };
 const WALLMOUNT = ['monitors', 'tv', 'glass'];
+/* Сколько мониторов: задаётся кнопками, а не шириной. Растягивание меняет размер экранов, но не их число. */
+const monN = o => o.n || Math.max(1, Math.round(o.w / 90));
 const lay = o => o.type === 'prop' ? (o.shape === 'image' ? -1 : ['house', 'canopy'].includes(o.shape) ? -.6 : o.shape === 'rug' ? -.5 : ['window', 'door', 'gate', 'gap', 'monitors', 'glass'].includes(o.shape) ? 1.5 : 0) : LAYER[o.type];
 const $ = id => document.getElementById(id);
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -642,7 +645,7 @@ const DRAW = {
   bed(c, o, P) { const w = o.w, h = o.h; c.fillStyle = rgba(o.color, .14); c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 8); c.fill(); c.stroke(); c.lineWidth = 1.5; c.fillStyle = P.paper; for (const x of [-w * .46, w * .04]) { c.beginPath(); c.roundRect(x, -h / 2 + h * .05, w * .42, h * .17, 6); c.fill(); c.stroke(); } c.beginPath(); c.moveTo(-w / 2, -h / 2 + h * .3); c.lineTo(w / 2, -h / 2 + h * .3); c.stroke(); },
   gap(c, o, P) { const w = o.w; c.fillStyle = P.paper; c.fillRect(-w / 2, -9, w, 18); c.strokeStyle = P.ink; c.lineWidth = 3; c.beginPath(); c.moveTo(-w / 2, -9); c.lineTo(-w / 2, 9); c.moveTo(w / 2, -9); c.lineTo(w / 2, 9); c.stroke(); c.lineWidth = 1.2; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(-w / 2, 0); c.lineTo(w / 2, 0); c.stroke(); c.setLineDash([]); },
   glass(c, o, P) { const w = o.w; c.fillStyle = 'rgba(120,180,220,.35)'; c.fillRect(-w / 2, -5, w, 10); c.strokeStyle = '#5b9cc4'; c.lineWidth = 1.5; c.strokeRect(-w / 2, -5, w, 10); },
-  monitors(c, o, P) { const w = o.w, n = Math.max(1, Math.round(w / 90)), sw = w / n; c.fillStyle = P.ink; for (let i = 0; i < n; i++) { c.beginPath(); c.roundRect(-w / 2 + i * sw + 3, -o.h / 2, sw - 6, o.h, 2); c.fill(); } c.strokeStyle = '#4fb3d9'; c.lineWidth = 2; c.beginPath(); c.moveTo(-w / 2 + 6, o.h / 2 + 4); c.lineTo(w / 2 - 6, o.h / 2 + 4); c.stroke(); },
+  monitors(c, o, P) { const w = o.w, n = monN(o), sw = w / n; c.fillStyle = P.ink; for (let i = 0; i < n; i++) { c.beginPath(); c.roundRect(-w / 2 + i * sw + 3, -o.h / 2, sw - 6, o.h, 2); c.fill(); } c.strokeStyle = '#4fb3d9'; c.lineWidth = 2; c.beginPath(); c.moveTo(-w / 2 + 6, o.h / 2 + 4); c.lineTo(w / 2 - 6, o.h / 2 + 4); c.stroke(); },
   desk3(c, o, P) { const w = o.w, h = o.h; c.fillStyle = rgba(o.color, .16); c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 6); c.fill(); c.stroke(); c.fillStyle = P.ink; c.save(); c.translate(0, -h / 2 + 12); for (const a of [-.45, 0, .45]) { c.save(); c.rotate(a); c.fillRect(-w * .17, -4, w * .34, 8); c.restore(); } c.restore(); c.fillStyle = P.paper; c.beginPath(); c.arc(0, h / 2 + 22, 20, 0, 7); c.fill(); c.stroke(); },
   quilts(c, o, P) { const w = o.w, h = o.h, n = 4; c.fillStyle = rgba(o.color, .14); c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 6); c.fill(); c.stroke(); c.lineWidth = 1.2; c.beginPath(); for (let i = 1; i < n; i++) { const y = -h / 2 + h * i / n; c.moveTo(-w / 2 + 6, y); c.lineTo(w / 2 - 6, y); } c.stroke(); },
   tv(c, o, P) { c.fillStyle = P.ink; c.beginPath(); c.roundRect(-o.w / 2, -o.h / 2, o.w, o.h, 3); c.fill(); },
@@ -1310,7 +1313,7 @@ cv.addEventListener('pointermove', e => {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
     const o = byId(g.id); if (!o) return;
     if (g.kind === 'rot') { o.rot = Math.atan2(p.y - o.y, p.x - o.x); if (o.type === 'camera') { const src = JSON.parse(g.src); o.range = Math.round(clamp(Math.hypot(p.x - o.x, p.y - o.y), 80, 1500)); o.fov = zoomFov(src.fov, src.range, o.range); delete o.mm; } }
-    else if (g.kind === 'size') { const l = toLocal(o, p.x, p.y); o.w = Math.round(Math.max(24, Math.abs(l.x) * 2)); o.h = o.shape === 'door' && o.leaves === 2 ? Math.round(o.w / 2) : SQ.includes(o.shape) ? o.w : o.shape === 'gate' ? Math.round(o.w / 2) : o.shape === 'image' ? Math.round(o.w * o.ar) : Math.round(Math.max(24, Math.abs(l.y) * 2)); }
+    else if (g.kind === 'size') { if (o.shape === 'monitors' && !o.n) o.n = monN(o); const l = toLocal(o, p.x, p.y); o.w = Math.round(Math.max(24, Math.abs(l.x) * 2)); o.h = o.shape === 'door' && o.leaves === 2 ? Math.round(o.w / 2) : SQ.includes(o.shape) ? o.w : o.shape === 'gate' ? Math.round(o.w / 2) : o.shape === 'image' ? Math.round(o.w * o.ar) : Math.round(Math.max(24, Math.abs(l.y) * 2)); }
     else if (g.kind === 'mv') { o.move.x = r1(p.x); o.move.y = r1(p.y); delete o.move.label; }
     else if (g.kind === 'mvrot') { const m = o.move, src = JSON.parse(g.src).move; m.rot = Math.atan2(p.y - m.y, p.x - m.x); if (o.type === 'camera') { m.range = Math.round(clamp(Math.hypot(p.x - m.x, p.y - m.y), 80, 1500)); m.fov = zoomFov(src.fov || o.fov, src.range || o.range, m.range); } }
     else if (g.kind === 'mvmid') { const m = o.move; if (distSeg(p.x, p.y, o.x, o.y, m.x, m.y) < 10 / view.k) { delete m.cx; delete m.cy; } else { m.cx = r1(2 * p.x - (o.x + m.x) / 2); m.cy = r1(2 * p.y - (o.y + m.y) / 2); } }
@@ -1414,10 +1417,11 @@ function syncInsp() {
   $('penbar').hidden = !!o || many || tool !== 'pen'; $('p-smart').checked = !!state.smart;
   $('f-count').hidden = !many && !o; $('f-multi').hidden = many;
   { const ls = many ? [...multi].map(byId).filter(Boolean) : [o].filter(Boolean); $('f-off').setAttribute('aria-pressed', ls.length > 0 && ls.every(q => q.off)); }
-  if (many) { $('f-count').textContent = 'Выбрано: ' + multi.size; lab.hidden = true; for (const id of ['g-num', 'g-fov', 'g-mm', 'g-move', 'g-size', 'g-img', 'f-move', 'g-door', 'g-dim']) $(id).hidden = true; cols.style.display = ''; cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; }
+  if (many) { $('f-count').textContent = 'Выбрано: ' + multi.size; lab.hidden = true; for (const id of ['g-num', 'g-fov', 'g-mm', 'g-move', 'g-size', 'g-img', 'f-move', 'g-door', 'g-dim', 'g-mon']) $(id).hidden = true; cols.style.display = ''; cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; }
   if (!o) return;
   $('f-count').textContent = kindName(o);
   const isW = o.type === 'wall', isP = o.type === 'prop' && o.shape !== 'image' && !o.on, one = isP && ONE_DIM.includes(o.shape);
+  $('g-mon').hidden = o.shape !== 'monitors'; if (o.shape === 'monitors') $('f-mon').textContent = monN(o);
   $('g-door').hidden = o.shape !== 'door'; $('g-door').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lv === (o.leaves || 1)));
   $('g-dim').hidden = !(isW || isP); $('l-hw').hidden = isW || one; $('l-w').textContent = isW ? 'Длина' : one ? 'Ширина' : 'Ш'; $('dim-u').textContent = isW ? 'м' : 'см';
   if (document.activeElement !== $('f-w')) $('f-w').value = isW ? Math.round(Math.hypot(o.x2 - o.x1, o.y2 - o.y1)) / 100 : Math.round(o.w || 0);
@@ -1444,6 +1448,7 @@ function fillPresets() {
   el.append(cats, items);
 }
 fillPresets();
+for (const [id, d] of [['f-mon-dn', -1], ['f-mon-up', 1]]) $(id).onclick = () => { const o = byId(sel); if (!o || o.shape !== 'monitors') return; commit(); const n0 = monN(o), n = clamp(n0 + d, 1, 12); o.w = Math.round(o.w / n0 * n); o.n = n; syncInsp(); changed(); };
 $('w-free').onclick = () => { state.wallFree = !state.wallFree; $('w-free').setAttribute('aria-pressed', !!state.wallFree); toast(state.wallFree ? 'Стены под любым углом' : 'Стены ровные: 0, 45 и 90°'); changed(); };
 $('w-snap').onclick = () => { state.snap = !state.snap; $('w-snap').setAttribute('aria-pressed', state.snap); toast(state.snap ? 'Стены липнут к сетке ' + (state.grid || 50) / 2 + ' см' : 'Привязка к сетке выключена'); changed(); };
 document.querySelectorAll('#wallbar button[data-wm]').forEach(b => b.onclick = () => { wallMode = b.dataset.wm; document.querySelectorAll('#wallbar button[data-wm]').forEach(x => x.setAttribute('aria-pressed', x === b)); hint(); });
