@@ -3,14 +3,7 @@
 const SB={u:"https://ntlgjajvqegubmexstpk.supabase.co/rest/v1/shots",k:"sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3"},PID="mg-ai-review-r5";
 const H={apikey:SB.k,Authorization:"Bearer "+SB.k,"Content-Type":"application/json"};
 const PAGE=document.body.dataset.page, BASE=PAGE==="summary"?"../":"";
-const IMGS=(window.RV_IMGS||[]).slice(), BYID={};IMGS.forEach((m,i)=>{m.i=i;BYID[m.id]=m});
-const APPR=window.RV_APPR||[], NBASE=IMGS.length;
-const SRC=(m,t)=>BASE+(m.src?"../"+m.src+"/":"")+(t?"t/":"img/")+m.id+".jpg";
-function syncAdds(){ // approved frames from earlier iterations, added by anyone
-  const on=Object.values(ROWS).filter(d=>d.kind==="rv-add").reduce((a,d)=>{a[d.img]=d;return a},{});
-  for(let i=IMGS.length-1;i>=NBASE;i--){const m=IMGS[i];if(!on[m.id]||on[m.id].del){IMGS.splice(i,1);delete BYID[m.id]}}
-  Object.values(on).filter(d=>!d.del&&!BYID[d.img]).sort((a,b)=>a.t-b.t).forEach(d=>{const c=APPR.find(x=>x.id===d.img);if(c){const m={...c,added:true,by:d.name};IMGS.push(m);BYID[m.id]=m}});
-  IMGS.forEach((m,i)=>m.i=i)}
+const IMGS=window.RV_IMGS||[], BYID={};IMGS.forEach((m,i)=>{m.i=i;BYID[m.id]=m});
 const V={ok:{ru:"Подходит",c:"var(--ok)",hex:"#3fb950",tip:"почти ничего не менять"},fix:{ru:"Доработать",c:"var(--fix)",hex:"#e3a72f",tip:"хорошо, но стоит доработать"},no:{ru:"Не подходит",c:"var(--no)",hex:"#f85149",tip:"не подходит вообще"}};
 const T={ok:"Работает",fix:"Доработать",no:"Не работает"};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -77,11 +70,26 @@ function lightbox(u){let l=$("#lb");if(!l){l=document.createElement("div");l.id=
 function pickFiles(key){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;i.onchange=()=>addFiles(key,i.files);i.click()}
 
 /* ---------- previous iteration ---------- */
+const PREV=window.RV_PREV||[],PBY={};PREV.forEach(c=>PBY[c.src+"/"+c.id]=c);
+let CMP=ls.g("rv5.cmp",{}); // new img id -> catalog key (per viewer)
+const csrc=(c,t)=>BASE+"../"+c.src+"/"+(t?"t/":"img/")+c.id+".jpg";
+const clbl=c=>`${c.g} · ${c.var} · итерация ${c.it}`;
+function duo(m,fig){const c=PBY[CMP[m.id]];
+  const btn=`<button class="cmpb" data-cmp="${m.id}">${c?"Сравнить с другим":"Сравнить с прошлым кадром"}</button>`;
+  if(!c)return fig+`<div class="cmprow">${btn}</div>`;
+  return`<div class="duo"><div><div class="dl">Новый</div>${fig}</div><div><div class="dl">${c.ok?"✓ ":""}${esc(clbl(c))}</div><div class="fig cf" data-zoom="${esc(csrc(c))}" style="aspect-ratio:${m.w}/${m.h}"><img src="${csrc(c)}" loading="lazy" alt=""></div></div></div><div class="cmprow">${btn}<button class="cmpb" data-uncmp="${m.id}">Убрать сравнение</button></div>`}
+function setCmp(id,key){if(key)CMP[id]=key;else delete CMP[id];ls.s("rv5.cmp",CMP);paint()}
+let PICK=null;
+function openPick(id){PICK=id;const b=$("#appr"),m=BYID[id],cur=CMP[id];
+  const card=c=>{const k=c.src+"/"+c.id;return`<button class="ai ${cur===k?"on":""}" data-pk="${esc(k)}"><img src="${csrc(c,1)}" loading="lazy" alt=""><b>${esc(c.g)}</b><span>${esc(c.var)} · итерация ${c.it}</span>${c.ok?`<span class="okt">✓ Утвердил${c.ok.length>1?"и":""}: ${esc(c.ok.join(", "))}</span>`:""}</button>`};
+  $(".hd h3",b).textContent="Сравнить: "+m.g+" · "+m.var;
+  $(".grid",b).innerHTML=`<div class="gh">Утверждённые</div>`+PREV.filter(c=>c.ok).map(card).join("")+[4,3,2,1].map(n=>`<div class="gh">Итерация ${n}</div>`+PREV.filter(c=>c.it===n&&!c.ok).map(card).join("")).join("");
+  b.classList.add("on")}
 const prevSrc=m=>m.prev.includes("/")?"../"+m.prev+".jpg":"../ai-review/img/"+m.prev+".jpg";
 const prevLabel=m=>!m.prev?"":/ai-review-r(\d)/.test(m.prev)?"итерация "+m.prev.match(/ai-review-r(\d)/)[1]:"итерация 1";
 const VER={};
 function setVer(id,v,scope){VER[id]=v;const m=BYID[id],old=v==="old";
-  (scope?[scope]:$$(`.card[data-img="${id}"] .fig`)).forEach(f=>{const im=$("img",f);im.src=old?prevSrc(m):SRC(m);f.classList.toggle("old",old);const sv=$("svg",f);if(sv)sv.style.visibility=old?"hidden":""});
+  (scope?[scope]:$$(`.card[data-img="${id}"] .fig`)).forEach(f=>{const im=$("img",f);im.src=old?prevSrc(m):BASE+"img/"+m.id+".jpg";f.classList.toggle("old",old);const sv=$("svg",f);if(sv)sv.style.visibility=old?"hidden":""});
   $$(`[data-sw="${id}"] [data-ver]`).forEach(b=>b.classList.toggle("on",b.dataset.ver===v))}
 const CHK={ok:["✓","var(--ok)","сделано"],part:["~","var(--fix)","частично"],no:["✗","var(--no)","не сделано"],q:["?","#8b949e","проверить"]};
 function chkHtml(m,open){const c=m.check||[];if(!c.length)return"";const n={};c.forEach(([s])=>n[s]=(n[s]||0)+1);
@@ -152,9 +160,8 @@ let FILTER=ls.g("rv.filter","all");
 function cardHtml(m){
   const o=overall(m.id),my=myVote(m.id);
   return `<article class="card v-${o.k}" id="c-${m.id}" data-img="${m.id}">
-    <div class="fig" data-open="${m.id}" style="aspect-ratio:${m.w}/${m.h}"><img src="${SRC(m)}" loading="lazy" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}<span class="hint">Отметить на кадре</span><span class="vbadge">Прошлая версия · ${prevLabel(m)}</span></div>
+    ${duo(m,`<div class="fig" data-open="${m.id}" style="aspect-ratio:${m.w}/${m.h}"><img src="${BASE}img/${m.id}.jpg" loading="lazy" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}<span class="hint">Отметить на кадре</span><span class="vbadge">Прошлая версия · ${prevLabel(m)}</span></div>`)}
     <div class="body">
-      ${m.added?`<div class="apt">Утверждён в итерации ${m.it}${m.who?" · "+esc(m.who.join(", ")):""}<span class="sp"></span><button data-unadd="${m.id}">Убрать со страницы</button></div>`:""}
       ${m.prev?`<div class="vsw" data-sw="${m.id}"><button data-ver="new" class="on">Новая</button><button data-ver="old">Прошлая · ${prevLabel(m)}</button></div>`:""}
       <div class="row"><span class="var">${esc(m.var)}</span><span class="sp"></span><span class="ov">${ovText(o)}${o.n?` · ${o.n}`:""}</span></div>
       <div class="vb">${["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-v="${k}" data-img="${m.id}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("")}</div>
@@ -190,20 +197,15 @@ function addNote(img,text,shape,tone,pics){needMe(()=>{const d={kind:"rv-note",i
 function del(id){const d=ROWS[id];if(!d)return;if(!confirm("Удалить комментарий?"))return;put(id,{...d,del:true})}
 function reply(nid){needMe(()=>{const n=ROWS[nid];if(!n)return;if(ED.img!==n.img)openEd(n.img);openReply(nid)})}
 
-function isAdded(id){const d=ROWS["rv:add:"+id];return d&&!d.del}
-function toggleAdd(id){if(!ME||!ME.name){$("#me").click();if(!ME||!ME.name)return}
-  const on=isAdded(id);put("rv:add:"+id,{kind:"rv-add",img:id,uid:ME.uid,name:ME.name,del:on,t:Date.now()});
-  toast(on?"Кадр убран со страницы":"Кадр добавлен в конец страницы");if($("#appr.on"))openAppr()}
-function openAppr(){const b=$("#appr");
-  $(".grid",b).innerHTML=APPR.map(c=>`<button class="ai ${isAdded(c.id)?"on":""}" data-appr="${c.id}"><img src="${SRC(c,1)}" loading="lazy" alt=""><b>${esc(c.g)}</b><span>${esc(c.var)} · итерация ${c.it}</span><span>Утвердил${c.who.length>1?"и":""}: ${esc(c.who.join(", "))}</span><i>${isAdded(c.id)?"✓ На странице":"+ Добавить"}</i></button>`).join("");
-  b.classList.add("on")}
 function bindReview(){
   document.addEventListener("click",e=>{
     const sv=e.target.closest("[data-sw] [data-ver]");if(sv){const id=sv.closest("[data-sw]").dataset.sw;if(e.target.closest("#ed")){ED.old=sv.dataset.ver==="old";paintEd();}else setVer(id,sv.dataset.ver);return}
-    if(e.target.closest("#addbtn")){openAppr();return}
+    const cb=e.target.closest("[data-cmp]");if(cb){openPick(cb.dataset.cmp);return}
+    const ub=e.target.closest("[data-uncmp]");if(ub){setCmp(ub.dataset.uncmp,null);return}
+    const pk=e.target.closest("[data-pk]");if(pk){$("#appr").classList.remove("on");setCmp(PICK,pk.dataset.pk);return}
     if(e.target.closest("#appr .x")||e.target.id==="appr"){$("#appr").classList.remove("on");return}
-    const ap=e.target.closest("[data-appr]");if(ap){toggleAdd(ap.dataset.appr);return}
-    const ua=e.target.closest("[data-unadd]");if(ua){if(confirm("Убрать этот кадр со страницы? Оценки и комментарии к нему сохранятся."))toggleAdd(ua.dataset.unadd);return}
+    const zm=e.target.closest("[data-zoom]");if(zm){const z=$("#zoom");$("img",z).src=zm.dataset.zoom;z.classList.add("on");return}
+    if(e.target.closest("#zoom")){$("#zoom").classList.remove("on");return}
     const t=e.target.closest("[data-f],[data-v],[data-open],[data-send],[data-del],[data-rep],[data-pick],[data-unstage],[data-lb],#me");if(!t)return;
     if(t.id==="me"){ME=ME||{uid:rid()};const n=prompt("Ваше имя",ME.name||"");if(n&&n.trim()){ME.name=n.trim();ls.s("rv.me",ME);paintMe();paint()}return}
     if(t.dataset.f){FILTER=t.dataset.f;ls.s("rv.filter",FILTER);paint();window.scrollTo({top:0});return}
@@ -241,7 +243,7 @@ function paintEd(){
   $("#tools").innerHTML=Object.keys(ICON).map(k=>`<button class="tool ${ED.tool===k?"on":""}" data-tool="${k}" title="${TOOLN[k]}">${ICON[k]}<span class="tn">${TOOLN[k]}</span></button>`).join("")+
    `<span class="sep"></span>`+Object.keys(V).map(k=>`<button class="tone ${ED.tone===k?"on":""}" data-tone="${k}" title="${T[k]}"><i style="background:${V[k].hex}"></i></button>`).join("")+`<span class="ntxt" style="color:${V[ED.tone].hex};font-size:13px;margin-left:4px">${T[ED.tone]}</span>`;
   const fr=$("#ed .frame"),img=$("img",fr);
-  const want=ED.old&&m.prev?prevSrc(m):SRC(m);
+  const want=ED.old&&m.prev?prevSrc(m):BASE+"img/"+m.id+".jpg";
   if(img.dataset.src!==want){img.dataset.src=want;img.dataset.id=m.id;img.src=want;img.onload=fitEd}
   fr.classList.toggle("old",!!(ED.old&&m.prev));const vb2=$("#edvb2");if(vb2&&m.prev)vb2.textContent="Прошлая версия · "+prevLabel(m);$("svg",fr).style.visibility=ED.old?"hidden":"";
   const W=1000,Hh=1000*m.h/m.w;
@@ -249,7 +251,8 @@ function paintEd(){
   if(ED.draft)s+=shapeSvg({shape:ED.draft,tone:ED.tone,no:"+",id:"draft"},W,Hh,{big:1});
   const svg=$("svg",fr);svg.setAttribute("viewBox",`0 0 ${W} ${Hh.toFixed(1)}`);svg.innerHTML=s;
   $("#edvb").innerHTML=["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-ev="${k}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("");
-  const ck=$("#edchk");if(ck)ck.innerHTML=(m.prev?`<div class="vsw" data-sw="${m.id}"><button data-ver="new" class="${ED.old?"":"on"}">Новая</button><button data-ver="old" class="${ED.old?"on":""}">Прошлая · ${prevLabel(m)}</button></div>`:"")+chkHtml(m,true);
+  const cc=PBY[CMP[m.id]];
+  const ck=$("#edchk");if(ck)ck.innerHTML=(cc?`<div class="edcmp"><div class="dl">Сравнение: ${cc.ok?"✓ ":""}${esc(clbl(cc))}</div><div class="fig cf" data-zoom="${esc(csrc(cc))}" style="aspect-ratio:${m.w}/${m.h}"><img src="${csrc(cc)}" alt=""></div></div>`:"")+`<div class="cmprow" style="margin:0 0 12px">${cc?`<button class="cmpb" data-cmp="${m.id}">Сравнить с другим</button><button class="cmpb" data-uncmp="${m.id}">Убрать сравнение</button>`:`<button class="cmpb" data-cmp="${m.id}">Сравнить с прошлым кадром</button>`}</div>`+(m.prev?`<div class="vsw" data-sw="${m.id}"><button data-ver="new" class="${ED.old?"":"on"}">Новая</button><button data-ver="old" class="${ED.old?"on":""}">Прошлая · ${prevLabel(m)}</button></div>`:"")+chkHtml(m,true);
   ED.ftone=ED.ftone||ls.g("rv.ftone","fix");
   $("#edtone").innerHTML=Object.keys(V).map(k=>`<button class="ft ${ED.ftone===k?"on":""}" data-ftone="${k}" style="--c:${V[k].hex}">${T[k]}</button>`).join("");
   const ns=numbered(m.id);$("#edn").textContent=ns.length?`Комментарии · ${ns.length}`:"Комментариев пока нет";
@@ -333,14 +336,14 @@ function paintSummary(){
   $("#stamp").textContent="Состояние на "+new Date().toLocaleString("ru-RU",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
   const CAT=[["ok","Подходит","почти ничего менять не надо"],["fix","Доработать","уже хорошо, но стоит доработать"],["no","Не подходит","не подходит вообще"],["split","Мнения разделились","голоса поровну, нужно решить"],["none","Без оценки","никто ещё не оценил"]];
   main.innerHTML=CAT.filter(([k])=>by[k].length).map(([k,t,d])=>`<div class="cat"><h2><i style="background:${k==="split"?"var(--split)":k==="none"?"#555":V[k].hex}"></i>${t} <span style="color:var(--mut);font-weight:400;font-size:16px">${by[k].length}</span></h2><p>${d}</p>
-    ${by[k].map(m=>{const o=overall(m.id);return`<div class="item"><div class="fig" style="aspect-ratio:${m.w}/${m.h}"><img src="${SRC(m)}" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}</div>
+    ${by[k].map(m=>{const o=overall(m.id);return`<div class="item"><div class="fig" style="aspect-ratio:${m.w}/${m.h}"><img src="${BASE}img/${m.id}.jpg" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}</div>
       <div><h3>${esc(m.g)} <span>· ${esc(m.var)}</span></h3>
       <div class="tags">${["ok","fix","no"].filter(v=>o.c[v]).map(v=>`<span class="tg" style="color:${V[v].hex};border-color:${V[v].hex}">${V[v].ru} ${o.c[v]}</span>`).join("")}</div>
       ${whoLine(m.id)}${noteList(m.id,true)||`<div class="who">Комментариев нет</div>`}
       <div class="who" style="margin-top:8px;font-size:12px">${esc(m.id)}</div></div></div>`}).join("")}</div>`).join("");
 }
 
-function paint(){syncAdds();paintMe();if(PAGE==="summary")paintSummary();else{paintReview();paintEd()}}
+function paint(){paintMe();if(PAGE==="summary")paintSummary();else{paintReview();paintEd()}}
 
 /* ---------- boot ---------- */
 paintMe();
