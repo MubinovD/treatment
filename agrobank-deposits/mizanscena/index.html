@@ -1936,7 +1936,7 @@ function rotList(list, cx, cy) {
 function rotEnv(e, cx, cy) { const r = { ...e }; if (e.sp) r.sp = { x: 2 * cx - e.sp.x, y: 2 * cy - e.sp.y }; if (e.aim) r.aim = { x: 2 * cx - e.aim.x, y: 2 * cy - e.aim.y }; if (e.sun != null) r.sun = e.sun + Math.PI; return r; }
 
 /* ── отрисовка плана ── */
-function sceneBox(si) { let b = null; for (const sh of state.scenes[si].shots) { const q = allBounds(planList(sh)); if (!q) continue; if (!b) b = { ...q }; else { const x1 = Math.max(b.x + b.w, q.x + q.w), y1 = Math.max(b.y + b.h, q.y + q.h); b.x = Math.min(b.x, q.x); b.y = Math.min(b.y, q.y); b.w = x1 - b.x; b.h = y1 - b.y; } } return b || { x: 0, y: 0, w: 600, h: 400 }; }
+function sceneBox(si) { let b = null; for (const sh of state.scenes[si].shots) { const q = allBounds(planList(sh).filter(o => o.type !== 'text')); if (!q) continue; if (!b) b = { ...q }; else { const x1 = Math.max(b.x + b.w, q.x + q.w), y1 = Math.max(b.y + b.h, q.y + q.h); b.x = Math.min(b.x, q.x); b.y = Math.min(b.y, q.y); b.w = x1 - b.x; b.h = y1 - b.y; } } return b || { x: 0, y: 0, w: 600, h: 400 }; }
 /* Рабочий участок кадра: камеры и актёры с их движением и конусом, с запасом вокруг. */
 function focusBox(s) {
   const key = planList(s.sh).filter(o => o.type === 'camera' || o.type === 'person' && !o.off); let b = allBounds(key) || sceneBox(s.si);
