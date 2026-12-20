@@ -94,7 +94,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #hint{position:absolute;right:12px;bottom:12px;max-width:min(46%,340px);text-align:right;color:var(--muted);font-size:12px;pointer-events:none}
 @media (max-width:640px){#hint{display:none}}
 #shotbar{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;pointer-events:none}
-#shots{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding:2px}
+#shots{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding:2px;pointer-events:auto;touch-action:pan-x;overscroll-behavior-x:contain;scroll-behavior:auto}
 #shots::-webkit-scrollbar{display:none}
 @media (max-width:640px){#shotbar{flex-wrap:wrap}#shots{flex-basis:100%}#ask,#toast{top:100px}}
 #shotbar .chip{pointer-events:auto;background:var(--panel);display:inline-flex;align-items:center;gap:6px;flex:none;height:36px}
@@ -173,7 +173,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <div class="grp" id="g-size"><button class="ib" id="f-size-dn" aria-label="Текст меньше">A−</button><output id="f-size">16</output><button class="ib" id="f-size-up" aria-label="Текст больше">A+</button><button class="chip" id="f-bold" aria-pressed="false">Жирный</button><button class="chip" id="f-bg" aria-pressed="false">Плашка</button></div>
     <div class="grp" id="g-door"><button class="chip" data-lv="1" aria-pressed="false">Одинарная</button><button class="chip" data-lv="2" aria-pressed="false">Двойная</button></div>
     <div class="grp" id="g-dim"><label><span id="l-w">Ш</span> <input id="f-w" type="number" inputmode="decimal" step="any"></label><label id="l-hw"><span>Г</span> <input id="f-h" type="number" inputmode="decimal" step="any"></label><span id="dim-u">см</span></div>
-    <div class="grp" id="g-img"><button class="chip" id="f-hide" aria-pressed="false" title="Картинка скрыта, пометки на ней остаются">Скрыть</button><button class="chip" id="f-under" aria-pressed="false" title="Рисунок поверх подложки становится объектами сцены, а не пометками">Подложка плана</button></div>
+    <div class="grp" id="g-img"><button class="chip" id="f-replace" title="Поставить другую картинку из ассетов">Заменить</button><button class="chip" id="f-hide" aria-pressed="false" title="Картинка скрыта, пометки на ней остаются">Скрыть</button><button class="chip" id="f-under" aria-pressed="false" title="Рисунок поверх подложки становится объектами сцены, а не пометками">Подложка плана</button></div>
     <div class="grp" id="g-move" aria-label="Тип движения камеры"></div>
     <div class="grp" id="g-mm" aria-label="Фокусное расстояние, мм"><span>мм</span></div>
     <div class="sw" id="f-colors" aria-label="Цвет"></div>
@@ -221,7 +221,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
 #d-name{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--paper);-webkit-user-select:text;user-select:text}
 #d-png,#d-gal{width:min(94vw,860px)}
 #d-assets{width:min(94vw,860px)}#as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-height:56vh;overflow-y:auto;margin-top:8px}
-#as-grid .card{position:relative}#as-grid .apick{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper)}
+#as-filter{margin:6px 0}#as-grid .card{position:relative}#as-grid .apick{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper)}
 #as-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#fff}#as-grid span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #as-grid .adel{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:var(--panel);box-shadow:var(--shadow);color:#c8372d;font-size:12px}#as-empty[hidden]{display:none}
 #gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:60vh;overflow-y:auto}
@@ -324,6 +324,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
   <p class="note" id="as-hint"></p>
   <div class="acts"><button class="tb pri" id="as-add">Добавить картинки, GIF или ZIP</button><button class="tb" id="as-here">Сразу на кадр</button></div>
   <input type="file" id="as-file" accept="image/*,.zip,application/zip" multiple hidden>
+  <div class="seg" id="as-filter"><button class="chip" data-f="all" aria-pressed="true">Все</button><button class="chip" data-f="img" aria-pressed="false">Фото</button><button class="chip" data-f="gif" aria-pressed="false">GIF</button></div>
   <p id="as-msg" role="status"></p>
   <p class="note" id="as-empty">Пока пусто. Закиньте картинки, гифки или ZIP-архив: он распакуется в отдельные картинки.</p>
   <div id="as-grid"></div>
@@ -349,7 +350,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 19:26', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 19:32', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -408,7 +409,12 @@ function syncLoc() { const sc = scene(); if (sc.shots.length < 2) return; const 
 const env = () => scene().env || (scene().env = { loc: 'int', time: 'day', sun: null });
 const envLabel = () => (env().loc === 'ext' ? 'ЭКСТ' : 'ИНТ') + ' · ' + (env().time === 'night' ? 'НОЧЬ' : 'ДЕНЬ');
 function planBounds(list) { list = list || objs(); const core = list.filter(o => o.shape !== 'image' && !o.on); return allBounds(core.length ? core : list); }
-function sunGeom(list) { const e = env(); if (e.sun == null || e.time === 'night') return null; const b = planBounds(list) || { x: 0, y: 0, w: 600, h: 400 }, cx = b.x + b.w / 2, cy = b.y + b.h / 2, cs = Math.abs(Math.cos(e.sun)) || 1e-6, sn = Math.abs(Math.sin(e.sun)) || 1e-6, R = Math.min(b.w / 2 / cs, b.h / 2 / sn) + 55; return { cx, cy, a: e.sun, x: cx + Math.cos(e.sun) * R, y: cy + Math.sin(e.sun) * R }; }
+function sunGeom(list) {
+  const e = env(); if (e.sun == null || e.time === 'night') return null; const b = planBounds(list) || { x: 0, y: 0, w: 600, h: 400 }, cx = e.aim ? e.aim.x : b.x + b.w / 2, cy = e.aim ? e.aim.y : b.y + b.h / 2;
+  if (e.sp) return { cx, cy, a: Math.atan2(e.sp.y - cy, e.sp.x - cx), x: e.sp.x, y: e.sp.y };
+  const cs = Math.abs(Math.cos(e.sun)) || 1e-6, sn = Math.abs(Math.sin(e.sun)) || 1e-6, R = Math.min(b.w / 2 / cs, b.h / 2 / sn) + 55; return { cx, cy, a: e.sun, x: cx + Math.cos(e.sun) * R, y: cy + Math.sin(e.sun) * R };
+}
+function setSun(sp, aim) { const v = env(); if (aim) v.aim = { x: r1(aim.x), y: r1(aim.y) }; if (sp) v.sp = { x: r1(sp.x), y: r1(sp.y) }; const sg0 = { ...v, sun: v.sun ?? 0 }, b = planBounds() || { x: 0, y: 0, w: 600, h: 400 }, c = v.aim || { x: b.x + b.w / 2, y: b.y + b.h / 2 }; if (v.sp) v.sun = Math.atan2(v.sp.y - c.y, v.sp.x - c.x); v.time = 'day'; syncEnv(); }
 function fullBounds(list) { const b = allBounds(list), sg = sunGeom(list); if (!b || !sg) return b; const x0 = Math.min(b.x, sg.x - 60), y0 = Math.min(b.y, sg.y - 60), x1 = Math.max(b.x + b.w, sg.x + 60), y1 = Math.max(b.y + b.h, sg.y + 60); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
 function drawDims(c, P, list) {
   if (state.dims === false) return; list = list || objs(); const ws = list.filter(o => o.type === 'wall'); if (!ws.length) return;
@@ -425,9 +431,11 @@ function drawSun(c, P, list) {
   c.save(); c.translate(sg.x, sg.y); c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 3; c.lineCap = 'round'; c.setLineDash([]);
   c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fill();
   for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; c.beginPath(); c.moveTo(Math.cos(t) * 23, Math.sin(t) * 23); c.lineTo(Math.cos(t) * 31, Math.sin(t) * 31); c.stroke(); }
+  const reach = clamp(Math.hypot(sg.x - sg.cx, sg.y - sg.cy) - 30, 70, 2000);
   c.rotate(sg.a + Math.PI); c.lineWidth = 2.5;
-  for (const off of [-24, 0, 24]) { c.setLineDash([10, 8]); c.beginPath(); c.moveTo(44, off); c.lineTo(150, off); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(162, off); c.lineTo(147, off - 7); c.lineTo(147, off + 7); c.closePath(); c.fill(); }
+  for (const off of [-24, 0, 24]) { c.setLineDash([10, 8]); c.beginPath(); c.moveTo(44, off); c.lineTo(reach - 12, off); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(reach, off); c.lineTo(reach - 15, off - 7); c.lineTo(reach - 15, off + 7); c.closePath(); c.fill(); }
   c.restore(); label(c, 'Солнце', sg.x, sg.y + 46, P.ink, 12, P);
+  c.save(); c.strokeStyle = col; c.lineWidth = 2; c.globalAlpha = .9; c.beginPath(); c.arc(sg.cx, sg.cy, 13, 0, 7); c.moveTo(sg.cx - 20, sg.cy); c.lineTo(sg.cx + 20, sg.cy); c.moveTo(sg.cx, sg.cy - 20); c.lineTo(sg.cx, sg.cy + 20); c.stroke(); c.restore();
 }
 function syncEnv() { const e = env(); $('e-loc').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.loc)); $('e-time').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.time)); $('e-sun').checked = e.sun != null && e.time !== 'night'; $('e-sun').disabled = e.time === 'night'; $('b-env').textContent = envLabel() + (e.sun != null && e.time !== 'night' ? ' · солнце' : ''); }
 const isGif = id => /^data:image\/gif|\.gif($|\?)/.test(state.images[id] || '');
@@ -558,13 +566,19 @@ async function addAssets(files) {
   for (const fl of list) { try { msg.textContent = 'Добавляю ' + (n + 1) + ' из ' + list.length; const r = await fileToImage(fl), id = uid(); state.images[id] = r.data; state.assets.push({ id: uid(), img: id, ar: r.ar, name: fl.name.replace(/\.[^.]+$/, '') }); n++; } catch (e) {} }
   msg.textContent = 'Добавлено: ' + n + '. Тапните картинку, чтобы положить её на текущий кадр.'; changed(); renderAssets();
 }
+let asFilter = 'all', replaceId = null;
+document.querySelectorAll('#as-filter button').forEach(b => b.onclick = () => { asFilter = b.dataset.f; document.querySelectorAll('#as-filter button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderAssets(); });
+/* У гифки из шут-листа есть стопы A и B (начало и конец кадра): «07 GIF» берёт «07A» и «07B», а одиночный стоп «06» идёт как A. */
+function gifAB(a) { if (!isGif(a.img)) return null; const n = (a.name || '').replace(/\s*gif$/i, '').trim(), f = x => state.assets.find(q => q.name === x && !isGif(q.img)); const A = f(n + 'A') || f(n), B = f(n + 'B'); return A || B ? [A && A.img, B && B.img] : null; }
 function placeAsset(a) {
-  commit(); const w = Math.round(Math.min(cv.clientWidth * .4, cv.clientHeight * .4 / a.ar) / view.k), o = { id: uid(), type: 'prop', shape: 'image', img: a.img, ar: a.ar, x: r1((cv.clientWidth / 2 - view.x) / view.k), y: r1((cv.clientHeight / 2 - view.y) / view.k), w, h: Math.round(w * a.ar), rot: 0, label: a.name || '', color: COLORS[5] };
+  if (replaceId) { const o = byId(replaceId); replaceId = null; if (o) { commit(); o.img = a.img; o.ar = a.ar; o.h = Math.round(o.w * a.ar); o.label = a.name || ''; const ab = gifAB(a); if (ab) o.ab = ab; else delete o.ab; $('d-assets').close(); select(o.id); changed(); renderShots(); toast('Референс заменён'); return; } }
+  commit(); const w = Math.round(Math.min(cv.clientWidth * .4, cv.clientHeight * .4 / a.ar) / view.k), o = { id: uid(), type: 'prop', shape: 'image', img: a.img, ar: a.ar, x: r1((cv.clientWidth / 2 - view.x) / view.k), y: r1((cv.clientHeight / 2 - view.y) / view.k), w, h: Math.round(w * a.ar), rot: 0, label: a.name || '', color: COLORS[5] }, ab = gifAB(a); if (ab) o.ab = ab;
   objs().push(o); $('d-assets').close(); setTool('select'); select(o.id); changed(); renderShots(); toast('Референс на кадре «' + shot().name + '»');
 }
 function renderAssets() {
   const el = $('as-grid'); el.textContent = ''; $('as-empty').hidden = state.assets.length > 0; $('as-title').textContent = 'Ассеты проекта' + (state.assets.length ? ' · ' + state.assets.length : '');
   for (const a of state.assets) {
+    if (asFilter !== 'all' && (asFilter === 'gif') !== isGif(a.img)) continue;
     const c = document.createElement('div'); c.className = 'card'; const b = document.createElement('button'); b.className = 'apick'; b.title = 'Положить на кадр «' + shot().name + '»';
     const im = new Image(); im.alt = ''; im.src = state.images[a.img] || ''; b.appendChild(im); const sp = document.createElement('span'); sp.textContent = a.name || ' '; b.appendChild(sp); b.onclick = () => placeAsset(a);
     const del = document.createElement('button'); del.className = 'adel'; del.textContent = '✕'; del.setAttribute('aria-label', 'Убрать из ассетов'); del.onclick = () => { commit(); state.assets = state.assets.filter(x => x !== a); changed(); renderAssets(); };
@@ -693,7 +707,7 @@ function drawObj(c, o, P) {
     } else if (o.shape === 'image' && o.hid) {
       if (P === C) { c.lineWidth = 1.5; c.strokeStyle = P.grid2; c.setLineDash([8, 6]); c.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h); c.setLineDash([]); }
     } else if (o.shape === 'image') {
-      const im = imgEl(o.img); if (im && !(P === C && isGif(o.img))) c.drawImage(im, -o.w / 2, -o.h / 2, o.w, o.h); else if (!im) { c.fillStyle = P.grid; c.fillRect(-o.w / 2, -o.h / 2, o.w, o.h); }
+      const im = imgEl(P !== C && o.ab && o.ab[0] && state.images[o.ab[0]] ? o.ab[0] : o.img); if (im && !(P === C && isGif(o.img))) c.drawImage(im, -o.w / 2, -o.h / 2, o.w, o.h); else if (!im) { c.fillStyle = P.grid; c.fillRect(-o.w / 2, -o.h / 2, o.w, o.h); }
       c.lineWidth = 1; c.strokeStyle = P.grid2; c.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h);
     } else if (o.shape === 'window') {
       c.fillStyle = P.paper; c.fillRect(-o.w / 2, -o.h / 2, o.w, o.h); c.strokeStyle = P.ink; c.lineWidth = 2; c.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h);
@@ -1006,7 +1020,7 @@ function perform(act, G) {
   if (act === 'walls') { if (!open) return room(); const raw = G.corners || rdp(G.pts, Math.max(14 / k, .07 * G.diag)), cs = [snapWall(raw[0][0], raw[0][1])], add = []; for (let i = 1; i < raw.length; i++) cs.push(wallEnd(cs[i - 1].x, cs[i - 1].y, raw[i][0], raw[i][1])); for (let i = 1; i < cs.length; i++) if (Math.hypot(cs[i].x - cs[i - 1].x, cs[i].y - cs[i - 1].y) > 5) add.push(wall(cs[i - 1], cs[i])); return add.length ? { add } : null; }
   if (act === 'delete') { const [x0, y0, x1, y1] = G.box, rm = objs().filter(o => { if (o.pts === G.pts) return false; const q = bounds(o), cx = q.x + q.w / 2, cy = q.y + q.h / 2; return cx > x0 && cx < x1 && cy > y0 && cy < y1 || o.type !== 'wall' && G.pts.some(t => hit(o, t[0], t[1], 2 / k)); }).map(o => o.id); return rm.length ? { add: [], remove: rm } : null; }
   if (act === 'move') { const src = G.src || pick(a[0], a[1], 10 / k, ['camera', 'person']), pts = rdp(G.pts, 2.5 / k); return src ? { add: [], mv: { id: src.id, pts } } : { add: [{ id: uid(), type: 'arrow', pts, color: null }] }; }
-  if (act === 'sun' && open && G.chord * k > 40 && !G.closed && G.chord / G.len > .7) { const body = arrowSplit(G.pts) || G.pts, s0 = body[0], s1 = body[body.length - 1]; return { add: [], sun: Math.atan2(s0[1] - s1[1], s0[0] - s1[0]) }; }
+  if (act === 'sun' && open && G.chord * k > 40 && !G.closed && G.chord / G.len > .7) { const body = arrowSplit(G.pts) || G.pts, s0 = body[0], s1 = body[body.length - 1]; return { add: [], sun: Math.atan2(s0[1] - s1[1], s0[0] - s1[0]), sp: { x: s0[0], y: s0[1] }, aim: { x: s1[0], y: s1[1] } }; }
   if (act === 'sun') { const q = planBounds(objs().filter(o => o.pts !== G.pts)) || { x: 0, y: 0, w: 600, h: 400 }; return { add: [], sun: Math.atan2(G.y - (q.y + q.h / 2), G.x - (q.x + q.w / 2)) }; }
   if (act === 'text') { const t = make('text', G.x, G.y); return { add: [t], select: t.id }; }
   const pi = PRESETS.findIndex(p => 'p:' + p.n === act); if (pi < 0) return null;
@@ -1036,7 +1050,7 @@ function strokeDist(a, b) { let d1 = 0, d2 = 0; for (let i = 0; i < 32; i++) { d
 function matchCustom(p, skipAct) { if (!custom.length) return null; const q = normStroke(p); let best = null; for (const t of custom) { if (t.act === skipAct) continue; const d = strokeDist(q, t.pts); if (!best || d < best.d) best = { d, act: t.act }; } return best; }
 const saveCustom = () => { custom.upd = Date.now(); idb.set('gestures2', { upd: custom.upd, list: JSON.parse(JSON.stringify(custom)) }).catch(() => {}); pushSettings(); };
 const actName = v => (actions().find(q => q[0] === v) || [0, v])[1];
-const applySun = r => { if (r.look) { const o = byId(r.look.id); if (o) { o.rot = r.look.rot; r.select = o.id; } } if (r.sun != null) { const v = env(); v.sun = r.sun; v.time = 'day'; syncEnv(); } if (r.mv) { const o = byId(r.mv.id); if (o) setMove(o, r.mv.pts); r.select = r.mv.id; } };
+const applySun = r => { if (r.look) { const o = byId(r.look.id); if (o) { o.rot = r.look.rot; r.select = o.id; } } if (r.sun != null) { const v = env(); v.sun = r.sun; v.time = 'day'; if (r.sp) setSun(r.sp, r.aim); else { delete v.sp; syncEnv(); } } if (r.mv) { const o = byId(r.mv.id); if (o) setMove(o, r.mv.pts); r.select = r.mv.id; } };
 /* Порядок распознавания: от актёра или камеры (взгляд или движение), стрелка с наконечником, свои жесты из мастера, фигуры. */
 function recognize(d) {
   const k = view.k, raw = trimHooks(d.pts), head = arrowSplit(raw), p = head || raw, a = p[0], b = p[p.length - 1], ch = Math.hypot(b[0] - a[0], b[1] - a[1]), len = pathLen(p);
@@ -1166,7 +1180,7 @@ function finishPts(arr, q) { if (q) { const L = arr[arr.length - 1]; if (!L || M
 function chaikin(p, n) { for (let k = 0; k < n && p.length > 2; k++) { const o = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; o.push([r1(a[0] * .75 + b[0] * .25), r1(a[1] * .75 + b[1] * .25)], [r1(a[0] * .25 + b[0] * .75), r1(a[1] * .25 + b[1] * .75)]); } o.push(p[p.length - 1]); p = o; } return p; }
 function cancelGesture() {
   if (!g) return;
-  const back = g.moved && ['drag', 'handle', 'mdrag', 'sun'].includes(g.type);
+  const back = g.moved && ['drag', 'handle', 'mdrag', 'sun', 'aim'].includes(g.type);
   draft = null; g = null;
   if (back && undo.length) { restore(undo.pop()); syncBtns(); }
   render();
@@ -1188,6 +1202,7 @@ cv.addEventListener('pointerdown', e => {
   const base = { pid: e.pointerId, pen: !touch, sx: p.sx, sy: p.sy, x: p.x, y: p.y, moved: false };
   if (t === 'select') {
     const sg = sunGeom(); if (sg && Math.hypot(p.x - sg.x, p.y - sg.y) < 34 + (touch ? 14 : 6) / view.k) { select(null); g = { ...base, type: 'sun', cx: sg.cx, cy: sg.cy }; return; }
+    if (sg && Math.hypot(p.x - sg.cx, p.y - sg.cy) < 22 + (touch ? 14 : 6) / view.k) { select(null); g = { ...base, type: 'aim' }; return; }
     const s = sel && byId(sel);
     if (s) for (const h of handles(s)) if (Math.hypot(p.x - h.x, p.y - h.y) < (touch ? 24 : 16) / view.k) { g = { ...base, type: 'handle', kind: h.kind, id: s.id, src: JSON.stringify(s), kids: kidsOf(s) }; return; }
     const gh = !multi.size && objs().find(q => { if (!q.move) return false; const c0 = fromLocal({ x: q.move.x, y: q.move.y, rot: q.move.rot }, q.type === 'camera' ? -32 : 0, 0); return Math.hypot(p.x - c0.x, p.y - c0.y) < 30 + tol * .5; });
@@ -1265,7 +1280,8 @@ cv.addEventListener('pointermove', e => {
     for (const js of g.srcs) { const src = JSON.parse(js), o = byId(src.id); if (o) moveObj(o, src, p.x - g.x, p.y - g.y); } changed(); return;
   }
   else if (g.type === 'marq') { if (far) { g.x2 = p.x; g.y2 = p.y; } }
-  else if (g.type === 'sun') { if (!g.moved) { if (!far) return; commit(); g.moved = true; } env().sun = Math.atan2(p.y - g.cy, p.x - g.cx); changed(); return; }
+  else if (g.type === 'sun') { if (!g.moved) { if (!far) return; commit(); g.moved = true; } setSun({ x: p.x, y: p.y }); changed(); return; }
+  else if (g.type === 'aim') { if (!g.moved) { if (!far) return; commit(); g.moved = true; } setSun(env().sp || (() => { const s0 = sunGeom(); return s0 && { x: s0.x, y: s0.y }; })(), { x: p.x, y: p.y }); changed(); return; }
   else if (g.type === 'handle') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
     const o = byId(g.id); if (!o) return;
@@ -1325,7 +1341,7 @@ function endPointer(e) {
   else if (g.type === 'sdraw') {
     finishPts(d.pts, g.last); const pts = trimHooks(d.pts), body = arrowSplit(pts) || pts, a = body[0], b = body[body.length - 1], q = planBounds() || { x: 0, y: 0, w: 600, h: 400 };
     const ang = pathLen(body) * view.k > 30 ? Math.atan2(a[1] - b[1], a[0] - b[0]) : Math.atan2(a[1] - (q.y + q.h / 2), a[0] - (q.x + q.w / 2));
-    commit(); const v = env(); v.sun = ang; v.time = 'day'; syncEnv(); setTool('select'); changed(); toast('Солнце у края плана, лучи показывают, куда падает свет. Значок можно тянуть по кругу');
+    commit(); const v = env(); v.sun = ang; if (pathLen(body) * view.k > 30) setSun({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }); else setSun({ x: a[0], y: a[1] }); setTool('select'); changed(); toast('Солнце стоит в начале стрелки и светит в крестик. Оба можно двигать');
   }
   else if (g.type === 'place' && d.type !== 'text' && g.pts && pathLen(g.pts) * view.k > 34 && (() => { finishPts(g.pts, g.last); const pts = trimHooks(g.pts), act = d.type === 'prop' ? 'p:' + PRESETS[preset].n : d.type, [, G] = classify(pts); G.pts = pts; const r = perform(act, G); if (!r || !r.add || !r.add.length) return false; commit(); applySun(r); objs().push(...r.add); setTool('select'); select(r.add[0].id); changed(); if (r.after) r.after(); return true; })()) {}
   else if (g.type === 'place') { if (d.type === 'prop' && WALLMOUNT.includes(d.shape)) mountOnWall(d, d.x, d.y); const host = d.type === 'text' && imgAt(d.x, d.y); if (host) { d.on = host.id; d.color = COLORS[1]; } commit(); objs().push(d); setTool('select'); select(d.id); changed(); if (d.type === 'text') { const fl = $('f-label'); fl.focus(); fl.select(); } }
@@ -1358,7 +1374,9 @@ function penTap(gp, id) {
 }
 function setTool(t) { if (t !== 'select' && t !== 'pen') lastTool = t; tool = t; sel = null; multi.clear(); if (state) hint(); document.querySelectorAll('.tool[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); cv.style.cursor = t === 'select' ? 'default' : 'crosshair'; syncInsp(); render(); }
 document.querySelectorAll('.tool[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
-$('b-img').onclick = () => { $('as-msg').textContent = ''; renderAssets(); $('as-hint').textContent = 'Тап по картинке кладёт её на кадр «' + shot().name + '» сцены «' + scene().name + '». На другие кадры она не попадёт.'; $('d-assets').showModal(); };
+function openAssets(rid) { replaceId = rid || null; $('as-msg').textContent = ''; renderAssets(); $('as-hint').textContent = rid ? 'Выберите картинку: она встанет на место выбранного референса, размер и положение сохранятся.' : 'Тап по картинке кладёт её на кадр «' + shot().name + '» сцены «' + scene().name + '». На другие кадры она не попадёт.'; $('d-assets').showModal(); }
+$('f-replace').onclick = () => { if (sel) openAssets(sel); };
+$('b-img').onclick = () => { replaceId = null; $('as-msg').textContent = ''; renderAssets(); $('as-hint').textContent = 'Тап по картинке кладёт её на кадр «' + shot().name + '» сцены «' + scene().name + '». На другие кадры она не попадёт.'; $('d-assets').showModal(); };
 $('img-file').onchange = e => { addImages(e.target.files); e.target.value = ''; };
 function select(id) { multi.clear(); sel = id; syncInsp(); render(); }
 function syncInsp() {
@@ -1588,7 +1606,7 @@ $('m-paste').onclick = async () => {
   } catch (e) { msg.textContent = 'Браузер не дал прочитать буфер. Закройте окно и вставьте на плане: Cmd+V или «Вставить» в меню iPad.'; }
 };
 $('d-copy').onclick = async () => { const imgs = {}; scene().shots.forEach(h => h.objects.forEach(o => { if (o.img) imgs[o.img] = state.images[o.img]; })); try { await navigator.clipboard.writeText(JSON.stringify({ ...scene(), images: imgs })); $('d-copy').textContent = 'Скопирована'; } catch (e) { $('d-copy').textContent = 'Не скопировалась'; } };
-const TIPS = { select: 'Тап пером выбирает, перетаскивание двигает, рамка выбирает несколько. Два тапа — перо, три тапа — последний инструмент.', pen: 'Рисуйте фигуру одним штрихом. Вокруг пера появятся догадки: тапните нужную или «Линия». Следующий штрих принимает выделенную.', wall: 'Ведите линию: прямая станет стеной, с углами получится цепочка стен, замкнутая станет комнатой.', person: 'Тап ставит актёра. Круг ставит его в центр, линия от точки задаёт взгляд. У выбранного актёра кнопка «Движение» показывает, куда он идёт.', camera: 'Тап ставит камеру. Линия задаёт направление, галочка V ставит камеру в острие и смотрит в раскрытие. Выберите камеру и нажмите «Движение», чтобы показать, куда она едет.', prop: 'Выберите предмет внизу. Тап по пустому месту ставит его и возвращает к выбору (три тапа — снова реквизит), обводка задаёт размер и поворот, подкова ставит диван спинкой к закрытой стороне.', arrow: 'Ведите линию от камеры или актёра, движение подпишется само.', text: 'Тапните там, где нужна подпись.', sun: 'Проведите стрелку, куда падает свет: солнце встанет у края плана, откуда начата стрелка. Потом значок солнца можно тянуть по кругу. Выключить солнце или сделать ночь — кнопка «ИНТ · ДЕНЬ» над планом.', eraser: 'Проведите по линиям, стенам и стрелкам.' };
+const TIPS = { select: 'Тап пером выбирает, перетаскивание двигает, рамка выбирает несколько. Два тапа — перо, три тапа — последний инструмент.', pen: 'Рисуйте фигуру одним штрихом. Вокруг пера появятся догадки: тапните нужную или «Линия». Следующий штрих принимает выделенную.', wall: 'Ведите линию: прямая станет стеной, с углами получится цепочка стен, замкнутая станет комнатой.', person: 'Тап ставит актёра. Круг ставит его в центр, линия от точки задаёт взгляд. У выбранного актёра кнопка «Движение» показывает, куда он идёт.', camera: 'Тап ставит камеру. Линия задаёт направление, галочка V ставит камеру в острие и смотрит в раскрытие. Выберите камеру и нажмите «Движение», чтобы показать, куда она едет.', prop: 'Выберите предмет внизу. Тап по пустому месту ставит его и возвращает к выбору (три тапа — снова реквизит), обводка задаёт размер и поворот, подкова ставит диван спинкой к закрытой стороне.', arrow: 'Ведите линию от камеры или актёра, движение подпишется само.', text: 'Тапните там, где нужна подпись.', sun: 'Проведите стрелку от солнца к тому месту, куда оно светит. Потом значок солнца двигается куда угодно, ближе или дальше, а крестик — точка, куда направлены лучи. Выключить солнце или сделать ночь — кнопка «ИНТ · ДЕНЬ» над планом.', eraser: 'Проведите по линиям, стенам и стрелкам.' };
 const WTIPS = { wall: 'Протяните линию. Угол сам встаёт на 0, 45 или 90°, длина видна рядом, концы липнут к соседним стенам.', room: 'Протяните прямоугольник: получится комната из четырёх стен, размер виден внутри.', window: 'Тапните по стене: окно встанет на неё само.', door: 'Тапните по стене и потяните в ту сторону, куда дверь открывается.', gap: 'Тапните по стене: арка, проём без двери.' };
 let lastPtr = null;
 const TRING = [['select', 'Выбор'], ['pen', 'Перо'], ['wall', 'Стена'], ['person', 'Актёр'], ['camera', 'Камера'], ['prop', 'Реквизит'], ['sun', 'Солнце'], ['text', 'Текст'], ['eraser', 'Ластик'], ['undo', 'Отменить']];
@@ -1600,6 +1618,15 @@ function showToolRing(sx, sy) {
 }
 function hideToolRing() { $('tring').hidden = true; }
 $('tring-close').onclick = hideToolRing;
+function dragScroll(el) {
+  let d = null;
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; d = { x: e.clientX, l: el.scrollLeft, moved: false, id: e.pointerId }; });
+  el.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 6) d.moved = true; if (d.moved) el.scrollLeft = d.l - dx; });
+  const end = () => { if (d && d.moved) { const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; el.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => el.removeEventListener('click', stop, { capture: true }), 0); } d = null; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', () => d = null);
+  el.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+}
+dragScroll($('shots')); dragScroll($('tabs'));
 /* Мост из приложения для iPad: сжатие Pencil Pro открывает кольцо инструментов у кончика пера, двойной тап по Pencil возвращает к выбору. */
 window.mubinovPencil = (kind, x, y) => {
   const r = $('stage').getBoundingClientRect(), sx = x != null ? x - r.left : lastPtr ? lastPtr.sx : r.width / 2, sy = y != null ? y - r.top : lastPtr ? lastPtr.sy : r.height / 2;
@@ -1751,7 +1778,13 @@ async function exportPDF() {
     for (const sc of state.scenes) {
       const seen = new Set();
       for (const h of sc.shots) page(makeCanvas(h.objects, sc.name + ' · ' + h.name, 2600));
-      for (const h of sc.shots) for (const o of h.objects) { const im = o.img && !seen.has(o.img) && imgEl(o.img); if (!im) continue; seen.add(o.img); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); page(c); }
+      for (const h of sc.shots) for (const o of h.objects) {
+        if (!o.img || seen.has(h.id + o.img) || o.hid) continue; seen.add(h.id + o.img);
+        const ab = (o.ab || []).map(id => id && imgEl(id)).filter(Boolean);
+        if (ab.length) { const W = 1600, gap = 30, cw = ab.length === 2 ? (W - gap) / 2 : W, ch = Math.max(...ab.map(m => cw * m.naturalHeight / m.naturalWidth)), c = document.createElement('canvas'); c.width = W; c.height = Math.round(ch + 90); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = LIGHT.ink; x.font = FONT(30, 700); x.textBaseline = 'middle'; x.fillText(sc.name + ' · ' + h.name + (o.label ? ' · ' + o.label : ''), 0, 28);
+          ab.forEach((m, i) => { const ox = i * (cw + gap), hh = cw * m.naturalHeight / m.naturalWidth; x.drawImage(m, ox, 70, cw, hh); x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(ox + 12, 82, 56, 44); x.fillStyle = '#fff'; x.font = FONT(30, 700); x.fillText(ab.length === 2 ? (i ? 'B' : 'A') : 'A', ox + 28, 105); }); page(c); continue; }
+        const im = imgEl(o.img); if (!im) continue; const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); page(c);
+      }
     }
     doc.save(projName().replace(/[^\p{L}\p{N} ._-]+/gu, ' ').trim() + '.pdf'); msg.textContent = 'PDF готов: ' + n + ' стр.';
   } catch (e) { msg.textContent = 'PDF не собрался. Проверьте интернет и повторите.'; }
