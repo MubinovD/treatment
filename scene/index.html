@@ -351,7 +351,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 19:48', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 19:55', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -1445,8 +1445,10 @@ fillPresets();
 $('w-snap').onclick = () => { state.snap = !state.snap; $('w-snap').setAttribute('aria-pressed', state.snap); toast(state.snap ? 'Стены липнут к сетке ' + (state.grid || 50) / 2 + ' см' : 'Привязка к сетке выключена'); changed(); };
 document.querySelectorAll('#wallbar button[data-wm]').forEach(b => b.onclick = () => { wallMode = b.dataset.wm; document.querySelectorAll('#wallbar button[data-wm]').forEach(x => x.setAttribute('aria-pressed', x === b)); hint(); });
 let labelDirty = false;
-$('f-label').addEventListener('focus', () => labelDirty = false);
-$('f-label').addEventListener('input', e => { const o = byId(sel); if (!o) return; if (!labelDirty) { commit(); labelDirty = true; } if (o.type === 'text') o.text = e.target.value; else o.label = e.target.value; changed(); });
+let labelOld = ''; $('f-label').addEventListener('focus', () => { labelDirty = false; const o = byId(sel); labelOld = o ? o.label || '' : ''; });
+/* Имя актёра одно на всю сцену: тот же персонаж во всех кадрах сцены (по связке pid, а в старых проектах по прежнему имени). */
+function renameActor(o, old, name) { const key = o.pid || o.id; for (const sh of scene().shots) for (const q of sh.objects) if (q !== o && q.type === 'person' && ((q.pid || q.id) === key || old.trim() && q.label === old)) { q.label = name; q.pid = key; } o.pid = key; }
+$('f-label').addEventListener('input', e => { const o = byId(sel); if (!o) return; if (!labelDirty) { commit(); labelDirty = true; } if (o.type === 'text') o.text = e.target.value; else { if (o.type === 'person') { renameActor(o, labelOld, e.target.value); labelOld = e.target.value; } o.label = e.target.value; } changed(); });
 $('f-label').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('f-label').addEventListener('blur', () => { const o = byId(sel); if (o && o.type === 'text' && !o.text.trim()) { shot().objects = objs().filter(x => x !== o); select(null); changed(); } });
 function stepNum(d) { const o = byId(sel); if (!o) return; commit(); o.num = clamp(o.num + d, 1, 99); syncInsp(); changed(); }
@@ -1505,7 +1507,7 @@ $('d-ok').onclick = () => $('d-scene').close();
 for (const [id, key] of [['e-loc', 'loc'], ['e-time', 'time']]) $(id).querySelectorAll('button').forEach(b => b.onclick = () => { commit(); env()[key] = b.dataset.v; syncEnv(); changed(); });
 $('e-sun').onchange = e => { commit(); const v = env(); if (e.target.checked) v.sun = v.lastSun ?? -2.3; else { v.lastSun = v.sun; v.sun = null; } syncEnv(); changed(); };
 $('b-env').onclick = () => openDlg('scene');
-function addShot() { commit(); const n = JSON.parse(JSON.stringify(shot())); n.id = uid(); n.name = 'Кадр ' + (scene().shots.length + 1); n.objects = n.objects.filter(o => o.shape !== 'image' && !o.on); n.objects.forEach(o => o.id = uid()); scene().shots.splice(scene().shot + 1, 0, n); scene().shot++; sel = null; multi.clear(); renderTabs(); syncInsp(); changed(); }
+function addShot() { commit(); const n = JSON.parse(JSON.stringify(shot())); n.id = uid(); n.name = 'Кадр ' + (scene().shots.length + 1); n.objects = n.objects.filter(o => o.shape !== 'image' && !o.on); n.objects.forEach(o => { if (o.type === 'person') o.pid = o.pid || o.id; o.id = uid(); }); scene().shots.splice(scene().shot + 1, 0, n); scene().shot++; sel = null; multi.clear(); renderTabs(); syncInsp(); changed(); }
 $('d-dup').onclick = () => {
   if (dlgMode === 'shot') addShot();
   else { commit(); const n = JSON.parse(JSON.stringify(scene())); n.id = uid(); n.name += ' 2'; n.shots.forEach(h => { h.id = uid(); h.objects.forEach(o => o.id = uid()); }); state.scenes.splice(state.cur + 1, 0, n); state.cur++; sel = null; multi.clear(); renderTabs(); changed(); }
