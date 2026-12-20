@@ -105,7 +105,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #shotbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 #toast{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:999px;font-size:13px;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)}
 #toast[hidden],#ask[hidden],#ring[hidden]{display:none}
-#ring{position:absolute;width:0;height:0;z-index:5}
+#ring,#tring{position:absolute;width:0;height:0;z-index:5}
+#tring .ri,#tring .rc{position:absolute;transform:translate(-50%,-50%);height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);font-size:13px;font-weight:500;white-space:nowrap}
+#tring .ri[aria-pressed="true"]{background:var(--ink);color:var(--panel)}#tring .rc{width:46px;height:46px;padding:0;border-radius:50%;color:var(--muted)}#tring[hidden]{display:none}
 #ring .ri,#ring .rc{position:absolute;transform:translate(-50%,-50%);height:36px;padding:0 11px;border-radius:18px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);font-size:13px;font-weight:500;white-space:nowrap}
 #ring .ri.top{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 #ring .rc{left:0;top:0;width:58px;height:58px;padding:0;border-radius:50%;font-size:12px;color:var(--muted)}
@@ -155,6 +157,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="chip" id="b-gal" title="Все снимки">Снимки <b id="gal-n">0</b></button></div>
 
   <div id="toast" role="status" hidden></div>
+  <div id="tring" hidden aria-label="Инструменты"><div id="tring-items"></div><button class="rc" id="tring-close" aria-label="Закрыть">✕</button></div>
   <div id="ring" hidden aria-label="Что это?"><div id="ring-items"></div><button class="rc" id="ring-keep" title="Оставить линией" aria-label="Оставить линией">Линия</button></div>
   <div id="ask" hidden><span id="ask-t" role="status"></span><div id="ask-c"></div></div>
   <div id="presets" class="float" hidden aria-label="Что поставить"></div>
@@ -268,6 +271,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
     <p><b>Комната или дом изнутри.</b> Инструмент «Стена» → «Комната» → протяните прямоугольник. Там же «Окно» и «Дверь»: тап по стене ставит их на место.</p>
     <p><b>Отдельная стена.</b> «Стена» → протяните линию. Угол встаёт на 0, 45 или 90°, длина видна рядом. Концы выбранной стены можно тянуть.</p>
     <p><b>Дом и двор снаружи.</b> «Реквизит» → «Стены и дом»: дом, ворота, забор, навес. Деревья, машины и люди лежат в разделе «Улица».</p>
+    <p><b>Кнопки Apple Pencil</b> (в приложении для iPad). Сжатие Pencil Pro открывает кольцо инструментов у кончика пера, двойной тап по карандашу возвращает к выбору.</p>
     <p><b>Тапы пером.</b> Один тап в любом инструменте возвращает к выбору и выделяет то, что под пером. Два тапа включают перо, три — последний выбранный инструмент. Удержание пера на объекте берёт его и двигает.</p>
     <p><b>Стены.</b> Стены, сходящиеся в углу, двигаются вместе: тяните угол или саму стену, соседние тянутся за ней. Стена, продолженная по прямой, сливается в одну.</p>
     <p><b>Догадки.</b> После штриха пером вокруг его конца появляется кольцо вариантов, самый вероятный выделен и показан на плане. Тап выбирает вариант, «Линия» в центре оставляет рисунок как есть, следующий штрих принимает выделенный. Pencil над вариантом показывает его заранее.</p>
@@ -329,7 +333,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 19:07', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 19:14', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -1142,7 +1146,7 @@ cv.addEventListener('pointerdown', e => {
     else { select(null); g = { ...base, type: 'marq' }; }
   } else {
     /* Касание объекта пером ничего не создаёт: тап выбирает, удержание берёт и двигает. Рисование начинается, только когда перо поехало. */
-    const ho = t !== 'eraser' && pick(p.x, p.y, tol);
+    const ho = t !== 'eraser' && !(t === 'wall' && !['wall', 'room'].includes(wallMode)) && pick(p.x, p.y, tol);
     if (ho) { g = { ...base, type: 'maybe', obj: ho.id, tool: t }; clearTimeout(holdT); holdT = setTimeout(() => { if (g && g.type === 'maybe') { const o = byId(g.obj); if (!o) return; select(o.id); Object.assign(g, { type: 'drag', id: o.id, src: JSON.stringify(o), kids: kidsOf(o) }); render(); } }, 320); render(); return; }
     startTool(t, p, base, tol);
   }
@@ -1180,7 +1184,7 @@ function eraseAt(p, tol) {
   shot().objects = objs().filter(x => x !== o); if (sel === o.id) select(null); changed();
 }
 cv.addEventListener('pointermove', e => {
-  const touch = e.pointerType === 'touch', p = pos(e);
+  const touch = e.pointerType === 'touch', p = pos(e); lastPtr = p;
   if (touch && ptrs.has(e.pointerId)) ptrs.set(e.pointerId, p);
   if (!g) return;
   if (g.type === 'pinch') {
@@ -1259,7 +1263,7 @@ function endPointer(e) {
     }
   }
   else if (g.type === 'room') { if (g.x2 != null) { const c1 = snapWall(g.x, g.y), c2 = snapWall(g.x2, g.y2); if (Math.abs(c2.x - c1.x) > 20 && Math.abs(c2.y - c1.y) > 20) { const cs = [[c1.x, c1.y], [c2.x, c1.y], [c2.x, c2.y], [c1.x, c2.y]]; commit(); objs().push(...cs.map((q, i) => ({ id: uid(), type: 'wall', x1: q[0], y1: q[1], x2: cs[(i + 1) % 4][0], y2: cs[(i + 1) % 4][1] }))); mergeWalls(); changed(); } } }
-  else if (g.type === 'open') { delete d.wallId; commit(); objs().push(d); select(d.id); changed(); if (d.shape === 'door') askDoor(d.id); }
+  else if (g.type === 'open') { delete d.wallId; commit(); objs().push(d); changed(); if (d.shape === 'door') askDoor(d.id); }
   else if (g.type === 'wall') { if (Math.hypot(d.x2 - d.x1, d.y2 - d.y1) > 10) { commit(); objs().push(d); mergeWalls(); changed(); } }
   else if (g.type === 'sdraw') {
     finishPts(d.pts, g.last); const pts = trimHooks(d.pts), body = arrowSplit(pts) || pts, a = body[0], b = body[body.length - 1], q = planBounds() || { x: 0, y: 0, w: 600, h: 400 };
@@ -1379,7 +1383,7 @@ addEventListener('keydown', e => {
   else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); sel = null; multi = new Set(objs().map(o => o.id)); syncInsp(); render(); }
   else if (!e.metaKey && !e.ctrlKey && !e.altKey && { KeyV: 'select', KeyP: 'pen', KeyW: 'wall', KeyA: 'person', KeyC: 'camera', KeyR: 'prop', KeyM: 'arrow', KeyT: 'text', KeyE: 'eraser' }[e.code]) setTool({ KeyV: 'select', KeyP: 'pen', KeyW: 'wall', KeyA: 'person', KeyC: 'camera', KeyR: 'prop', KeyM: 'arrow', KeyT: 'text', KeyE: 'eraser' }[e.code]);
   else if (e.code === 'Digit0') fit();
-  else if (e.key === 'Escape') { if (pend) { hideRing(); return; } select(null); setTool('select'); }
+  else if (e.key === 'Escape') { if (!$('tring').hidden) { hideToolRing(); return; } if (pend) { hideRing(); return; } select(null); setTool('select'); }
 });
 
 /* сцены */
@@ -1529,6 +1533,22 @@ $('m-paste').onclick = async () => {
 $('d-copy').onclick = async () => { const imgs = {}; scene().shots.forEach(h => h.objects.forEach(o => { if (o.img) imgs[o.img] = state.images[o.img]; })); try { await navigator.clipboard.writeText(JSON.stringify({ ...scene(), images: imgs })); $('d-copy').textContent = 'Скопирована'; } catch (e) { $('d-copy').textContent = 'Не скопировалась'; } };
 const TIPS = { select: 'Тап пером выбирает, перетаскивание двигает, рамка выбирает несколько. Два тапа — перо, три тапа — последний инструмент.', pen: 'Рисуйте фигуру одним штрихом. Вокруг пера появятся догадки: тапните нужную или «Линия». Следующий штрих принимает выделенную.', wall: 'Ведите линию: прямая станет стеной, с углами получится цепочка стен, замкнутая станет комнатой.', person: 'Тап ставит актёра. Круг ставит его в центр, линия от точки задаёт взгляд. У выбранного актёра кнопка «Движение» показывает, куда он идёт.', camera: 'Тап ставит камеру. Линия задаёт направление, галочка V ставит камеру в острие и смотрит в раскрытие. Выберите камеру и нажмите «Движение», чтобы показать, куда она едет.', prop: 'Выберите предмет внизу. Тап по пустому месту ставит его и возвращает к выбору (три тапа — снова реквизит), обводка задаёт размер и поворот, подкова ставит диван спинкой к закрытой стороне.', arrow: 'Ведите линию от камеры или актёра, движение подпишется само.', text: 'Тапните там, где нужна подпись.', sun: 'Проведите стрелку, куда падает свет: солнце встанет у края плана, откуда начата стрелка. Потом значок солнца можно тянуть по кругу. Выключить солнце или сделать ночь — кнопка «ИНТ · ДЕНЬ» над планом.', eraser: 'Проведите по линиям, стенам и стрелкам.' };
 const WTIPS = { wall: 'Протяните линию. Угол сам встаёт на 0, 45 или 90°, длина видна рядом, концы липнут к соседним стенам.', room: 'Протяните прямоугольник: получится комната из четырёх стен, размер виден внутри.', window: 'Тапните по стене: окно встанет на неё само.', door: 'Тапните по стене и потяните в ту сторону, куда дверь открывается.', gap: 'Тапните по стене: арка, проём без двери.' };
+let lastPtr = null;
+const TRING = [['select', 'Выбор'], ['pen', 'Перо'], ['wall', 'Стена'], ['person', 'Актёр'], ['camera', 'Камера'], ['prop', 'Реквизит'], ['sun', 'Солнце'], ['text', 'Текст'], ['eraser', 'Ластик'], ['undo', 'Отменить']];
+function showToolRing(sx, sy) {
+  const el = $('tring'), list = $('tring-items'), n = TRING.length, R = 122; list.textContent = '';
+  TRING.forEach(([t, lb], i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n, b = document.createElement('button'); b.className = 'ri'; b.textContent = lb; b.style.left = Math.cos(a) * R + 'px'; b.style.top = Math.sin(a) * R + 'px'; b.setAttribute('aria-pressed', t === tool);
+    b.onclick = () => { hideToolRing(); if (t === 'undo') doUndo(); else { setTool(t); toast(lb); } }; list.appendChild(b); });
+  const W = $('stage').clientWidth, H = $('stage').clientHeight; el.style.left = clamp(sx, 150, W - 150) + 'px'; el.style.top = clamp(sy, 130, H - 130) + 'px'; el.hidden = false;
+}
+function hideToolRing() { $('tring').hidden = true; }
+$('tring-close').onclick = hideToolRing;
+/* Мост из приложения для iPad: сжатие Pencil Pro открывает кольцо инструментов у кончика пера, двойной тап по Pencil возвращает к выбору. */
+window.mubinovPencil = (kind, x, y) => {
+  const r = $('stage').getBoundingClientRect(), sx = x != null ? x - r.left : lastPtr ? lastPtr.sx : r.width / 2, sy = y != null ? y - r.top : lastPtr ? lastPtr.sy : r.height / 2;
+  if (kind === 'squeeze') { if (!$('tring').hidden) hideToolRing(); else { if (pend) hideRing(); showToolRing(sx, sy); } }
+  else if (kind === 'doubleTap') { hideToolRing(); if (pend) hideRing(); setTool('select'); toast('Выбор'); }
+};
 $('ring-keep').onclick = () => { hideRing(); toast('Оставлено линией'); };
 function hint() { $('hint').textContent = (state.stage === 'plan' && tool === 'pen' ? 'План: проведите по стене — окно, дверь или арка, линия в стороне — стена, большой прямоугольник — комната. ' : '') + (tool === 'pen' && !state.smart ? 'Перо рисует свободные линии. Включите автораспознавание, чтобы фигуры становились объектами.' : tool === 'wall' ? WTIPS[wallMode] : TIPS[tool]) + (state.finger ? ' Палец рисует, два пальца двигают план.' : ''); }
 /* Облако: строки в таблице shots с project_id «mubinov-scene» (шут-лист их не показывает), картинки в хранилище media/scene/. */
