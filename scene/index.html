@@ -194,6 +194,7 @@ dialog h2{margin:0 0 12px;font-size:17px;text-wrap:balance}
 dialog p,.row small{margin:8px 0;color:var(--muted);font-weight:400}
 dialog h3{margin:18px 0 2px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row.col{flex-direction:column;align-items:stretch}#d-desc{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;width:100%}#d-tag{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:160px}.sk{display:flex;gap:8px;align-items:center}.sk img{height:44px;border-radius:6px}
 .row>span{min-width:0}
 .row small{display:block;margin:2px 0 0;font-size:12px}
 .tg{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:14px;background:var(--grid2);position:relative;cursor:pointer;transition:background .15s}
@@ -240,6 +241,14 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
     <div class="row"><span>Локация</span><div class="seg" id="e-loc"><button class="chip" data-v="int">Интерьер</button><button class="chip" data-v="ext">Экстерьер</button></div></div>
     <div class="row"><span>Время</span><div class="seg" id="e-time"><button class="chip" data-v="day">День</button><button class="chip" data-v="night">Ночь</button></div></div>
     <label class="row"><span>Солнце<small>Значок появится у края плана. Тяните его вокруг, чтобы показать, откуда светит.</small></span><input class="tg" type="checkbox" id="e-sun"></label>
+  </div>
+  <div id="d-shot">
+    <label class="row col"><span>Описание<small>Видно на странице просмотра и в PDF</small></span><textarea id="d-desc" rows="3" placeholder="Например: камера пролетает над столом, слева появляется рука"></textarea></label>
+    <label class="row"><span>Метка<small>Короткая пометка на стопе кадра</small></span><input id="d-tag" type="text" autocomplete="off" placeholder="2 дубля"></label>
+  </div>
+  <div id="d-view">
+    <label class="row"><span>Показывать развёрнутой на 180°<small>Только на странице просмотра и в её PDF</small></span><input class="tg" type="checkbox" id="e-flip"></label>
+    <div class="row"><span>Эскиз локации<small>Из ассетов проекта. Стоит у сцены на странице просмотра</small></span><span class="sk"><img id="e-sk-img" alt="" hidden><button class="chip" id="e-sketch">Выбрать</button><button class="chip" id="e-sk-del" hidden>Убрать</button></span></div>
   </div>
   <div class="acts"><button class="tb" id="d-dup">Дублировать</button><button class="tb" id="d-copy">Скопировать сцену</button><button class="tb" id="d-del">Удалить сцену</button><button class="tb pri" id="d-ok">Готово</button></div>
 </dialog>
@@ -343,7 +352,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
   <img id="png-img" alt="План сцены">
   <p>Зажмите картинку и выберите «Сохранить в Фото» или «Скопировать».</p>
   <p id="png-msg" role="status"></p>
-  <div class="acts"><a class="tb" id="png-dl" hidden style="text-decoration:none">Скачать PNG</a><button class="tb" id="png-gif">GIF движения</button><button class="tb" id="png-pdf" hidden>PDF всех кадров</button><button class="tb" id="png-restore" hidden>Вернуть на план</button><button class="tb" id="png-del" hidden>Удалить снимок</button><button class="tb pri" id="png-ok">Закрыть</button></div>
+  <div class="acts"><a class="tb" id="png-dl" hidden style="text-decoration:none">Скачать PNG</a><button class="tb" id="png-gif">GIF движения</button><button class="tb" id="png-view">Страница для просмотра</button><button class="tb" id="png-pdf" hidden>PDF всех кадров</button><button class="tb" id="png-restore" hidden>Вернуть на план</button><button class="tb" id="png-del" hidden>Удалить снимок</button><button class="tb pri" id="png-ok">Закрыть</button></div>
 </dialog>
 
 <script>
@@ -352,7 +361,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 19:59', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 21:32', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -580,6 +589,7 @@ document.querySelectorAll('#as-filter button').forEach(b => b.onclick = () => { 
 /* У гифки из шут-листа есть стопы A и B (начало и конец кадра): «07 GIF» берёт «07A» и «07B», а одиночный стоп «06» идёт как A. */
 function gifAB(a) { if (!isGif(a.img)) return null; const n = (a.name || '').replace(/\s*gif$/i, '').trim(), f = x => state.assets.find(q => q.name === x && !isGif(q.img)); const A = f(n + 'A') || f(n), B = f(n + 'B'); return A || B ? [A && A.img, B && B.img] : null; }
 function placeAsset(a) {
+  if (sketchPick) { sketchPick = false; commit(); scene().sketch = a.img; $('d-assets').close(); changed(); openDlg('scene'); toast('Эскиз стоит у сцены «' + scene().name + '»'); return; }
   if (replaceId) { const o = byId(replaceId); replaceId = null; if (o) { commit(); o.img = a.img; o.ar = a.ar; o.h = Math.round(o.w * a.ar); o.label = a.name || ''; const ab = gifAB(a); if (ab) o.ab = ab; else delete o.ab; $('d-assets').close(); select(o.id); changed(); renderShots(); toast('Референс заменён'); return; } }
   commit(); const w = Math.round(Math.min(cv.clientWidth * .4, cv.clientHeight * .4 / a.ar) / view.k), o = { id: uid(), type: 'prop', shape: 'image', img: a.img, ar: a.ar, x: r1((cv.clientWidth / 2 - view.x) / view.k), y: r1((cv.clientHeight / 2 - view.y) / view.k), w, h: Math.round(w * a.ar), rot: 0, label: a.name || '', color: COLORS[5] }, ab = gifAB(a); if (ab) o.ab = ab;
   objs().push(o); $('d-assets').close(); setTool('select'); select(o.id); changed(); renderShots(); toast('Референс на кадре «' + shot().name + '»');
@@ -1405,11 +1415,16 @@ function penTap(gp, id) {
 }
 function setTool(t) { if (t !== 'select' && t !== 'pen') lastTool = t; tool = t; sel = null; multi.clear(); if (state) hint(); document.querySelectorAll('.tool[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); cv.style.cursor = t === 'select' ? 'default' : 'crosshair'; syncInsp(); render(); }
 document.querySelectorAll('.tool[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
-function openAssets(rid) { replaceId = rid || null; $('as-msg').textContent = ''; renderAssets(); $('as-hint').textContent = rid ? 'Выберите картинку: она встанет на место выбранного референса, размер и положение сохранятся.' : 'Тап по картинке кладёт её на кадр «' + shot().name + '» сцены «' + scene().name + '». На другие кадры она не попадёт.'; $('d-assets').showModal(); }
+function openAssets(rid) { replaceId = rid || null; if (rid) sketchPick = false; $('as-msg').textContent = ''; renderAssets(); $('as-hint').textContent = rid ? 'Выберите картинку: она встанет на место выбранного референса, размер и положение сохранятся.' : 'Тап по картинке кладёт её на кадр «' + shot().name + '» сцены «' + scene().name + '». На другие кадры она не попадёт.'; $('d-assets').showModal(); }
 $('f-replace').onclick = () => { if (sel) openAssets(sel); };
-$('b-img').onclick = () => { replaceId = null; $('as-msg').textContent = ''; renderAssets(); $('as-hint').textContent = 'Тап по картинке кладёт её на кадр «' + shot().name + '» сцены «' + scene().name + '». На другие кадры она не попадёт.'; $('d-assets').showModal(); };
+$('b-img').onclick = () => { replaceId = null; sketchPick = false; $('as-msg').textContent = ''; renderAssets(); $('as-hint').textContent = 'Тап по картинке кладёт её на кадр «' + shot().name + '» сцены «' + scene().name + '». На другие кадры она не попадёт.'; $('d-assets').showModal(); };
 $('img-file').onchange = e => { addImages(e.target.files); e.target.value = ''; };
-function select(id) { multi.clear(); sel = id; sunOn = false; syncInsp(); render(); }
+function select(id) { multi.clear(); sel = id; sunOn = false; syncInsp(); render(); if (id) requestAnimationFrame(() => keepVisible(id)); }
+/* Панель выбранного объекта не должна его закрывать: если объект под панелью, план плавно сдвигается вверх. */
+function keepVisible(id, n = 0) { if (g) { if (n < 40) setTimeout(() => keepVisible(id, n + 1), 120); return; } if (sel !== id) return; const o = byId(id), ip = $('insp'); if (!o || ip.hidden) return; const b = bounds(o), r = ip.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+  const sy = (b.y + b.h) * view.k + view.y + cr.top, sx0 = b.x * view.k + view.x + cr.left, sx1 = (b.x + b.w) * view.k + view.x + cr.left;
+  if (sy < r.top - 16 || sx1 < r.left || sx0 > r.right) return; const dy = Math.min(sy - (r.top - 24), Math.max(0, (b.y * view.k + view.y + cr.top) - cr.top - 80)); if (dy <= 0) return;
+  const y0 = view.y, t0 = performance.now(), step = now => { const u = Math.min(1, (now - t0) / 260), e = 1 - Math.pow(1 - u, 3); view.y = y0 - dy * e; render(); if (u < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
 function syncInsp() {
   const o = sel && byId(sel), many = multi.size > 0, insp = $('insp'), pre = $('presets'), lab = $('f-label'), cols = $('f-colors');
   pre.hidden = !!o || many || tool !== 'prop'; insp.hidden = !o && !many;
@@ -1508,10 +1523,16 @@ function renderTabs() {
   renderShots();
 }
 let dlgMode = 'scene';
-function openDlg(mode) { dlgMode = mode; const sh = mode === 'shot'; $('d-title').textContent = sh ? 'Кадр' : 'Сцена'; $('d-name').value = (sh ? shot() : scene()).name; $('d-del').textContent = sh ? 'Удалить кадр' : 'Удалить сцену'; $('d-del').disabled = (sh ? scene().shots : state.scenes).length < 2; $('d-copy').hidden = $('d-env').hidden = sh; syncEnv(); $('d-copy').textContent = 'Скопировать сцену'; $('d-scene').showModal(); }
+function openDlg(mode) { dlgMode = mode; const sh = mode === 'shot'; $('d-title').textContent = sh ? 'Кадр' : 'Сцена'; $('d-name').value = (sh ? shot() : scene()).name; $('d-del').textContent = sh ? 'Удалить кадр' : 'Удалить сцену'; $('d-del').disabled = (sh ? scene().shots : state.scenes).length < 2; $('d-copy').hidden = $('d-env').hidden = $('d-view').hidden = sh; $('d-shot').hidden = !sh; $('d-desc').value = shot().desc || ''; $('d-tag').value = shot().tag || ''; syncView(); syncEnv(); $('d-copy').textContent = 'Скопировать сцену'; $('d-scene').showModal(); }
 const openScene = () => openDlg('scene');
 $('d-name').addEventListener('input', e => { if (dlgMode === 'shot') shot().name = e.target.value || 'Кадр'; else scene().name = e.target.value || 'Сцена'; renderTabs(); changed(); });
 $('d-ok').onclick = () => $('d-scene').close();
+function syncView() { const sc = scene(), u = sc.sketch && state.images[sc.sketch]; $('e-flip').checked = !!sc.flip; $('e-sk-img').hidden = $('e-sk-del').hidden = !u; if (u) $('e-sk-img').src = u; $('e-sketch').textContent = u ? 'Заменить' : 'Выбрать'; }
+for (const [id, key] of [['d-desc', 'desc'], ['d-tag', 'tag']]) { let dirty = false; $(id).addEventListener('focus', () => dirty = false); $(id).addEventListener('input', e => { if (!dirty) { commit(); dirty = true; } const v = e.target.value; if (v.trim()) shot()[key] = v; else delete shot()[key]; changed(); }); }
+$('e-flip').onchange = e => { commit(); if (e.target.checked) scene().flip = true; else delete scene().flip; changed(); };
+let sketchPick = false;
+$('e-sketch').onclick = () => { sketchPick = true; $('d-scene').close(); openAssets(); $('as-hint').textContent = 'Выберите эскиз локации для сцены «' + scene().name + '».'; };
+$('e-sk-del').onclick = () => { commit(); delete scene().sketch; syncView(); changed(); };
 for (const [id, key] of [['e-loc', 'loc'], ['e-time', 'time']]) $(id).querySelectorAll('button').forEach(b => b.onclick = () => { commit(); env()[key] = b.dataset.v; syncEnv(); changed(); });
 $('e-sun').onchange = e => { commit(); const v = env(); if (e.target.checked) v.sun = v.lastSun ?? -2.3; else { v.lastSun = v.sun; v.sun = null; } syncEnv(); changed(); };
 $('b-env').onclick = () => openDlg('scene');
@@ -1789,7 +1810,9 @@ const KIND = { person: 'Актёр', wall: 'Стена', ink: 'Линия', text
 const kindName = o => o.type === 'wall' ? 'Стена' : o.shape === 'gate' ? 'Ворота' : o.shape === 'door' ? (o.leaves === 2 ? 'Двойная дверь' : o.w <= 100 && o.w >= 95 ? 'Дверь или калитка' : 'Дверь') : o.type === 'camera' ? 'Камера ' + o.num : o.type === 'arrow' ? (o.on ? 'Стрелка' : 'Движение') : o.type === 'prop' ? (o.on ? 'Пометка' : SHAPE[o.shape] || 'Реквизит') : KIND[o.type];
 let lastTap = { id: null, t: 0 };
 function allBounds(src) { const b = (src || objs()).map(bounds); if (!b.length) return null; const x = Math.min(...b.map(q => q.x)), y = Math.min(...b.map(q => q.y)); return { x, y, w: Math.max(...b.map(q => q.x + q.w)) - x, h: Math.max(...b.map(q => q.y + q.h)) - y }; }
-function fit() { const b = fullBounds(), w = cv.clientWidth, h = cv.clientHeight; if (!b || !w) { view = { x: w / 2 - 300, y: h / 2 - 200, k: 1 }; render(); return; } const k = clamp(Math.min((w - 60) / b.w, (h - 150) / b.h), .12, 2.2); view = { k, x: (w - b.w * k) / 2 - b.x * k, y: (h - 60 - b.h * k) / 2 - b.y * k + 10 }; render(); }
+/* По чему подгонять вид: локация без картинок-референсов и подписей, стоящих далеко от неё. */
+function fitList() { const core = objs().filter(o => o.shape !== 'image' && !o.on && o.type !== 'text'), b = allBounds(core); if (!b) return objs(); return objs().filter(o => core.includes(o) || o.type === 'text' && !o.on && o.x > b.x - 300 && o.x < b.x + b.w + 300 && o.y > b.y - 300 && o.y < b.y + b.h + 300); }
+function fit() { const b = fullBounds(fitList()), w = cv.clientWidth, h = cv.clientHeight; if (!b || !w) { view = { x: w / 2 - 300, y: h / 2 - 200, k: 1 }; render(); return; } const k = clamp(Math.min((w - 60) / b.w, (h - 150) / b.h), .12, 2.2); view = { k, x: (w - b.w * k) / 2 - b.x * k, y: (h - 60 - b.h * k) / 2 - b.y * k + 10 }; render(); }
 function makeCanvas(list, title, maxPx) {
   const b = fullBounds(list) || { x: 0, y: 0, w: 600, h: 400 }, pad = 60, head = title ? 56 : 0, s = Math.min(2, maxPx / Math.max(b.w + pad * 2, b.h + pad * 2 + head));
   const c = document.createElement('canvas'); c.width = Math.round((b.w + pad * 2) * s); c.height = Math.round((b.h + pad * 2 + head) * s);
@@ -1829,6 +1852,11 @@ async function exportPDF() {
   } catch (e) { msg.textContent = 'PDF не собрался. Проверьте интернет и повторите.'; }
 }
 $('png-pdf').onclick = exportPDF;
+/* Ссылка на страницу только для просмотра: продакшн и агентство видят сцены, гифки и план, но не редактор. Данные она берёт из облака. */
+$('png-view').onclick = async () => { const u = 'https://treatment.mubinov.uz/scene/view/?p=' + encodeURIComponent('scene-' + proj.cur);
+  if (!cloudOn) { $('png-msg').textContent = 'Страница просмотра работает для проектов в облаке: откройте приложение по ссылке на сайте.'; return; }
+  await saveNow(); clearTimeout(pushT); try { await pushNow(); } catch (e) {} try { await navigator.clipboard.writeText(u); $('png-msg').textContent = 'Ссылка скопирована. Её можно отправить продакшну: там только просмотр, без редактора.'; } catch (e) { $('png-msg').textContent = u; }
+  window.open(u, '_blank'); };
 let curSnap = null;
 function showPNG(list, title, snapId) { curSnap = snapId || null; $('png-restore').hidden = $('png-del').hidden = !curSnap; $('png-title').textContent = title; const src = makeImage(list, title, 4000), dl = $('png-dl'); $('png-img').src = src; dl.textContent = 'Скачать PNG'; dl.href = src; dl.download = title.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').trim() + '.png'; dl.hidden = $('png-pdf').hidden = window.self !== window.top; $('png-msg').textContent = ''; $('d-png').showModal(); }
 $('b-png').onclick = () => showPNG(objs(), scene().name + ' · ' + shot().name); $('png-ok').onclick = () => $('d-png').close();
