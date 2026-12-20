@@ -72,7 +72,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <button class="tool" data-tool="arrow" aria-pressed="false" title="Стрелка движения"><svg viewBox="0 0 24 24"><path d="M4 18c4-1 5-9 15-11" stroke-dasharray="3 3"/><path d="m15 4 4.5 3-3 4.5"/></svg><span>Движение</span></button>
   <button class="tool" data-tool="sun" aria-pressed="false" title="Солнце: проведите стрелку, куда падает свет"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Солнце</span></button>
   <button class="tool" data-tool="text" aria-pressed="false" title="Подпись"><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span>Текст</span></button>
-  <button class="tool" id="b-img" title="Добавить фото-референс на план"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 5 4"/></svg><span>Референс</span></button>
+  <button class="tool" id="b-img" title="Добавить фото-референс на план"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 5 4"/></svg><span>Ассеты</span></button>
   <input type="file" id="img-file" accept="image/*" multiple hidden>
   <button class="tool sep" data-tool="eraser" aria-pressed="false" title="Стирает линии, стены и стрелки"><svg viewBox="0 0 24 24"><path d="m4 15 9-9 7 7-6 6H8z"/><path d="M4 19h16"/></svg><span>Ластик</span></button>
 </nav>
@@ -101,6 +101,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #shotbar .chip[aria-pressed="true"]{background:var(--ink)}
 #stage{pointer-events:auto;flex:none;background:var(--panel);border-radius:10px;padding:2px}#stage .chip{height:32px;border-color:transparent}
 .tool.dim{opacity:.38}
+#shotbar .sthumb{width:34px;height:24px;object-fit:cover;border-radius:4px;margin-left:-6px}
 #shotbar .chip.plus{color:var(--accent);font-weight:600}
 #shotbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 #toast{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:999px;font-size:13px;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)}
@@ -219,6 +220,10 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
 .acts .tb[hidden]{display:none}
 #d-name{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--paper);-webkit-user-select:text;user-select:text}
 #d-png,#d-gal{width:min(94vw,860px)}
+#d-assets{width:min(94vw,860px)}#as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-height:56vh;overflow-y:auto;margin-top:8px}
+#as-grid .card{position:relative}#as-grid .apick{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper)}
+#as-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#fff}#as-grid span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#as-grid .adel{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:var(--panel);box-shadow:var(--shadow);color:#c8372d;font-size:12px}#as-empty[hidden]{display:none}
 #gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:60vh;overflow-y:auto}
 #gal .card{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper)}
 #gal img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:6px}
@@ -272,6 +277,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
     <p><b>Отдельная стена.</b> «Стена» → протяните линию. Угол встаёт на 0, 45 или 90°, длина видна рядом. Концы выбранной стены можно тянуть.</p>
     <p><b>Дом и двор снаружи.</b> «Реквизит» → «Стены и дом»: дом, ворота, забор, навес. Деревья, машины и люди лежат в разделе «Улица».</p>
     <p><b>Кнопки Apple Pencil</b> (в приложении для iPad). Сжатие Pencil Pro открывает кольцо инструментов у кончика пера, двойной тап по карандашу возвращает к выбору.</p>
+    <p><b>Референсы и ассеты.</b> Кнопка «Ассеты» слева: галерея проекта. Закиньте картинки, гифки или ZIP — архив распакуется. Тап по картинке кладёт её на текущий кадр, у каждого кадра свои референсы и пометки, а превью первого видно на кнопке кадра.</p>
     <p><b>Тапы пером.</b> Один тап в любом инструменте возвращает к выбору и выделяет то, что под пером. Два тапа включают перо, три — последний выбранный инструмент. Удержание пера на объекте берёт его и двигает.</p>
     <p><b>Стены.</b> Стены, сходящиеся в углу, двигаются вместе: тяните угол или саму стену, соседние тянутся за ней. Стена, продолженная по прямой, сливается в одну.</p>
     <p><b>Догадки.</b> После штриха пером вокруг его конца появляется кольцо вариантов, самый вероятный выделен и показан на плане. Тап выбирает вариант, «Линия» в центре оставляет рисунок как есть, следующий штрих принимает выделенный. Pencil над вариантом показывает его заранее.</p>
@@ -313,6 +319,16 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
   <div id="gest-list"></div>
   <div class="acts"><button class="tb" id="gest-reset">Вернуть как было</button><button class="tb pri" id="gest-ok">Готово</button></div>
 </dialog>
+<dialog id="d-assets">
+  <h2 id="as-title">Ассеты проекта</h2>
+  <p class="note" id="as-hint"></p>
+  <div class="acts"><button class="tb pri" id="as-add">Добавить картинки, GIF или ZIP</button><button class="tb" id="as-here">Сразу на кадр</button></div>
+  <input type="file" id="as-file" accept="image/*,.zip,application/zip" multiple hidden>
+  <p id="as-msg" role="status"></p>
+  <p class="note" id="as-empty">Пока пусто. Закиньте картинки, гифки или ZIP-архив: он распакуется в отдельные картинки.</p>
+  <div id="as-grid"></div>
+  <div class="acts"><button class="tb" id="as-ok">Закрыть</button></div>
+</dialog>
 <dialog id="d-gal">
   <h2>Снимки</h2>
   <p id="gal-empty">Снимков пока нет. Кнопка «Снимок» над планом запоминает расстановку текущего кадра.</p>
@@ -333,7 +349,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 19:14', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 19:17', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -378,14 +394,15 @@ function norm(st) {
   st.scenes.forEach(sc => { if (!Array.isArray(sc.shots) || !sc.shots.length) sc.shots = [{ id: uid(), name: 'Кадр 1', objects: sc.objects || [] }]; delete sc.objects; sc.shot = clamp(sc.shot | 0, 0, sc.shots.length - 1); });
   if (!Array.isArray(st.snaps)) st.snaps = [];
   if (!st.images || typeof st.images !== 'object') st.images = {};
-  const used = new Set(); for (const l of [...st.scenes.flatMap(sc => sc.shots.map(h => h.objects)), ...st.snaps.map(q => q.objects)]) for (const o of l) if (o.img) used.add(o.img);
+  if (!Array.isArray(st.assets)) st.assets = [];
+  const used = new Set(st.assets.map(a => a.img)); for (const l of [...st.scenes.flatMap(sc => sc.shots.map(h => h.objects)), ...st.snaps.map(q => q.objects)]) for (const o of l) if (o.img) used.add(o.img);
   for (const k of Object.keys(st.images)) if (!used.has(k)) delete st.images[k];
   return st;
 }
 const byId = id => objs().find(o => o.id === id);
 const selObjs = () => multi.size ? objs().filter(o => multi.has(o.id)) : byId(sel) ? [byId(sel)] : [];
 /* Локация общая для всех кадров сцены: стены, окна, двери, картинки и пометки на них. */
-const isLoc = o => o.type === 'wall' || !!o.on || o.type === 'prop' && ['window', 'door', 'gap', 'glass', 'monitors', 'image', 'gate', 'fence', 'house', 'canopy', 'stairs', 'column'].includes(o.shape);
+const isLoc = o => o.type === 'wall' || o.type === 'prop' && !o.on && ['window', 'door', 'gap', 'glass', 'monitors', 'gate', 'fence', 'house', 'canopy', 'stairs', 'column'].includes(o.shape);
 function syncLoc() { const sc = scene(); if (sc.shots.length < 2) return; const j = JSON.stringify(objs().filter(isLoc)); sc.shots.forEach((h, i) => { if (i !== sc.shot) h.objects = JSON.parse(j).concat(h.objects.filter(o => !isLoc(o))); }); }
 const env = () => scene().env || (scene().env = { loc: 'int', time: 'day', sun: null });
 const envLabel = () => (env().loc === 'ext' ? 'ЭКСТ' : 'ИНТ') + ' · ' + (env().time === 'night' ? 'НОЧЬ' : 'ДЕНЬ');
@@ -518,6 +535,45 @@ function snapWall(x, y, skipId) {
 /* ───────── картинки-референсы: лежат в state.images, на плане это prop с shape 'image' ───────── */
 const imgCache = {};
 function imgEl(id) { let im = imgCache[id]; if (!im) { if (!state.images[id]) return null; im = imgCache[id] = new Image(); im.onload = () => render(); if (/^https?:/.test(state.images[id])) im.crossOrigin = 'anonymous'; im.src = state.images[id]; } return im.complete && im.naturalWidth ? im : null; }
+async function fileToImage(file) {
+  const url = URL.createObjectURL(file), im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
+  const k = Math.min(1, 1500 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  const gif = file.type === 'image/gif' && file.size < 15e6 ? await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(file); }) : null;
+  return { data: gif || c.toDataURL('image/jpeg', .86), ar: c.height / c.width };
+}
+const IMG_EXT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
+async function unzipImages(file) {
+  if (!window.JSZip) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const z = await window.JSZip.loadAsync(file), out = [];
+  for (const e of Object.values(z.files)) { if (e.dir || /(^|\/)(__MACOSX|\.)/.test(e.name)) continue; const ext = (e.name.split('.').pop() || '').toLowerCase(); if (!IMG_EXT[ext]) continue; const b = await e.async('blob'); out.push(new File([b], e.name.split('/').pop(), { type: IMG_EXT[ext] })); }
+  return out.sort((a, b) => a.name.localeCompare(b.name, 'ru', { numeric: true }));
+}
+async function addAssets(files) {
+  const msg = $('as-msg'); let list = [];
+  for (const fl of files) { if (/\.zip$/i.test(fl.name) || fl.type === 'application/zip') { msg.textContent = 'Распаковываю ' + fl.name + '…'; try { list.push(...await unzipImages(fl)); } catch (e) { msg.textContent = 'Архив не открылся. Нужен обычный ZIP с картинками.'; } } else if (fl.type.startsWith('image/')) list.push(fl); }
+  if (!list.length) { if (!msg.textContent) msg.textContent = 'В выбранном нет картинок.'; return; }
+  commit(); let n = 0;
+  for (const fl of list) { try { msg.textContent = 'Добавляю ' + (n + 1) + ' из ' + list.length; const r = await fileToImage(fl), id = uid(); state.images[id] = r.data; state.assets.push({ id: uid(), img: id, ar: r.ar, name: fl.name.replace(/\.[^.]+$/, '') }); n++; } catch (e) {} }
+  msg.textContent = 'Добавлено: ' + n + '. Тапните картинку, чтобы положить её на текущий кадр.'; changed(); renderAssets();
+}
+function placeAsset(a) {
+  commit(); const w = Math.round(Math.min(cv.clientWidth * .4, cv.clientHeight * .4 / a.ar) / view.k), o = { id: uid(), type: 'prop', shape: 'image', img: a.img, ar: a.ar, x: r1((cv.clientWidth / 2 - view.x) / view.k), y: r1((cv.clientHeight / 2 - view.y) / view.k), w, h: Math.round(w * a.ar), rot: 0, label: a.name || '', color: COLORS[5] };
+  objs().push(o); $('d-assets').close(); setTool('select'); select(o.id); changed(); renderShots(); toast('Референс на кадре «' + shot().name + '»');
+}
+function renderAssets() {
+  const el = $('as-grid'); el.textContent = ''; $('as-empty').hidden = state.assets.length > 0; $('as-title').textContent = 'Ассеты проекта' + (state.assets.length ? ' · ' + state.assets.length : '');
+  for (const a of state.assets) {
+    const c = document.createElement('div'); c.className = 'card'; const b = document.createElement('button'); b.className = 'apick'; b.title = 'Положить на кадр «' + shot().name + '»';
+    const im = new Image(); im.alt = ''; im.src = state.images[a.img] || ''; b.appendChild(im); const sp = document.createElement('span'); sp.textContent = a.name || ' '; b.appendChild(sp); b.onclick = () => placeAsset(a);
+    const del = document.createElement('button'); del.className = 'adel'; del.textContent = '✕'; del.setAttribute('aria-label', 'Убрать из ассетов'); del.onclick = () => { commit(); state.assets = state.assets.filter(x => x !== a); changed(); renderAssets(); };
+    c.append(b, del); el.appendChild(c);
+  }
+}
+$('as-add').onclick = () => $('as-file').click();
+$('as-file').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; addAssets(fs); };
+$('as-ok').onclick = () => $('d-assets').close();
+$('as-here').onclick = () => { $('d-assets').close(); $('img-file').click(); };
 async function addImages(files) {
   const list = [...files].filter(q => q.type.startsWith('image/')); if (!list.length) return; let first = true, n = 0, last = null;
   for (const file of list) {
@@ -1301,7 +1357,7 @@ function penTap(gp, id) {
 }
 function setTool(t) { if (t !== 'select' && t !== 'pen') lastTool = t; tool = t; sel = null; multi.clear(); if (state) hint(); document.querySelectorAll('.tool[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); cv.style.cursor = t === 'select' ? 'default' : 'crosshair'; syncInsp(); render(); }
 document.querySelectorAll('.tool[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
-$('b-img').onclick = () => $('img-file').click();
+$('b-img').onclick = () => { $('as-msg').textContent = ''; renderAssets(); $('as-hint').textContent = 'Тап по картинке кладёт её на кадр «' + shot().name + '» сцены «' + scene().name + '». На другие кадры она не попадёт.'; $('d-assets').showModal(); };
 $('img-file').onchange = e => { addImages(e.target.files); e.target.value = ''; };
 function select(id) { multi.clear(); sel = id; syncInsp(); render(); }
 function syncInsp() {
@@ -1401,7 +1457,7 @@ $('d-ok').onclick = () => $('d-scene').close();
 for (const [id, key] of [['e-loc', 'loc'], ['e-time', 'time']]) $(id).querySelectorAll('button').forEach(b => b.onclick = () => { commit(); env()[key] = b.dataset.v; syncEnv(); changed(); });
 $('e-sun').onchange = e => { commit(); const v = env(); if (e.target.checked) v.sun = v.lastSun ?? -2.3; else { v.lastSun = v.sun; v.sun = null; } syncEnv(); changed(); };
 $('b-env').onclick = () => openDlg('scene');
-function addShot() { commit(); const n = JSON.parse(JSON.stringify(shot())); n.id = uid(); n.name = 'Кадр ' + (scene().shots.length + 1); n.objects.forEach(o => o.id = uid()); scene().shots.splice(scene().shot + 1, 0, n); scene().shot++; sel = null; multi.clear(); renderTabs(); syncInsp(); changed(); }
+function addShot() { commit(); const n = JSON.parse(JSON.stringify(shot())); n.id = uid(); n.name = 'Кадр ' + (scene().shots.length + 1); n.objects = n.objects.filter(o => o.shape !== 'image' && !o.on); n.objects.forEach(o => o.id = uid()); scene().shots.splice(scene().shot + 1, 0, n); scene().shot++; sel = null; multi.clear(); renderTabs(); syncInsp(); changed(); }
 $('d-dup').onclick = () => {
   if (dlgMode === 'shot') addShot();
   else { commit(); const n = JSON.parse(JSON.stringify(scene())); n.id = uid(); n.name += ' 2'; n.shots.forEach(h => { h.id = uid(); h.objects.forEach(o => o.id = uid()); }); state.scenes.splice(state.cur + 1, 0, n); state.cur++; sel = null; multi.clear(); renderTabs(); changed(); }
@@ -1416,7 +1472,7 @@ $('d-del').onclick = () => {
 /* кадры и снимки */
 function renderShots() {
   const el = $('shots'); el.textContent = '';
-  scene().shots.forEach((h, i) => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', i === scene().shot); b.textContent = h.name; b.onclick = () => { if (i === scene().shot) openDlg('shot'); else { scene().shot = i; sel = null; multi.clear(); renderShots(); syncInsp(); changed(); } }; el.appendChild(b); });
+  scene().shots.forEach((h, i) => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', i === scene().shot); const ref = h.objects.find(o => o.shape === 'image' && state.images[o.img]); if (ref) { const t = new Image(); t.className = 'sthumb'; t.alt = ''; t.src = state.images[ref.img]; b.appendChild(t); } b.appendChild(document.createTextNode(h.name)); b.onclick = () => { if (i === scene().shot) openDlg('shot'); else { scene().shot = i; sel = null; multi.clear(); renderShots(); syncInsp(); changed(); } }; el.appendChild(b); });
   const a = document.createElement('button'); a.className = 'chip plus'; a.textContent = '+ Кадр'; a.title = 'Новый кадр с копией этой расстановки'; a.onclick = addShot; el.appendChild(a);
   $('gal-n').textContent = state.snaps.length; syncEnv();
 }
