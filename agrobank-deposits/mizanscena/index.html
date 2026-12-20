@@ -34,25 +34,31 @@ aside{background:#fff;border-radius:14px;padding:18px;overflow:auto}
 .planbox{background:#fff;border-radius:14px;position:relative;overflow:hidden}.planbox canvas{position:absolute;inset:0;width:100%;height:100%}
 .zoom{position:absolute;right:14px;top:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)}.planbox canvas{touch-action:none;cursor:grab}.desc{margin:0 0 12px;padding:10px 12px;background:#fff4ef;border-left:3px solid #e2542b;border-radius:6px}.desc[hidden]{display:none}.legend{position:absolute;left:14px;bottom:12px;max-width:70%;font-size:12px;color:#66758a;background:rgba(255,255,255,.9);padding:6px 10px;border-radius:8px}
 .sep{grid-column:1/-1;display:flex;gap:18px;align-items:center;text-align:left;margin-top:18px;padding:14px 0 4px;border-top:2px solid #1b2733}.sep:first-child{margin-top:0}.sep img{height:110px;border-radius:10px}.sep div{display:flex;flex-direction:column}.sep i{font-style:normal;color:#e2542b;font-weight:600;font-size:13px}.sep b{font-size:30px;font-weight:700;line-height:1.15}.sep span{color:#66758a}
+.intro{display:flex;gap:20px;align-items:flex-end;justify-content:space-between;padding:22px 20px 0;flex-wrap:wrap}.intro h2{margin:0 0 4px;font-size:26px}.intro p{margin:0;color:#4c5a6b;max-width:720px}
+.seg{display:flex;background:#e6ebef;border-radius:10px;padding:3px}.seg button{padding:8px 14px;border-radius:8px;font-weight:500;min-height:38px}.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.nav{display:flex;align-items:center;gap:8px;margin:-4px 0 14px}.nav .btn{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:left}.nav .btn:last-child{text-align:right}.nav .btn b{color:#e2542b}.nav .btn:disabled{opacity:.4}#vw-pos{color:#8a97a8;font-size:12px;white-space:nowrap}
+#vw-gif,#vw-ab{cursor:zoom-in}.legend.gone{opacity:0;transition:opacity .6s}.card .th{position:relative}.card .th em{position:absolute;left:10px;top:10px;font-style:normal;background:#e2542b;color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+#vw-lb{position:fixed;inset:0;z-index:20;background:rgba(10,14,20,.92);display:flex;align-items:center;justify-content:center}#vw-lb[hidden]{display:none}#vw-lb img{max-width:92vw;max-height:88vh;border-radius:8px}#vw-lb .cnt{position:absolute;top:16px;left:0;right:0;text-align:center;color:#cfd7df}#vw-lb button{position:absolute;top:50%;transform:translateY(-50%);color:#fff;font-size:44px;width:60px;height:90px}#vw-lb button[data-d="-1"]{left:10px}#vw-lb button[data-d="1"]{right:10px}
 #vw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:20px}
 .card{background:#fff;border-radius:14px;overflow:hidden;text-align:left;display:flex;flex-direction:column;border:1px solid transparent}.card:hover{border-color:#cfd7df}
 .card .th{aspect-ratio:16/9;background:#eef1f4}.card .th img{width:100%;height:100%;object-fit:cover;display:block}.card canvas{width:100%;height:auto;display:block;border-top:1px solid #eef1f4}
-.meta{padding:10px 14px 14px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.meta b{color:#e2542b}.meta span{font-weight:600}.meta i{font-style:normal;color:#66758a;width:100%;font-size:13px}.meta em{font-style:normal;background:#e2542b;color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px}
-@media (max-width:860px){#vw-tabs{order:3;flex-basis:100%}header h1{flex:1}#vw-scene main{grid-template-columns:1fr;height:auto}.planbox{height:70vh}header{padding:10px 12px}#vw-strip,#vw-grid{padding-left:12px;padding-right:12px}}
+.meta{padding:10px 14px 14px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.meta b{color:#e2542b}.meta span{font-weight:600}.meta i{font-style:normal;color:#66758a;width:100%;font-size:13px}
+@media (max-width:860px){.planbox canvas{touch-action:pan-y}.legend{font-size:11px}#vw-tabs{order:3;flex-basis:100%}header h1{flex:1}#vw-scene main{grid-template-columns:1fr;height:auto}.planbox{height:70vh}header{padding:10px 12px}#vw-strip,#vw-grid{padding-left:12px;padding-right:12px}}
 </style>
 </head>
 <body>
 <header><h1>Agrobank Deposits<small>мизансцены</small></h1><nav id="vw-tabs"></nav><div class="act"><button class="btn pri" id="vw-pdf">PDF</button></div></header>
 <div id="vw-load">Загружаю мизансцены…</div>
-<section id="vw-all" hidden><div id="vw-grid"></div></section>
+<section id="vw-all" hidden><div class="intro"><div><h2>Мизансцены сверху</h2><p><span id="vw-intro-n"></span>. Нажмите на кадр: слева гифка и стопы A и B, справа план, на котором ездит камера. Красный круг на плане — зона действия кадра.</p></div><div class="seg" id="vw-order"><button data-o="scene">По сценам</button><button data-o="cut">По монтажу</button></div></div><div id="vw-grid"></div></section>
 <section id="vw-scene" hidden>
   <div id="vw-strip"></div>
   <main>
-    <aside><div class="hd"><span id="vw-num"></span><span id="vw-scn" class="sub" style="margin:0"></span></div><h2 id="vw-title"></h2><p class="sub" id="vw-move"></p><span class="note" id="vw-note" hidden></span><p class="desc" id="vw-desc" hidden></p>
+    <aside><div class="nav"><button class="btn" id="vw-prev"></button><span id="vw-pos"></span><button class="btn" id="vw-next"></button></div><div class="hd"><span id="vw-num"></span><span id="vw-scn" class="sub" style="margin:0"></span></div><h2 id="vw-title"></h2><p class="sub" id="vw-move"></p><span class="note" id="vw-note" hidden></span><p class="desc" id="vw-desc" hidden></p>
       <div id="vw-gif"></div><div id="vw-ab"></div><div id="vw-refs"></div></aside>
-    <div class="planbox"><canvas id="vw-plan"></canvas><button class="btn zoom" id="vw-zoom">Зона действия</button><div class="legend">Двигайте карту пальцем, приближайте щипком или колесом · тап по красной зоне приближает · серым — за кадром</div></div>
+    <div class="planbox"><canvas id="vw-plan"></canvas><button class="btn zoom" id="vw-zoom">Зона действия</button><div class="legend" id="vw-legend">Двигайте карту пальцем, приближайте щипком или колесом · тап по красной зоне приближает · серым — за кадром</div></div>
   </main>
 </section>
+<div id="vw-lb" hidden><img alt=""><span class="cnt"></span><button data-d="-1" aria-label="Предыдущая">‹</button><button data-d="1" aria-label="Следующая">›</button></div>
 <div id="app-shell">
 <style>
 #app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:auto 1fr;height:100%}
@@ -1991,16 +1997,26 @@ function openTab(id, shotIdx) {
 }
 function renderStrip(list) {
   const st = $v('vw-strip'); st.innerHTML = '';
-  for (const s of list) { const b = el('button', 'shot', `<b>${esc(s.n)}</b><span>${esc(s.title)}</span>`); b.onclick = () => { openShot(s); try { history.replaceState(null, '', '#' + (s.si + 1) + '-' + (s.hi + 1)); } catch (e) {} }; b.dataset.k = s.si + '-' + s.hi; st.appendChild(b); }
+  for (const s of list) { const b = el('button', 'shot', `<b>${esc(s.n)}</b><span>${esc(s.title)}</span>`); b.onclick = () => { openShot(s); setHash(s); }; b.dataset.k = s.si + '-' + s.hi; st.appendChild(b); }
 }
+const byCut = () => [...shotsAll].sort((a, b) => (parseInt(a.n) || 999) - (parseInt(b.n) || 999));
+/* Соседний кадр по монтажу (01 → 02 → 03…), даже если он в другой сцене. */
+function stepShot(d) { const L = byCut(), i = L.indexOf(curShot), n = L[i + d]; if (!n) return; if (n.si !== curShot.si) openTab(n.si, n.hi); else { openShot(n); setHash(n); } }
+const setHash = s => { try { history.replaceState(null, '', '#' + (s.si + 1) + '-' + (s.hi + 1)); } catch (e) {} };
+function zoomImg(list, i) { const lb = $v('vw-lb'); let k = i; const show = () => { lb.querySelector('img').src = list[k]; lb.querySelector('.cnt').textContent = list.length > 1 ? (k + 1) + ' / ' + list.length : ''; };
+  lb.hidden = false; show(); lb.onclick = e => { if (e.target.dataset.d) { k = (k + +e.target.dataset.d + list.length) % list.length; show(); } else lb.hidden = true; }; }
+function syncNav() { const L = byCut(), i = L.indexOf(curShot), p = L[i - 1], n = L[i + 1];
+  $v('vw-prev').disabled = !p; $v('vw-next').disabled = !n; $v('vw-prev').innerHTML = p ? `← <b>${esc(p.n)}</b> ${esc(p.title)}` : '← Начало'; $v('vw-next').innerHTML = n ? `<b>${esc(n.n)}</b> ${esc(n.title)} →` : 'Конец →';
+  $v('vw-pos').textContent = (i + 1) + ' из ' + L.length; }
 function openShot(s) {
   curShot = s; document.querySelectorAll('#vw-strip .shot').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === s.si + '-' + s.hi));
   $v('vw-num').textContent = 'Кадр ' + s.n; $v('vw-title').textContent = s.title; $v('vw-scn').textContent = s.sc.name;
   $v('vw-move').textContent = s.move ? 'Камера: ' + s.move : 'Камера стоит'; $v('vw-note').textContent = s.note; $v('vw-note').hidden = !s.note; $v('vw-desc').textContent = s.desc; $v('vw-desc').hidden = !s.desc;
   const g = $v('vw-gif'); g.innerHTML = s.gif ? `<img src="${esc(s.gif)}" alt="Кадр ${esc(s.n)}">` : '<div class="empty">Нет гифки</div>';
   const ab = $v('vw-ab'); ab.innerHTML = ''; s.ab.forEach((u, i) => { const f = el('figure', '', `<img src="${esc(u)}" alt=""><figcaption>${s.ab.length > 1 ? (i ? 'B' : 'A') : 'Стоп'}</figcaption>`); ab.appendChild(f); });
-  const rf = $v('vw-refs'); rf.innerHTML = s.refs.length ? '<h4>Референсы</h4>' : ''; for (const u of s.refs) { const a = el('a', '', `<img src="${esc(u)}" alt="">`); a.href = u; a.target = '_blank'; rf.appendChild(a); }
+  const rf = $v('vw-refs'); rf.innerHTML = s.refs.length ? '<h4>Референсы</h4>' : ''; for (const u of s.refs) { const a = el('a', '', `<img src="${esc(u)}" alt="">`); a.href = u; a.onclick = e => { e.preventDefault(); zoomImg(s.refs, s.refs.indexOf(u)); }; rf.appendChild(a); }
   const same = G && G.si === s.si; G = geo(s); G.si = s.si; if (!same) { vbox = null; vmode = 'full'; } goView(vmode === 'free' ? 'zone' : vmode, !same);
+  syncNav(); const sb = document.querySelector('#vw-strip .shot[aria-pressed=true]'); if (sb) sb.scrollIntoView({ block: 'nearest', inline: 'center' });
   loop();
 }
 /* Карта: открывается всей локацией с красной зоной действия. Тап по зоне приближает, кнопка возвращает всю карту. Двигать пальцем или мышью, зум колесом или щипком. */
@@ -2021,27 +2037,32 @@ function wireMap() {
   const toW = (x, y) => ({ x: (x - vk.ox) / vk.k, y: (y - vk.oy) / vk.k });
   const zoomAt = (sx, sy, f) => { if (!vk) return; const p = toW(sx, sy), nw = clamp(vbox.w * f, 150, G.full.w * 4), r = nw / vbox.w; vbox = { x: p.x - (p.x - vbox.x) * r, y: p.y - (p.y - vbox.y) * r, w: vbox.w * r, h: vbox.h * r }; vgoal = null; vmode = 'free'; syncViewBtn(); };
   const xy = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const phone = () => matchMedia('(max-width:860px)').matches;
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, xy(e)); moved = 0; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), box: { ...vbox } }; } });
   cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId) || !vk) return; const p = xy(e), o = pts.get(e.pointerId); pts.set(e.pointerId, p);
     if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (d > 10) { vbox = { ...pinch.box }; zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.d / d); } moved = 99; return; }
-    const dx = p.x - o.x, dy = p.y - o.y; moved += Math.abs(dx) + Math.abs(dy); if (moved < 6) return; vbox = { ...vbox, x: vbox.x - dx / vk.k, y: vbox.y - dy / vk.k }; vgoal = null; if (vmode !== 'free') { vmode = 'free'; syncViewBtn(); } });
+    const dx = p.x - o.x, dy = p.y - o.y; moved += Math.abs(dx) + Math.abs(dy); if (moved < 6 || e.pointerType === 'touch' && phone()) return; vbox = { ...vbox, x: vbox.x - dx / vk.k, y: vbox.y - dy / vk.k }; vgoal = null; if (vmode !== 'free') { vmode = 'free'; syncViewBtn(); } });
   const up = e => { const was = pts.has(e.pointerId); pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!was || moved >= 6 || !vk) return; const p = toW(xy(e).x, xy(e).y), z = G.zone; if (vmode !== 'zone' && Math.hypot(p.x - z.x, p.y - z.y) < z.r) goView('zone'); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { pts.delete(e.pointerId); pinch = null; });
   cv.addEventListener('wheel', e => { e.preventDefault(); const p = xy(e); zoomAt(p.x, p.y, Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0015))); }, { passive: false });
   $v('vw-zoom').onclick = () => goView(vmode === 'zone' ? 'full' : 'zone');
 }
 /* Все кадры по сценам: у каждой сцены свой разделитель с названием и эскизом локации. */
+let allOrder = 'scene';
+function card(s) {
+  const c = el('button', 'card'); c.onclick = () => openTab(s.si, s.hi);
+  const im = s.ab[0] || s.gif; c.innerHTML = `<div class="th">${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : ''}${s.note ? `<em>${esc(s.note)}</em>` : ''}</div><canvas width="1040" height="600"></canvas><div class="meta"><b>${esc(s.n)}</b><span>${esc(s.title)}</span><i>${allOrder === 'cut' ? esc(s.sc.name) + ' · ' : ''}${s.move ? 'Камера: ' + esc(s.move) : 'Камера стоит'}</i></div>`;
+  const x = c.querySelector('canvas').getContext('2d'); x.scale(2, 2); drawPlan(x, 520, 300, s, null, { pad: 14 }); return c;
+}
 function renderAll() {
   const g = $v('vw-grid'); g.innerHTML = '';
+  document.querySelectorAll('#vw-order button').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === allOrder));
+  if (allOrder === 'cut') { for (const s of byCut()) g.appendChild(card(s)); return; }
   state.scenes.forEach((sc, si) => {
     const list = shotsAll.filter(s => s.si === si).sort((a, b) => (parseInt(a.n) || 999) - (parseInt(b.n) || 999)); if (!list.length) return;
     const sk = (CFG.sketch || {})[sc.name.trim().toUpperCase()];
     const hd = el('button', 'sep', `${sk ? `<img src="${esc(sk)}" alt="">` : ''}<div><i>Сцена ${si + 1}</i><b>${esc(sc.name)}</b><span>Кадры ${list.map(s => esc(s.n)).join(', ')}</span></div>`); hd.onclick = () => openTab(si); g.appendChild(hd);
-    for (const s of list) {
-      const card = el('button', 'card'); card.onclick = () => openTab(s.si, s.hi);
-      const im = s.ab[0] || s.gif; card.innerHTML = `<div class="th">${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : ''}</div><canvas width="520" height="300"></canvas><div class="meta"><b>${esc(s.n)}</b><span>${esc(s.title)}</span><i>${s.move ? 'Камера: ' + esc(s.move) : 'Камера стоит'}</i>${s.note ? `<em>${esc(s.note)}</em>` : ''}</div>`;
-      g.appendChild(card); drawPlan(card.querySelector('canvas').getContext('2d'), 520, 300, s, null, { pad: 14 });
-    }
+    for (const s of list) g.appendChild(card(s));
   });
 }
 
@@ -2096,6 +2117,17 @@ async function vwBoot() {
   state = norm(Object.assign(DEF(), JSON.parse(JSON.stringify(d)))); state.focal = false;
   shotsAll = collect(); $v('vw-load').hidden = true;
   wireMap();
+  $v('vw-prev').onclick = () => stepShot(-1); $v('vw-next').onclick = () => stepShot(1);
+  document.querySelectorAll('#vw-order button').forEach(b => b.onclick = () => { allOrder = b.dataset.o; renderAll(); });
+  $v('vw-intro-n').textContent = state.scenes.length + ' ' + (state.scenes.length < 5 ? 'сцены' : 'сцен') + ' · ' + shotsAll.length + ' кадр' + (shotsAll.length % 10 === 1 && shotsAll.length % 100 !== 11 ? '' : shotsAll.length % 10 > 1 && shotsAll.length % 10 < 5 && (shotsAll.length % 100 < 10 || shotsAll.length % 100 > 20) ? 'а' : 'ов');
+  $v('vw-gif').onclick = () => curShot && curShot.gif && zoomImg([curShot.gif, ...curShot.ab], 0);
+  $v('vw-ab').onclick = e => { const f = e.target.closest('figure'); if (f && curShot) zoomImg(curShot.ab, [...$v('vw-ab').children].indexOf(f)); };
+  /* клавиши редактора на этой странице не работают: перехватываем раньше него */
+  for (const t of ['keyup', 'paste', 'copy', 'cut']) window.addEventListener(t, e => e.stopImmediatePropagation(), true);
+  window.addEventListener('keydown', e => { e.stopImmediatePropagation(); if (!$v('vw-lb').hidden) { if (e.key === 'Escape') $v('vw-lb').hidden = true; return; } if (curTab === 'all') return; if (e.key === 'ArrowRight') stepShot(1); else if (e.key === 'ArrowLeft') stepShot(-1); else if (e.key === 'Escape') openTab('all'); }, true);
+  if (matchMedia('(max-width:860px)').matches) $v('vw-legend').textContent = 'Двумя пальцами — двигать и приближать карту · тап по красной зоне приближает · серым — за кадром';
+  /* подсказка про карту гаснет после первого касания */
+  $v('vw-plan').addEventListener('pointerdown', () => $v('vw-legend').classList.add('gone'), { once: true });
   $v('vw-pdf').onclick = makePDF;
   const m = /^#(\d+)-(\d+)$/.exec(location.hash); if (m && state.scenes[m[1] - 1]) openTab(m[1] - 1, m[2] - 1); else openTab('all');
   await document.fonts.ready; if (curTab === 'all') renderAll();
