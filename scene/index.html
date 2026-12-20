@@ -163,7 +163,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div id="ring" hidden aria-label="Что это?"><div id="ring-items"></div><button class="rc" id="ring-keep" title="Оставить линией" aria-label="Оставить линией">Линия</button></div>
   <div id="ask" hidden><span id="ask-t" role="status"></span><div id="ask-c"></div></div>
   <div id="presets" class="float" hidden aria-label="Что поставить"></div>
-  <div id="wallbar" class="float" hidden aria-label="Что строить"><button class="chip" data-wm="wall" aria-pressed="true">Стена</button><button class="chip" data-wm="room" aria-pressed="false">Комната</button><button class="chip" data-wm="window" aria-pressed="false">Окно</button><button class="chip" data-wm="door" aria-pressed="false">Дверь</button><button class="chip" data-wm="gap" aria-pressed="false">Арка</button><button class="chip" data-wm="gate" aria-pressed="false">Ворота</button><button class="chip" data-wm="wicket" aria-pressed="false">Калитка</button><button class="chip" id="w-snap" aria-pressed="true" title="Концы стен встают на узлы сетки">Сетка</button></div>
+  <div id="wallbar" class="float" hidden aria-label="Что строить"><button class="chip" data-wm="wall" aria-pressed="true">Стена</button><button class="chip" data-wm="room" aria-pressed="false">Комната</button><button class="chip" data-wm="window" aria-pressed="false">Окно</button><button class="chip" data-wm="door" aria-pressed="false">Дверь</button><button class="chip" data-wm="gap" aria-pressed="false">Арка</button><button class="chip" data-wm="gate" aria-pressed="false">Ворота</button><button class="chip" data-wm="wicket" aria-pressed="false">Калитка</button><button class="chip" id="w-snap" aria-pressed="true" title="Концы стен встают на узлы сетки">Сетка</button><button class="chip" id="w-free" aria-pressed="false" title="Стены под любым углом; выключено — только 0, 45 и 90°">Любой угол</button></div>
   <div id="penbar" class="float" hidden><label><input class="tg" type="checkbox" id="p-smart"><span>Автораспознавание</span></label><button class="chip" id="p-wiz">Мастер жестов</button></div>
 
   <div id="insp" class="float" hidden aria-label="Выбранный объект">
@@ -351,7 +351,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 19:55', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 19:58', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -523,8 +523,9 @@ function wallEnd(sx, sy, px, py, skipId) {
   const tol = 14 / view.k;
   for (const o of objs()) if (o.type === 'wall' && o.id !== skipId) for (const [ex, ey] of [[o.x1, o.y1], [o.x2, o.y2]]) if (Math.hypot(px - ex, py - ey) < tol && Math.hypot(ex - sx, ey - sy) > 1) return { x: ex, y: ey };
   const dx = px - sx, dy = py - sy, L = Math.hypot(dx, dy), st = (state.grid || 50) / 2; if (!L) return { x: sx, y: sy };
-  const a = Math.atan2(dy, dx), q = Math.round(a / (Math.PI / 4)) * Math.PI / 4;
-  if (Math.abs(a - q) < .2) { const len = state.snap ? Math.max(st, Math.round(L / st) * st) : L; return { x: r1(sx + Math.cos(q) * len), y: r1(sy + Math.sin(q) * len) }; }
+  const a = Math.atan2(dy, dx), q90 = Math.round(a / (Math.PI / 2)) * Math.PI / 2, q = !state.wallFree && Math.abs(a - q90) < .3 ? q90 : Math.round(a / (Math.PI / 4)) * Math.PI / 4;
+  /* Стены ровные: всегда 0, 90 или 45°. Произвольный угол только с галочкой «Любой угол». */
+  if (!state.wallFree || Math.abs(a - q) < .2) { const len = state.snap ? Math.max(st, Math.round(L / st) * st) : L; return { x: r1(sx + Math.cos(q) * len), y: r1(sy + Math.sin(q) * len) }; }
   return state.snap ? { x: Math.round(px / st) * st, y: Math.round(py / st) * st } : { x: r1(px), y: r1(py) };
 }
 const OPEN_MODE = { window: ['window'], door: ['door'], gap: ['gap'], gate: ['gate', 300], wicket: ['door', 100] };
@@ -1353,7 +1354,8 @@ function endPointer(e) {
     if (len * k > 12) {
       const xs = p.map(q => q[0]), ys = p.map(q => q[1]), diag = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) || 1;
       const closed = Math.hypot(b[0] - a[0], b[1] - a[1]) < Math.max(len * .12, 20 / k) && len * k > 120;
-      const cs = rdp(p, Math.max(12 / k, .045 * diag)).map(q => snapWall(q[0], q[1])); if (closed) cs[cs.length - 1] = cs[0];
+      const raw = rdp(p, Math.max(12 / k, .045 * diag)), cs = [snapWall(raw[0][0], raw[0][1])]; for (let i = 1; i < raw.length; i++) cs.push(i === raw.length - 1 && closed ? cs[0] : wallEnd(cs[i - 1].x, cs[i - 1].y, raw[i][0], raw[i][1]));
+      if (closed && cs.length > 3 && !state.wallFree) { const pv = cs[cs.length - 2], f0 = cs[0], c1 = cs[1]; if (Math.abs(pv.x - f0.x) > 1 && Math.abs(pv.y - f0.y) > 1) { const fx = Math.abs(c1.y - f0.y) < 1; cs.splice(cs.length - 1, 0, fx ? { x: pv.x, y: f0.y } : { x: f0.x, y: pv.y }); } }
       const add = []; for (let i = 1; i < cs.length; i++) if (Math.hypot(cs[i].x - cs[i - 1].x, cs[i].y - cs[i - 1].y) > 5) add.push({ id: uid(), type: 'wall', x1: cs[i - 1].x, y1: cs[i - 1].y, x2: cs[i].x, y2: cs[i].y });
       if (add.length) { commit(); objs().push(...add); mergeWalls(); changed(); }
     }
@@ -1408,7 +1410,7 @@ function select(id) { multi.clear(); sel = id; sunOn = false; syncInsp(); render
 function syncInsp() {
   const o = sel && byId(sel), many = multi.size > 0, insp = $('insp'), pre = $('presets'), lab = $('f-label'), cols = $('f-colors');
   pre.hidden = !!o || many || tool !== 'prop'; insp.hidden = !o && !many;
-  $('wallbar').hidden = !!o || many || tool !== 'wall'; $('w-snap').setAttribute('aria-pressed', !!state.snap);
+  $('wallbar').hidden = !!o || many || tool !== 'wall'; $('w-snap').setAttribute('aria-pressed', !!state.snap); $('w-free').setAttribute('aria-pressed', !!state.wallFree);
   $('penbar').hidden = !!o || many || tool !== 'pen'; $('p-smart').checked = !!state.smart;
   $('f-count').hidden = !many && !o; $('f-multi').hidden = many;
   { const ls = many ? [...multi].map(byId).filter(Boolean) : [o].filter(Boolean); $('f-off').setAttribute('aria-pressed', ls.length > 0 && ls.every(q => q.off)); }
@@ -1442,6 +1444,7 @@ function fillPresets() {
   el.append(cats, items);
 }
 fillPresets();
+$('w-free').onclick = () => { state.wallFree = !state.wallFree; $('w-free').setAttribute('aria-pressed', !!state.wallFree); toast(state.wallFree ? 'Стены под любым углом' : 'Стены ровные: 0, 45 и 90°'); changed(); };
 $('w-snap').onclick = () => { state.snap = !state.snap; $('w-snap').setAttribute('aria-pressed', state.snap); toast(state.snap ? 'Стены липнут к сетке ' + (state.grid || 50) / 2 + ' см' : 'Привязка к сетке выключена'); changed(); };
 document.querySelectorAll('#wallbar button[data-wm]').forEach(b => b.onclick = () => { wallMode = b.dataset.wm; document.querySelectorAll('#wallbar button[data-wm]').forEach(x => x.setAttribute('aria-pressed', x === b)); hint(); });
 let labelDirty = false;
