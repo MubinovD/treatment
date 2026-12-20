@@ -168,7 +168,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
   <div id="insp" class="float" hidden aria-label="Выбранный объект">
     <span id="f-count" hidden></span>
-    <input id="f-label" type="text" placeholder="Подпись" autocomplete="off" aria-label="Подпись">
+    <input id="f-label" type="text" placeholder="Подпись" autocomplete="off" aria-label="Подпись"><button class="chip" id="f-off" aria-pressed="false" title="Стоит здесь, но в кадр не входит: серым и полупрозрачным">За кадром</button>
     <div class="grp" id="g-num"><span>№</span><button class="ib" id="f-num-dn" aria-label="Номер меньше">−</button><output id="f-num">1</output><button class="ib" id="f-num-up" aria-label="Номер больше">+</button></div>
     <div class="grp" id="g-fov"><span>Угол</span><input id="f-fov" type="range" min="8" max="110" step="1" aria-label="Угол обзора"><output id="f-fov-out"></output></div>
     <div class="grp" id="g-size"><button class="ib" id="f-size-dn" aria-label="Текст меньше">A−</button><output id="f-size">16</output><button class="ib" id="f-size-up" aria-label="Текст больше">A+</button><button class="chip" id="f-bold" aria-pressed="false">Жирный</button><button class="chip" id="f-bg" aria-pressed="false">Плашка</button></div>
@@ -351,7 +351,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 19:44', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 19:48', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -429,15 +429,15 @@ function drawDims(c, P, list) {
 }
 let sunOn = false;
 function drawSun(c, P, list) {
-  const sg = sunGeom(list); if (!sg) return; const col = '#e5a823', faint = !list && !sunOn && tool !== 'sun';
+  const sg = sunGeom(list); if (!sg) return; const col = '#e5a823', ra = list ? .4 : sunOn || tool === 'sun' ? 1 : .22;
   c.save(); c.translate(sg.x, sg.y); c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 3; c.lineCap = 'round'; c.setLineDash([]);
   c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fill();
   for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; c.beginPath(); c.moveTo(Math.cos(t) * 23, Math.sin(t) * 23); c.lineTo(Math.cos(t) * 31, Math.sin(t) * 31); c.stroke(); }
   const reach = clamp(Math.hypot(sg.x - sg.cx, sg.y - sg.cy) - 30, 70, 2000);
-  c.rotate(sg.a + Math.PI); c.lineWidth = 2.5; if (faint) c.globalAlpha = .22;
+  c.rotate(sg.a + Math.PI); c.lineWidth = list ? 1.8 : 2.5; c.globalAlpha = ra;
   for (const off of [-24, 0, 24]) { c.setLineDash([10, 8]); c.beginPath(); c.moveTo(44, off); c.lineTo(reach - 12, off); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(reach, off); c.lineTo(reach - 15, off - 7); c.lineTo(reach - 15, off + 7); c.closePath(); c.fill(); }
   c.restore(); label(c, 'Солнце', sg.x, sg.y + 46, P.ink, 12, P);
-  c.save(); c.strokeStyle = col; c.lineWidth = 2; c.globalAlpha = faint ? .18 : .9; c.beginPath(); c.arc(sg.cx, sg.cy, 13, 0, 7); c.moveTo(sg.cx - 20, sg.cy); c.lineTo(sg.cx + 20, sg.cy); c.moveTo(sg.cx, sg.cy - 20); c.lineTo(sg.cx, sg.cy + 20); c.stroke(); c.restore();
+  c.save(); c.strokeStyle = col; c.lineWidth = 2; c.globalAlpha = ra * .85; c.beginPath(); c.arc(sg.cx, sg.cy, 13, 0, 7); c.moveTo(sg.cx - 20, sg.cy); c.lineTo(sg.cx + 20, sg.cy); c.moveTo(sg.cx, sg.cy - 20); c.lineTo(sg.cx, sg.cy + 20); c.stroke(); c.restore();
 }
 function syncEnv() { const e = env(); $('e-loc').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.loc)); $('e-time').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.time)); $('e-sun').checked = e.sun != null && e.time !== 'night'; $('e-sun').disabled = e.time === 'night'; $('b-env').textContent = envLabel() + (e.sun != null && e.time !== 'night' ? ' · солнце' : ''); }
 const isGif = id => /^data:image\/gif|\.gif($|\?)/.test(state.images[id] || '');
@@ -506,8 +506,9 @@ function pick(x, y, tol, only) {
   for (let i = list.length - 1; i >= 0; i--) { const o = list[i][0]; if (only && !only.includes(o.type)) continue; if (hit(o, x, y, tol)) return o; }
   return null;
 }
+const zoomFov = (f0, r0, r) => r1(clamp(2 * Math.atan(r0 * Math.tan(f0 * Math.PI / 360) / r) * 180 / Math.PI, 6, 120));
 function handles(o) {
-  if (o.type === 'person' || o.type === 'camera') { const hs = [{ kind: 'rot', ...fromLocal(o, o.type === 'camera' ? o.range : PR * 2.4, 0) }]; if (o.move) { const m = o.move, q = movePts(o)[8]; hs.push({ kind: 'mv', x: m.x, y: m.y }, { kind: 'mvrot', x: m.x + Math.cos(m.rot) * 70, y: m.y + Math.sin(m.rot) * 70 }, { kind: 'mvmid', x: q[0], y: q[1] }); } return hs; }
+  if (o.type === 'person' || o.type === 'camera') { const hs = [{ kind: 'rot', ...fromLocal(o, o.type === 'camera' ? o.range : PR * 2.4, 0) }]; if (o.move) { const m = o.move, q = movePts(o)[8]; hs.push({ kind: 'mv', x: m.x, y: m.y }, { kind: 'mvrot', x: m.x + Math.cos(m.rot) * (o.type === 'camera' ? m.range || o.range : 70), y: m.y + Math.sin(m.rot) * (o.type === 'camera' ? m.range || o.range : 70) }, { kind: 'mvmid', x: q[0], y: q[1] }); } return hs; }
   if (o.type === 'prop') return [{ kind: 'rot', ...fromLocal(o, o.w / 2 + 34 / view.k, 0) }, { kind: 'size', ...fromLocal(o, o.w / 2, o.h / 2) }];
   if (o.type === 'wall') return [{ kind: 'p1', x: o.x1, y: o.y1 }, { kind: 'p2', x: o.x2, y: o.y2 }];
   return [];
@@ -681,10 +682,11 @@ function drawMove(c, o, P) {
   const m = o.move, cam = o.type === 'camera', col = cam ? P.accent : o.color, pts = movePts(o);
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = 3; c.setLineDash([12, 9]); smooth(c, pts); c.stroke(); c.setLineDash([]);
   c.translate(m.x, m.y); c.rotate(m.rot); c.lineWidth = 2; c.fillStyle = P.paper;
-  if (cam) { c.beginPath(); c.roundRect(-50, -15, 36, 30, 5); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-15, -7); c.lineTo(0, -13); c.lineTo(0, 13); c.lineTo(-15, 7); c.closePath(); c.fill(); c.stroke(); }
+  if (cam) { const fb = (m.fov || o.fov) * Math.PI / 360, rb = m.range || o.range; c.save(); c.fillStyle = rgba(col, .07); c.strokeStyle = rgba(col, .5); c.lineWidth = 1.5; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, rb, -fb, fb); c.closePath(); c.fill(); c.stroke(); c.restore(); c.fillStyle = P.paper;
+    c.beginPath(); c.roundRect(-50, -15, 36, 30, 5); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-15, -7); c.lineTo(0, -13); c.lineTo(0, 13); c.lineTo(-15, 7); c.closePath(); c.fill(); c.stroke(); }
   else { c.beginPath(); c.ellipse(0, 0, PR * .62, PR * 1.25, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(PR * .5, -PR * .34); c.lineTo(PR * 1.02, 0); c.lineTo(PR * .5, PR * .34); c.stroke(); c.beginPath(); c.arc(0, 0, PR * .56, 0, 7); c.fill(); c.stroke(); }
   c.restore();
-  if (cam) { c.save(); c.font = FONT(15, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(o.num + 'B', m.x - Math.cos(m.rot) * 32, m.y - Math.sin(m.rot) * 32 + 1); c.restore(); }
+  if (cam) { c.save(); c.font = FONT(15, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(o.num + 'B', m.x - Math.cos(m.rot) * 32, m.y - Math.sin(m.rot) * 32 + 1); c.restore(); const fb = Math.round(m.fov || o.fov); label(c, (state.focal ? (m.fov ? Math.round(12.45 / Math.tan(m.fov * Math.PI / 360)) : camMM(o)) + ' мм · ' : '') + fb + '°', m.x - Math.cos(m.rot) * 32, m.y - Math.sin(m.rot) * 32 + 30, col, 12, P); }
   const nm = moveName(o); if (nm) label(c, nm, pts[8][0], pts[8][1] - 16, col, 13, P);
 }
 function drawObj(c, o, P) {
@@ -775,7 +777,7 @@ function drawObj(c, o, P) {
 }
 function drawAll(c, P, src) {
   const list = (src || objs()).map((o, i) => [o, i]).sort((a, b) => lay(a[0]) - lay(b[0]) || a[1] - b[1]);
-  for (const [o] of list) drawObj(c, o, P);
+  for (const [o] of list) { if (o.off) { c.save(); c.globalAlpha = .32; c.filter = 'grayscale(1)'; drawObj(c, o, P); c.restore(); } else drawObj(c, o, P); }
 }
 function drawSel(c, o) {
   const k = view.k; c.save(); c.strokeStyle = C.accent; c.lineWidth = 1.5 / k; c.setLineDash([6 / k, 5 / k]); c.beginPath();
@@ -905,6 +907,20 @@ const polyArea = h => Math.abs(h.reduce((s, p, i) => { const q = h[(i + 1) % h.l
 function minRect(h) { let best = null; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(-ang), s = Math.sin(-ang); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of h) { const rx = p[0] * c - p[1] * s, ry = p[0] * s + p[1] * c; x0 = Math.min(x0, rx); x1 = Math.max(x1, rx); y0 = Math.min(y0, ry); y1 = Math.max(y1, ry); } const A = (x1 - x0) * (y1 - y0); if (!best || A < best.A) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; best = { A, w: x1 - x0, h: y1 - y0, rot: ang, x: cx * Math.cos(ang) - cy * Math.sin(ang), y: cx * Math.sin(ang) + cy * Math.cos(ang) }; } } return best; }
 function maxTri(h) { if (h.length > 28) { const st = h.length / 28; h = Array.from({ length: 28 }, (_, i) => h[Math.floor(i * st)]); } let best = null, A = 0; for (let i = 0; i < h.length; i++) for (let j = i + 1; j < h.length; j++) for (let k = j + 1; k < h.length; k++) { const a = polyArea([h[i], h[j], h[k]]); if (a > A) { A = a; best = [h[i], h[j], h[k]]; } } return best; }
 const MOVES = ['Dolly in', 'Dolly out', 'Truck left', 'Truck right', 'Orbit', 'Pan'];
+/* Кнопка движения ставит точку B туда, куда это движение ведёт: Dolly out назад, Dolly in вперёд, Truck вбок, Orbit по дуге вокруг того, на что смотрит камера, Pan на месте с поворотом. */
+function camMove(o, v) {
+  const m0 = o.move, d = clamp(m0 ? Math.hypot(m0.x - o.x, m0.y - o.y) : 0, 120, 600), fx = Math.cos(o.rot), fy = Math.sin(o.rot), keep = m0 ? { fov: m0.fov, range: m0.range } : {};
+  let m;
+  if (v === 'Dolly in') m = { x: o.x + fx * d, y: o.y + fy * d, rot: o.rot };
+  else if (v === 'Dolly out') m = { x: o.x - fx * d, y: o.y - fy * d, rot: o.rot };
+  else if (v === 'Truck right') m = { x: o.x - fy * d, y: o.y + fx * d, rot: o.rot };
+  else if (v === 'Truck left') m = { x: o.x + fy * d, y: o.y - fx * d, rot: o.rot };
+  else if (v === 'Pan') m = { x: o.x, y: o.y, rot: o.rot + .6 };
+  else { const R = Math.max(o.range * .7, 150), tx = o.x + fx * R, ty = o.y + fy * R, a = Math.atan2(o.y - ty, o.x - tx), b = a + .9, mid = a + .45;
+    m = { x: tx + Math.cos(b) * R, y: ty + Math.sin(b) * R, rot: b + Math.PI }; m.cx = 2 * (tx + Math.cos(mid) * R) - (o.x + m.x) / 2; m.cy = 2 * (ty + Math.sin(mid) * R) - (o.y + m.y) / 2; }
+  for (const k of ['x', 'y', 'cx', 'cy']) if (m[k] != null) m[k] = r1(m[k]);
+  if (keep.fov) m.fov = keep.fov; if (keep.range) m.range = keep.range; m.label = v; o.move = m;
+}
 function makeMove(d, src) {
   const p = d.pts, a = p[0], b = p[p.length - 1], o = { id: uid(), type: 'arrow', pts: p, color: src.type === 'person' ? src.color : null, from: src.id, label: '' };
   if (src.type !== 'camera') return o;
@@ -1211,6 +1227,8 @@ cv.addEventListener('pointerdown', e => {
     if (s) for (const h of handles(s)) if (Math.hypot(p.x - h.x, p.y - h.y) < (touch ? 24 : 16) / view.k) { g = { ...base, type: 'handle', kind: h.kind, id: s.id, src: JSON.stringify(s), kids: kidsOf(s) }; return; }
     const gh = !multi.size && objs().find(q => { if (!q.move) return false; const c0 = fromLocal({ x: q.move.x, y: q.move.y, rot: q.move.rot }, q.type === 'camera' ? -32 : 0, 0); return Math.hypot(p.x - c0.x, p.y - c0.y) < 30 + tol * .5; });
     if (gh) { select(gh.id); g = { ...base, type: 'handle', kind: 'mv', id: gh.id, src: JSON.stringify(gh), kids: null }; render(); return; }
+    const path = !multi.size && !e.shiftKey && objs().find(q => q.move && !(pick(p.x, p.y, tol) || {}).move && (() => { const ps = movePts(q); for (let i = 2; i < ps.length - 2; i++) if (distSeg(p.x, p.y, ps[i][0], ps[i][1], ps[i + 1][0], ps[i + 1][1]) < tol) return true; })());
+    if (path) { select(path.id); g = { ...base, type: 'drag', id: path.id, src: JSON.stringify(path), kids: null, whole: true }; render(); return; }
     const o = pick(p.x, p.y, tol);
     if (o && (multi.size || e.shiftKey)) {
       if (!multi.size && sel && sel !== o.id) { const keep = sel; multi.add(keep); }
@@ -1278,7 +1296,7 @@ cv.addEventListener('pointermove', e => {
   if (g.type === 'pan') { view.x = g.v.x + p.sx - g.sx; view.y = g.v.y + p.sy - g.sy; }
   else if (g.type === 'drag') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
-    const o = byId(g.id); if (o) { const src = JSON.parse(g.src); let dx = p.x - g.x, dy = p.y - g.y; if (o.type === 'wall' && state.snap) { const st = (state.grid || 50) / 2; dx = Math.round((src.x1 + dx) / st) * st - src.x1; dy = Math.round((src.y1 + dy) / st) * st - src.y1; } moveObj(o, src, dx, dy); applyKids(g, o); if (o.type === 'wall') { g.j1 = g.j1 || jointsAt(src.x1, src.y1, o.id); g.j2 = g.j2 || jointsAt(src.x2, src.y2, o.id); moveJoints(g.j1, o.x1, o.y1); moveJoints(g.j2, o.x2, o.y2); } } changed(); return;
+    const o = byId(g.id); if (o) { const src = JSON.parse(g.src); let dx = p.x - g.x, dy = p.y - g.y; if (o.type === 'wall' && state.snap) { const st = (state.grid || 50) / 2; dx = Math.round((src.x1 + dx) / st) * st - src.x1; dy = Math.round((src.y1 + dy) / st) * st - src.y1; } if (src.move && !g.whole) { o.x = r1(src.x + dx); o.y = r1(src.y + dy); } else moveObj(o, src, dx, dy); applyKids(g, o); if (o.type === 'wall') { g.j1 = g.j1 || jointsAt(src.x1, src.y1, o.id); g.j2 = g.j2 || jointsAt(src.x2, src.y2, o.id); moveJoints(g.j1, o.x1, o.y1); moveJoints(g.j2, o.x2, o.y2); } } changed(); return;
   }
   else if (g.type === 'mdrag') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
@@ -1290,10 +1308,10 @@ cv.addEventListener('pointermove', e => {
   else if (g.type === 'handle') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
     const o = byId(g.id); if (!o) return;
-    if (g.kind === 'rot') { o.rot = Math.atan2(p.y - o.y, p.x - o.x); if (o.type === 'camera') o.range = Math.round(clamp(Math.hypot(p.x - o.x, p.y - o.y), 80, 1500)); }
+    if (g.kind === 'rot') { o.rot = Math.atan2(p.y - o.y, p.x - o.x); if (o.type === 'camera') { const src = JSON.parse(g.src); o.range = Math.round(clamp(Math.hypot(p.x - o.x, p.y - o.y), 80, 1500)); o.fov = zoomFov(src.fov, src.range, o.range); delete o.mm; } }
     else if (g.kind === 'size') { const l = toLocal(o, p.x, p.y); o.w = Math.round(Math.max(24, Math.abs(l.x) * 2)); o.h = o.shape === 'door' && o.leaves === 2 ? Math.round(o.w / 2) : SQ.includes(o.shape) ? o.w : o.shape === 'gate' ? Math.round(o.w / 2) : o.shape === 'image' ? Math.round(o.w * o.ar) : Math.round(Math.max(24, Math.abs(l.y) * 2)); }
-    else if (g.kind === 'mv') { o.move.x = r1(p.x); o.move.y = r1(p.y); }
-    else if (g.kind === 'mvrot') { o.move.rot = Math.atan2(p.y - o.move.y, p.x - o.move.x); }
+    else if (g.kind === 'mv') { o.move.x = r1(p.x); o.move.y = r1(p.y); delete o.move.label; }
+    else if (g.kind === 'mvrot') { const m = o.move, src = JSON.parse(g.src).move; m.rot = Math.atan2(p.y - m.y, p.x - m.x); if (o.type === 'camera') { m.range = Math.round(clamp(Math.hypot(p.x - m.x, p.y - m.y), 80, 1500)); m.fov = zoomFov(src.fov || o.fov, src.range || o.range, m.range); } }
     else if (g.kind === 'mvmid') { const m = o.move; if (distSeg(p.x, p.y, o.x, o.y, m.x, m.y) < 10 / view.k) { delete m.cx; delete m.cy; } else { m.cx = r1(2 * p.x - (o.x + m.x) / 2); m.cy = r1(2 * p.y - (o.y + m.y) / 2); } }
     else if (g.kind === 'p1') { const src = JSON.parse(g.src); g.js = g.js || jointsAt(src.x1, src.y1, o.id); const sn = wallEnd(o.x2, o.y2, p.x, p.y, o.id); o.x1 = sn.x; o.y1 = sn.y; moveJoints(g.js, sn.x, sn.y); }
     else { const src = JSON.parse(g.src); g.js = g.js || jointsAt(src.x2, src.y2, o.id); const sn = wallEnd(o.x1, o.y1, p.x, p.y, o.id); o.x2 = sn.x; o.y2 = sn.y; moveJoints(g.js, sn.x, sn.y); }
@@ -1393,6 +1411,7 @@ function syncInsp() {
   $('wallbar').hidden = !!o || many || tool !== 'wall'; $('w-snap').setAttribute('aria-pressed', !!state.snap);
   $('penbar').hidden = !!o || many || tool !== 'pen'; $('p-smart').checked = !!state.smart;
   $('f-count').hidden = !many && !o; $('f-multi').hidden = many;
+  { const ls = many ? [...multi].map(byId).filter(Boolean) : [o].filter(Boolean); $('f-off').setAttribute('aria-pressed', ls.length > 0 && ls.every(q => q.off)); }
   if (many) { $('f-count').textContent = 'Выбрано: ' + multi.size; lab.hidden = true; for (const id of ['g-num', 'g-fov', 'g-mm', 'g-move', 'g-size', 'g-img', 'f-move', 'g-door', 'g-dim']) $(id).hidden = true; cols.style.display = ''; cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; }
   if (!o) return;
   $('f-count').textContent = kindName(o);
@@ -1435,7 +1454,7 @@ $('f-num-dn').onclick = () => stepNum(-1); $('f-num-up').onclick = () => stepNum
 let fovDirty = false;
 $('f-fov').addEventListener('pointerdown', () => fovDirty = false);
 $('f-fov').addEventListener('input', e => { const o = byId(sel); if (!o) return; if (!fovDirty) { commit(); fovDirty = true; } o.fov = +e.target.value; delete o.mm; syncInsp(); changed(); });
-MOVES.forEach(v => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = v; b.onclick = () => { const o = byId(sel); if (!o) return; commit(); if (o.type === 'camera' && o.move) { if (o.move.label === v) delete o.move.label; else o.move.label = v; } else { o.label = o.label === v ? '' : v; $('f-label').value = o.label; } syncInsp(); changed(); }; $('g-move').appendChild(b); });
+MOVES.forEach(v => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = v; b.onclick = () => { const o = byId(sel); if (!o) return; commit(); if (o.type === 'camera') { camMove(o, v); } else { o.label = o.label === v ? '' : v; $('f-label').value = o.label; } syncInsp(); changed(); }; $('g-move').appendChild(b); });
 $('f-move').onclick = () => { const o = byId(sel); if (!o) return; commit(); if (o.move) delete o.move; else { o.move = { x: r1(o.x + Math.cos(o.rot) * 170), y: r1(o.y + Math.sin(o.rot) * 170), rot: o.rot }; toast('Тяните контурную копию туда, где остановится ' + (o.type === 'camera' ? 'камера' : 'актёр')); } syncInsp(); changed(); };
 MMS.forEach(v => { const b = document.createElement('button'); b.className = 'chip'; b.dataset.mm = v; b.textContent = v; b.setAttribute('aria-label', v + ' мм'); b.onclick = () => { const o = byId(sel); if (!o) return; commit(); o.mm = v; o.fov = r1(2 * Math.atan(12.45 / v) * 180 / Math.PI); syncInsp(); changed(); }; $('g-mm').appendChild(b); });
 $('f-fov').addEventListener('change', () => fovDirty = false);
@@ -1458,6 +1477,7 @@ $('f-h').addEventListener('change', e => { const o = byId(sel), v = parseFloat(S
 for (const id of ['f-w', 'f-h']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 function textSize(m) { const o = byId(sel); if (!o || o.type !== 'text') return; commit(); o.size = clamp(Math.round(o.size * m), 8, 240); syncInsp(); changed(); }
 $('f-size-dn').onclick = () => textSize(1 / 1.25); $('f-size-up').onclick = () => textSize(1.25);
+$('f-off').onclick = () => { const ls = (multi.size ? [...multi] : [sel]).map(byId).filter(Boolean); if (!ls.length) return; commit(); const v = !ls.every(q => q.off); for (const q of ls) if (v) q.off = true; else delete q.off; syncInsp(); changed(); toast(v ? 'За кадром: стоят на месте, в кадр не входят' : 'Снова в кадре'); };
 for (const [id, key] of [['f-bold', 'bold'], ['f-bg', 'bg'], ['f-under', 'under'], ['f-hide', 'hid']]) $(id).onclick = () => { const o = byId(sel); if (!o) return; commit(); o[key] = !o[key]; syncInsp(); changed(); };
 $('b-undo').onclick = doUndo; $('b-redo').onclick = doRedo;
 addEventListener('keydown', e => {
