@@ -122,6 +122,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #presets{flex-direction:column;align-items:stretch;width:min(700px,calc(100% - 24px))}
 #presets .cats{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}#presets .cats .chip{flex:none;height:32px;font-size:12px;border-color:transparent;color:var(--muted)}#presets .cats .chip[aria-pressed="true"]{color:var(--panel)}
 #presets .items{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow-y:auto}
+#w-snap{margin-left:6px}#w-snap[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 #penbar label{display:flex;align-items:center;gap:10px;padding:0 6px;font-weight:500}
 .chip{height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
@@ -162,7 +163,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div id="ring" hidden aria-label="Что это?"><div id="ring-items"></div><button class="rc" id="ring-keep" title="Оставить линией" aria-label="Оставить линией">Линия</button></div>
   <div id="ask" hidden><span id="ask-t" role="status"></span><div id="ask-c"></div></div>
   <div id="presets" class="float" hidden aria-label="Что поставить"></div>
-  <div id="wallbar" class="float" hidden aria-label="Что строить"><button class="chip" data-wm="wall" aria-pressed="true">Стена</button><button class="chip" data-wm="room" aria-pressed="false">Комната</button><button class="chip" data-wm="window" aria-pressed="false">Окно</button><button class="chip" data-wm="door" aria-pressed="false">Дверь</button><button class="chip" data-wm="gap" aria-pressed="false">Арка</button></div>
+  <div id="wallbar" class="float" hidden aria-label="Что строить"><button class="chip" data-wm="wall" aria-pressed="true">Стена</button><button class="chip" data-wm="room" aria-pressed="false">Комната</button><button class="chip" data-wm="window" aria-pressed="false">Окно</button><button class="chip" data-wm="door" aria-pressed="false">Дверь</button><button class="chip" data-wm="gap" aria-pressed="false">Арка</button><button class="chip" id="w-snap" aria-pressed="true" title="Концы стен встают на узлы сетки">Сетка</button></div>
   <div id="penbar" class="float" hidden><label><input class="tg" type="checkbox" id="p-smart"><span>Автораспознавание</span></label><button class="chip" id="p-wiz">Мастер жестов</button></div>
 
   <div id="insp" class="float" hidden aria-label="Выбранный объект">
@@ -251,7 +252,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
   <h3>План</h3>
   <div class="row"><span>Вид сетки</span><div class="seg" id="o-gmode"><button class="chip" data-m="lines">Линии</button><button class="chip" data-m="dots">Точки</button><button class="chip" data-m="none">Нет</button></div></div>
   <div class="row"><span>Шаг сетки</span><div class="seg" id="o-grid"><button class="chip" data-g="25">25 см</button><button class="chip" data-g="50">50 см</button><button class="chip" data-g="100">1 м</button></div></div>
-  <label class="row"><span>Стены липнут к сетке</span><input class="tg" type="checkbox" id="o-snap"></label>
+  <label class="row"><span>Стены липнут к сетке<small>То же переключатель «Сетка» в инструменте «Стена»</small></span><input class="tg" type="checkbox" id="o-snap"></label>
   <label class="row"><span>Размеры стен<small>Длина подписана у каждой стены, на плане и в экспорте</small></span><input class="tg" type="checkbox" id="o-dims"></label>
   <label class="row"><span>Фокусное у камер<small>Выключите, чтобы работать только углами</small></span><input class="tg" type="checkbox" id="o-focal"></label>
   <div class="row"><span>Тема</span><div class="seg" id="o-theme"><button class="chip" data-th="auto">Авто</button><button class="chip" data-th="light">Светлая</button><button class="chip" data-th="dark">Тёмная</button></div></div>
@@ -350,7 +351,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 19:32', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 19:35', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Офис', 'Улица', 'Площадка', 'Предметы'];
@@ -1273,7 +1274,7 @@ cv.addEventListener('pointermove', e => {
   if (g.type === 'pan') { view.x = g.v.x + p.sx - g.sx; view.y = g.v.y + p.sy - g.sy; }
   else if (g.type === 'drag') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
-    const o = byId(g.id); if (o) { const src = JSON.parse(g.src); moveObj(o, src, p.x - g.x, p.y - g.y); applyKids(g, o); if (o.type === 'wall') { g.j1 = g.j1 || jointsAt(src.x1, src.y1, o.id); g.j2 = g.j2 || jointsAt(src.x2, src.y2, o.id); moveJoints(g.j1, o.x1, o.y1); moveJoints(g.j2, o.x2, o.y2); } } changed(); return;
+    const o = byId(g.id); if (o) { const src = JSON.parse(g.src); let dx = p.x - g.x, dy = p.y - g.y; if (o.type === 'wall' && state.snap) { const st = (state.grid || 50) / 2; dx = Math.round((src.x1 + dx) / st) * st - src.x1; dy = Math.round((src.y1 + dy) / st) * st - src.y1; } moveObj(o, src, dx, dy); applyKids(g, o); if (o.type === 'wall') { g.j1 = g.j1 || jointsAt(src.x1, src.y1, o.id); g.j2 = g.j2 || jointsAt(src.x2, src.y2, o.id); moveJoints(g.j1, o.x1, o.y1); moveJoints(g.j2, o.x2, o.y2); } } changed(); return;
   }
   else if (g.type === 'mdrag') {
     if (!g.moved) { if (!far) return; commit(); g.moved = true; }
@@ -1382,7 +1383,7 @@ function select(id) { multi.clear(); sel = id; syncInsp(); render(); }
 function syncInsp() {
   const o = sel && byId(sel), many = multi.size > 0, insp = $('insp'), pre = $('presets'), lab = $('f-label'), cols = $('f-colors');
   pre.hidden = !!o || many || tool !== 'prop'; insp.hidden = !o && !many;
-  $('wallbar').hidden = !!o || many || tool !== 'wall';
+  $('wallbar').hidden = !!o || many || tool !== 'wall'; $('w-snap').setAttribute('aria-pressed', !!state.snap);
   $('penbar').hidden = !!o || many || tool !== 'pen'; $('p-smart').checked = !!state.smart;
   $('f-count').hidden = !many && !o; $('f-multi').hidden = many;
   if (many) { $('f-count').textContent = 'Выбрано: ' + multi.size; lab.hidden = true; for (const id of ['g-num', 'g-fov', 'g-mm', 'g-move', 'g-size', 'g-img', 'f-move', 'g-door', 'g-dim']) $(id).hidden = true; cols.style.display = ''; cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; }
@@ -1415,7 +1416,8 @@ function fillPresets() {
   el.append(cats, items);
 }
 fillPresets();
-document.querySelectorAll('#wallbar button').forEach(b => b.onclick = () => { wallMode = b.dataset.wm; document.querySelectorAll('#wallbar button').forEach(x => x.setAttribute('aria-pressed', x === b)); hint(); });
+$('w-snap').onclick = () => { state.snap = !state.snap; $('w-snap').setAttribute('aria-pressed', state.snap); toast(state.snap ? 'Стены липнут к сетке ' + (state.grid || 50) / 2 + ' см' : 'Привязка к сетке выключена'); changed(); };
+document.querySelectorAll('#wallbar button[data-wm]').forEach(b => b.onclick = () => { wallMode = b.dataset.wm; document.querySelectorAll('#wallbar button[data-wm]').forEach(x => x.setAttribute('aria-pressed', x === b)); hint(); });
 let labelDirty = false;
 $('f-label').addEventListener('focus', () => labelDirty = false);
 $('f-label').addEventListener('input', e => { const o = byId(sel); if (!o) return; if (!labelDirty) { commit(); labelDirty = true; } if (o.type === 'text') o.text = e.target.value; else o.label = e.target.value; changed(); });
