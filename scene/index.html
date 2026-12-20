@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mubinov Scene</title>
+<meta name="claude:search" content="Редактор мизансцен с видом сверху для режиссёра, похожий на Shot Designer. На клетчатом плане рисуют стилусом или пальцем: стены, актёров, камеры с номерами и углом обзора, реквизит, свет и стрелки движения. Несколько сцен вкладками, отмена, экспорт плана картинкой. Blocking diagram, floor plan, overhead shot planner.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mubinov Scene">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* План: чертёжный лист. Сверху сцены, слева рейка инструментов, остальное холст; панели всплывают над холстом снизу. */
+:root{--paper:#eef1f4;--panel:#ffffff;--ink:#1b2733;--muted:#66758a;--line:#d0d8e0;--grid:#dfe5ea;--grid2:#c5ced8;--accent:#e2542b;--accent-ink:#ffffff;--shadow:0 6px 24px rgba(20,35,50,.14);--ui:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#131920;--panel:#1c242d;--ink:#e6ebf0;--muted:#8b98a6;--line:#2f3a46;--grid:#1c242c;--grid2:#2a343f;--accent:#ff7a4d;--accent-ink:#1b1410;--shadow:0 6px 24px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#131920;--panel:#1c242d;--ink:#e6ebf0;--muted:#8b98a6;--line:#2f3a46;--grid:#1c242c;--grid2:#2a343f;--accent:#ff7a4d;--accent-ink:#1b1410;--shadow:0 6px 24px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--paper);color:var(--ink);font:500 14px/1.3 var(--ui);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:auto 1fr;height:100%}
+#top{grid-column:1/3;display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+#brand{font-weight:700;letter-spacing:.02em;padding:0 6px 0 2px;white-space:nowrap}
+#brand i{font-style:normal;color:var(--accent)}
+#tabs{display:flex;gap:4px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none;padding:2px}
+#tabs::-webkit-scrollbar{display:none}
+.tab{height:36px;padding:0 12px;border-radius:8px;white-space:nowrap;color:var(--muted);border:1px solid transparent}
+.tab[aria-selected="true"]{color:var(--ink);background:var(--paper);border-color:var(--line);font-weight:600}
+.tab.add{color:var(--accent);font-weight:700;padding:0 10px}
+.tb{height:36px;min-width:36px;padding:0 9px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel);white-space:nowrap}
+.tb:disabled{opacity:.35;cursor:default}
+.tb.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.tb svg,.tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:640px){#brand{display:none}.tb .t{display:none}}
+</style>
+<div id="app">
+<header id="top">
+  <div id="brand">Mubinov <i>Scene</i></div>
+  <div id="tabs" role="tablist" aria-label="Сцены"></div>
+  <button class="tb" id="b-undo" aria-label="Отменить" title="Отменить"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></svg></button>
+  <button class="tb" id="b-redo" aria-label="Вернуть" title="Вернуть"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12"/></svg></button>
+  <button class="tb pri" id="b-png" title="План картинкой"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="t">Картинка</span></button>
+  <button class="tb" id="b-menu" aria-label="Настройки и файл" title="Настройки и файл"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+</header>
+
+<style>
+#rail{display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:none}
+#rail::-webkit-scrollbar{display:none}
+.tool{width:56px;min-height:50px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:10px;font-weight:500;flex:none}
+.tool[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.tool.sep{margin-top:6px}
+@media (max-width:640px){.tool{width:46px;min-height:46px}.tool span{display:none}}
+</style>
+<nav id="rail" aria-label="Инструменты">
+  <button class="tool" data-tool="select" aria-pressed="true" title="Выбрать и двигать"><svg viewBox="0 0 24 24"><path d="M6 3v15l4-4 3 6 2.5-1.2-3-6H18z"/></svg><span>Выбор</span></button>
+  <button class="tool sep" data-tool="pen" aria-pressed="false" title="Свободная линия"><svg viewBox="0 0 24 24"><path d="m4 20 1-5L16 4l4 4L9 19z"/><path d="m14 6 4 4"/></svg><span>Перо</span></button>
+  <button class="tool" data-tool="wall" aria-pressed="false" title="Стена"><svg viewBox="0 0 24 24"><path d="M4 19V5h16" stroke-width="3"/></svg><span>Стена</span></button>
+  <button class="tool" data-tool="person" aria-pressed="false" title="Актёр"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="9" ry="4.5"/><circle cx="12" cy="13" r="3.6"/><path d="M12 7v2.4"/></svg><span>Актёр</span></button>
+  <button class="tool" data-tool="camera" aria-pressed="false" title="Камера"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="11" height="8" rx="1.5"/><path d="m14 10.5 6-3v9l-6-3z"/></svg><span>Камера</span></button>
+  <button class="tool" data-tool="prop" aria-pressed="false" title="Реквизит и свет"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="1.5"/><path d="M8 7v10M16 7v10"/></svg><span>Реквизит</span></button>
+  <button class="tool" data-tool="arrow" aria-pressed="false" title="Стрелка движения"><svg viewBox="0 0 24 24"><path d="M4 18c4-1 5-9 15-11" stroke-dasharray="3 3"/><path d="m15 4 4.5 3-3 4.5"/></svg><span>Движение</span></button>
+  <button class="tool" data-tool="text" aria-pressed="false" title="Подпись"><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span>Текст</span></button>
+  <button class="tool" id="b-img" title="Добавить фото-референс на план"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 5 4"/></svg><span>Референс</span></button>
+  <input type="file" id="img-file" accept="image/*" multiple hidden>
+  <button class="tool sep" data-tool="eraser" aria-pressed="false" title="Стирает линии, стены и стрелки"><svg viewBox="0 0 24 24"><path d="m4 15 9-9 7 7-6 6H8z"/><path d="M4 19h16"/></svg><span>Ластик</span></button>
+</nav>
+
+<style>
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#scale{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;pointer-events:none}
+#scale b{display:block;width:50px;height:6px;border:1.5px solid var(--muted);border-top:0}
+#hint{position:absolute;right:12px;bottom:12px;max-width:min(46%,340px);text-align:right;color:var(--muted);font-size:12px;pointer-events:none}
+@media (max-width:640px){#hint{display:none}}
+#shotbar{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;pointer-events:none}
+#shots{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding:2px}
+#shots::-webkit-scrollbar{display:none}
+#shotbar .chip{pointer-events:auto;background:var(--panel);display:inline-flex;align-items:center;gap:6px;flex:none;height:36px}
+#shotbar .chip[aria-pressed="true"]{background:var(--ink)}
+#shotbar .chip.plus{color:var(--accent);font-weight:600}
+#shotbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+#gal-n{font-variant-numeric:tabular-nums;color:var(--accent)}
+.float{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.float[hidden]{display:none}
+.chip{height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#f-label{height:38px;width:150px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--paper);-webkit-user-select:text;user-select:text}
+.sw{display:flex;gap:6px}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line)}
+.sw button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.grp{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.grp[hidden]{display:none}
+.grp .chip{height:34px;padding:0 8px;color:var(--ink);font-variant-numeric:tabular-nums}
+.grp .chip[aria-pressed="true"]{color:var(--panel)}
+.grp{flex-wrap:wrap;justify-content:center}.seg{display:flex;gap:4px}.seg .chip{height:34px}
+.grp output{color:var(--ink);font-variant-numeric:tabular-nums;min-width:20px;text-align:center;font-weight:600;font-size:14px}
+.ib{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib.danger{color:#c8372d}
+#f-fov{width:120px;accent-color:var(--accent)}
+</style>
+<main id="stage">
+  <canvas id="cv" aria-label="План сцены сверху"></canvas>
+  <div id="scale"><b></b>клетка 0,5 м</div>
+  <div id="hint">Pencil рисует выбранным инструментом. Палец двигает объекты и план, два пальца меняют масштаб.</div>
+
+  <div id="shotbar"><div id="shots" aria-label="Кадры сцены"></div>
+    <button class="chip" id="b-snap" title="Запомнить эту расстановку"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span id="snap-t">Снимок</span></button>
+    <button class="chip" id="b-gal" title="Все снимки">Снимки <b id="gal-n">0</b></button></div>
+
+  <div id="presets" class="float" hidden aria-label="Что поставить"></div>
+
+  <div id="insp" class="float" hidden aria-label="Выбранный объект">
+    <input id="f-label" type="text" placeholder="Подпись" autocomplete="off" aria-label="Подпись">
+    <div class="grp" id="g-num"><span>№</span><button class="ib" id="f-num-dn" aria-label="Номер меньше">−</button><output id="f-num">1</output><button class="ib" id="f-num-up" aria-label="Номер больше">+</button></div>
+    <div class="grp" id="g-fov"><span>Угол</span><input id="f-fov" type="range" min="8" max="110" step="1" aria-label="Угол обзора"><output id="f-fov-out"></output></div>
+    <div class="grp" id="g-move" aria-label="Тип движения камеры"></div>
+    <div class="grp" id="g-mm" aria-label="Фокусное расстояние, мм"><span>мм</span></div>
+    <div class="sw" id="f-colors" aria-label="Цвет"></div>
+    <button class="ib" id="f-dup" aria-label="Дублировать" title="Дублировать"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+    <button class="ib danger" id="f-del" aria-label="Удалить" title="Удалить"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>
+  </div>
+</main>
+</div>
+
+<style>
+dialog{max-height:92vh;overflow-y:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:18px;width:min(92vw,440px);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(10,18,26,.45)}
+dialog h2{margin:0 0 12px;font-size:17px;text-wrap:balance}
+dialog p,.row small{margin:8px 0;color:var(--muted);font-weight:400}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-of-type{border-bottom:0}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts .tb{flex:1}
+#d-name{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--paper);-webkit-user-select:text;user-select:text}
+#d-png,#d-gal{width:min(94vw,860px)}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:60vh;overflow-y:auto}
+#gal .card{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper)}
+#gal img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:6px}
+#gal small{color:var(--muted)}
+#png-img{display:block;max-width:100%;max-height:62vh;margin:0 auto;border:1px solid var(--line);border-radius:8px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;background:#fff}
+#file-msg{min-height:18px}
+</style>
+<dialog id="d-scene">
+  <h2 id="d-title">Сцена</h2>
+  <input id="d-name" type="text" autocomplete="off" aria-label="Название сцены">
+  <div class="acts"><button class="tb" id="d-dup">Дублировать</button><button class="tb" id="d-copy">Скопировать сцену</button><button class="tb" id="d-del">Удалить сцену</button><button class="tb pri" id="d-ok">Готово</button></div>
+</dialog>
+<dialog id="d-menu">
+  <h2>Настройки и файл</h2>
+  <label class="row"><span>Стены по сетке 25 см</span><input type="checkbox" id="o-snap"></label>
+  <label class="row"><span>Умное перо<br><small>Круг → актёр. Треугольник → камера: острый угол стоит на месте камеры, раскрытие задаёт взгляд и угол. Прямоугольник → реквизит, большой → комната. Прямая → стена. Линия от камеры или актёра → движение. Каракули поверх объектов → удалить.</small></span><input type="checkbox" id="o-smart"></label>
+  <label class="row"><span>Рисовать пальцем, без Pencil</span><input type="checkbox" id="o-finger"></label>
+  <label class="row"><span>Фокусное расстояние у камер<br><small>Выключите, чтобы работать только углами. Значения сохранятся.</small></span><input type="checkbox" id="o-focal"></label>
+  <div class="row"><span>Тема</span><div class="seg" id="o-theme"><button class="chip" data-th="auto">Авто</button><button class="chip" data-th="light">Светлая</button><button class="chip" data-th="dark">Тёмная</button></div></div>
+  <div class="acts"><button class="tb" id="m-fit">Показать весь план</button><button class="tb" id="m-clear">Очистить сцену</button></div>
+  <p>Проект хранится в этом браузере. Скопированную сцену, проект или картинку можно вставить из буфера: сцены встанут новыми вкладками, картинка ляжет на план.</p>
+  <div class="acts"><button class="tb" id="m-paste">Вставить из буфера</button><button class="tb" id="m-copy">Скопировать проект</button><button class="tb" id="m-load">Загрузить файл</button><input type="file" id="m-file" accept=".json,application/json,text/plain" hidden></div>
+  <p id="file-msg" role="status"></p>
+  <div class="acts"><button class="tb pri" id="m-ok">Закрыть</button></div>
+</dialog>
+<dialog id="d-gal">
+  <h2>Снимки</h2>
+  <p id="gal-empty">Снимков пока нет. Кнопка «Снимок» над планом запоминает расстановку текущего кадра.</p>
+  <div id="gal"></div>
+  <div class="acts"><button class="tb pri" id="gal-ok">Закрыть</button></div>
+</dialog>
+<dialog id="d-png">
+  <h2 id="png-title">План картинкой</h2>
+  <img id="png-img" alt="План сцены">
+  <p>Зажмите картинку и выберите «Сохранить в Фото» или «Скопировать».</p>
+  <p id="png-msg" role="status"></p>
+  <div class="acts"><a class="tb" id="png-dl" hidden style="text-decoration:none">Скачать PNG</a><button class="tb" id="png-pdf" hidden>PDF всех кадров</button><button class="tb" id="png-restore" hidden>Вернуть на план</button><button class="tb" id="png-del" hidden>Удалить снимок</button><button class="tb pri" id="png-ok">Закрыть</button></div>
+</dialog>
+
+<script>
+'use strict';
+/* ───────── модель ─────────
+   Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
+   Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
+const M = 100, PR = 24, KEY = 'mizanscena-v1';
+const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
+const PRESETS = [
+  { n: 'Диван', shape: 'sofa', w: 200, h: 90 }, { n: 'Журн. столик', l: 'Столик', shape: 'rect', w: 110, h: 60 },
+  { n: 'Стол', shape: 'rect', w: 140, h: 80 }, { n: 'Круглый стол', shape: 'ellipse', w: 110, h: 110 },
+  { n: 'Стул', shape: 'rect', w: 45, h: 45 }, { n: 'Кровать', shape: 'rect', w: 200, h: 160 },
+  { n: 'Окно', l: '', shape: 'window', w: 120, h: 16 }, { n: 'Пирамида денег', l: 'Деньги', shape: 'money', w: 90, h: 90, c: 2 },
+  { n: 'Автомобиль', l: 'Авто', shape: 'car', w: 450, h: 180 }, { n: 'Блок', l: '', shape: 'rect', w: 100, h: 100 },
+  { n: 'Свет', shape: 'light', w: 50, h: 50, c: 3 }
+];
+const LAYER = { prop: 0, wall: 1, ink: 2, arrow: 3, camera: 4, person: 5, text: 6 };
+const lay = o => o.type === 'prop' ? (o.shape === 'image' ? -1 : o.shape === 'window' ? 1.5 : 0) : LAYER[o.type];
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const r1 = v => Math.round(v * 10) / 10;
+
+let state, view = { x: 0, y: 0, k: 1 }, tool = 'select', sel = null, preset = 0;
+let undo = [], redo = [], draft = null;
+const scene = () => state.scenes[state.cur];
+const shot = () => scene().shots[scene().shot];
+const objs = () => shot().objects;
+/* Сцена = локация, внутри кадры: у каждого своя расстановка. Снимки = замороженные копии расстановки. */
+function norm(st) {
+  st.scenes.forEach(sc => { if (!Array.isArray(sc.shots) || !sc.shots.length) sc.shots = [{ id: uid(), name: 'Кадр 1', objects: sc.objects || [] }]; delete sc.objects; sc.shot = clamp(sc.shot | 0, 0, sc.shots.length - 1); });
+  if (!Array.isArray(st.snaps)) st.snaps = [];
+  if (!st.images || typeof st.images !== 'object') st.images = {};
+  const used = new Set(); for (const l of [...st.scenes.flatMap(sc => sc.shots.map(h => h.objects)), ...st.snaps.map(q => q.objects)]) for (const o of l) if (o.img) used.add(o.img);
+  for (const k of Object.keys(st.images)) if (!used.has(k)) delete st.images[k];
+  return st;
+}
+const byId = id => objs().find(o => o.id === id);
+
+function sample() {
+  const a = (x1, y1, x2, y2) => ({ id: uid(), type: 'wall', x1, y1, x2, y2 });
+  const pr = (shape, x, y, w, h, rot, label, c) => ({ id: uid(), type: 'prop', shape, x, y, w, h, rot, label, color: COLORS[c] });
+  return { v: 1, cur: 0, snap: true, finger: false, scenes: [{ id: uid(), name: 'Пример: гостиная', objects: [
+    a(0, 0, 600, 0), a(600, 0, 600, 400), a(600, 400, 0, 400), a(0, 400, 0, 250), a(0, 150, 0, 0),
+    pr('window', 300, 0, 160, 16, 0, '', 5), pr('sofa', 300, 95, 220, 95, 0, '', 5), pr('rect', 300, 235, 120, 64, 0, '', 5),
+    pr('money', 300, 235, 46, 46, 0, '', 2), pr('light', 535, 60, 44, 44, Math.atan2(60, -190), 'Ключ', 3), pr('car', 860, 200, 450, 180, -Math.PI / 2, 'Авто', 5),
+    { id: uid(), type: 'person', x: 255, y: 112, rot: Math.PI / 2 - .35, label: 'Муж', color: COLORS[0] },
+    { id: uid(), type: 'person', x: 345, y: 112, rot: Math.PI / 2 + .6, label: 'Жена', color: COLORS[1] },
+    { id: uid(), type: 'camera', x: 300, y: 372, rot: -Math.PI / 2, num: 1, fov: 53, mm: 24, range: 330, label: 'общий' },
+    { id: uid(), type: 'camera', x: 470, y: 300, rot: Math.atan2(-188, -215), num: 2, fov: 16.7, mm: 85, range: 300, label: 'крупно' },
+    { id: uid(), type: 'arrow', pts: [[40, 200], [110, 215], [170, 265], [215, 330]], color: null },
+    { id: uid(), type: 'text', x: -78, y: 200, text: 'Вход', size: 16 }
+  ] }] };
+}
+
+/* ───────── геометрия ───────── */
+const toLocal = (o, x, y) => { const c = Math.cos(-o.rot), s = Math.sin(-o.rot), dx = x - o.x, dy = y - o.y; return { x: dx * c - dy * s, y: dx * s + dy * c }; };
+const fromLocal = (o, lx, ly) => { const c = Math.cos(o.rot), s = Math.sin(o.rot); return { x: o.x + lx * c - ly * s, y: o.y + lx * s + ly * c }; };
+function distSeg(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; let t = l ? ((px - ax) * dx + (py - ay) * dy) / l : 0; t = clamp(t, 0, 1); return Math.hypot(px - ax - t * dx, py - ay - t * dy); }
+function distPoly(p, x, y) { let d = Infinity; if (p.length === 1) return Math.hypot(x - p[0][0], y - p[0][1]); for (let i = 1; i < p.length; i++) d = Math.min(d, distSeg(x, y, p[i - 1][0], p[i - 1][1], p[i][0], p[i][1])); return d; }
+function rdp(p, eps) { if (p.length < 3) return p; let mi = 0, md = 0; const a = p[0], b = p[p.length - 1]; for (let i = 1; i < p.length - 1; i++) { const d = distSeg(p[i][0], p[i][1], a[0], a[1], b[0], b[1]); if (d > md) { md = d; mi = i; } } if (md <= eps) return [a, b]; return rdp(p.slice(0, mi + 1), eps).slice(0, -1).concat(rdp(p.slice(mi), eps)); }
+const camBody = o => fromLocal(o, -32, 0);
+const camMM = o => o.mm || Math.round(12.45 / Math.tan(o.fov * Math.PI / 360)); /* Super 35, ширина 24,9 мм */
+const MMS = [14, 18, 24, 35, 50, 85, 135];
+const mctx = document.createElement('canvas').getContext('2d');
+const FONT = (px, w) => (w || 600) + ' ' + px + 'px "Golos Text",system-ui,sans-serif';
+function textW(o) { mctx.font = FONT(o.size); return Math.max(20, mctx.measureText(o.text || ' ').width); }
+
+function bounds(o) {
+  let xs = [], ys = [], pad = 6;
+  const add = (x, y) => { xs.push(x); ys.push(y); };
+  if (o.type === 'person') { add(o.x, o.y); pad = PR * 1.5; }
+  else if (o.type === 'camera') { const b = camBody(o); add(b.x - 30, b.y - 30); add(b.x + 30, b.y + 30); const h = o.fov * Math.PI / 360; for (const a of [-h, 0, h]) add(o.x + Math.cos(o.rot + a) * o.range, o.y + Math.sin(o.rot + a) * o.range); }
+  else if (o.type === 'prop') { const e = o.shape === 'light' ? o.w * 1.9 : o.w / 2; for (const [lx, ly] of [[-o.w / 2, -o.h / 2], [e, -o.h / 2], [e, o.h / 2], [-o.w / 2, o.h / 2]]) { const p = fromLocal(o, lx, ly); add(p.x, p.y); } }
+  else if (o.type === 'wall') { add(o.x1, o.y1); add(o.x2, o.y2); pad = 8; }
+  else if (o.type === 'text') { add(o.x, o.y - o.size * .7); add(o.x + textW(o), o.y + o.size * .7); }
+  else { for (const p of o.pts) add(p[0], p[1]); if (o.erot != null) pad = 58; }
+  const x = Math.min(...xs) - pad, y = Math.min(...ys) - pad;
+  return { x, y, w: Math.max(...xs) + pad - x, h: Math.max(...ys) + pad - y };
+}
+function hit(o, x, y, tol) {
+  switch (o.type) {
+    case 'person': return Math.hypot(x - o.x, y - o.y) < PR * 1.25 + tol * .5;
+    case 'camera': { const b = camBody(o); return Math.hypot(x - b.x, y - b.y) < 30 + tol * .5; }
+    case 'prop': { const l = toLocal(o, x, y); return Math.abs(l.x) < o.w / 2 + tol * .5 && Math.abs(l.y) < o.h / 2 + tol * .5; }
+    case 'wall': return distSeg(x, y, o.x1, o.y1, o.x2, o.y2) < 6 + tol;
+    case 'text': { const b = bounds(o); return x > b.x - tol && x < b.x + b.w + tol && y > b.y - tol && y < b.y + b.h + tol; }
+    default: return distPoly(o.pts, x, y) < tol + 3;
+  }
+}
+function pick(x, y, tol, only) {
+  const list = objs().map((o, i) => [o, i]).sort((a, b) => lay(a[0]) - lay(b[0]) || a[1] - b[1]);
+  for (let i = list.length - 1; i >= 0; i--) { const o = list[i][0]; if (only && !only.includes(o.type)) continue; if (hit(o, x, y, tol)) return o; }
+  return null;
+}
+function handles(o) {
+  if (o.type === 'person') return [{ kind: 'rot', ...fromLocal(o, PR * 2.4, 0) }];
+  if (o.type === 'camera') return [{ kind: 'rot', ...fromLocal(o, o.range, 0) }];
+  if (o.type === 'prop') return [{ kind: 'rot', ...fromLocal(o, o.w / 2 + 34 / view.k, 0) }, { kind: 'size', ...fromLocal(o, o.w / 2, o.h / 2) }];
+  if (o.type === 'wall') return [{ kind: 'p1', x: o.x1, y: o.y1 }, { kind: 'p2', x: o.x2, y: o.y2 }];
+  return [];
+}
+function moveObj(o, src, dx, dy) {
+  if (o.type === 'wall') { o.x1 = src.x1 + dx; o.y1 = src.y1 + dy; o.x2 = src.x2 + dx; o.y2 = src.y2 + dy; }
+  else if (o.pts) o.pts = src.pts.map(p => [r1(p[0] + dx), r1(p[1] + dy)]);
+  else { o.x = r1(src.x + dx); o.y = r1(src.y + dy); }
+}
+function snapWall(x, y, skipId) {
+  const tol = 14 / view.k;
+  for (const o of objs()) if (o.type === 'wall' && o.id !== skipId) for (const [ex, ey] of [[o.x1, o.y1], [o.x2, o.y2]]) if (Math.hypot(x - ex, y - ey) < tol) return { x: ex, y: ey };
+  if (state.snap) { const g = M / 4; return { x: Math.round(x / g) * g, y: Math.round(y / g) * g }; }
+  return { x: r1(x), y: r1(y) };
+}
+
+/* ───────── картинки-референсы: лежат в state.images, на плане это prop с shape 'image' ───────── */
+const imgCache = {};
+function imgEl(id) { let im = imgCache[id]; if (!im) { if (!state.images[id]) return null; im = imgCache[id] = new Image(); im.onload = () => render(); im.src = state.images[id]; } return im.complete && im.naturalWidth ? im : null; }
+async function addImages(files) {
+  const list = [...files].filter(q => q.type.startsWith('image/')); if (!list.length) return; let first = true, n = 0, last = null;
+  for (const file of list) {
+    try {
+      const url = URL.createObjectURL(file), im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
+      const k = Math.min(1, 1500 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      if (first) { commit(); first = false; }
+      const id = uid(), ar = c.height / c.width, w = Math.round(Math.min(cv.clientWidth * .4, cv.clientHeight * .4 / ar) / view.k);
+      state.images[id] = c.toDataURL('image/jpeg', .86);
+      last = { id: uid(), type: 'prop', shape: 'image', img: id, ar, x: r1((cv.clientWidth / 2 - view.x) / view.k + n * 30), y: r1((cv.clientHeight / 2 - view.y) / view.k + n * 30), w, h: Math.round(w * ar), rot: 0, label: '', color: COLORS[5] };
+      objs().push(last); n++;
+    } catch (e) {}
+  }
+  if (last) { setTool('select'); select(last.id); changed(); }
+}
+const idb = {
+  open() { return new Promise((ok, no) => { const r = indexedDB.open('mizanscena', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
+  async get(k) { const d = await this.open(); return new Promise((ok, no) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); },
+  async set(k, v) { const d = await this.open(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+};
+
+/* ───────── рисование объектов ───────── */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let C = {};
+const LIGHT = { paper: '#ffffff', panel: '#ffffff', ink: '#1b2733', muted: '#66758a', grid: '#e6ebef', grid2: '#cfd7df', accent: '#e2542b' };
+function readTheme() { const s = getComputedStyle(document.documentElement); for (const k of ['paper', 'panel', 'ink', 'muted', 'grid', 'grid2', 'accent']) C[k] = s.getPropertyValue('--' + k).trim(); }
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+function smooth(c, p) {
+  c.beginPath(); c.moveTo(p[0][0], p[0][1]);
+  if (p.length < 3) { for (let i = 1; i < p.length; i++) c.lineTo(p[i][0], p[i][1]); if (p.length === 1) c.lineTo(p[0][0] + .1, p[0][1]); return; }
+  for (let i = 1; i < p.length - 1; i++) c.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+  c.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
+}
+function label(c, t, x, y, col, px, P) {
+  if (!t) return;
+  c.font = FONT(px || 13); c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.lineWidth = 4; c.strokeStyle = P.paper; c.lineJoin = 'round'; c.strokeText(t, x, y);
+  c.fillStyle = col; c.fillText(t, x, y);
+}
+function drawObj(c, o, P) {
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.setLineDash([]);
+  if (o.type === 'wall') { c.strokeStyle = P.ink; c.lineWidth = 12; c.lineCap = 'square'; c.beginPath(); c.moveTo(o.x1, o.y1); c.lineTo(o.x2, o.y2); c.stroke(); }
+  else if (o.type === 'ink') { c.strokeStyle = o.color || P.ink; c.lineWidth = 3; smooth(c, o.pts); c.stroke(); }
+  else if (o.type === 'arrow') {
+    const col = o.color || P.accent, p = o.pts, n = p.length, e = p[n - 1], ghost = o.erot != null;
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3.5; c.setLineDash([12, 9]); smooth(c, p); c.stroke(); c.setLineDash([]);
+    if (o.label) { const m = midPt(p); label(c, o.label, m[0], m[1] - 16, col, 13, P); }
+    if (ghost) {
+      c.save(); c.translate(e[0], e[1]); c.rotate(o.erot); c.lineWidth = 2; c.fillStyle = P.paper; c.strokeStyle = col;
+      c.beginPath(); c.roundRect(-50, -15, 36, 30, 5); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-15, -7); c.lineTo(0, -13); c.lineTo(0, 13); c.lineTo(-15, 7); c.closePath(); c.fill(); c.stroke(); c.restore();
+      c.font = FONT(15, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText((o.num || '') + '′', e[0] - Math.cos(o.erot) * 32, e[1] - Math.sin(o.erot) * 32 + 1);
+    } else if (n > 1) { let j = n - 2; while (j > 0 && Math.hypot(e[0] - p[j][0], e[1] - p[j][1]) < 14) j--; const a = Math.atan2(e[1] - p[j][1], e[0] - p[j][0]); c.translate(e[0], e[1]); c.rotate(a); c.beginPath(); c.moveTo(8, 0); c.lineTo(-12, -9); c.lineTo(-12, 9); c.closePath(); c.fill(); }
+  }
+  else if (o.type === 'text') { c.font = FONT(o.size); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = o.color || P.ink; c.fillText(o.text, o.x, o.y); }
+  else if (o.type === 'prop') {
+    c.translate(o.x, o.y); c.rotate(o.rot); c.lineWidth = 2.5; c.strokeStyle = o.color;
+    if (o.shape === 'light') {
+      const r = o.w / 2; c.fillStyle = rgba('#e5a823', .22); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, o.w * 1.9, -.5, .5); c.closePath(); c.fill();
+      c.fillStyle = P.paper; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-r * .6, -r * .6); c.lineTo(r * .6, r * .6); c.moveTo(-r * .6, r * .6); c.lineTo(r * .6, -r * .6); c.stroke();
+    } else if (o.shape === 'image') {
+      const im = imgEl(o.img); if (im) c.drawImage(im, -o.w / 2, -o.h / 2, o.w, o.h); else { c.fillStyle = P.grid; c.fillRect(-o.w / 2, -o.h / 2, o.w, o.h); }
+      c.lineWidth = 1; c.strokeStyle = P.grid2; c.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h);
+    } else if (o.shape === 'window') {
+      c.fillStyle = P.paper; c.fillRect(-o.w / 2, -o.h / 2, o.w, o.h); c.strokeStyle = P.ink; c.lineWidth = 2; c.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h);
+      c.beginPath(); c.moveTo(-o.w / 2, 0); c.lineTo(o.w / 2, 0); c.stroke();
+    } else if (o.shape === 'car') {
+      const w = o.w, h = o.h; c.fillStyle = P.ink;
+      for (const fx of [-.3, .3]) for (const sy of [-1, 1]) c.fillRect(fx * w - w * .07, sy * h / 2 - h * .045, w * .14, h * .09);
+      c.fillStyle = P.paper; c.beginPath(); c.roundRect(-w / 2, -h * .47, w, h * .94, Math.min(h * .3, w * .2)); c.fill(); c.fillStyle = rgba(o.color, .2); c.fill(); c.stroke();
+      c.fillStyle = rgba(o.color, .28); c.lineWidth = 2;
+      for (const q of [[.1, .33, .25, .4], [-.32, .37, -.21, .32]]) { c.beginPath(); c.moveTo(q[0] * w, -q[1] * h); c.lineTo(q[2] * w, -q[3] * h); c.lineTo(q[2] * w, q[3] * h); c.lineTo(q[0] * w, q[1] * h); c.closePath(); c.fill(); c.stroke(); }
+      c.beginPath(); c.moveTo(w * .1, -h * .33); c.lineTo(-w * .21, -h * .32); c.moveTo(w * .1, h * .33); c.lineTo(-w * .21, h * .32); c.stroke();
+    } else if (o.shape === 'sofa') {
+      const w = o.w, h = o.h, ar = Math.min(w * .1, 26), bk = h * .28;
+      c.fillStyle = rgba(o.color, .16); c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, Math.min(10, h / 4)); c.fill();
+      c.fillStyle = rgba(o.color, .3); c.fillRect(-w / 2, -h / 2, w, bk); c.fillRect(-w / 2, -h / 2 + bk, ar, h - bk); c.fillRect(w / 2 - ar, -h / 2 + bk, ar, h - bk);
+      c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.moveTo(-w / 2 + ar, -h / 2 + bk); c.lineTo(w / 2 - ar, -h / 2 + bk); c.moveTo(-w / 2 + ar, -h / 2 + bk); c.lineTo(-w / 2 + ar, h / 2); c.moveTo(w / 2 - ar, -h / 2 + bk); c.lineTo(w / 2 - ar, h / 2); c.moveTo(0, -h / 2 + bk); c.lineTo(0, h / 2); c.stroke();
+    } else if (o.shape === 'money') {
+      const st = Math.min(o.w, o.h) * .15; c.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { c.fillStyle = i ? rgba(o.color, .22) : P.paper; c.beginPath(); c.rect(-o.w / 2 + st * i, -o.h / 2 + st * i, o.w - st * i * 2, o.h - st * i * 2); c.fill(); if (!i) { c.fillStyle = rgba(o.color, .22); c.fill(); } c.stroke(); }
+    } else {
+      c.fillStyle = rgba(o.color, .16); c.beginPath();
+      if (o.shape === 'ellipse') c.ellipse(0, 0, o.w / 2, o.h / 2, 0, 0, 7); else c.roundRect(-o.w / 2, -o.h / 2, o.w, o.h, Math.min(8, o.w / 4, o.h / 4));
+      c.fill(); c.stroke();
+    }
+    c.rotate(-o.rot); label(c, o.label, 0, o.shape === 'light' ? o.w / 2 + 14 : o.shape === 'image' ? Math.max(o.w, o.h) / 2 + 14 : 0, P.ink, 13, P);
+  }
+  else if (o.type === 'person') {
+    c.translate(o.x, o.y); c.rotate(o.rot);
+    c.fillStyle = o.color; c.beginPath(); c.ellipse(0, 0, PR * .62, PR * 1.25, 0, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(PR * .5, -PR * .34); c.lineTo(PR * 1.02, 0); c.lineTo(PR * .5, PR * .34); c.closePath(); c.fill();
+    c.fillStyle = P.paper; c.beginPath(); c.arc(0, 0, PR * .56, 0, 7); c.fill();
+    c.rotate(-o.rot);
+    const t = (o.label || '').trim(), short = t.length <= 2;
+    if (short && t) { c.font = FONT(14, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = o.color; c.fillText(t, 0, 1); }
+    else label(c, t, 0, PR * 1.25 + 14, P.ink, 13, P);
+  }
+  else if (o.type === 'camera') {
+    const h = o.fov * Math.PI / 360;
+    c.translate(o.x, o.y); c.rotate(o.rot);
+    c.fillStyle = rgba(P.accent, .13); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, o.range, -h, h); c.closePath(); c.fill();
+    c.strokeStyle = rgba(P.accent, .7); c.lineWidth = 1.5; c.beginPath(); c.moveTo(Math.cos(h) * o.range, -Math.sin(h) * o.range); c.lineTo(0, 0); c.lineTo(Math.cos(h) * o.range, Math.sin(h) * o.range); c.stroke();
+    c.fillStyle = P.accent; c.beginPath(); c.roundRect(-50, -15, 36, 30, 5); c.fill();
+    c.beginPath(); c.moveTo(-15, -7); c.lineTo(0, -13); c.lineTo(0, 13); c.lineTo(-15, 7); c.closePath(); c.fill();
+    c.rotate(-o.rot); c.translate(-o.x, -o.y);
+    const b = camBody(o); c.font = FONT(16, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(String(o.num), b.x, b.y + 1);
+    label(c, [state.focal ? camMM(o) + ' мм' : '', o.label].filter(Boolean).join(' · '), b.x, b.y + 34, P.ink, 12, P);
+  }
+  c.restore();
+}
+function drawAll(c, P, src) {
+  const list = (src || objs()).map((o, i) => [o, i]).sort((a, b) => lay(a[0]) - lay(b[0]) || a[1] - b[1]);
+  for (const [o] of list) drawObj(c, o, P);
+}
+function drawSel(c, o) {
+  const k = view.k; c.save(); c.strokeStyle = C.accent; c.lineWidth = 1.5 / k; c.setLineDash([6 / k, 5 / k]); c.beginPath();
+  if (o.type === 'person') c.arc(o.x, o.y, PR * 1.6, 0, 7);
+  else if (o.type === 'camera') { const b = camBody(o); c.arc(b.x, b.y, 36, 0, 7); }
+  else if (o.type === 'prop') { c.translate(o.x, o.y); c.rotate(o.rot); c.rect(-o.w / 2 - 6, -o.h / 2 - 6, o.w + 12, o.h + 12); c.rotate(-o.rot); c.translate(-o.x, -o.y); }
+  else if (o.type !== 'wall') { const b = bounds(o); c.rect(b.x, b.y, b.w, b.h); }
+  c.stroke(); c.setLineDash([]);
+  for (const h of handles(o)) {
+    if (h.kind === 'rot' && o.type !== 'camera') { c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(h.x, h.y); c.stroke(); }
+    c.fillStyle = h.kind === 'rot' ? C.accent : C.panel; c.lineWidth = 2 / k; c.beginPath();
+    if (h.kind === 'size') c.rect(h.x - 8 / k, h.y - 8 / k, 16 / k, 16 / k); else c.arc(h.x, h.y, 9 / k, 0, 7);
+    c.fill(); c.stroke();
+  }
+  c.restore();
+}
+let raf = 0;
+function render() { if (!raf) raf = requestAnimationFrame(paint); }
+function paint() {
+  raf = 0; const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
+  let step = M / 2; while (step * view.k < 14) step *= 2;
+  const x0 = Math.floor(-view.x / view.k / step) * step, y0 = Math.floor(-view.y / view.k / step) * step;
+  for (const major of [false, true]) {
+    ctx.strokeStyle = major ? C.grid2 : C.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = x0; x * view.k + view.x < w; x += step) { if ((Math.round(x / step) % 2 === 0) !== major) continue; const sx = Math.round(x * view.k + view.x) + .5; ctx.moveTo(sx, 0); ctx.lineTo(sx, h); }
+    for (let y = y0; y * view.k + view.y < h; y += step) { if ((Math.round(y / step) % 2 === 0) !== major) continue; const sy = Math.round(y * view.k + view.y) + .5; ctx.moveTo(0, sy); ctx.lineTo(w, sy); }
+    ctx.stroke();
+  }
+  $('scale').firstElementChild.style.width = clamp(step * view.k, 10, 240) + 'px';
+  $('scale').lastChild.textContent = 'клетка ' + String(step / M).replace('.', ',') + ' м';
+  ctx.translate(view.x, view.y); ctx.scale(view.k, view.k);
+  drawAll(ctx, C);
+  if (draft) { ctx.globalAlpha = .75; drawObj(ctx, draft, C); ctx.globalAlpha = 1; }
+  const s = sel && byId(sel); if (s) drawSel(ctx, s);
+}
+
+/* ───────── история и хранение ───────── */
+const snap = () => JSON.stringify({ scenes: state.scenes, cur: state.cur });
+function commit() { undo.push(snap()); if (undo.length > 120) undo.shift(); redo = []; syncBtns(); }
+function restore(j) { const d = JSON.parse(j); state.scenes = d.scenes; state.cur = clamp(d.cur, 0, d.scenes.length - 1); if (!byId(sel)) sel = null; changed(); renderTabs(); syncInsp(); }
+function doUndo() { if (!undo.length) return; redo.push(snap()); restore(undo.pop()); syncBtns(); }
+function doRedo() { if (!redo.length) return; undo.push(snap()); restore(redo.pop()); syncBtns(); }
+function syncBtns() { $('b-undo').disabled = !undo.length; $('b-redo').disabled = !redo.length; }
+let saveT = 0;
+function changed() { render(); clearTimeout(saveT); saveT = setTimeout(() => { idb.set('state', JSON.parse(JSON.stringify(state))).catch(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }); }, 300); }
+function valid(d) { return d && Array.isArray(d.scenes) && d.scenes.length && d.scenes.every(s => Array.isArray(s.objects) || Array.isArray(s.shots)); }
+
+/* ───────── создание объектов ───────── */
+function nextCam() { return objs().reduce((m, o) => o.type === 'camera' ? Math.max(m, o.num) : m, 0) + 1; }
+function nextLetter() { const used = new Set(objs().filter(o => o.type === 'person').map(o => o.label)); for (let i = 0; i < 26; i++) { const l = String.fromCharCode(65 + i); if (!used.has(l)) return l; } return ''; }
+function make(type, x, y) {
+  x = r1(x); y = r1(y);
+  if (type === 'person') { const n = objs().filter(o => o.type === 'person').length; return { id: uid(), type, x, y, rot: -Math.PI / 2, label: nextLetter(), color: COLORS[n % COLORS.length] }; }
+  if (type === 'camera') return { id: uid(), type, x, y, rot: -Math.PI / 2, num: nextCam(), fov: 39.2, mm: 35, range: 300, label: '' };
+  if (type === 'text') return { id: uid(), type, x, y, text: 'Текст', size: 16 };
+  const p = PRESETS[preset]; return { id: uid(), type: 'prop', shape: p.shape, x, y, w: p.w, h: p.h, rot: p.shape === 'light' ? Math.PI / 2 : 0, label: p.l ?? p.n, color: COLORS[p.c ?? 5] };
+}
+/* ───────── умное перо: штрих → объект ─────────
+   круг → актёр (большой → круглый стол), треугольник → камера (острый угол = камера, раскрытие = взгляд и угол),
+   прямоугольник → реквизит (от 2,5 м → комната из стен), прямая → стена, линия от камеры или актёра → движение,
+   каракули поверх объектов → удалить. */
+const pathLen = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
+function midPt(p) { let h = pathLen(p) / 2; for (let i = 1; i < p.length; i++) { const d = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (h <= d && d) { const t = h / d; return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t]; } h -= d; } return p[p.length - 1]; }
+function hull(P) { P = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), L = [], U = []; for (const p of P) { while (L.length > 1 && cr(L[L.length - 2], L[L.length - 1], p) <= 0) L.pop(); L.push(p); } for (const p of P.reverse()) { while (U.length > 1 && cr(U[U.length - 2], U[U.length - 1], p) <= 0) U.pop(); U.push(p); } return L.slice(0, -1).concat(U.slice(0, -1)); }
+const polyArea = h => Math.abs(h.reduce((s, p, i) => { const q = h[(i + 1) % h.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+function minRect(h) { let best = null; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(-ang), s = Math.sin(-ang); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of h) { const rx = p[0] * c - p[1] * s, ry = p[0] * s + p[1] * c; x0 = Math.min(x0, rx); x1 = Math.max(x1, rx); y0 = Math.min(y0, ry); y1 = Math.max(y1, ry); } const A = (x1 - x0) * (y1 - y0); if (!best || A < best.A) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; best = { A, w: x1 - x0, h: y1 - y0, rot: ang, x: cx * Math.cos(ang) - cy * Math.sin(ang), y: cx * Math.sin(ang) + cy * Math.cos(ang) }; } } return best; }
+function maxTri(h) { if (h.length > 28) { const st = h.length / 28; h = Array.from({ length: 28 }, (_, i) => h[Math.floor(i * st)]); } let best = null, A = 0; for (let i = 0; i < h.length; i++) for (let j = i + 1; j < h.length; j++) for (let k = j + 1; k < h.length; k++) { const a = polyArea([h[i], h[j], h[k]]); if (a > A) { A = a; best = [h[i], h[j], h[k]]; } } return best; }
+const MOVES = ['Dolly in', 'Dolly out', 'Truck left', 'Truck right', 'Orbit'];
+function makeMove(d, src) {
+  const p = d.pts, a = p[0], b = p[p.length - 1], o = { id: uid(), type: 'arrow', pts: p, color: src.type === 'person' ? src.color : null, from: src.id, label: '' };
+  if (src.type !== 'camera') return o;
+  const vx = b[0] - a[0], vy = b[1] - a[1], chord = Math.hypot(vx, vy) || 1, fx = Math.cos(src.rot), fy = Math.sin(src.rot);
+  o.num = src.num; o.erot = src.rot;
+  const sag = Math.max(...p.map(q => distSeg(q[0], q[1], a[0], a[1], b[0], b[1])));
+  if (sag / chord > .1) {
+    o.label = 'Orbit'; const m = midPt(p), D = 2 * (a[0] * (m[1] - b[1]) + m[0] * (b[1] - a[1]) + b[0] * (a[1] - m[1]));
+    if (Math.abs(D) > 1e-6) { const A2 = a[0] * a[0] + a[1] * a[1], M2 = m[0] * m[0] + m[1] * m[1], B2 = b[0] * b[0] + b[1] * b[1], cx = (A2 * (m[1] - b[1]) + M2 * (b[1] - a[1]) + B2 * (a[1] - m[1])) / D, cy = (A2 * (b[0] - m[0]) + M2 * (a[0] - b[0]) + B2 * (m[0] - a[0])) / D; o.erot = Math.atan2(cy - b[1], cx - b[0]); }
+  } else { const ang = Math.acos(clamp((vx * fx + vy * fy) / chord, -1, 1)) * 180 / Math.PI; o.label = ang < 40 ? 'Dolly in' : ang > 140 ? 'Dolly out' : fx * vy - fy * vx > 0 ? 'Truck right' : 'Truck left'; }
+  return o;
+}
+function recognize(d) {
+  const p = d.pts, n = p.length, k = view.k; if (n < 2) return null;
+  const len = pathLen(p), a = p[0], b = p[n - 1], chord = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len * k < 28) return null;
+  const xs = p.map(q => q[0]), ys = p.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), diag = Math.hypot(x1 - x0, y1 - y0) || 1;
+  let tx = 0, ty = 0, px = 0, py = 0;
+  for (let i = 1; i < n; i++) { const dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1]; if (Math.abs(dx) * k > 4) { if (px && Math.sign(dx) !== px) tx++; px = Math.sign(dx); } if (Math.abs(dy) * k > 4) { if (py && Math.sign(dy) !== py) ty++; py = Math.sign(dy); } }
+  if (Math.max(tx, ty) >= 4 && len / diag > 2.6) { const rm = objs().filter(o => { if (o === d) return false; const q = bounds(o), cx = q.x + q.w / 2, cy = q.y + q.h / 2; return cx > x0 && cx < x1 && cy > y0 && cy < y1 || o.type !== 'wall' && p.some(t => hit(o, t[0], t[1], 2 / k)); }).map(o => o.id); return rm.length ? { add: [], remove: rm } : null; }
+  const closed = chord < Math.max(len * .2, 18 / k) && len * k > 90;
+  if (!closed) {
+    const src = pick(a[0], a[1], 10 / k, ['camera', 'person']);
+    if (src && chord * k > 36) { const m = makeMove({ pts: rdp(p, 2.5 / k) }, src); return { add: [m], select: src.type === 'camera' ? m.id : null }; }
+    if (chord / len > .94 && len > 45) { const s1 = snapWall(a[0], a[1]), s2 = snapWall(b[0], b[1]); return { add: [{ id: uid(), type: 'wall', x1: s1.x, y1: s1.y, x2: s2.x, y2: s2.y }] }; }
+    return null;
+  }
+  const h = hull(p); if (h.length < 3) return null;
+  const A = polyArea(h), P = h.reduce((s, q, i) => { const r = h[(i + 1) % h.length]; return s + Math.hypot(r[0] - q[0], r[1] - q[1]); }, 0), circ = 4 * Math.PI * A / (P * P), r = minRect(h), fill = A / r.A;
+  const kind = fill > .86 ? 'rect' : circ > .88 ? 'circle' : fill < .66 || circ < .7 ? 'tri' : circ > .8 ? 'circle' : 'rect';
+  const near = (v, st) => Math.abs(v - Math.round(v / st) * st) < .14, sq = v => near(v, Math.PI / 2) ? Math.round(v / (Math.PI / 2)) * Math.PI / 2 : v;
+  if (kind === 'tri') {
+    const t = maxTri(h); if (!t) return null;
+    const ang = i => { const o = t[i], u = t[(i + 1) % 3], w = t[(i + 2) % 3]; return Math.acos(clamp(((u[0] - o[0]) * (w[0] - o[0]) + (u[1] - o[1]) * (w[1] - o[1])) / (Math.hypot(u[0] - o[0], u[1] - o[1]) * Math.hypot(w[0] - o[0], w[1] - o[1])), -1, 1)); };
+    let ai = 0; for (let i = 1; i < 3; i++) if (ang(i) < ang(ai)) ai = i;
+    const o = t[ai], u = t[(ai + 1) % 3], w = t[(ai + 2) % 3], mx = (u[0] + w[0]) / 2, my = (u[1] + w[1]) / 2, cam = make('camera', o[0], o[1]);
+    cam.rot = Math.atan2(my - o[1], mx - o[0]); cam.fov = Math.round(clamp(ang(ai) * 180 / Math.PI, 8, 110)); delete cam.mm; cam.range = Math.round(clamp(Math.hypot(mx - o[0], my - o[1]), 120, 1500));
+    return { add: [cam] };
+  }
+  if (kind === 'circle' || fill < .82) {
+    const round = r.w / r.h > .7 && r.w / r.h < 1.43;
+    if (round && Math.max(r.w, r.h) < 150) return { add: [make('person', r.x, r.y)] };
+    return { add: [{ id: uid(), type: 'prop', shape: 'ellipse', x: r1(r.x), y: r1(r.y), w: Math.round(r.w), h: Math.round(r.h), rot: round ? 0 : sq(r.rot), label: '', color: COLORS[5] }] };
+  }
+  const rot = sq(r.rot);
+  if (Math.min(r.w, r.h) > 250) { const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const q = fromLocal({ x: r.x, y: r.y, rot }, i * r.w / 2, j * r.h / 2); return rot === r.rot ? { x: r1(q.x), y: r1(q.y) } : snapWall(q.x, q.y); }); return { add: cs.map((q, i) => ({ id: uid(), type: 'wall', x1: q.x, y1: q.y, x2: cs[(i + 1) % 4].x, y2: cs[(i + 1) % 4].y })) }; }
+  return { add: [{ id: uid(), type: 'prop', shape: 'rect', x: r1(r.x), y: r1(r.y), w: Math.round(Math.max(24, r.w)), h: Math.round(Math.max(24, r.h)), rot, label: '', color: COLORS[5] }] };
+}
+
+/* ───────── жесты ───────── */
+const ptrs = new Map(); let g = null;
+function pos(e) { const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top; return { sx, sy, x: (sx - view.x) / view.k, y: (sy - view.y) / view.k }; }
+function cancelGesture() {
+  if (!g) return;
+  if ((g.type === 'drag' || g.type === 'handle') && g.moved) { const o = byId(g.id); if (o) { for (const k in o) delete o[k]; Object.assign(o, JSON.parse(g.src)); } undo.pop(); syncBtns(); }
+  if (g.type === 'erase' && g.moved) { /* стёртое остаётся, отмена вернёт */ }
+  draft = null; g = null; render();
+}
+function startPinch() { const [a, b] = [...ptrs.values()]; g = { type: 'pinch', d: Math.hypot(a.sx - b.sx, a.sy - b.sy) || 1, cx: (a.sx + b.sx) / 2, cy: (a.sy + b.sy) / 2, v: { ...view } }; }
+
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const touch = e.pointerType === 'touch', p = pos(e);
+  if (touch) {
+    if (g && g.pen) return;
+    ptrs.set(e.pointerId, p);
+    if (ptrs.size === 2) { cancelGesture(); startPinch(); return; }
+    if (ptrs.size > 2) return;
+  } else if (e.button > 0) return;
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  const t = touch && !state.finger ? 'select' : tool, tol = (touch ? 18 : 10) / view.k;
+  const base = { pid: e.pointerId, pen: !touch, sx: p.sx, sy: p.sy, x: p.x, y: p.y, moved: false };
+  if (t === 'select') {
+    const s = sel && byId(sel);
+    if (s) for (const h of handles(s)) if (Math.hypot(p.x - h.x, p.y - h.y) < (touch ? 24 : 16) / view.k) { g = { ...base, type: 'handle', kind: h.kind, id: s.id, src: JSON.stringify(s) }; return; }
+    const o = pick(p.x, p.y, tol);
+    if (o) { select(o.id); g = { ...base, type: 'drag', id: o.id, src: JSON.stringify(o) }; }
+    else { select(null); g = { ...base, type: 'pan', v: { ...view } }; }
+  } else if (t === 'pen' || t === 'arrow') { draft = { id: uid(), type: t === 'pen' ? 'ink' : 'arrow', pts: [[r1(p.x), r1(p.y)]], color: null }; g = { ...base, type: 'draw' }; }
+  else if (t === 'eraser') { g = { ...base, type: 'erase' }; eraseAt(p, tol); }
+  else if (t === 'wall') { const s = snapWall(p.x, p.y); draft = { id: uid(), type: 'wall', x1: s.x, y1: s.y, x2: s.x, y2: s.y }; g = { ...base, type: 'wall' }; }
+  else { draft = make(t, p.x, p.y); g = { ...base, type: 'place' }; }
+  render();
+});
+function eraseAt(p, tol) {
+  const o = pick(p.x, p.y, tol, ['ink', 'arrow', 'wall']); if (!o) return;
+  if (!g.moved) { commit(); g.moved = true; }
+  shot().objects = objs().filter(x => x !== o); if (sel === o.id) select(null); changed();
+}
+cv.addEventListener('pointermove', e => {
+  const touch = e.pointerType === 'touch', p = pos(e);
+  if (touch && ptrs.has(e.pointerId)) ptrs.set(e.pointerId, p);
+  if (!g) return;
+  if (g.type === 'pinch') {
+    if (ptrs.size < 2) return; const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a.sx - b.sx, a.sy - b.sy) || 1, cx = (a.sx + b.sx) / 2, cy = (a.sy + b.sy) / 2, k = clamp(g.v.k * d / g.d, .12, 6);
+    view.k = k; view.x = cx - (g.cx - g.v.x) / g.v.k * k; view.y = cy - (g.cy - g.v.y) / g.v.k * k; render(); return;
+  }
+  if (e.pointerId !== g.pid) return;
+  e.preventDefault();
+  const far = Math.hypot(p.sx - g.sx, p.sy - g.sy) > 6;
+  if (g.type === 'pan') { view.x = g.v.x + p.sx - g.sx; view.y = g.v.y + p.sy - g.sy; }
+  else if (g.type === 'drag') {
+    if (!g.moved) { if (!far) return; commit(); g.moved = true; }
+    const o = byId(g.id); if (o) moveObj(o, JSON.parse(g.src), p.x - g.x, p.y - g.y); changed(); return;
+  }
+  else if (g.type === 'handle') {
+    if (!g.moved) { if (!far) return; commit(); g.moved = true; }
+    const o = byId(g.id); if (!o) return;
+    if (g.kind === 'rot') { o.rot = Math.atan2(p.y - o.y, p.x - o.x); if (o.type === 'camera') o.range = Math.round(clamp(Math.hypot(p.x - o.x, p.y - o.y), 80, 1500)); }
+    else if (g.kind === 'size') { const l = toLocal(o, p.x, p.y); o.w = Math.round(Math.max(24, Math.abs(l.x) * 2)); o.h = o.shape === 'light' ? o.w : o.shape === 'image' ? Math.round(o.w * o.ar) : Math.round(Math.max(24, Math.abs(l.y) * 2)); }
+    else { const s = snapWall(p.x, p.y, o.id); if (g.kind === 'p1') { o.x1 = s.x; o.y1 = s.y; } else { o.x2 = s.x; o.y2 = s.y; } }
+    changed(); return;
+  }
+  else if (g.type === 'draw') { const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of (ev.length ? ev : [e])) { const q = pos(c); draft.pts.push([r1(q.x), r1(q.y)]); } }
+  else if (g.type === 'erase') eraseAt(p, (touch ? 18 : 10) / view.k);
+  else if (g.type === 'wall') {
+    let s = snapWall(p.x, p.y);
+    if (!state.snap) { const a = Math.atan2(s.y - draft.y1, s.x - draft.x1), q = Math.round(a / (Math.PI / 2)) * Math.PI / 2; if (Math.abs(a - q) < .07) { const L = Math.hypot(s.x - draft.x1, s.y - draft.y1); s = { x: r1(draft.x1 + Math.cos(q) * L), y: r1(draft.y1 + Math.sin(q) * L) }; } }
+    draft.x2 = s.x; draft.y2 = s.y;
+  }
+  else if (g.type === 'place' && far && 'rot' in draft && draft.shape !== 'image') { draft.rot = Math.atan2(p.y - draft.y, p.x - draft.x); g.moved = true; }
+  render();
+});
+function endPointer(e) {
+  const touch = e.pointerType === 'touch';
+  if (touch) { ptrs.delete(e.pointerId); if (g && g.type === 'pinch') { if (ptrs.size < 2) g = null; return; } }
+  if (!g || e.pointerId !== g.pid) return;
+  const d = draft; draft = null;
+  if (e.type === 'pointercancel') { g.moved && (g.type === 'drag' || g.type === 'handle') ? (draft = d, cancelGesture()) : (g = null); render(); return; }
+  if (g.type === 'draw') {
+    d.pts = rdp(d.pts, (d.type === 'arrow' ? 2.5 : .9) / view.k);
+    const len = d.pts.reduce((s, p, i) => i ? s + Math.hypot(p[0] - d.pts[i - 1][0], p[1] - d.pts[i - 1][1]) : 0, 0);
+    if (d.type === 'arrow') { if (len > 20 / view.k) { const src = pick(d.pts[0][0], d.pts[0][1], 10 / view.k, ['camera', 'person']), o = src ? makeMove(d, src) : d; commit(); objs().push(o); if (src && src.type === 'camera') select(o.id); changed(); } }
+    else {
+      commit(); objs().push(d);
+      const r = state.smart ? recognize(d) : null; /* первая отмена вернёт исходный штрих, вторая уберёт и его */
+      if (r) { commit(); const rm = new Set([d.id, ...(r.remove || [])]); shot().objects = objs().filter(o => !rm.has(o.id)); objs().push(...r.add); if (sel && rm.has(sel)) sel = null; select(r.select || sel); }
+      changed();
+    }
+  }
+  else if (g.type === 'wall') { if (Math.hypot(d.x2 - d.x1, d.y2 - d.y1) > 10) { commit(); objs().push(d); changed(); } }
+  else if (g.type === 'place') { commit(); objs().push(d); select(d.id); changed(); if (d.type === 'text') { const f = $('f-label'); f.focus(); f.select(); } }
+  g = null; render();
+}
+cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e); if (e.ctrlKey || e.metaKey || !e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.deltaMode === 0 && Math.abs(e.deltaY) >= 50) { const k = clamp(view.k * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)), .12, 6); view.x = p.sx - p.x * k; view.y = p.sy - p.y * k; view.k = k; } else { view.x -= e.deltaX; view.y -= e.deltaY; } render(); }, { passive: false });
+for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, e => e.preventDefault());
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ───────── панели ───────── */
+function setTool(t) { tool = t; document.querySelectorAll('.tool[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); cv.style.cursor = t === 'select' ? 'default' : 'crosshair'; syncInsp(); }
+document.querySelectorAll('.tool[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+$('b-img').onclick = () => $('img-file').click();
+$('img-file').onchange = e => { addImages(e.target.files); e.target.value = ''; };
+function select(id) { sel = id; syncInsp(); render(); }
+function syncInsp() {
+  const o = sel && byId(sel), insp = $('insp'), pre = $('presets');
+  pre.hidden = !!o || tool !== 'prop'; insp.hidden = !o; if (!o) return;
+  const lab = $('f-label'), hasLabel = ['person', 'camera', 'prop', 'text', 'arrow'].includes(o.type);
+  lab.hidden = !hasLabel; if (document.activeElement !== lab) lab.value = o.type === 'text' ? o.text : o.label || '';
+  lab.placeholder = o.type === 'person' ? 'Имя' : o.type === 'camera' ? 'Крупность, заметка' : o.type === 'arrow' ? 'Движение' : 'Подпись';
+  $('g-move').hidden = o.type !== 'arrow'; $('g-move').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === o.label));
+  $('g-num').hidden = $('g-fov').hidden = o.type !== 'camera';
+  $('g-mm').hidden = o.type !== 'camera' || !state.focal;
+  if (o.type === 'camera') { $('f-num').textContent = o.num; $('f-fov').value = Math.round(o.fov); $('f-fov-out').textContent = Math.round(o.fov) + '°' + (state.focal ? ' · ' + camMM(o) + ' мм' : ''); $('g-mm').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mm === camMM(o))); }
+  const cols = $('f-colors'); cols.hidden = ['camera', 'wall'].includes(o.type) || o.shape === 'image' || o.shape === 'window'; cols.style.display = cols.hidden ? 'none' : '';
+  cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === o.color));
+}
+COLORS.forEach(c => { const b = document.createElement('button'); b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', 'Цвет ' + c); b.setAttribute('aria-pressed', 'false'); b.onclick = () => { const o = byId(sel); if (!o) return; commit(); o.color = c; syncInsp(); changed(); }; $('f-colors').appendChild(b); });
+PRESETS.forEach((p, i) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = p.n; b.setAttribute('aria-pressed', i === 0); b.onclick = () => { preset = i; $('presets').querySelectorAll('button').forEach((x, j) => x.setAttribute('aria-pressed', j === i)); }; $('presets').appendChild(b); });
+let labelDirty = false;
+$('f-label').addEventListener('focus', () => labelDirty = false);
+$('f-label').addEventListener('input', e => { const o = byId(sel); if (!o) return; if (!labelDirty) { commit(); labelDirty = true; } if (o.type === 'text') o.text = e.target.value; else o.label = e.target.value; changed(); });
+$('f-label').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('f-label').addEventListener('blur', () => { const o = byId(sel); if (o && o.type === 'text' && !o.text.trim()) { shot().objects = objs().filter(x => x !== o); select(null); changed(); } });
+function stepNum(d) { const o = byId(sel); if (!o) return; commit(); o.num = clamp(o.num + d, 1, 99); syncInsp(); changed(); }
+$('f-num-dn').onclick = () => stepNum(-1); $('f-num-up').onclick = () => stepNum(1);
+let fovDirty = false;
+$('f-fov').addEventListener('pointerdown', () => fovDirty = false);
+$('f-fov').addEventListener('input', e => { const o = byId(sel); if (!o) return; if (!fovDirty) { commit(); fovDirty = true; } o.fov = +e.target.value; delete o.mm; syncInsp(); changed(); });
+MOVES.forEach(v => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = v; b.onclick = () => { const o = byId(sel); if (!o) return; commit(); o.label = o.label === v ? '' : v; $('f-label').value = o.label; syncInsp(); changed(); }; $('g-move').appendChild(b); });
+MMS.forEach(v => { const b = document.createElement('button'); b.className = 'chip'; b.dataset.mm = v; b.textContent = v; b.setAttribute('aria-label', v + ' мм'); b.onclick = () => { const o = byId(sel); if (!o) return; commit(); o.mm = v; o.fov = r1(2 * Math.atan(12.45 / v) * 180 / Math.PI); syncInsp(); changed(); }; $('g-mm').appendChild(b); });
+$('f-fov').addEventListener('change', () => fovDirty = false);
+function delSel() { const o = byId(sel); if (!o) return; commit(); shot().objects = objs().filter(x => x !== o); select(null); changed(); }
+$('f-del').onclick = delSel;
+$('f-dup').onclick = () => { const o = byId(sel); if (!o) return; commit(); const n = JSON.parse(JSON.stringify(o)); n.id = uid(); moveObj(n, o, 40, 40); if (n.type === 'camera') n.num = nextCam(); if (n.type === 'person') n.label = nextLetter(); objs().push(n); select(n.id); changed(); };
+$('b-undo').onclick = doUndo; $('b-redo').onclick = doRedo;
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delSel(); }
+  else if (e.key === 'Escape') { select(null); setTool('select'); }
+});
+
+/* сцены */
+function renderTabs() {
+  const el = $('tabs'); el.textContent = '';
+  state.scenes.forEach((s, i) => { const b = document.createElement('button'); b.className = 'tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === state.cur); b.textContent = s.name; b.onclick = () => { if (i === state.cur) openScene(); else { state.cur = i; sel = null; renderTabs(); syncInsp(); fit(); changed(); } }; el.appendChild(b); });
+  const a = document.createElement('button'); a.className = 'tab add'; a.textContent = '+ Сцена'; a.onclick = () => { commit(); state.scenes.push({ id: uid(), name: 'Сцена ' + (state.scenes.length + 1), shot: 0, shots: [{ id: uid(), name: 'Кадр 1', objects: [] }] }); state.cur = state.scenes.length - 1; sel = null; view = { x: cv.clientWidth / 2 - 300, y: cv.clientHeight / 2 - 200, k: 1 }; renderTabs(); syncInsp(); changed(); }; el.appendChild(a);
+  renderShots();
+}
+let dlgMode = 'scene';
+function openDlg(mode) { dlgMode = mode; const sh = mode === 'shot'; $('d-title').textContent = sh ? 'Кадр' : 'Сцена'; $('d-name').value = (sh ? shot() : scene()).name; $('d-del').textContent = sh ? 'Удалить кадр' : 'Удалить сцену'; $('d-del').disabled = (sh ? scene().shots : state.scenes).length < 2; $('d-copy').hidden = sh; $('d-copy').textContent = 'Скопировать сцену'; $('d-scene').showModal(); }
+const openScene = () => openDlg('scene');
+$('d-name').addEventListener('input', e => { if (dlgMode === 'shot') shot().name = e.target.value || 'Кадр'; else scene().name = e.target.value || 'Сцена'; renderTabs(); changed(); });
+$('d-ok').onclick = () => $('d-scene').close();
+function addShot() { commit(); const n = JSON.parse(JSON.stringify(shot())); n.id = uid(); n.name = 'Кадр ' + (scene().shots.length + 1); n.objects.forEach(o => o.id = uid()); scene().shots.splice(scene().shot + 1, 0, n); scene().shot++; sel = null; renderTabs(); syncInsp(); changed(); }
+$('d-dup').onclick = () => {
+  if (dlgMode === 'shot') addShot();
+  else { commit(); const n = JSON.parse(JSON.stringify(scene())); n.id = uid(); n.name += ' 2'; n.shots.forEach(h => { h.id = uid(); h.objects.forEach(o => o.id = uid()); }); state.scenes.splice(state.cur + 1, 0, n); state.cur++; sel = null; renderTabs(); changed(); }
+  $('d-scene').close();
+};
+$('d-del').onclick = () => {
+  if (dlgMode === 'shot') { if (scene().shots.length < 2) return; commit(); scene().shots.splice(scene().shot, 1); scene().shot = Math.max(0, scene().shot - 1); sel = null; renderTabs(); syncInsp(); changed(); }
+  else { if (state.scenes.length < 2) return; commit(); state.scenes.splice(state.cur, 1); state.cur = Math.max(0, state.cur - 1); sel = null; renderTabs(); syncInsp(); fit(); changed(); }
+  $('d-scene').close();
+};
+
+/* кадры и снимки */
+function renderShots() {
+  const el = $('shots'); el.textContent = '';
+  scene().shots.forEach((h, i) => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', i === scene().shot); b.textContent = h.name; b.onclick = () => { if (i === scene().shot) openDlg('shot'); else { scene().shot = i; sel = null; renderShots(); syncInsp(); changed(); } }; el.appendChild(b); });
+  const a = document.createElement('button'); a.className = 'chip plus'; a.textContent = '+ Кадр'; a.title = 'Новый кадр с копией этой расстановки'; a.onclick = addShot; el.appendChild(a);
+  $('gal-n').textContent = state.snaps.length;
+}
+const stamp = t => new Date(t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+$('b-snap').onclick = () => { state.snaps.push({ id: uid(), title: scene().name + ' · ' + shot().name, t: Date.now(), objects: JSON.parse(JSON.stringify(objs())) }); renderShots(); changed(); const l = $('snap-t'); l.textContent = 'Сохранён'; clearTimeout(l._t); l._t = setTimeout(() => l.textContent = 'Снимок', 1100); };
+function openGallery() {
+  const el = $('gal'); el.textContent = '';
+  $('gal-empty').hidden = state.snaps.length > 0;
+  [...state.snaps].reverse().forEach(sn => { const b = document.createElement('button'); b.className = 'card'; const im = new Image(); im.alt = ''; im.src = makeImage(sn.objects, '', 520); const c = document.createElement('span'); c.textContent = sn.title; const d = document.createElement('small'); d.textContent = stamp(sn.t); b.append(im, c, d); b.onclick = () => showPNG(sn.objects, sn.title, sn.id); el.appendChild(b); });
+  if (!$('d-gal').open) $('d-gal').showModal();
+}
+$('b-gal').onclick = openGallery; $('gal-ok').onclick = () => $('d-gal').close();
+
+/* меню, файл */
+$('b-menu').onclick = () => { $('o-snap').checked = state.snap; $('o-finger').checked = state.finger; $('o-focal').checked = state.focal; $('o-smart').checked = state.smart; syncTheme(); $('file-msg').textContent = ''; $('d-menu').showModal(); };
+$('m-ok').onclick = () => $('d-menu').close();
+$('o-snap').onchange = e => { state.snap = e.target.checked; changed(); };
+$('o-finger').onchange = e => { state.finger = e.target.checked; hint(); changed(); };
+$('o-smart').onchange = e => { state.smart = e.target.checked; changed(); };
+$('o-focal').onchange = e => { state.focal = e.target.checked; syncInsp(); changed(); };
+const hostTheme = document.documentElement.getAttribute('data-theme');
+function syncTheme() { const t = state.theme, r = document.documentElement; if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t); else if (hostTheme) r.setAttribute('data-theme', hostTheme); else r.removeAttribute('data-theme'); $('o-theme').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === (t || 'auto'))); readTheme(); render(); }
+$('o-theme').querySelectorAll('button').forEach(b => b.onclick = () => { state.theme = b.dataset.th; syncTheme(); changed(); });
+$('m-fit').onclick = () => { fit(); $('d-menu').close(); };
+$('m-clear').onclick = () => { if (objs().length) { commit(); shot().objects = []; select(null); changed(); } $('d-menu').close(); };
+$('m-copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(state)); $('file-msg').textContent = 'Проект скопирован. Вставьте его в заметку или файл .json.'; } catch (e) { $('file-msg').textContent = 'Браузер не дал скопировать. Откройте страницу в Safari и повторите.'; } };
+$('m-load').onclick = () => $('m-file').click();
+$('m-file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!valid(d)) throw 0; commit(); state = norm(Object.assign({ v: 1, cur: 0, snap: true, finger: false, focal: true, smart: true, theme: 'auto' }, d)); state.cur = clamp(state.cur | 0, 0, state.scenes.length - 1); sel = null; renderTabs(); syncInsp(); fit(); changed(); $('d-menu').close(); } catch (_) { $('file-msg').textContent = 'Это не файл проекта. Нужен текст, скопированный кнопкой «Скопировать проект».'; } e.target.value = ''; };
+/* буфер обмена: картинка ложится референсом на план, скопированная сцена или проект добавляются вкладками */
+function importText(t) {
+  let d; try { d = JSON.parse(t); } catch (e) { return false; }
+  const scs = valid(d) ? d.scenes : d && (Array.isArray(d.objects) || Array.isArray(d.shots)) ? [d] : null; if (!scs) return false;
+  const tmp = norm({ scenes: JSON.parse(JSON.stringify(scs)), snaps: [], images: Object.assign({}, d.images) });
+  commit(); Object.assign(state.images, tmp.images);
+  tmp.scenes.forEach(sc => { sc.id = uid(); sc.name = sc.name || 'Сцена'; sc.shots.forEach(h => { h.id = uid(); h.objects.forEach(o => o.id = uid()); }); });
+  state.cur = state.scenes.length; state.scenes.push(...tmp.scenes); sel = null; renderTabs(); syncInsp(); fit(); changed(); return true;
+}
+addEventListener('paste', e => {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  const imgs = [...(e.clipboardData?.files || [])].filter(q => q.type.startsWith('image/'));
+  if (imgs.length) { e.preventDefault(); addImages(imgs); } else if (importText(e.clipboardData?.getData('text') || '')) e.preventDefault();
+});
+$('m-paste').onclick = async () => {
+  const msg = $('file-msg');
+  try {
+    let done = false;
+    for (const it of await navigator.clipboard.read()) {
+      const im = it.types.find(q => q.startsWith('image/'));
+      if (im) { await addImages([new File([await it.getType(im)], 'paste', { type: im })]); done = true; }
+      else if (it.types.includes('text/plain')) done = importText(await (await it.getType('text/plain')).text()) || done;
+    }
+    if (done) $('d-menu').close(); else msg.textContent = 'В буфере нет картинки или скопированной сцены.';
+  } catch (e) { msg.textContent = 'Браузер не дал прочитать буфер. Закройте окно и вставьте на плане: Cmd+V или «Вставить» в меню iPad.'; }
+};
+$('d-copy').onclick = async () => { const imgs = {}; scene().shots.forEach(h => h.objects.forEach(o => { if (o.img) imgs[o.img] = state.images[o.img]; })); try { await navigator.clipboard.writeText(JSON.stringify({ ...scene(), images: imgs })); $('d-copy').textContent = 'Скопирована'; } catch (e) { $('d-copy').textContent = 'Не скопировалась'; } };
+function hint() { $('hint').textContent = state.finger ? 'Палец рисует выбранным инструментом. Два пальца двигают план и меняют масштаб.' : 'Pencil рисует выбранным инструментом. Палец двигает объекты и план, два пальца меняют масштаб.'; }
+
+/* вид и экспорт */
+function allBounds(src) { const b = (src || objs()).map(bounds); if (!b.length) return null; const x = Math.min(...b.map(q => q.x)), y = Math.min(...b.map(q => q.y)); return { x, y, w: Math.max(...b.map(q => q.x + q.w)) - x, h: Math.max(...b.map(q => q.y + q.h)) - y }; }
+function fit() { const b = allBounds(), w = cv.clientWidth, h = cv.clientHeight; if (!b || !w) { view = { x: w / 2 - 300, y: h / 2 - 200, k: 1 }; render(); return; } const k = clamp(Math.min((w - 60) / b.w, (h - 150) / b.h), .12, 2.2); view = { k, x: (w - b.w * k) / 2 - b.x * k, y: (h - 60 - b.h * k) / 2 - b.y * k + 10 }; render(); }
+function makeCanvas(list, title, maxPx) {
+  const b = allBounds(list) || { x: 0, y: 0, w: 600, h: 400 }, pad = 60, head = title ? 56 : 0, s = Math.min(2, maxPx / Math.max(b.w + pad * 2, b.h + pad * 2 + head));
+  const c = document.createElement('canvas'); c.width = Math.round((b.w + pad * 2) * s); c.height = Math.round((b.h + pad * 2 + head) * s);
+  const x = c.getContext('2d'); x.scale(s, s); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  if (title) { x.font = FONT(22, 700); x.fillStyle = LIGHT.ink; x.textBaseline = 'middle'; x.fillText(title, pad, 34);
+    x.font = FONT(13, 500); x.fillStyle = LIGHT.muted; x.textAlign = 'right'; x.fillText('клетка 1 м', b.w + pad, 34); x.textAlign = 'left'; }
+  x.translate(pad - b.x, pad + head - b.y);
+  x.strokeStyle = LIGHT.grid; x.lineWidth = 1; x.beginPath();
+  for (let gx = Math.ceil((b.x - pad) / M) * M; gx <= b.x + b.w + pad; gx += M) { x.moveTo(gx, b.y - pad / 2); x.lineTo(gx, b.y + b.h + pad / 2); }
+  for (let gy = Math.ceil((b.y - pad / 2) / M) * M; gy <= b.y + b.h + pad / 2; gy += M) { x.moveTo(b.x - pad, gy); x.lineTo(b.x + b.w + pad, gy); }
+  x.stroke(); drawAll(x, LIGHT, list);
+  return c;
+}
+const makeImage = (list, title, maxPx) => makeCanvas(list, title, maxPx).toDataURL('image/png');
+async function exportPDF() {
+  const msg = $('png-msg'); msg.textContent = 'Собираю PDF…';
+  try {
+    if (!window.jspdf) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), W = 297, H = 210, m = 8; let n = 0;
+    const page = c => { if (n++) doc.addPage(); const r = Math.min((W - 2 * m) / c.width, (H - 2 * m) / c.height), w = c.width * r, h = c.height * r; doc.addImage(c.toDataURL('image/jpeg', .9), 'JPEG', (W - w) / 2, (H - h) / 2, w, h); };
+    for (const sc of state.scenes) {
+      const seen = new Set();
+      for (const h of sc.shots) page(makeCanvas(h.objects, sc.name + ' · ' + h.name, 2600));
+      for (const h of sc.shots) for (const o of h.objects) { const im = o.img && !seen.has(o.img) && imgEl(o.img); if (!im) continue; seen.add(o.img); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); page(c); }
+    }
+    doc.save('Mubinov Scene ' + state.scenes[0].name.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').trim() + '.pdf'); msg.textContent = 'PDF готов: ' + n + ' стр.';
+  } catch (e) { msg.textContent = 'PDF не собрался. Проверьте интернет и повторите.'; }
+}
+$('png-pdf').onclick = exportPDF;
+let curSnap = null;
+function showPNG(list, title, snapId) { curSnap = snapId || null; $('png-restore').hidden = $('png-del').hidden = !curSnap; $('png-title').textContent = title; const src = makeImage(list, title, 4000), dl = $('png-dl'); $('png-img').src = src; dl.href = src; dl.download = title.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').trim() + '.png'; dl.hidden = $('png-pdf').hidden = window.self !== window.top; $('png-msg').textContent = ''; $('d-png').showModal(); }
+$('b-png').onclick = () => showPNG(objs(), scene().name + ' · ' + shot().name); $('png-ok').onclick = () => $('d-png').close();
+$('png-restore').onclick = () => { const sn = state.snaps.find(q => q.id === curSnap); if (!sn) return; commit(); shot().objects = JSON.parse(JSON.stringify(sn.objects)).map(o => (o.id = uid(), o)); sel = null; syncInsp(); changed(); $('d-png').close(); $('d-gal').close(); };
+$('png-del').onclick = () => { state.snaps = state.snaps.filter(q => q.id !== curSnap); renderShots(); changed(); $('d-png').close(); openGallery(); };
+
+/* ───────── запуск ───────── */
+function start(d) {
+  let s = valid(d) ? d : null;
+  if (!s) try { const j = JSON.parse(localStorage.getItem(KEY)); if (valid(j)) s = j; } catch (e) {}
+  state = norm(Object.assign({ v: 1, cur: 0, snap: true, finger: false, focal: true, smart: true, theme: 'auto' }, s || sample()));
+  state.cur = clamp(state.cur | 0, 0, state.scenes.length - 1);
+  syncTheme(); renderTabs(); syncBtns(); hint(); syncInsp();
+  new ResizeObserver(() => { if (!start.fitted && cv.clientWidth) { start.fitted = true; fit(); } render(); }).observe(cv);
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { readTheme(); render(); });
+  new MutationObserver(() => { readTheme(); render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  window.claude?.hot?.snapshot?.(() => ({ ...state, images: {} }));
+}
+async function boot(hot) { let j = null; try { j = await idb.get('state'); } catch (e) {} start(valid(j) ? j : hot); }
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
