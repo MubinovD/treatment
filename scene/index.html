@@ -325,7 +325,7 @@ dialog p.note{font-size:12px;margin:6px 0 4px}
    Единицы плана: 100 px = 1 м. rot в радианах, 0 = смотрит вправо.
    Типы: person, camera, prop (shape rect|ellipse|light), wall, arrow, ink, text. */
 const SB = 'https://ntlgjajvqegubmexstpk.supabase.co', SK = 'sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3', CPID = 'mubinov-scene', cloudOn = window.self === window.top && /^(https?|file):$/.test(location.protocol);
-const BUILD = '20.12 18:30', canUpd = location.protocol.startsWith('http') && window.self === window.top;
+const BUILD = '20.12 18:44', canUpd = location.protocol.startsWith('http') && window.self === window.top;
 const M = 100, PR = 24, KEY = 'mizanscena-v1';
 const COLORS = ['#2f6fb5', '#d2503a', '#2e9468', '#c98a1b', '#8a63c9', '#6d7a88'];
 const CATS = ['Мебель', 'Стены и дом', 'Улица', 'Площадка', 'Предметы'];
@@ -767,7 +767,7 @@ function blank() { const st = { v: 1, cur: 0, scenes: [{ id: uid(), name: 'Сц�
 async function loadProj(id) { let st = null; try { st = await idb.get('p:' + id); } catch (e) {} proj.cur = id; openState(valid(st) ? st : blank()); await saveNow(); }
 async function newProject(name, data) { clearTimeout(saveT); await saveNow(); const id = uid(), st = data || blank(); proj.list.unshift({ id, name, t: Date.now(), edited: 1 }); proj.cur = id; openState(st); await saveNow(); }
 async function openProject(id) { if (id === proj.cur) return; clearTimeout(saveT); await saveNow(); await loadProj(id); }
-async function delProject(id) { if (proj.list.length < 2) return; clearTimeout(saveT); const gone = proj.list.find(q => q.id === id); if (cloudOn && gone) cloudPut('scene-' + id, { projectId: CPID, kind: 'mubinov-scene', name: gone.name, upd: Date.now(), del: true }).catch(() => {}); proj.list = proj.list.filter(q => q.id !== id); try { await idb.del('p:' + id); } catch (e) {} if (proj.cur === id) await loadProj(proj.list[0].id); else await saveNow(); }
+async function delProject(id) { if (proj.list.length < 2) return; clearTimeout(saveT); const gone = proj.list.find(q => q.id === id); if (cloudOn && gone) { const gst = id === proj.cur ? JSON.parse(JSON.stringify(state)) : await idb.get('p:' + id).catch(() => null); if (valid(gst)) cloudPut('scene-' + id, { projectId: CPID, kind: 'mubinov-scene', name: gone.name, upd: Date.now(), del: true, state: gst }).catch(() => {}); } proj.list = proj.list.filter(q => q.id !== id); if (proj.cur === id) await loadProj(proj.list[0].id); else await saveNow(); }
 async function dupProject(id) { const q = proj.list.find(t => t.id === id); let st = null; if (id === proj.cur) st = JSON.parse(JSON.stringify(state)); else try { st = await idb.get('p:' + id); } catch (e) {} if (q && valid(st)) await newProject(q.name + ' копия', st); }
 function renderProjects() {
   const el = $('proj-list'); el.textContent = '';
@@ -781,6 +781,9 @@ function renderProjects() {
     const del = btn('✕', 'Удалить проект', async () => { if (del.dataset.sure) { await delProject(q.id); renderProjects(); } else { del.dataset.sure = 1; del.textContent = 'Точно?'; del.style.width = 'auto'; del.style.padding = '0 8px'; } }, ' danger'); del.disabled = proj.list.length < 2;
     row.append(inp, date, open, btn('⧉', 'Дублировать проект', async () => { await dupProject(q.id); renderProjects(); }), del); el.appendChild(row);
   }
+  if (trash.length) { const h = document.createElement('h3'); h.textContent = 'Удалённые'; el.appendChild(h);
+    for (const t of trash) { const row = document.createElement('div'); row.className = 'row'; const sp = document.createElement('span'); sp.textContent = t.name + ' · ' + stamp(t.upd); const b = document.createElement('button'); b.className = 'chip'; b.textContent = 'Вернуть';
+      b.onclick = async () => { trash = trash.filter(x => x !== t); await newProject(t.name, t.state); cloudPut('scene-' + t.id, { projectId: CPID, kind: 'mubinov-scene', name: t.name, upd: Date.now(), del: true, restored: 1 }).catch(() => {}); renderProjects(); }; row.append(sp, b); el.appendChild(row); } }
 }
 function valid(d) { return d && Array.isArray(d.scenes) && d.scenes.length && d.scenes.every(s => Array.isArray(s.objects) || Array.isArray(s.shots)); }
 
@@ -1457,7 +1460,7 @@ async function cloudPut(id, data) { const r = await fetch(SB + '/rest/v1/shots',
 async function cloudImg(id, url) { const b = await (await fetch(url)).blob(), ext = b.type === 'image/gif' ? 'gif' : b.type === 'image/png' ? 'png' : 'jpg', path = 'scene/' + id + '-' + uid() + '.' + ext; const r = await fetch(SB + '/storage/v1/object/media/' + path, { method: 'POST', headers: sbH({ 'Content-Type': b.type || 'image/jpeg', 'cache-control': '31536000' }), body: b }); if (!r.ok) throw new Error('img ' + r.status); return SB + '/storage/v1/object/public/media/' + path; }
 function setCloud(s) { if (!cloudOn) return; const d = $('cloud-dot'); d.className = s; $('b-proj').title = s === 'ok' ? 'Проекты. Всё сохранено в облаке' : s === 'wait' ? 'Проекты. Сохраняю в облако…' : 'Проекты. Нет связи с облаком: правки хранятся на устройстве и уйдут, когда связь появится'; }
 const isSampleSt = st => !st || st.scenes.length === 1 && /^Пример/.test(st.scenes[0].name || '');
-let pushT = 0, pushing = false, syncing = false;
+let pushT = 0, pushing = false, syncing = false, trash = [];
 function schedPush(ms) { if (!cloudOn) return; clearTimeout(pushT); setCloud('wait'); pushT = setTimeout(pushNow, ms ?? 1500); }
 async function pushProj(me, st) {
   for (const [k, v] of Object.entries(st.images || {})) if (/^data:/.test(v)) { let url; try { url = await cloudImg(k, v); } catch (e) { continue; } st.images[k] = url; if (st !== state && state.images[k] === v) state.images[k] = url; }
@@ -1475,13 +1478,13 @@ async function syncAll(first) {
   if (!cloudOn || syncing || pushing) return; syncing = true; let rows;
   try { rows = await cloudList(); } catch (e) { setCloud('off'); syncing = false; return; }
   try {
-    const seen = new Set();
+    const seen = new Set(); trash = [];
     for (const r of rows) {
       const d = r.data || {}; seen.add(r.id);
       if (d.kind === 'settings') { if ((d.upd || 0) > (custom.upd || 0) && Array.isArray(d.custom)) { custom = d.custom; custom.upd = d.upd; idb.set('gestures2', { upd: d.upd, list: d.custom }).catch(() => {}); } continue; }
       if (d.kind !== 'mubinov-scene' || !r.id.startsWith('scene-')) continue;
       const id = r.id.slice(6); let me = proj.list.find(q => q.id === id);
-      if (d.del) { if (me && id !== proj.cur && proj.list.length > 1) { proj.list = proj.list.filter(q => q !== me); idb.del('p:' + id).catch(() => {}); } continue; }
+      if (d.del) { if (valid(d.state)) trash.push({ id, name: d.name, upd: d.upd, state: d.state }); if (me && id !== proj.cur && proj.list.length > 1) proj.list = proj.list.filter(q => q !== me); continue; }
       if (!valid(d.state)) continue;
       if (!me) { me = { id, name: d.name || 'Проект', t: d.upd, synced: d.upd, edited: 1 }; proj.list.push(me); await idb.set('p:' + id, d.state); continue; }
       if ((d.upd || 0) > (me.synced || 0) && (d.upd || 0) > (me.t || 0)) {
