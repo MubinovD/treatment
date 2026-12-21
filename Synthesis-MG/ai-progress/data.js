@@ -11,7 +11,8 @@ window.PG_SHOTS=[
 "ai": "ai-review-r2/t/MG_ZS_60s_sh010_final_A_rev6.jpg",
 "aipg": "ai-review-r2/#MG_ZS_60s_sh010_final_A_rev6",
 "pv": "v1_02",
-"n": 1
+"n": 1,
+"vst": "wip"
 },
 {
 "c": "ZS_60s_sh020",
@@ -84,7 +85,8 @@ window.PG_SHOTS=[
 "drt": "",
 "ai": "ai-review-r4/t/MG_ZS_30s_sh050_mahalla_F14_final_3840.jpg",
 "aipg": "ai-review-r4/#MG_ZS_30s_sh050_mahalla_F14_final_3840",
-"pv": "v1_10"
+"pv": "v1_10",
+"vst": "wip"
 },
 {
 "c": "ZS_30s_sh060",
@@ -108,7 +110,8 @@ window.PG_SHOTS=[
 "ai": "ai-review-r6/t/MG_ZS_30s_sh070_dvor1_final_v9_gardenA_4608.jpg",
 "aipg": "ai-review-r6/#MG_ZS_30s_sh070_dvor1_final_v9_gardenA_4608",
 "pv": "v1_08",
-"n": 5
+"n": 5,
+"vst": "wip"
 },
 {
 "c": "ZS_30s_sh080",
@@ -122,7 +125,8 @@ window.PG_SHOTS=[
 "ai": "ai-review-r3/t/MG_ZS_30s_sh080_chorsu_final_rev1_3840.jpg",
 "aipg": "ai-review-r3/#MG_ZS_30s_sh080_chorsu_final_rev1_3840",
 "pv": "v1_16",
-"n": 6
+"n": 6,
+"vst": "wip"
 },
 {
 "c": "ZS_30s_sh090",
@@ -201,7 +205,8 @@ window.PG_SHOTS=[
 "ai": "ai-review-r4/t/MG_HS_30s_sh010_villa_A_v20_pole_right_4992.jpg",
 "aipg": "ai-review-r4/#MG_HS_30s_sh010_villa_A_v20_pole_right_4992",
 "pv": "v1_12",
-"n": 12
+"n": 12,
+"vst": "wip"
 },
 {
 "c": "HS_30s_sh020",
@@ -331,7 +336,8 @@ window.PG_SHOTS=[
 "ai": "ai-review-r4/t/MG_5_30s_sh010_chayhana-4.jpg",
 "aipg": "ai-review-r4/#MG_5_30s_sh010_chayhana-4",
 "pv": "v2_MG5_30s_sh010",
-"n": 21
+"n": 21,
+"vst": "wip"
 },
 {
 "c": "5_30s_sh020",
@@ -430,7 +436,8 @@ window.PG_SHOTS=[
 "drt": "",
 "ai": "ai-review-r3/t/packshot-MG_wet_aligned_to_original.jpg",
 "aipg": "ai-review-r3/#packshot-MG_wet_aligned_to_original",
-"n": 27
+"n": 27,
+"vst": "wip"
 },
 {
 "c": "60s_sh010",

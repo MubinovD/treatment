@@ -12,6 +12,8 @@ const fmtT=t=>{const d=new Date(t);return d.toLocaleDateString("ru-RU",{day:"num
 
 const ST=[["done","Сдали"],["fix","Вносятся правки"],["wip","В процессе"],["todo","Не начинали"]];
 const STL=Object.fromEntries(ST);
+const VS=[["done","Сдали"],["fix","Вносятся правки"],["wip","Генерится"],["todo","Не начинали"]];
+const VSL=Object.fromEntries(VS);
 const FB=[["ok","Утверждено"],["fix","Правки"],["no","Не подходит"],["wait","Ждём ответа"]];
 const FBL=Object.fromEntries(FB);
 const POST=[["comp","Ждёт докомпоза"],["fx","Ждёт эффекта"]];
@@ -23,7 +25,7 @@ const canon=n=>{const l=String(n||"").trim().toLowerCase();const p=PEOPLE.find((
 let RV={}; // pid -> rows of review pages
 const rounds=c=>ITS.filter(i=>i.shots.includes(c)).map(i=>i.n);
 let ROWS={},ME=ls.g("rv.me",null),FILTER="all",PEND=ls.g("pg.pend",{});
-const shot=d=>{const r=ROWS["pg:"+d.c]||{};const x={...d,...r,post:{...(r.post||{})}};if(x.bg&&!x.st)x.st="todo";return x};
+const shot=d=>{const r=ROWS["pg:"+d.c]||{};const x={...d,...r,post:{...(r.post||{})}};if(x.bg&&!x.st)x.st="todo";if(x.bg&&!x.vst)x.vst="todo";return x};
 const all=()=>DEF.map(shot);
 
 async function loadRV(){if(!ITS.length)return;try{const r=await fetch(SB.u+"?project_id=in.("+ITS.map(i=>i.pid).join(",")+")&select=id,project_id,data",{headers:H,cache:"no-store"});if(!r.ok)return;
@@ -58,12 +60,15 @@ function save(c,patch){
   const cur=ROWS["pg:"+c]||{};const d={...cur,...patch,kind:"pg",c,by:ME.name,u:Date.now()};
   ROWS["pg:"+c]=d;PEND["pg:"+c]=d;ls.s("pg.pend",PEND);flush();return true}
 
+function vstats(){const b=all().filter(x=>x.bg),n=b.length,cnt={};VS.forEach(([k])=>cnt[k]=b.filter(x=>x.vst===k).length);return{n,cnt,pct:n?Math.round(100*cnt.done/n):0}}
 function stats(){const b=all().filter(x=>x.bg),n=b.length,cnt={};ST.forEach(([k])=>cnt[k]=b.filter(x=>x.st===k).length);return{n,cnt,pct:n?Math.round(100*cnt.done/n):0}}
 function bar(){const s=stats();return`<div class="pbar">${ST.map(([k])=>`<i class="s-${k}" style="width:${s.n?100*s.cnt[k]/s.n:0}%"></i>`).join("")}</div>`}
 function progress(){const s=stats();
   return`<div class="phead"><div class="big"><b>${s.cnt.done}</b> из ${s.n} кадров сдали<span class="pct">${s.pct}%</span></div>${bar()}
   <div class="legend">${ST.map(([k,n])=>`<button class="lg ${FILTER===k?"on":""}" data-f="${k}"><i class="dot s-${k}"></i>${n} <span>${s.cnt[k]}</span></button>`).join("")}${FILTER!=="all"?`<button class="lg" data-f="all">Показать все</button>`:""}</div>
-  <p class="note">Считаются только ${s.n} кадров, где меняем фон (по превизам микроблокинга). «Сдали» — замену ИИ-фона утвердили.</p></div>`}
+  <div class="vrow"><div class="big sm">Видео: <b>${vstats().cnt.done}</b> из ${vstats().n} сдали<span class="pct">${vstats().pct}%</span></div><div class="pbar thin">${VS.map(([k])=>`<i class="s-${k}" style="width:${vstats().n?100*vstats().cnt[k]/vstats().n:0}%"></i>`).join("")}</div>
+  <div class="legend sm">${VS.map(([k,n])=>`<span class="lgv"><i class="dot s-${k}"></i>${n} <span>${vstats().cnt[k]}</span></span>`).join("")}</div></div>
+  <p class="note">Видео генерируют после того, как утвердили кадр. Считаются только ${s.n} кадров, где меняем фон (по превизам микроблокинга). «Сдали» — замену ИИ-фона утвердили.</p></div>`}
 
 const img=(src,cls,alt)=>src?`<img class="${cls||""}" src="${src}" loading="lazy" alt="${esc(alt||"")}">`:"";
 function thumbs(x){const ai=x.ai?BASE+"../"+x.ai:x.pv?BASE+"../ai-review-pv/"+x.pv+"_k.jpg":"";
@@ -71,7 +76,7 @@ function thumbs(x){const ai=x.ai?BASE+"../"+x.ai:x.pv?BASE+"../ai-review-pv/"+x.
 function fbView(lbl,v,t){return`<div class="fb"><span class="who">${lbl}</span>${v?`<span class="chip f-${v}">${FBL[v]}</span>`:`<span class="chip f-none">—</span>`}${t?`<span class="ft">${esc(t)}</span>`:""}</div>`}
 function cardView(x){
   return`<article class="card st-${x.st}" id="s-${x.c}">${thumbs(x)}<div class="bd">
-  <div class="row"><h3>${esc(x.l)}</h3>${x.n?`<span class="mut">60s · шот ${x.n}/27</span>`:""}${rounds(x.c).length?`<span class="mut">итерации ${rounds(x.c).join(", ")}</span>`:""}<span class="sp"></span>${x.bg?`<span class="chip s-${x.st}">${STL[x.st]}</span>`:""}</div>
+  <div class="row"><h3>${esc(x.l)}</h3>${x.n?`<span class="mut">60s · шот ${x.n}/27</span>`:""}${rounds(x.c).length?`<span class="mut">итерации ${rounds(x.c).join(", ")}</span>`:""}<span class="sp"></span>${x.bg?`<span class="chip s-${x.st}" title="Кадр (ИИ-фон)">Кадр: ${STL[x.st]}</span><span class="chip s-${x.vst}" title="Видео">Видео: ${VSL[x.vst]}</span>`:""}</div>
   ${x.bg?fbView("Дамир и Паша",x.dr,x.drt)+fbView("Агентство / клиент",x.ag,x.agt):""}
   ${POST.filter(([k])=>x.post[k]).length?`<div class="tags">${POST.filter(([k])=>x.post[k]).map(([k,n])=>`<span class="tag">${n}</span>`).join("")}</div>`:""}
   ${x.note?`<p class="nt">${esc(x.note)}</p>`:""}
@@ -81,7 +86,7 @@ const seg=(name,c,opts,cur,clear)=>`<div class="seg">${opts.map(([k,n])=>`<butto
 function cardEdit(x){
   return`<article class="card st-${x.st} ed" id="s-${x.c}">${thumbs(x)}<div class="bd">
   <div class="row"><h3>${esc(x.l)}</h3><span class="sp"></span><label class="sw"><input type="checkbox" data-bg="${x.c}" ${x.bg?"checked":""}> Меняем фон</label></div>
-  ${x.bg?`<div class="lbl">Статус ИИ-фона</div>${seg("st",x.c,ST,x.st)}
+  ${x.bg?`<div class="lbl">Статус ИИ-фона (кадр)</div>${seg("st",x.c,ST,x.st)}<div class="lbl">Статус видео</div>${seg("vst",x.c,VS,x.vst)}
   <div class="lbl">Дамир и Паша</div>${seg("dr",x.c,FB,x.dr,1)}<input class="tx" data-tx="drt" data-c="${x.c}" value="${esc(x.drt||"")}" placeholder="Что сказали">
   <div class="lbl">Агентство / клиент</div>${seg("ag",x.c,FB,x.ag,1)}<input class="tx" data-tx="agt" data-c="${x.c}" value="${esc(x.agt||"")}" placeholder="Что сказали">`:""}
   <div class="lbl">После фона</div><div class="tags">${POST.map(([k,n])=>`<label class="sw"><input type="checkbox" data-post="${k}" data-c="${x.c}" ${x.post[k]?"checked":""}> ${n}</label>`).join("")}</div>

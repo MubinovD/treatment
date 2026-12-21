@@ -43,3 +43,6 @@ h1{font-size:17px;font-weight:500;margin:0}h1 small{color:var(--mut);font-weight
 .rcur .row{gap:10px}.resp{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.rp{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
 .rp.ok{border-color:rgba(63,185,80,.6);color:var(--ok)}.rp.part{color:var(--fix)}.rp.no{color:var(--mut)}
 .sh{font-size:13px;margin-top:6px}.rounds details{margin-top:12px}.rounds summary{cursor:pointer;color:var(--mut);font-size:13px}.rold{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+
+.vrow{margin-top:14px}.big.sm{font-size:16px}.big.sm b{font-size:20px}.pbar.thin{height:7px;margin:8px 0}.legend.sm{gap:4px 14px}.lgv{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fg)}.lgv span{color:var(--mut)}
+.row .chip+.chip{margin-left:0}
