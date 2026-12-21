@@ -221,3 +221,6 @@ details.chk ul{list-style:none;margin:6px 0 0;padding:0}details.chk li{display:f
 .mbar .seg button+button{border-left:1px solid var(--line,#333)}.mbar .seg button.on{background:var(--acc);color:#000}
 .mbar input[type=range]{flex:1;min-width:140px;accent-color:var(--acc);height:32px}
 .mlbl{width:100%;font-size:12px;color:var(--mut)}.mlbl:empty{display:none}
+
+.compb.on{background:var(--acc);color:#000;border-color:var(--acc)}
+.mbar .seg{flex-wrap:wrap}

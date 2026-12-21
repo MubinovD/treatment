@@ -74,28 +74,41 @@ const PREV=window.RV_PREV||[],PBY={};PREV.forEach(c=>PBY[c.src+"/"+c.id]=c);
 let CMP=ls.g("rv5.cmp",{}); // new img id -> catalog key (per viewer)
 const csrc=(c,t)=>BASE+"../"+c.src+"/"+(t?"t/":"img/")+c.id+".jpg";
 const clbl=c=>`${c.g} · ${c.var} · итерация ${c.it}`;
-let MODE=ls.g("rv5.mode",{}),AMT=ls.g("rv5.amt",{});
-function tgt(m){const c=PBY[CMP[m.id]];if(c)return{src:csrc(c),lbl:(c.ok?"✓ ":"")+clbl(c)};if(m.prev)return{src:prevSrc(m),lbl:"Прошлая · "+prevLabel(m)};return null}
-const MODES=[["side","Рядом"],["over","Наложить"],["wipe","Шторка"],["diff","Разница"]];
-const SHOW_MODES=false; // mode switcher hidden on request (21.12)
-function modeOf(m){if(!SHOW_MODES)return"side";const md=MODE[m.id]||"side";return md}
-function modeBar(m){const t=tgt(m);if(!t||!SHOW_MODES)return"";const md=modeOf(m),a=AMT[m.id]==null?50:AMT[m.id];
-  return`<div class="mbar"><div class="seg">${MODES.filter(([k])=>k!=="side"||PBY[CMP[m.id]]||m.prev).map(([k,n])=>`<button data-mode="${k}" data-mid="${m.id}" class="${md===k?"on":""}">${k==="side"&&!PBY[CMP[m.id]]?"Одна":n}</button>`).join("")}</div>${md==="over"||md==="wipe"?`<input type="range" min="0" max="100" value="${a}" data-amt="${m.id}" aria-label="${md==="over"?"Прозрачность прошлого кадра":"Положение шторки"}">`:""}<div class="mlbl">${md==="side"?"":"Сверху: "+esc(t.lbl)}</div></div>`}
-function ovStyle(id){const m=BYID[id],md=modeOf(m),a=AMT[id]==null?50:AMT[id];
-  if(md==="over")return`opacity:${a/100}`;if(md==="wipe")return`clip-path:inset(0 ${100-a}% 0 0)`;if(md==="diff")return"mix-blend-mode:difference";return"display:none"}
-function applyOv(id){const st=ovStyle(id),a=AMT[id]==null?50:AMT[id];$$(`.ovl[data-ov="${id}"]`).forEach(e=>{e.style.cssText=st});$$(`.wline[data-ov="${id}"]`).forEach(e=>{e.style.left=a+"%";e.style.display=modeOf(BYID[id])==="wipe"?"block":"none"})}
-function ovImgs(m){const t=tgt(m);if(!t||modeOf(m)==="side")return"";return`<img class="ovl" data-ov="${m.id}" src="${t.src}" style="${ovStyle(m.id)}" alt=""><i class="wline" data-ov="${m.id}" style="left:${AMT[m.id]==null?50:AMT[m.id]}%;display:${modeOf(m)==="wipe"?"block":"none"}"></i>`}
-function duo(m,fig){const c=PBY[CMP[m.id]];
-  if(modeOf(m)!=="side"&&tgt(m)){fig=fig.replace('alt="">','alt="">'+ovImgs(m));return fig+modeBar(m)+`<div class="cmprow"><button class="cmpb" data-cmp="${m.id}">${c?"Сравнить с другим":"Сравнить с прошлым кадром"}</button>${c?`<button class="cmpb" data-uncmp="${m.id}">Убрать сравнение</button>`:""}</div>`}
-  const btn=`<button class="cmpb" data-cmp="${m.id}">${c?"Сравнить с другим":"Сравнить с прошлым кадром"}</button>`;
-  if(!c)return fig+modeBar(m)+`<div class="cmprow">${btn}</div>`;
-  return`<div class="duo"><div><div class="dl">Новый</div>${fig}</div><div><div class="dl">${c.ok?"✓ ":""}${esc(clbl(c))}</div><div class="fig cf" data-zoom="${esc(csrc(c))}" style="aspect-ratio:${m.w}/${m.h}"><img src="${csrc(c)}" loading="lazy" alt=""></div></div></div>${modeBar(m)}<div class="cmprow">${btn}<button class="cmpb" data-uncmp="${m.id}">Убрать сравнение</button></div>`}
-function setCmp(id,key){if(key)CMP[id]=key;else delete CMP[id];ls.s("rv5.cmp",CMP);paint()}
+let CP=ls.g("rv5.cp",{}),PVO=ls.g("rv5.pvo",{});
+const PVC=window.RV_PV||[],PVB={};PVC.forEach(p=>PVB[p.key]=p);
+const pvKey=m=>PVO[m.id]||m.pv;
+function cpOf(m){const c=CP[m.id]||{};if(!c.src)c.src=pvKey(m)?"pv":m.prev?"prev":PBY[CMP[m.id]]?"cmp":"pv";if(!c.mode)c.mode="over";if(c.amt==null)c.amt=50;return c}
+function cpSet(id,o){CP[id]={...cpOf(BYID[id]),...o};ls.s("rv5.cp",CP)}
+function srcs(m){const r=[],p=PVB[pvKey(m)];
+  if(p){r.push(["pv","Превиз"]);r.push(["bg","3D-фон"])}
+  if(m.prev)r.push(["prev","Прошлая"]);
+  const c=PBY[CMP[m.id]];if(c)r.push(["cmp",c.var+" · ит. "+c.it]);return r}
+function tgt(m){const c=CP[m.id];if(!c||!c.on)return null;const s=cpOf(m).src,p=PVB[pvKey(m)];
+  if((s==="pv"||s==="bg")&&p)return{src:BASE+"../ai-review-pv/"+p.key+(s==="pv"?"_k":"_bg")+".jpg",lbl:(s==="pv"?"Превиз":"3D-фон")+" · "+p.name+" · "+(p.it===2?"обновлённый "+p.date:"первая итерация "+p.date),fill:1};
+  if(s==="prev"&&m.prev)return{src:prevSrc(m),lbl:"Прошлая · "+prevLabel(m)};
+  const cc=PBY[CMP[m.id]];if(s==="cmp"&&cc)return{src:csrc(cc),lbl:(cc.ok?"✓ ":"")+clbl(cc)};return null}
+const MODES=[["over","Наложить"],["wipe","Шторка"],["diff","Разница"],["side","Рядом"]];
+function modeOf(m){return tgt(m)?cpOf(m).mode:"side"}
+function compBtn(m){const on=CP[m.id]&&CP[m.id].on;return`<button class="cmpb compb ${on?"on":""}" data-comp="${m.id}">Композит</button>`}
+function compPanel(m){const c=CP[m.id];if(!c||!c.on)return"";const o=cpOf(m),t=tgt(m),ss=srcs(m);
+  return`<div class="mbar"><div class="seg">${ss.map(([k,n])=>`<button data-csrc="${k}" data-mid="${m.id}" class="${o.src===k?"on":""}">${esc(n)}</button>`).join("")}<button data-cmp="${m.id}">Другой…</button></div>
+  ${t?`<div class="seg">${MODES.map(([k,n])=>`<button data-mode="${k}" data-mid="${m.id}" class="${o.mode===k?"on":""}">${n}</button>`).join("")}</div>${o.mode==="over"||o.mode==="wipe"?`<input type="range" min="0" max="100" value="${o.amt}" data-amt="${m.id}" aria-label="${o.mode==="over"?"Прозрачность":"Положение шторки"}">`:""}<div class="mlbl">${esc(t.lbl)}</div>`:`<div class="mlbl">Выберите, с чем сравнить: «Другой…»</div>`}</div>`}
+function ovStyle(id){const m=BYID[id],t=tgt(m);if(!t)return"display:none";const o=cpOf(m),fit=t.fill?"object-fit:fill;":"";
+  if(o.mode==="over")return fit+`opacity:${o.amt/100}`;if(o.mode==="wipe")return fit+`clip-path:inset(0 ${100-o.amt}% 0 0)`;if(o.mode==="diff")return fit+"mix-blend-mode:difference";return"display:none"}
+function applyOv(id){const st=ovStyle(id),m=BYID[id],a=cpOf(m).amt;$$(`.ovl[data-ov="${id}"]`).forEach(e=>{e.style.cssText=st});$$(`.wline[data-ov="${id}"]`).forEach(e=>{e.style.left=a+"%";e.style.display=modeOf(m)==="wipe"?"block":"none"})}
+function ovImgs(m){const t=tgt(m);if(!t||modeOf(m)==="side")return"";return`<img class="ovl" data-ov="${m.id}" src="${t.src}" style="${ovStyle(m.id)}" alt=""><i class="wline" data-ov="${m.id}" style="left:${cpOf(m).amt}%;display:${modeOf(m)==="wipe"?"block":"none"}"></i>`}
+function sideFig(m,t){return`<div class="fig cf" data-zoom="${esc(t.src)}" style="aspect-ratio:${m.w}/${m.h}"><img src="${t.src}" loading="lazy" alt="" style="${t.fill?"object-fit:fill":""}"></div>`}
+function duo(m,fig){const t=tgt(m),row=`<div class="cmprow">${compBtn(m)}</div>`;
+  if(!t)return fig+row+compPanel(m);
+  if(modeOf(m)!=="side")return fig.replace('alt="">','alt="">'+ovImgs(m))+row+compPanel(m);
+  return`<div class="duo"><div><div class="dl">Новый</div>${fig}</div><div><div class="dl">${esc(t.lbl)}</div>${sideFig(m,t)}</div></div>`+row+compPanel(m)}
+function setCmp(id,key){if(key){CMP[id]=key;cpSet(id,{on:true,src:"cmp"})}else delete CMP[id];ls.s("rv5.cmp",CMP);paint()}
 let PICK=null;
 function openPick(id){PICK=id;const b=$("#appr"),m=BYID[id],cur=CMP[id];
   const card=c=>{const k=c.src+"/"+c.id;return`<button class="ai ${cur===k?"on":""}" data-pk="${esc(k)}"><img src="${csrc(c,1)}" loading="lazy" alt=""><b>${esc(c.g)}</b><span>${esc(c.var)} · итерация ${c.it}</span>${c.ok?`<span class="okt">✓ Утвердил${c.ok.length>1?"и":""}: ${esc(c.ok.join(", "))}</span>`:""}</button>`};
   $(".hd h3",b).textContent="Сравнить: "+m.g+" · "+m.var;
-  $(".grid",b).innerHTML=`<div class="gh">Утверждённые</div>`+PREV.filter(c=>c.ok).map(card).join("")+[4,3,2,1].map(n=>`<div class="gh">Итерация ${n}</div>`+PREV.filter(c=>c.it===n&&!c.ok).map(card).join("")).join("");
+  const pvc=p=>`<button class="ai ${pvKey(m)===p.key?"on":""}" data-pvk="${p.key}"><img src="${BASE}../ai-review-pv/${p.key}_k.jpg" loading="lazy" alt=""><b>${esc(p.name)}</b><span>${esc(p.loc)} · ${p.it===2?"обновлённый "+p.date:"первая итерация "+p.date}</span></button>`;
+  $(".grid",b).innerHTML=`<div class="gh">Превиз (микроблокинг)</div>`+PVC.slice().sort((a,b)=>b.it-a.it).map(pvc).join("")+`<div class="gh">Утверждённые</div>`+PREV.filter(c=>c.ok).map(card).join("")+[4,3,2,1].map(n=>`<div class="gh">Итерация ${n}</div>`+PREV.filter(c=>c.it===n&&!c.ok).map(card).join("")).join("");
   b.classList.add("on")}
 const prevSrc=m=>m.prev.includes("/")?"../"+m.prev+".jpg":"../ai-review/img/"+m.prev+".jpg";
 const prevLabel=m=>!m.prev?"":m.prevName?m.prevName:/ai-review-r(\d)/.test(m.prev)?"итерация "+m.prev.match(/ai-review-r(\d)/)[1]:"итерация 1";
@@ -174,7 +187,7 @@ function cardHtml(m){
   return `<article class="card v-${o.k}" id="c-${m.id}" data-img="${m.id}">
     ${duo(m,`<div class="fig" data-open="${m.id}" style="aspect-ratio:${m.w}/${m.h}"><img src="${BASE}img/${m.id}.jpg" loading="lazy" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}<span class="hint">Отметить на кадре</span><span class="vbadge">Прошлая версия · ${prevLabel(m)}</span></div>`)}
     <div class="body">
-      ${m.prev&&modeOf(m)==="side"?`<div class="vsw" data-sw="${m.id}"><button data-ver="new" class="on">Новая</button><button data-ver="old">Прошлая · ${prevLabel(m)}</button></div>`:""}
+      ${false?`<div class="vsw" data-sw="${m.id}"><button data-ver="new" class="on">Новая</button><button data-ver="old">Прошлая · ${prevLabel(m)}</button></div>`:""}
       ${m.nw?`<div class="nwb">${esc(m.nw)}</div>`:""}<div class="row"><span class="var">${esc(m.var)}</span><span class="sp"></span><span class="ov">${ovText(o)}${o.n?` · ${o.n}`:""}</span></div>
       <div class="vb">${["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-v="${k}" data-img="${m.id}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("")}</div>
       ${whoLine(m.id)}
@@ -209,11 +222,14 @@ function addNote(img,text,shape,tone,pics){needMe(()=>{const d={kind:"rv-note",i
 function del(id){const d=ROWS[id];if(!d)return;if(!confirm("Удалить комментарий?"))return;put(id,{...d,del:true})}
 function reply(nid){needMe(()=>{const n=ROWS[nid];if(!n)return;if(ED.img!==n.img)openEd(n.img);openReply(nid)})}
 
-document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.amt;if(!id)return;AMT[id]=+e.target.value;ls.s("rv5.amt",AMT);$$(`[data-amt="${id}"]`).forEach(x=>{if(x!==e.target)x.value=e.target.value});applyOv(id)});
+document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.amt;if(!id)return;cpSet(id,{amt:+e.target.value});$$(`[data-amt="${id}"]`).forEach(x=>{if(x!==e.target)x.value=e.target.value});applyOv(id)});
 function bindReview(){
   document.addEventListener("click",e=>{
     const sv=e.target.closest("[data-sw] [data-ver]");if(sv){const id=sv.closest("[data-sw]").dataset.sw;if(e.target.closest("#ed")){ED.old=sv.dataset.ver==="old";paintEd();}else setVer(id,sv.dataset.ver);return}
-    const mb=e.target.closest("[data-mode]");if(mb){MODE[mb.dataset.mid]=mb.dataset.mode;ls.s("rv5.mode",MODE);if(mb.dataset.mode!=="side")ED.old=false;paint();return}
+    const cpb=e.target.closest("[data-comp]");if(cpb){const id=cpb.dataset.comp;cpSet(id,{on:!(CP[id]&&CP[id].on)});ED.old=false;paint();return}
+    const csb=e.target.closest("[data-csrc]");if(csb){cpSet(csb.dataset.mid,{src:csb.dataset.csrc});paint();return}
+    const pvb=e.target.closest("[data-pvk]");if(pvb){PVO[PICK]=pvb.dataset.pvk;ls.s("rv5.pvo",PVO);cpSet(PICK,{on:true,src:"pv"});$("#appr").classList.remove("on");paint();return}
+    const mb=e.target.closest("[data-mode]");if(mb){cpSet(mb.dataset.mid,{mode:mb.dataset.mode});ED.old=false;paint();return}
     const cb=e.target.closest("[data-cmp]");if(cb){openPick(cb.dataset.cmp);return}
     const ub=e.target.closest("[data-uncmp]");if(ub){setCmp(ub.dataset.uncmp,null);return}
     const pk=e.target.closest("[data-pk]");if(pk){$("#appr").classList.remove("on");setCmp(PICK,pk.dataset.pk);return}
@@ -270,7 +286,8 @@ function paintEd(){
   const svg=$("svg",fr);svg.setAttribute("viewBox",`0 0 ${W} ${Hh.toFixed(1)}`);svg.innerHTML=s;
   $("#edvb").innerHTML=["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-ev="${k}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("");
   const cc=PBY[CMP[m.id]];
-  const ck=$("#edchk");if(ck)ck.innerHTML=(cc?`<div class="edcmp"><div class="dl">Сравнение: ${cc.ok?"✓ ":""}${esc(clbl(cc))}</div><div class="fig cf" data-zoom="${esc(csrc(cc))}" style="aspect-ratio:${m.w}/${m.h}"><img src="${csrc(cc)}" alt=""></div></div>`:"")+modeBar(m)+`<div class="cmprow" style="margin:0 0 12px">${cc?`<button class="cmpb" data-cmp="${m.id}">Сравнить с другим</button><button class="cmpb" data-uncmp="${m.id}">Убрать сравнение</button>`:`<button class="cmpb" data-cmp="${m.id}">Сравнить с прошлым кадром</button>`}</div>`+(m.prev&&modeOf(m)==="side"?`<div class="vsw" data-sw="${m.id}"><button data-ver="new" class="${ED.old?"":"on"}">Новая</button><button data-ver="old" class="${ED.old?"on":""}">Прошлая · ${prevLabel(m)}</button></div>`:"")+chkHtml(m,true);
+  const tt=tgt(m);
+  const ck=$("#edchk");if(ck)ck.innerHTML=(tt&&modeOf(m)==="side"?`<div class="edcmp"><div class="dl">${esc(tt.lbl)}</div>${sideFig(m,tt)}</div>`:"")+`<div class="cmprow" style="margin:0 0 4px">${compBtn(m)}</div>`+compPanel(m)+'<div style="height:12px"></div>'+chkHtml(m,true);
   ED.ftone=ED.ftone||ls.g("rv.ftone","fix");
   $("#edtone").innerHTML=Object.keys(V).map(k=>`<button class="ft ${ED.ftone===k?"on":""}" data-ftone="${k}" style="--c:${V[k].hex}">${T[k]}</button>`).join("");
   const ns=numbered(m.id);$("#edn").textContent=ns.length?`Комментарии · ${ns.length}`:"Комментариев пока нет";
