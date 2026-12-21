@@ -1,9 +1,9 @@
-:root{--bg:#0f1113;--bg2:#171a1e;--fg:#e9ecef;--mut:#8b949e;--line:#262a30;--acc:#f2c230;--ok:#3fb950;--fix:#e3a72f;--no:#f85149;--wait:#6e8bb3;--todo:#4a5059}
+:root{--bg:#0f1113;--bg2:#171a1e;--bg3:#1e2227;--fg:#e9ecef;--mut:#8b949e;--line:#262a30;--hdr:rgba(15,17,19,.92);--acc:#f2c230;--ok:#3fb950;--fix:#e3a72f;--no:#f85149;--wait:#6e8bb3;--todo:#4a5059}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif}
 button,input,textarea{font:inherit;color:inherit}a{color:var(--acc);text-decoration:none}
 .wrap{max-width:1360px;margin:auto;padding:0 20px}@media(max-width:700px){.wrap{padding:0 12px}}
-header.top{position:sticky;top:0;z-index:30;background:rgba(15,17,19,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:0;z-index:30;background:var(--hdr);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:10px;min-height:56px;flex-wrap:wrap}
 h1{font-size:17px;font-weight:500;margin:0}h1 small{color:var(--mut);font-weight:400;margin-left:8px;font-size:14px}
 .sp{flex:1}.mut{color:var(--mut);font-size:13px}
@@ -46,3 +46,30 @@ h1{font-size:17px;font-weight:500;margin:0}h1 small{color:var(--mut);font-weight
 
 .vrow{margin-top:14px}.big.sm{font-size:16px}.big.sm b{font-size:20px}.pbar.thin{height:7px;margin:8px 0}.legend.sm{gap:4px 14px}.lgv{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fg)}.lgv span{color:var(--mut)}
 .row .chip+.chip{margin-left:0}
+
+html[data-theme=light]{--bg:#f5f5f3;--bg2:#fff;--bg3:#f0f0ee;--fg:#16181b;--mut:#6b7280;--line:#e2e2df;--hdr:rgba(245,245,243,.92);--acc:#e0ad12;--todo:#c3c7cc;--wait:#7f9cc4}
+html[data-theme=light] .chip.s-todo,html[data-theme=light] .seg button.on.v-todo{color:#16181b}
+html[data-theme=light] .th,html[data-theme=light] .th figure{background:#ddd}
+html[data-theme=light] a{color:#9a7300}
+.thm{width:38px;justify-content:center;padding:0}
+/* compact edit list */
+.elist{display:flex;flex-direction:column;gap:6px}
+.er{background:var(--bg2);border-radius:10px;border-left:3px solid var(--line)}
+.er.st-done{border-left-color:var(--ok)}.er.st-fix{border-left-color:var(--fix)}.er.st-wip{border-left-color:var(--acc)}.er.st-todo{border-left-color:var(--todo)}
+.erm{display:flex;align-items:center;gap:12px;padding:8px 10px}
+.eth{display:flex;gap:2px;flex:0 0 auto}.eth img{width:72px;height:48px;object-fit:cover;border-radius:5px;display:block;background:var(--line)}
+.enm{display:flex;flex-direction:column;min-width:130px;flex:1 1 150px}.enm b{font-weight:500;font-size:14px}.enm .mut{font-size:12px}
+.ef{display:flex;flex-direction:column;gap:2px;flex:0 1 150px;min-width:0}.ef>span{font-size:11px;color:var(--mut)}
+.sel{appearance:none;-webkit-appearance:none;font-size:13px;padding:7px 26px 7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b949e' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center;width:100%;min-height:36px;cursor:pointer;color:var(--fg)}
+.sel.v-done,.sel.v-ok{background-color:rgba(63,185,80,.18);border-color:rgba(63,185,80,.55)}
+.sel.v-fix{background-color:rgba(227,167,47,.18);border-color:rgba(227,167,47,.6)}
+.sel.v-wip{background-color:rgba(242,194,48,.16);border-color:rgba(242,194,48,.55)}
+.sel.v-no{background-color:rgba(248,81,73,.16);border-color:rgba(248,81,73,.55)}
+.sel.v-wait{background-color:rgba(110,139,179,.18);border-color:rgba(110,139,179,.55)}
+.emore{position:relative;flex:0 0 auto;font-size:13px;border:1px solid var(--line);background:none;border-radius:8px;padding:0 12px;min-height:36px;cursor:pointer;color:var(--mut)}
+.emore .hd{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.erx{padding:4px 12px 12px 12px;display:flex;flex-direction:column;gap:6px}.erx .tx{margin:0}.erx .row{gap:14px}
+@media(max-width:900px){.erm{flex-wrap:wrap}.enm{flex:1 1 calc(100% - 160px)}.ef{flex:1 1 calc(50% - 8px)}.emore{flex:1 1 100%}}
+.legend .sw{font-size:13px;color:var(--mut)}
+
+.hsel{width:auto;min-height:32px;padding:5px 26px 5px 9px}

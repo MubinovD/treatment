@@ -24,7 +24,8 @@ const PEOPLE=[["Дамир",["дамир","damir","mubinovs","дамирский
 const canon=n=>{const l=String(n||"").trim().toLowerCase();const p=PEOPLE.find(([c,a])=>c.toLowerCase()===l||a.includes(l));return p?p[0]:String(n||"").trim()};
 let RV={}; // pid -> rows of review pages
 const rounds=c=>ITS.filter(i=>i.shots.includes(c)).map(i=>i.n);
-let ROWS={},ME=ls.g("rv.me",null),FILTER="all",PEND=ls.g("pg.pend",{});
+let ROWS={},ME=ls.g("rv.me",null),FILTER="all",PEND=ls.g("pg.pend",{}),HIDE=ls.g("pg.hide2","both"),OPEN=new Set();
+const theme=t=>{document.documentElement.dataset.theme=t;ls.s("pg.theme",t)};theme(ls.g("pg.theme","dark"));
 const shot=d=>{const r=ROWS["pg:"+d.c]||{};const x={...d,...r,post:{...(r.post||{})}};if(x.bg&&!x.st)x.st="todo";if(x.bg&&!x.vst)x.vst="todo";return x};
 const all=()=>DEF.map(shot);
 
@@ -65,7 +66,7 @@ function stats(){const b=all().filter(x=>x.bg),n=b.length,cnt={};ST.forEach(([k]
 function bar(){const s=stats();return`<div class="pbar">${ST.map(([k])=>`<i class="s-${k}" style="width:${s.n?100*s.cnt[k]/s.n:0}%"></i>`).join("")}</div>`}
 function progress(){const s=stats();
   return`<div class="phead"><div class="big"><b>${s.cnt.done}</b> из ${s.n} кадров сдали<span class="pct">${s.pct}%</span></div>${bar()}
-  <div class="legend">${ST.map(([k,n])=>`<button class="lg ${FILTER===k?"on":""}" data-f="${k}"><i class="dot s-${k}"></i>${n} <span>${s.cnt[k]}</span></button>`).join("")}${FILTER!=="all"?`<button class="lg" data-f="all">Показать все</button>`:""}</div>
+  <div class="legend">${ST.map(([k,n])=>`<button class="lg ${FILTER===k?"on":""}" data-f="${k}"><i class="dot s-${k}"></i>${n} <span>${s.cnt[k]}</span></button>`).join("")}${FILTER!=="all"?`<button class="lg" data-f="all">Показать все</button>`:""}<span class="sp"></span><label class="sw">Скрыть <select class="sel hsel" id="hide"><option value="" ${!HIDE?"selected":""}>ничего</option><option value="frame" ${HIDE==="frame"?"selected":""}>со сданным кадром</option><option value="both" ${HIDE==="both"?"selected":""}>где сданы кадр и видео</option></select></label></div>
   <div class="vrow"><div class="big sm">Видео: <b>${vstats().cnt.done}</b> из ${vstats().n} сдали<span class="pct">${vstats().pct}%</span></div><div class="pbar thin">${VS.map(([k])=>`<i class="s-${k}" style="width:${vstats().n?100*vstats().cnt[k]/vstats().n:0}%"></i>`).join("")}</div>
   <div class="legend sm">${VS.map(([k,n])=>`<span class="lgv"><i class="dot s-${k}"></i>${n} <span>${vstats().cnt[k]}</span></span>`).join("")}</div></div>
   <p class="note">Видео генерируют после того, как утвердили кадр. Считаются только ${s.n} кадров, где меняем фон (по превизам микроблокинга). «Сдали» — замену ИИ-фона утвердили.</p></div>`}
@@ -83,37 +84,46 @@ function cardView(x){
   <div class="row foot">${x.aipg?`<a href="${BASE}../${x.aipg}">Открыть в отборе</a>`:""}<span class="sp"></span>${x.by?`<span class="mut">${esc(x.by)} · ${fmtT(x.u)}</span>`:""}</div>
   </div></article>`}
 const seg=(name,c,opts,cur,clear)=>`<div class="seg">${opts.map(([k,n])=>`<button data-set="${name}" data-c="${c}" data-v="${k}" class="${cur===k?"on v-"+k:""}">${n}</button>`).join("")}${clear&&cur?`<button data-set="${name}" data-c="${c}" data-v="" class="clr" title="Сбросить">✕</button>`:""}</div>`;
-function cardEdit(x){
-  return`<article class="card st-${x.st} ed" id="s-${x.c}">${thumbs(x)}<div class="bd">
-  <div class="row"><h3>${esc(x.l)}</h3><span class="sp"></span><label class="sw"><input type="checkbox" data-bg="${x.c}" ${x.bg?"checked":""}> Меняем фон</label></div>
-  ${x.bg?`<div class="lbl">Статус ИИ-фона (кадр)</div>${seg("st",x.c,ST,x.st)}<div class="lbl">Статус видео</div>${seg("vst",x.c,VS,x.vst)}
-  <div class="lbl">Дамир и Паша</div>${seg("dr",x.c,FB,x.dr,1)}<input class="tx" data-tx="drt" data-c="${x.c}" value="${esc(x.drt||"")}" placeholder="Что сказали">
-  <div class="lbl">Агентство / клиент</div>${seg("ag",x.c,FB,x.ag,1)}<input class="tx" data-tx="agt" data-c="${x.c}" value="${esc(x.agt||"")}" placeholder="Что сказали">`:""}
-  <div class="lbl">После фона</div><div class="tags">${POST.map(([k,n])=>`<label class="sw"><input type="checkbox" data-post="${k}" data-c="${x.c}" ${x.post[k]?"checked":""}> ${n}</label>`).join("")}</div>
-  <textarea class="tx" data-tx="note" data-c="${x.c}" rows="2" placeholder="Комментарий к кадру (по желанию)">${esc(x.note||"")}</textarea>
-  <div class="row foot">${x.aipg?`<a href="${BASE}../${x.aipg}">Открыть в отборе</a>`:""}<span class="sp"></span>${x.by?`<span class="mut">${esc(x.by)} · ${fmtT(x.u)}</span>`:""}</div>
-  </div></article>`}
-
+const sel=(name,c,opts,cur,empty)=>`<select class="sel v-${cur||"none"}" data-sel="${name}" data-c="${c}">${empty?`<option value="" ${cur?"":"selected"}>—</option>`:""}${opts.map(([k,n])=>`<option value="${k}" ${cur===k?"selected":""}>${n}</option>`).join("")}</select>`;
+function cardEdit(x){const op=OPEN.has(x.c),ai=x.ai?BASE+"../"+x.ai:x.pv?BASE+"../ai-review-pv/"+x.pv+"_k.jpg":"";
+  const hasTx=x.drt||x.agt||x.note||POST.some(([k])=>x.post[k]);
+  return`<div class="er st-${x.st||"none"} ${op?"op":""}" id="s-${x.c}">
+  <div class="erm"><div class="eth">${img(BASE+"st/"+x.c+".jpg")}${x.bg&&ai?img(ai):""}</div>
+  <div class="enm"><b>${esc(x.l.replace(/^MG /,""))}</b><span class="mut">${rounds(x.c).length?"итер. "+rounds(x.c).join(", "):x.bg?"":"фон не меняем"}</span></div>
+  ${x.bg?`<label class="ef"><span>Кадр</span>${sel("st",x.c,ST,x.st)}</label><label class="ef"><span>Видео</span>${sel("vst",x.c,VS,x.vst)}</label>
+  <label class="ef"><span>Дамир и Паша</span>${sel("dr",x.c,FB,x.dr,1)}</label><label class="ef"><span>Агентство</span>${sel("ag",x.c,FB,x.ag,1)}</label>`:`<span class="sp"></span>`}
+  <button class="emore" data-open="${x.c}" title="Комментарии и детали">${hasTx?'<i class="hd"></i>':""}${op?"Свернуть":"Ещё"}</button></div>
+  ${op?`<div class="erx">
+   ${x.bg?`<input class="tx" data-tx="drt" data-c="${x.c}" value="${esc(x.drt||"")}" placeholder="Дамир и Паша: что сказали">
+   <input class="tx" data-tx="agt" data-c="${x.c}" value="${esc(x.agt||"")}" placeholder="Агентство: что сказали">`:""}
+   <textarea class="tx" data-tx="note" data-c="${x.c}" rows="2" placeholder="Комментарий к кадру">${esc(x.note||"")}</textarea>
+   <div class="row">${POST.map(([k,n])=>`<label class="sw"><input type="checkbox" data-post="${k}" data-c="${x.c}" ${x.post[k]?"checked":""}> ${n}</label>`).join("")}<label class="sw"><input type="checkbox" data-bg="${x.c}" ${x.bg?"checked":""}> Меняем фон</label><span class="sp"></span>${x.aipg?`<a href="${BASE}../${x.aipg}">Открыть в отборе</a>`:""}${x.by?`<span class="mut">${esc(x.by)} · ${fmtT(x.u)}</span>`:""}</div>
+  </div>`:""}</div>`}
 function paint(){
-  if($("input.tx:focus,textarea.tx:focus"))return; // don't wipe typing
+  if($("input.tx:focus,textarea.tx:focus,select:focus"))return; // don't wipe typing
   const xs=all(),card=MODE==="edit"?cardEdit:cardView;
-  $("#prog").innerHTML=progress()+roundsHtml();
-  const vis=x=>FILTER==="all"||x.st===FILTER;
+  $("#prog").innerHTML=progress()+(MODE==="edit"?"":roundsHtml());
+  const vis=x=>(FILTER==="all"||x.st===FILTER)&&!(FILTER==="all"&&((HIDE==="frame"&&x.st==="done")||(HIDE==="both"&&x.st==="done"&&(x.vst||"todo")==="done")));
   let h="";
   Object.keys(SIT).forEach(s=>{const g=xs.filter(x=>x.s===s&&x.bg&&vis(x));if(!g.length)return;
-    h+=`<section class="grp"><h2>${SIT[s]} <span>${g.length}</span></h2><div class="cards">${g.map(card).join("")}</div></section>`});
+    h+=`<section class="grp"><h2>${SIT[s]} <span>${g.length}</span></h2><div class="${MODE==="edit"?"elist":"cards"}">${g.map(card).join("")}</div></section>`});
   const nb=xs.filter(x=>!x.bg);
-  if(nb.length&&FILTER==="all")h+=`<details class="grp nobg" ${MODE==="edit"?"open":""}><summary>Без замены фона — в прогресс не входят <span>${nb.length}</span></summary><div class="cards ${MODE==="edit"?"":"small"}">${nb.map(card).join("")}</div></details>`;
+  if(nb.length&&FILTER==="all")h+=`<details class="grp nobg"><summary>Без замены фона — в прогресс не входят <span>${nb.length}</span></summary><div class="${MODE==="edit"?"elist":"cards small"}">${nb.map(card).join("")}</div></details>`;
+  const hidden=xs.filter(x=>x.bg&&x.st==="done"&&(x.vst||"todo")==="done").length;
   $("#list").innerHTML=h||`<p class="mut">Нет кадров с этим статусом.</p>`;
   const me=$("#me");if(me)me.textContent=ME&&ME.name?ME.name:"Представиться";
 }
 document.addEventListener("click",e=>{
   const cp=e.target.closest("[data-copy]");if(cp){const u=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Ссылка скопирована")).catch(()=>prompt("Скопируйте ссылку",u));return}
+  const ob=e.target.closest("[data-open]");if(ob){const c=ob.dataset.open;OPEN.has(c)?OPEN.delete(c):OPEN.add(c);paint();return}
+  if(e.target.closest("#theme")){theme(document.documentElement.dataset.theme==="light"?"dark":"light");return}
   const f=e.target.closest("[data-f]");if(f){FILTER=f.dataset.f;paint();return}
   const s=e.target.closest("[data-set]");if(s){const p={};p[s.dataset.set]=s.dataset.v;if(save(s.dataset.c,p)){paint();toast("Сохранено")}return}
   if(e.target.id==="me"){const n=prompt("Ваше имя",(ME&&ME.name)||"");if(n&&n.trim()){ME={uid:(ME&&ME.uid)||rid(),name:n.trim()};ls.s("rv.me",ME);paint()}}
 });
 document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="hide"){HIDE=t.value;ls.s("pg.hide2",HIDE);t.blur();paint();return}
+  if(t.dataset.sel){const p={};p[t.dataset.sel]=t.value;t.blur();if(save(t.dataset.c,p)){toast("Сохранено");paint()}return}
   if(t.dataset.bg){const x=shot(DEF.find(d=>d.c===t.dataset.bg));if(save(x.c,{bg:t.checked,st:x.st||"todo"})){paint();toast(t.checked?"Кадр учитывается в прогрессе":"Кадр убран из прогресса")}else t.checked=!t.checked;return}
   if(t.dataset.post){const x=shot(DEF.find(d=>d.c===t.dataset.c));const post={...x.post,[t.dataset.post]:t.checked};if(save(x.c,{post}))toast("Сохранено");else t.checked=!t.checked;return}
   if(t.dataset.tx){const p={};p[t.dataset.tx]=t.value.trim();if(save(t.dataset.c,p))toast("Сохранено");setTimeout(paint,50)}
