@@ -13,7 +13,11 @@ const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).sli
 const toast=(t)=>{const e=$("#toast");if(!e)return;e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2600)};
 const fmtT=t=>{const d=new Date(t);return d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})};
 
-let ME=ls.g("rv.me",null);
+const AG=new URLSearchParams(location.search).has("agency"),MEK=AG?"rv.me.ag":"rv.me";
+const PEOPLE=[["Дамир",["дамир","damir","mubinovs","дамирский"]],["Павел",["павел","паша","pavel","pasha","паша."]],["Агентство",["агентство","agency"]]];
+const canon=n=>{const l=String(n||"").trim().toLowerCase();const p=PEOPLE.find(([c,a])=>c.toLowerCase()===l||a.includes(l));return p?p[0]:String(n||"").trim()};
+let ME=ls.g(MEK,null);if(AG&&!(ME&&ME.name)){ME={uid:"ag-"+Math.random().toString(36).slice(2,10),name:"Агентство"};try{localStorage.setItem(MEK,JSON.stringify(ME))}catch(e){}}
+let OPENR=new Set();
 let ROWS={};           // id -> data
 let PEND=ls.g("rv.pend",{}); // id -> data not yet sent
 Object.assign(ROWS,PEND);
@@ -29,7 +33,7 @@ async function load(){
   }catch(e){if(!load.done){paint();load.done=1}}
 }
 async function put(id,data){
-  data.t=data.t||Date.now();data.u=Date.now();
+  data.t=data.t||Date.now();data.u=Date.now();if(AG&&!data.role&&data.kind!=="rv-verdict")data.role="agency";if(AG&&data.kind==="rv-verdict")data.role="agency";
   ROWS[id]=data;PEND[id]=data;ls.s("rv.pend",PEND);paint();
   flush();
 }
@@ -132,14 +136,21 @@ function overall(img){
 }
 function notes(img){return Object.entries(ROWS).filter(([id,d])=>d.kind==="rv-note"&&d.img===img&&!d.del).map(([id,d])=>({...d,id})).sort((a,b)=>a.t-b.t)}
 function numbered(img){let n=0;return notes(img).map(x=>({...x,no:x.shape?++n:0}))}
+function knownNames(){const s=new Set(["Дамир","Павел","Агентство"]);Object.values(ROWS).forEach(d=>{if(d.name)s.add(canon(d.name))});if(ME&&ME.name)s.add(ME.name);return[...s]}
+function rich(t){let h=esc(t);const ns=knownNames().concat(...PEOPLE.map(p=>p[1].map(a=>a[0].toUpperCase()+a.slice(1)))).sort((a,b)=>b.length-a.length);
+  ns.forEach(n=>{h=h.replace(new RegExp("@"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![\\p{L}\\d])","giu"),m=>`<b class="mn${ME&&canon(m.slice(1))===ME.name?" me":""}">${m}</b>`)});return h}
+function who(d){return esc(canon(d.name))+(d.role==="agency"&&canon(d.name)!=="Агентство"?' <span class="agt">агентство</span>':"")}
+function mentionsMe(d){if(!ME||!ME.name||d.uid===ME.uid||d.del)return false;const t=String(d.text||"").toLowerCase(),p=PEOPLE.find(x=>x[0]===ME.name),al=[ME.name.toLowerCase()].concat(p?p[1]:[]);return al.some(a=>t.includes("@"+a))}
 function replies(nid){return Object.entries(ROWS).filter(([id,d])=>d.kind==="rv-reply"&&d.note===nid&&!d.del).map(([id,d])=>({...d,id})).sort((a,b)=>a.t-b.t)}
 
 /* ---------- identity ---------- */
 function needMe(then){
   if(ME&&ME.name)return then();
   const m=$("#who");m.classList.add("on");const inp=$("input",m);inp.value="";setTimeout(()=>inp.focus(),50);
-  const go=()=>{const v=inp.value.trim();if(!v)return inp.focus();ME={uid:(ME&&ME.uid)||rid(),name:v};ls.s("rv.me",ME);m.classList.remove("on");paintMe();then&&then()};
-  $("button",m).onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
+  const go=v=>{v=canon(v!=null?v:inp.value);if(!v)return inp.focus();ME={uid:(ME&&ME.uid)||rid(),name:v};ls.s(MEK,ME);m.classList.remove("on");paintMe();paint();then&&then()};
+  $(".qn",m).innerHTML=["Дамир","Павел"].map(n=>`<button class="pill" data-qn="${n}">${n}</button>`).join("");
+  $$("[data-qn]",m).forEach(b=>b.onclick=()=>go(b.dataset.qn));
+  $(".btn.pri",m).onclick=()=>go();inp.onkeydown=e=>{if(e.key==="Enter")go()};
 }
 function paintMe(){const b=$("#me");if(b)b.textContent=ME&&ME.name?ME.name:"Представиться"}
 
@@ -167,8 +178,8 @@ function overlay(img,opt={}){
 function noteList(img,ro){
   const ns=numbered(img);if(!ns.length)return"";
   return `<ul class="notes">${ns.map(x=>{
-    const reps=replies(x.id);
-    return `<li class="note" data-id="${esc(x.id)}"><span class="num ${x.no?"":"free"}" style="${V[x.tone]?"background:"+V[x.tone].hex:""}" title="${x.no?"":"Ко всему кадру"}">${x.no||"▢"}</span><div class="tx"><span class="tl" style="color:${V[x.tone]?V[x.tone].hex:"inherit"}">${x.tone?esc(T[x.tone])+" · ":""}</span><span class="tt">${esc(x.text||"")}</span>${picsHtml(x.pics,ro)}<div class="meta">${esc(x.name)} · ${fmtT(x.t)}${!ro&&ME&&x.uid===ME.uid?`<button data-del="${esc(x.id)}">удалить</button>`:""}${!ro?`<button data-rep="${esc(x.id)}">дополнить</button>`:""}</div>${reps.length?`<div class="reps">${reps.map(r=>`<div class="rep">${esc(r.text)}${picsHtml(r.pics,ro)} <span class="meta">— ${esc(r.name)}${!ro&&ME&&r.uid===ME.uid?`<button data-del="${esc(r.id)}">удалить</button>`:""}</span></div>`).join("")}</div>`:""}</div></li>`}).join("")}</ul>`;
+    const reps=replies(x.id),op=OPENR.has(x.id);
+    return `<li class="note" data-id="${esc(x.id)}"><span class="num ${x.no?"":"free"}" style="${V[x.tone]?"background:"+V[x.tone].hex:""}" title="${x.no?"":"Ко всему кадру"}">${x.no||"▢"}</span><div class="tx"><span class="tl" style="color:${V[x.tone]?V[x.tone].hex:"inherit"}">${x.tone?esc(T[x.tone])+" · ":""}</span><span class="tt">${rich(x.text||"")}</span>${picsHtml(x.pics,ro)}<div class="meta">${who(x)} · ${fmtT(x.t)}${!ro?`<button data-rbox="${esc(x.id)}">ответить</button>`:""}${!ro&&ME&&x.uid===ME.uid?`<button data-del="${esc(x.id)}">удалить</button>`:""}</div>${reps.length?`<div class="reps">${reps.map(r=>`<div class="rep"><span class="rn">${who(r)}</span> ${rich(r.text)}${picsHtml(r.pics,ro)} <span class="meta">${fmtT(r.t)}${!ro?`<button data-rbox="${esc(x.id)}" data-at="${esc(canon(r.name))}">ответить</button>`:""}${!ro&&ME&&r.uid===ME.uid?`<button data-del="${esc(r.id)}">удалить</button>`:""}</span></div>`).join("")}</div>`:""}${!ro&&op?`<div class="rbox"><input data-rin="${esc(x.id)}" placeholder="Ответ. @ — отметить человека"><button data-rsend="${esc(x.id)}">Отправить</button></div>`:""}</div></li>`}).join("")}</ul>`;
 }
 function whoLine(img){
   const vs=votes(img);if(!vs.length)return`<div class="who">Пока никто не оценил</div>`;
@@ -209,13 +220,15 @@ function paintReview(){
   const rated=IMGS.length-cnt.none;$("#prog i").style.width=(rated/IMGS.length*100)+"%";
   $("#progt").textContent=`Оценено ${rated} из ${IMGS.length}`;
   // keep focus / typed text
-  const act=document.activeElement,keep={};$$("input[data-free]").forEach(i=>{if(i.value)keep[i.dataset.free]=i.value});
+  const act=document.activeElement,keep={},rk={};$$("input[data-free]").forEach(i=>{if(i.value)keep[i.dataset.free]=i.value});$$("input[data-rin]").forEach(i=>{if(i.value)rk[i.dataset.rin]=i.value});const rfoc=act&&act.dataset&&act.dataset.rin;
   const focusId=act&&act.dataset&&act.dataset.free;
   const groups=[];IMGS.filter(passes).forEach(m=>{let g=groups.find(x=>x.g===m.g);if(!g)groups.push(g={g:m.g,a:[]});g.a.push(m)});
   main.innerHTML=groups.length?groups.map(g=>{const p=g.g.split(" · ");return`<section class="grp"><h2>${esc(p[0])} <span>${esc(p.slice(1).join(" · "))}</span></h2><div class="cards">${g.a.map(cardHtml).join("")}</div></section>`}).join(""):`<div class="empty">Здесь пусто</div>`;
   Object.entries(keep).forEach(([k,v])=>{const i=$(`input[data-free="${k}"]`);if(i)i.value=v});Object.keys(STAGE).forEach(paintStage);
   if(focusId){const i=$(`input[data-free="${focusId}"]`);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+  restoreR(rk,rfoc);paintSocial();
 }
+function restoreR(rk,rfoc){Object.entries(rk).forEach(([k,v])=>$$(`input[data-rin="${k}"]`).forEach(i=>i.value=v));if(rfoc){const i=$(`#list input[data-rin="${rfoc}"]`)||$(`input[data-rin="${rfoc}"]`);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
 function vote(img,v){needMe(()=>{const id="rv:v:"+img+":"+ME.uid,cur=ROWS[id];
   put(id,{kind:"rv-verdict",img,uid:ME.uid,name:ME.name,v:cur&&cur.v===v?null:v,t:cur&&cur.t||Date.now()})})}
 function addNote(img,text,shape,tone,pics){needMe(()=>{const d={kind:"rv-note",img,uid:ME.uid,name:ME.name,text,shape:shape||null,tone:tone||null};if(pics&&pics.length)d.pics=pics;put("rv:n:"+rid(),d)})}
@@ -223,9 +236,41 @@ function del(id){const d=ROWS[id];if(!d)return;if(!confirm("Удалить ко�
 function reply(nid){needMe(()=>{const n=ROWS[nid];if(!n)return;if(ED.img!==n.img)openEd(n.img);openReply(nid)})}
 
 document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.amt;if(!id)return;cpSet(id,{amt:+e.target.value});$$(`[data-amt="${id}"]`).forEach(x=>{if(x!==e.target)x.value=e.target.value});applyOv(id)});
+function sendReply(nid){const i=$(`#ed.on input[data-rin="${nid}"]`)||$(`input[data-rin="${nid}"]`);const v=i&&i.value.trim();if(!v){i&&i.focus();return}
+  const n=ROWS[nid];if(!n)return;needMe(()=>{$$(`input[data-rin="${nid}"]`).forEach(x=>x.value="");OPENR.delete(nid);put("rv:r:"+rid(),{kind:"rv-reply",note:nid,img:n.img,uid:ME.uid,name:ME.name,text:v});toast("Ответ отправлен")})}
+document.addEventListener("keydown",e=>{const t=e.target;if(t.dataset&&t.dataset.rin&&e.key==="Enter"&&!MNL.on){e.preventDefault();sendReply(t.dataset.rin)}});
+/* ---- @mentions autocomplete ---- */
+const MNL={on:false,el:null,t:null,q:""};
+function mnBox(){if(!MNL.el){MNL.el=document.createElement("div");MNL.el.id="mnl";document.body.appendChild(MNL.el);MNL.el.addEventListener("mousedown",e=>{const b=e.target.closest("[data-mn]");if(b){e.preventDefault();pickMn(b.dataset.mn)}})}return MNL.el}
+function pickMn(n){const t=MNL.t;if(!t)return;const p=t.selectionStart,v=t.value,a=v.slice(0,p).replace(/@[\p{L}\w.-]*$/u,"@"+n+" ");t.value=a+v.slice(p);t.setSelectionRange(a.length,a.length);t.focus();hideMn()}
+function hideMn(){MNL.on=false;if(MNL.el)MNL.el.style.display="none"}
+document.addEventListener("input",e=>{const t=e.target;if(!(t.matches&&t.matches("textarea,input[type=text],input:not([type])")))return;
+  const m=t.value.slice(0,t.selectionStart).match(/(?:^|\s)@([\p{L}\w.-]*)$/u);if(!m){hideMn();return}
+  const q=m[1].toLowerCase(),ns=knownNames().filter(n=>n!==(ME&&ME.name)&&(n.toLowerCase().startsWith(q)||(PEOPLE.find(p=>p[0]===n)||[0,[]])[1].some(a=>a.startsWith(q))));if(!ns.length){hideMn();return}
+  const b=mnBox(),r=t.getBoundingClientRect();b.innerHTML=ns.map((n,k)=>`<button data-mn="${esc(n)}" class="${k?"":"on"}">@${esc(n)}</button>`).join("");
+  b.style.display="block";b.style.left=Math.min(r.left,innerWidth-200)+"px";const up=r.bottom+180>innerHeight;b.style.top=(up?r.top-b.offsetHeight-4:r.bottom+4)+"px";MNL.on=true;MNL.t=t});
+document.addEventListener("keydown",e=>{if(!MNL.on)return;if(e.key==="Escape"){hideMn();return}if(e.key==="Enter"||e.key==="Tab"){const f=MNL.el.querySelector("button");if(f){e.preventDefault();e.stopPropagation();pickMn(f.dataset.mn)}}},true);
+document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("textarea,input"))hideMn()},150));
+/* ---- who has finished commenting ---- */
+function sentRows(){return Object.values(ROWS).filter(d=>d.kind==="rv-sent"&&!d.del).sort((a,b)=>b.t-a.t)}
+function markSent(){needMe(()=>{const id="rv:sent:"+ME.uid,cur=ROWS[id];if(cur&&!cur.del&&!confirm("Отметка уже стоит ("+fmtT(cur.u||cur.t)+"). Обновить время — вы дописали ещё?"))return;
+  put(id,{kind:"rv-sent",uid:ME.uid,name:ME.name,t:Date.now()});toast("Отмечено: комментарии оставлены")})}
+let MNI=0;
+function myMentions(){return Object.entries(ROWS).filter(([id,d])=>(d.kind==="rv-note"||d.kind==="rv-reply")&&mentionsMe(d)).map(([id,d])=>({id,...d})).sort((a,b)=>b.t-a.t)}
+function nextMention(){const a=myMentions();if(!a.length)return;const d=a[MNI++%a.length];const c=$("#c-"+CSS.escape(d.img));if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1600)}}
+function paintSocial(){
+  const sr=sentRows(),mine=ME&&ROWS["rv:sent:"+ME.uid];
+  const box=$("#sentinfo");if(box)box.innerHTML=`<span class="mut">Оставили комментарии:</span> ${sr.length?sr.map(d=>`<span class="sent">✓ ${esc(canon(d.name))} <span class="mut">${fmtT(d.t)}</span></span>`).join(""):`<span class="mut">пока никто</span>`}`;
+  const bar=$("#sentbar");if(bar)bar.innerHTML=mine&&!mine.del?`<button class="sbtn done" data-sent>✓ Комментарии оставлены · ${fmtT(mine.t)}<small>Дописали ещё — нажмите снова</small></button>`:`<button class="sbtn" data-sent>${AG?"Комментарии отправлены":"Я оставил комментарии"}<small>Нажмите, когда закончите с этой итерацией</small></button>`;
+  const mb=$("#mnb");if(mb){const n=myMentions().length;mb.hidden=!n;mb.textContent="@ "+n;mb.title="Вас отметили: "+n}
+}
 function bindReview(){
   document.addEventListener("click",e=>{
     const sv=e.target.closest("[data-sw] [data-ver]");if(sv){const id=sv.closest("[data-sw]").dataset.sw;if(e.target.closest("#ed")){ED.old=sv.dataset.ver==="old";paintEd();}else setVer(id,sv.dataset.ver);return}
+    const rb=e.target.closest("[data-rbox]");if(rb){const nid=rb.dataset.rbox;needMe(()=>{OPENR.add(nid);paint();const i=$(`#ed.on input[data-rin="${nid}"]`)||$(`input[data-rin="${nid}"]`);if(i){if(rb.dataset.at&&rb.dataset.at!==ME.name&&!i.value)i.value="@"+rb.dataset.at+" ";i.focus();i.setSelectionRange(i.value.length,i.value.length)}});return}
+    const rs=e.target.closest("[data-rsend]");if(rs){sendReply(rs.dataset.rsend);return}
+    const mnb=e.target.closest("#mnb");if(mnb){nextMention();return}
+    const sb=e.target.closest("[data-sent]");if(sb){markSent();return}
     const cpb=e.target.closest("[data-comp]");if(cpb){const id=cpb.dataset.comp;cpSet(id,{on:!(CP[id]&&CP[id].on)});ED.old=false;paint();return}
     const csb=e.target.closest("[data-csrc]");if(csb){cpSet(csb.dataset.mid,{src:csb.dataset.csrc});paint();return}
     const pvb=e.target.closest("[data-pvk]");if(pvb){PVO[PICK]=pvb.dataset.pvk;ls.s("rv6.pvo",PVO);cpSet(PICK,{on:true,src:"pv"});$("#appr").classList.remove("on");paint();return}
@@ -237,7 +282,7 @@ function bindReview(){
     const zm=e.target.closest("[data-zoom]");if(zm){const z=$("#zoom");$("img",z).src=zm.dataset.zoom;z.classList.add("on");return}
     if(e.target.closest("#zoom")){$("#zoom").classList.remove("on");return}
     const t=e.target.closest("[data-f],[data-v],[data-open],[data-send],[data-del],[data-rep],[data-pick],[data-unstage],[data-lb],#me");if(!t)return;
-    if(t.id==="me"){ME=ME||{uid:rid()};const n=prompt("Ваше имя",ME.name||"");if(n&&n.trim()){ME.name=n.trim();ls.s("rv.me",ME);paintMe();paint()}return}
+    if(t.id==="me"){if(AG)return;ME=ME||{uid:rid()};const n=prompt("Ваше имя (Дамир, Павел или своё)",ME.name||"");if(n&&n.trim()){ME.name=canon(n);ls.s(MEK,ME);paintMe();paint()}return}
     if(t.dataset.f){FILTER=t.dataset.f;ls.s("rv.filter",FILTER);paint();window.scrollTo({top:0});return}
     if(t.dataset.v){if(e.target.closest("#ed"))return;vote(t.dataset.img,t.dataset.v);return}
     if(t.dataset.open){openEd(t.dataset.open);return}
@@ -386,6 +431,7 @@ if(PAGE==="summary"){
   document.addEventListener("click",e=>{if(e.target.closest("#pdf")){
     const imgs=$$("#sum img");Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>window.print())}});
 }else bindReview();
+if(AG)$$('a[href^="summary"]').forEach(a=>a.href="summary/?agency");
 load().then(()=>{if(PAGE!=="summary"&&location.hash.length>1&&BYID[location.hash.slice(1)])openEd(location.hash.slice(1))});
 setInterval(()=>{if(!document.hidden&&!ED.drawing&&!$("#sheet.on"))load()},8000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();flush()}});

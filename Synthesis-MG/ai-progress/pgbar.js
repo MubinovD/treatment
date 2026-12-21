@@ -1,4 +1,4 @@
-(()=>{ // compact AI-background progress for other pages
+(()=>{if(new URLSearchParams(location.search).has("agency"))return; // compact AI-background progress for other pages
 const SB="https://ntlgjajvqegubmexstpk.supabase.co/rest/v1/shots",K="sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3";
 const s=document.currentScript,base=s.src.replace(/pgbar\.js.*$/,"");
 const host=document.querySelector("header.top .wrap");if(!host)return;

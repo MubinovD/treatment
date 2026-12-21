@@ -38,3 +38,8 @@ h1{font-size:17px;font-weight:500;margin:0}h1 small{color:var(--mut);font-weight
 .sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;min-height:32px}.sw input{width:18px;height:18px;accent-color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--fg);color:#111;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:99}#toast.on{opacity:1;transform:translateX(-50%)}
 @media(max-width:700px){h1 small{display:none}}
+
+.rounds{margin:22px 0 0;padding:16px;background:var(--bg2);border-radius:12px}.rounds h2{font-size:15px;font-weight:500;margin:0 0 10px}
+.rcur .row{gap:10px}.resp{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.rp{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.rp.ok{border-color:rgba(63,185,80,.6);color:var(--ok)}.rp.part{color:var(--fix)}.rp.no{color:var(--mut)}
+.sh{font-size:13px;margin-top:6px}.rounds details{margin-top:12px}.rounds summary{cursor:pointer;color:var(--mut);font-size:13px}.rold{padding:10px 0;border-top:1px solid var(--line);font-size:14px}

@@ -224,3 +224,17 @@ details.chk ul{list-style:none;margin:6px 0 0;padding:0}details.chk li{display:f
 
 .compb.on{background:var(--acc);color:#000;border-color:var(--acc)}
 .mbar .seg{flex-wrap:wrap}
+
+.mn{color:var(--acc);font-weight:500}.mn.me{background:var(--acc);color:#111;border-radius:4px;padding:0 3px}
+.agt{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--mut);margin-left:3px}
+.rep .rn{color:var(--mut)}
+.rbox{display:flex;gap:6px;margin-top:8px}.rbox input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}.rbox button{border:1px solid var(--line);background:var(--bg2);border-radius:8px;padding:0 12px;cursor:pointer;min-height:38px}
+#mnl{position:fixed;z-index:200;display:none;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:4px;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,.5)}#mnl button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:14px}#mnl button:hover,#mnl button.on{background:var(--line)}
+.sentinfo{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;margin:12px 0 0}.sentinfo .sent{color:var(--ok)}
+#sentbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(15,17,19,.95) 35%);pointer-events:none}
+.sbtn{pointer-events:auto;font:inherit;font-size:16px;font-weight:500;background:var(--acc);color:#111;border:0;border-radius:14px;padding:13px 26px;min-width:min(420px,100%);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 24px rgba(0,0,0,.45)}.sbtn small{font-size:12px;font-weight:400;opacity:.75}.sbtn.done{background:var(--bg2);color:var(--ok);border:1px solid rgba(63,185,80,.6)}
+body{padding-bottom:90px}
+.card.flash{outline:3px solid var(--acc);transition:outline .2s}
+html.ag .sentinfo,html.ag .pgmini{display:none!important}
+
+body:has(#ed.on) #sentbar{display:none}

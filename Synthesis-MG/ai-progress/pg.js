@@ -17,11 +17,32 @@ const FBL=Object.fromEntries(FB);
 const POST=[["comp","Ждёт докомпоза"],["fx","Ждёт эффекта"]];
 const SIT={ZS:"MG ZS · семья героини",HS:"MG HS · сосед и сын",MG5:"MG5 · чайхана","Общие":"Общие кадры"};
 
-const DEF=window.PG_SHOTS||[];
+const DEF=window.PG_SHOTS||[],ITS=window.PG_ITERS||[];
+const PEOPLE=[["Дамир",["дамир","damir","mubinovs","дамирский"]],["Павел",["павел","паша","pavel","pasha"]],["Агентство",["агентство","agency"]]];
+const canon=n=>{const l=String(n||"").trim().toLowerCase();const p=PEOPLE.find(([c,a])=>c.toLowerCase()===l||a.includes(l));return p?p[0]:String(n||"").trim()};
+let RV={}; // pid -> rows of review pages
+const rounds=c=>ITS.filter(i=>i.shots.includes(c)).map(i=>i.n);
 let ROWS={},ME=ls.g("rv.me",null),FILTER="all",PEND=ls.g("pg.pend",{});
 const shot=d=>{const r=ROWS["pg:"+d.c]||{};const x={...d,...r,post:{...(r.post||{})}};if(x.bg&&!x.st)x.st="todo";return x};
 const all=()=>DEF.map(shot);
 
+async function loadRV(){if(!ITS.length)return;try{const r=await fetch(SB.u+"?project_id=in.("+ITS.map(i=>i.pid).join(",")+")&select=id,project_id,data",{headers:H,cache:"no-store"});if(!r.ok)return;
+  const j=await r.json(),n={};j.forEach(x=>{(n[x.project_id]=n[x.project_id]||[]).push({id:x.id,...x.data})});const ch=JSON.stringify(n)!==JSON.stringify(RV);RV=n;if(ch)paint()}catch(e){}}
+function roundInfo(it){const rows=(RV[it.pid]||[]).filter(d=>!d.del),ppl={};
+  rows.forEach(d=>{if(!d.name)return;const k=d.role==="agency"?"Агентство":canon(d.name);const p=ppl[k]=ppl[k]||{n:0,sent:null,last:0};
+    if(d.kind==="rv-sent")p.sent=Math.max(p.sent||0,d.t);else if(d.kind==="rv-note"||d.kind==="rv-reply"||d.kind==="rv-verdict"){p.n++;p.last=Math.max(p.last,d.u||d.t||0)}});
+  ["Дамир","Павел","Агентство"].forEach(k=>ppl[k]=ppl[k]||{n:0,sent:null,last:0});return ppl}
+function roundsHtml(){if(!ITS.length)return"";const cur=ITS[ITS.length-1],first=c=>rounds(c)[0];
+  const nm=c=>{const d=DEF.find(x=>x.c===c);return d?d.l.replace(/^MG /,""):c};
+  const resp=it=>{const p=roundInfo(it);return Object.entries(p).map(([k,v])=>`<span class="rp ${v.sent?"ok":v.n?"part":"no"}" title="${v.sent?"Отметил «оставил комментарии» "+fmtT(v.sent):v.n?"Есть оценки и комментарии, но без отметки «готово»":"Ничего не оставил"}">${v.sent?"✓":v.n?"•":"—"} ${esc(k)}${v.n?` <span class="mut">${v.n}</span>`:""}</span>`).join("")};
+  const neu=cur.shots.filter(c=>first(c)===cur.n),old=cur.shots.filter(c=>first(c)!==cur.n);
+  const base=location.href.replace(/ai-progress\/.*$/,"");
+  return`<section class="rounds"><h2>Круги правок</h2>
+  <div class="rcur"><div class="row"><b>Сейчас: итерация ${cur.n}${cur.title?" · «"+esc(cur.title)+"»":""}</b><span class="mut">${cur.date} · ${cur.frames} кадров · ${cur.shots.length} шотов</span><span class="sp"></span>
+  <a class="pill" href="${BASE}../${cur.url}">Открыть</a><button class="pill" data-copy="${base+cur.url}">Ссылка для нас</button><button class="pill" data-copy="${base+cur.url}?agency">Ссылка для агентства</button></div>
+  <div class="resp">${resp(cur)}</div>
+  ${neu.length?`<div class="sh"><span class="mut">Новые шоты:</span> ${neu.map(nm).join(", ")}</div>`:""}${old.length?`<div class="sh"><span class="mut">Хвост с прошлых кругов:</span> ${old.map(c=>nm(c)+` <span class="mut">с ${first(c)}-й</span>`).join(", ")}</div>`:""}</div>
+  <details><summary>Прошлые итерации</summary>${ITS.slice(0,-1).reverse().map(it=>`<div class="rold"><a href="${BASE}../${it.url}">Итерация ${it.n}</a> <span class="mut">${it.date} · ${it.frames} кадров</span><div class="resp">${resp(it)}</div></div>`).join("")}</details></section>`}
 async function load(){
   try{const r=await fetch(SB.u+"?project_id=eq."+PID+"&select=id,data",{headers:H,cache:"no-store"});if(!r.ok)throw 0;
     const j=await r.json(),n={};j.forEach(x=>{if(x.data&&x.data.kind==="pg")n[x.id]=x.data});Object.assign(n,PEND);
@@ -50,7 +71,7 @@ function thumbs(x){const ai=x.ai?BASE+"../"+x.ai:x.pv?BASE+"../ai-review-pv/"+x.
 function fbView(lbl,v,t){return`<div class="fb"><span class="who">${lbl}</span>${v?`<span class="chip f-${v}">${FBL[v]}</span>`:`<span class="chip f-none">—</span>`}${t?`<span class="ft">${esc(t)}</span>`:""}</div>`}
 function cardView(x){
   return`<article class="card st-${x.st}" id="s-${x.c}">${thumbs(x)}<div class="bd">
-  <div class="row"><h3>${esc(x.l)}</h3>${x.n?`<span class="mut">60s · шот ${x.n}/27</span>`:""}<span class="sp"></span>${x.bg?`<span class="chip s-${x.st}">${STL[x.st]}</span>`:""}</div>
+  <div class="row"><h3>${esc(x.l)}</h3>${x.n?`<span class="mut">60s · шот ${x.n}/27</span>`:""}${rounds(x.c).length?`<span class="mut">итерации ${rounds(x.c).join(", ")}</span>`:""}<span class="sp"></span>${x.bg?`<span class="chip s-${x.st}">${STL[x.st]}</span>`:""}</div>
   ${x.bg?fbView("Дамир и Паша",x.dr,x.drt)+fbView("Агентство / клиент",x.ag,x.agt):""}
   ${POST.filter(([k])=>x.post[k]).length?`<div class="tags">${POST.filter(([k])=>x.post[k]).map(([k,n])=>`<span class="tag">${n}</span>`).join("")}</div>`:""}
   ${x.note?`<p class="nt">${esc(x.note)}</p>`:""}
@@ -71,7 +92,7 @@ function cardEdit(x){
 function paint(){
   if($("input.tx:focus,textarea.tx:focus"))return; // don't wipe typing
   const xs=all(),card=MODE==="edit"?cardEdit:cardView;
-  $("#prog").innerHTML=progress();
+  $("#prog").innerHTML=progress()+roundsHtml();
   const vis=x=>FILTER==="all"||x.st===FILTER;
   let h="";
   Object.keys(SIT).forEach(s=>{const g=xs.filter(x=>x.s===s&&x.bg&&vis(x));if(!g.length)return;
@@ -82,6 +103,7 @@ function paint(){
   const me=$("#me");if(me)me.textContent=ME&&ME.name?ME.name:"Представиться";
 }
 document.addEventListener("click",e=>{
+  const cp=e.target.closest("[data-copy]");if(cp){const u=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Ссылка скопирована")).catch(()=>prompt("Скопируйте ссылку",u));return}
   const f=e.target.closest("[data-f]");if(f){FILTER=f.dataset.f;paint();return}
   const s=e.target.closest("[data-set]");if(s){const p={};p[s.dataset.set]=s.dataset.v;if(save(s.dataset.c,p)){paint();toast("Сохранено")}return}
   if(e.target.id==="me"){const n=prompt("Ваше имя",(ME&&ME.name)||"");if(n&&n.trim()){ME={uid:(ME&&ME.uid)||rid(),name:n.trim()};ls.s("rv.me",ME);paint()}}
@@ -91,6 +113,6 @@ document.addEventListener("change",e=>{const t=e.target;
   if(t.dataset.post){const x=shot(DEF.find(d=>d.c===t.dataset.c));const post={...x.post,[t.dataset.post]:t.checked};if(save(x.c,{post}))toast("Сохранено");else t.checked=!t.checked;return}
   if(t.dataset.tx){const p={};p[t.dataset.tx]=t.value.trim();if(save(t.dataset.c,p))toast("Сохранено");setTimeout(paint,50)}
 });
-paint();load();flush();setInterval(load,20000);
+paint();load();loadRV();flush();setInterval(()=>{load();loadRV()},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 })();
