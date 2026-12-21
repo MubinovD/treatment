@@ -538,7 +538,7 @@ function wscUI(el,o){const names=wGroup(o.wobj),Ws=names.map(n=>WB.find(q=>q.n==
   const cap=document.createElement("span");cap.className="legend";cap.style.width="100%";cap.textContent=`Размер: сейчас ${(Math.max(lx,ly)*(rec0[wide]||1)).toFixed(2)} × ${(Math.min(lx,ly)*(rec0[deep]||1)).toFixed(2)} м`;el.appendChild(cap);
   for(const [t,f,tt] of[["Ширина",wide,"Ширина этой части локации (ступени, клумба, столб), % от модели. Меняется от середины"],["Глубина",deep,"Глубина, % от модели"],["Высота","sy","Высота, % от модели. Низ остаётся на месте"]]){const lb=document.createElement("label");lb.className="sc";lb.title=tt;lb.innerHTML=`<b>${t}</b><input type="number" step="5" min="10" max="800" value="${Math.round((rec0[f]||1)*100)}"><i>%</i>`;const i=lb.querySelector("input");i.onkeydown=e=>e.stopPropagation();i.onfocus=()=>commitHist();i.onchange=()=>{commitHist();select(o)};
     i.oninput=()=>{const v=+i.value;if(!(v>=10))return;const S0=SCS();S0.wsc=S0.wsc||{};for(const n of names){const r=S0.wsc[n]=S0.wsc[n]||Object.assign({},piv);r[f]=clamp(v/100,.1,8);if((r.sx||1)===1&&(r.sy||1)===1&&(r.sz||1)===1)delete S0.wsc[n]}changed()};el.appendChild(lb)}}
-function applyMoves(){if(!cur)return;gatesReset();wscReset();applyRoad();applyDrive();applyWmv();applySizes();applyWsc();applyWcol();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180;h.g.updateMatrixWorld(true)}applyStretch();applyParts();applyFacades();applyWinStyles();applyCanopy();applyRoofT();applyEave();applyParts();applyDecals();applyIvy();applyBase();applyCornerDeco();applyColors();applyMatCol();applyHedge();applyPathHide();applyHidden();applyBase();applyRoofCut()}
+function applyMoves(){if(!cur)return;gatesReset();wscReset();applyRoad();applyDrive();applyWmv();applySizes();applyWsc();applyWcol();for(const pre in HG){const h=HG[pre],m=mvOf(pre);h.g.position.set(h.base.x+m.dx,0,h.base.z-m.dy);h.g.rotation.y=(m.rot||0)*Math.PI/180;h.g.updateMatrixWorld(true)}applyStretch();applyParts();applyFacades();applyWinStyles();applyCanopy();applyRoofT();applyEave();applyParts();applyDecals();applyIvy();applyBase();applyCornerDeco();applyHStyle();applyColors();applyMatCol();applyHedge();applyPathHide();applyHidden();applyBase();applyRoofCut()}
 // ---------- растягивание домов: стены тянутся, окна и двери остаются своего размера и разъезжаются пропорционально ----------
 const EXP=()=>(cur&&cur.exp)||null;
 function splitOf(pre){const E=EXP();return E&&E.split&&E.split[pre]||null}
@@ -653,6 +653,132 @@ function pathsToPolys(){if(!world||!cur)return;const S0=SCS(),list=world.childre
     if(o.name==="drive")S0.drive=Object.assign({},S0.drive,{off:true});else{S0.mhide=S0.mhide||[];if(!S0.mhide.includes(o.name))S0.mhide.push(o.name)}n++}
   commitHist();changed();if(!floorMode)setFloorMode(true);st(n?`дорожки модели (${n}) стали многоугольниками пола: тяни точки на плане, двойной клик по краю — новая точка, по точке — убрать`:"не получилось перевести дорожки")}
 function pathsBack(){const S0=SCS();commitHist();S0.floors=(S0.floors||[]).filter(z=>!z.fromModel);delete S0.mhide;if(S0.drive)delete S0.drive.off;commitHist();changed();st("дорожки модели вернулись как были")}
+// ---------- архитектура дома: классическая белая вилла (строится кодом вместо модели) ----------
+const HSTY=[["","как в модели"],["classic","классика: белая вилла с колоннами"]];
+const CLT={};
+function clCanvasTex(key,w,h,draw,rx,ry){if(CLT[key])return CLT[key];const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");draw(x,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=4;t.encoding=THREE.sRGBEncoding;CLT[key]=t;return t}
+function clMats(){if(CLT.mats)return CLT.mats;
+  const slate=clCanvasTex("slate",256,256,(x,w,h)=>{x.fillStyle="#d4d6da";x.fillRect(0,0,w,h);for(let r=0;r<8;r++){const y=r*32;x.fillStyle="#9fa3a9";x.fillRect(0,y+28,w,4);const off=(r%2)*16;for(let c=-1;c<9;c++){x.fillStyle=`rgb(${200+((c*37+r*11)%30)},${202+((c*37+r*11)%30)},${208+((c*37+r*11)%30)})`;x.fillRect(c*32+off+1,y,30,28);x.fillStyle="#a7abb1";x.fillRect(c*32+off,y,2,28)}}});
+  const flute=clCanvasTex("flute",128,16,(x,w,h)=>{x.fillStyle="#ffffff";x.fillRect(0,0,w,h);for(let i=0;i<8;i++){const g=x.createLinearGradient(i*16,0,i*16+16,0);g.addColorStop(0,"#d9d9d6");g.addColorStop(.5,"#ffffff");g.addColorStop(1,"#d9d9d6");x.fillStyle=g;x.fillRect(i*16,0,16,h)}});
+  const S=(n,c,o)=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.85,metalness:0},o||{}));m.name=n;return m};
+  const fl=S("surround_flute","#ffffff",{map:flute});
+  return CLT.mats={wall:S("plaster_white_cl","#f2f1ec"),trim:S("surround_cl","#ffffff",{roughness:.7}),flute:fl,
+    plinth:S("stone_base_cl","#151517",{roughness:.25,metalness:.1}),frame:S("frame_black_cl","#151617",{roughness:.45}),
+    glass:S("glass_dark_cl","#3b4853",{roughness:.12,metalness:.15}),roof:S("roof_slate_cl","#ffffff",{map:slate,roughness:.6}),
+    pipe:S("pipe_black_cl","#1a1b1d",{roughness:.4,metalness:.3}),groove:S("groove_cl","#cfcfcb"),
+    lamp:S("lamp_black_cl","#121212",{roughness:.4,metalness:.4}),light:S("lamp_glow_cl","#ffe2a8",{emissive:new THREE.Color("#ffcf7a"),emissiveIntensity:.9})}}
+function buildClassic(B){
+  const M=clMats(),G=new THREE.Group();G.name="cl_villa";G.userData.cl=true;
+  const XF=B.x0,XB=B.x1,ZN=B.z0,ZS=B.z1,P=.6,BD=3.9,EAV=7.05,ZC=B.door;
+  const add=(geo,mat,x,y,z,n)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;m.name="cl_"+(n||mat.name);G.add(m);return m};
+  const box=(x0,x1,y0,y1,z0,z1,mat,n)=>add(new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)),mat,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,n);
+  // фасадная система координат: face W (плоскость x=xf, вдоль z) или S (плоскость z=zf, вдоль x). d — вынос наружу
+  const FB=(F,pl,u0,u1,y0,y1,d0,d1,mat,n)=>F==="W"?box(pl-d1,pl-d0,y0,y1,u0,u1,mat,n):box(u0,u1,y0,y1,pl+d0,pl+d1,mat,n);
+  // корпус, цоколь
+  box(XF,XB,P-.01,EAV,ZN,ZS,M.wall,"body");box(XF-.07,XB+.07,0,P,ZN-.07,ZS+.07,M.plinth,"plinth");
+  // ризалиты по краям главного фасада и портик
+  const RW=3.1,RD=.35,PH=2.05;const ris=[[ZS-RW,ZS],[ZN,ZN+RW]];
+  for(const [a,b] of ris){box(XF-RD,XF,P-.01,EAV,a,b,M.wall,"ris");box(XF-RD-.07,XF,0,P,a-.07,b+.07,M.plinth,"risPl")}
+  // пилястры по углам ризалитов и корпуса
+  {const pil=(F,pl,u)=>{FB(F,pl,u-.2,u+.2,P,BD,0,.09,M.trim,"pil");FB(F,pl,u-.2,u+.2,BD+.3,EAV-.42,0,.09,M.trim,"pil");for(let y=P+.45;y<BD-.1;y+=.45)FB(F,pl,u-.2,u+.2,y,y+.03,.09,.095,M.groove,"pilG")};
+   for(const [a,b] of ris){pil("W",XF-RD,a+.2);pil("W",XF-RD,b-.2)}pil("S",ZS,XF+.2-RD);pil("S",ZS,XB-.2);pil("S",ZN,XF+.2-RD)}
+  // межэтажный пояс и карниз по периметру (с ризалитами)
+  const ring=(y0,y1,o,mat,n)=>{box(XF-o,XB+o,y0,y1,ZN-o,ZS+o,mat,n);for(const [a,b] of ris)box(XF-RD-o,XF,y0,y1,a-o,b+o,mat,n)};
+  ring(BD,BD+.12,.1,M.trim,"band");ring(BD+.12,BD+.3,.05,M.trim,"band2");
+  ring(EAV,EAV+.18,.08,M.trim,"cor1");ring(EAV+.18,EAV+.36,.22,M.trim,"cor2");ring(EAV+.36,EAV+.5,.38,M.trim,"cor3");
+  // фриз с каннелюрами под карнизом
+  {const t=M.flute.clone();t.map=M.flute.map.clone();t.map.needsUpdate=true;t.map.repeat.set(40,1);t.name="surround_flute";ring(EAV-.42,EAV,.03,t,"frieze")}
+  // руст первого этажа: горизонтальные швы
+  for(let y=P+.45;y<BD-.1;y+=.45){FB("W",XF,ZN,ZS,y,y+.025,0,.006,M.groove,"rust");FB("S",ZS,XF,XB,y,y+.025,0,.006,M.groove,"rust");for(const [a,b] of ris){FB("W",XF-RD,a,b,y,y+.025,0,.006,M.groove,"rust")}}
+  // окно: стекло, чёрная рама с импостами, белый наличник, подоконник, сандрик
+  const win=(F,pl,uc,y0,w,h,o={})=>{const u0=uc-w/2,u1=uc+w/2,y1=y0+h,fr=.075;
+    FB(F,pl,u0,u1,y0,y1,0,.03,M.glass,"glass");
+    FB(F,pl,u0,u1,y0,y0+fr,.02,.09,M.frame);FB(F,pl,u0,u1,y1-fr,y1,.02,.09,M.frame);FB(F,pl,u0,u0+fr,y0,y1,.02,.09,M.frame);FB(F,pl,u1-fr,u1,y0,y1,.02,.09,M.frame);
+    const nm=o.panes||(w>1.6?3:w>.9?2:1);for(let i=1;i<nm;i++){const u=u0+w*i/nm;FB(F,pl,u-.03,u+.03,y0,o.tr?y1-.5:y1,.02,.08,M.frame)}
+    if(o.tr!==false&&h>1.9)FB(F,pl,u0,u1,y1-.53,y1-.47,.02,.08,M.frame);
+    const s=.2;FB(F,pl,u0-s,u0,y0-.02,y1+s,0,.12,M.trim,"surround");FB(F,pl,u1,u1+s,y0-.02,y1+s,0,.12,M.trim,"surround");FB(F,pl,u0-s,u1+s,y1,y1+s,0,.12,M.trim,"surround");
+    if(!o.door){FB(F,pl,u0-.32,u1+.32,y0-.14,y0,0,.24,M.trim,"sill");FB(F,pl,u0-.2,u1+.2,y0-.3,y0-.14,0,.12,M.trim,"sill2")}
+    if(o.cap!==false){FB(F,pl,u0-.36,u1+.36,y1+s,y1+s+.1,0,.26,M.trim,"cap");FB(F,pl,u0-.42,u1+.42,y1+s+.1,y1+s+.2,0,.32,M.trim,"cap2")}
+    if(o.frieze){const fm=M.flute.clone();fm.map=M.flute.map.clone();fm.map.needsUpdate=true;fm.map.repeat.set(Math.round((w+.4)*6),1);fm.name="surround_flute";FB(F,pl,u0-.2,u1+.2,y1+s+.2,y1+s+.62,0,.1,fm,"frieze")}};
+  // главный фасад (запад): ризалиты — большие окна
+  for(const [a,b] of ris){const c=(a+b)/2;win("W",XF-RD,c,P+.35,2.1,2.75);win("W",XF-RD,c,BD+.65,1.9,2.25,{frieze:true})}
+  // простенки между ризалитами и портиком — по окну на этаж
+  const z1=ZC+PH+.15,z2=ZS-RW,z3=ZN+RW,z4=ZC-PH-.15;
+  const fill=(a,b)=>{const L=b-a;if(L<1.8)return;const n=Math.max(1,Math.round(L/4));for(let i=0;i<n;i++){const c=a+L*(i+.5)/n,w=Math.min(1.9,L/n-1);if(w<.8)continue;win("W",XF,c,P+.35,w,2.75);win("W",XF,c,BD+.65,w-.1,2.25,{frieze:true})}};
+  if(z2>z1)fill(z1,z2);if(z4>z3)fill(z3,z4);
+  // южный фасад
+  {const L=XB-XF,n=Math.max(1,Math.round(L/4.6));for(let i=0;i<n;i++){const c=XF+L*(i+.5)/n;win("S",ZS,c,P+.35,2,2.75);win("S",ZS,c,BD+.65,1.8,2.25,{frieze:true})}}
+  // северный и восточный — попроще
+  {const L=XB-XF,n=Math.max(1,Math.round(L/4.6));for(let i=0;i<n;i++){const c=XF+L*(i+.5)/n;FB("S",ZN,c-.9,c+.9,P+.4,P+2.9,-.03,0,M.glass);FB("S",ZN,c-.8,c+.8,BD+.7,BD+2.7,-.03,0,M.glass)}}
+  // ПОРТИК: двери, балкон, колонны, антаблемент, фронтон
+  win("W",XF,ZC,P+.02,1.9,3.0,{door:true,panes:2});win("W",XF,ZC-1.55,P+.35,.55,2.65,{panes:1,cap:false});win("W",XF,ZC+1.55,P+.35,.55,2.65,{panes:1,cap:false});
+  win("W",XF,ZC,BD+.35,1.5,2.55,{door:true,panes:2,cap:false});win("W",XF,ZC-1.4,BD+.65,.5,2.2,{panes:1,cap:false});win("W",XF,ZC+1.4,BD+.65,.5,2.2,{panes:1,cap:false});
+  // круглое окно над балконной дверью
+  {const r=.32,y=BD+3.0+.25;add(new THREE.CylinderGeometry(r,r,.04,28),M.glass,XF-.02,y,ZC,"ocul").rotation.z=Math.PI/2;const t=add(new THREE.TorusGeometry(r+.05,.07,8,28),M.trim,XF-.05,y,ZC,"ocR");t.rotation.y=Math.PI/2}
+  // ступенчатый пьедестал колонн (чёрный гранит) и колонны парами
+  const CX=XF-.62,CR=.19,CY0=.95,CY1=EAV-.02;
+  for(const sgn of [-1,1]){const zc=ZC+sgn*1.62;box(CX-.4,CX+.4,0,CY0-.05,zc-.62,zc+.62,M.plinth,"ped");box(CX-.46,CX+.46,CY0-.05,CY0,zc-.68,zc+.68,M.trim,"pedCap");
+    for(const dz of [-.36,.36]){const z=zc+dz;
+      box(CX-.27,CX+.27,CY0,CY0+.12,z-.27,z+.27,M.trim,"base");add(new THREE.CylinderGeometry(CR+.06,CR+.08,.12,24),M.trim,CX,CY0+.18,z,"torus");
+      const sh=add(new THREE.CylinderGeometry(CR*.88,CR,CY1-CY0-.62,28,1,true),M.flute,CX,(CY0+.24+CY1-.38)/2,z,"shaft");
+      const fm=M.flute.clone();fm.map=M.flute.map.clone();fm.map.needsUpdate=true;fm.map.repeat.set(3,1);fm.name="surround_flute";sh.material=fm;
+      add(new THREE.CylinderGeometry(CR+.07,CR*.9,.18,24),M.trim,CX,CY1-.3,z,"neck");box(CX-.3,CX+.3,CY1-.21,CY1,z-.3,z+.3,M.trim,"abacus");
+      for(const s2 of [-1,1]){const v=add(new THREE.CylinderGeometry(.09,.09,.5,16),M.trim,CX,CY1-.2,z+s2*.25,"volute");v.rotation.z=Math.PI/2}}}
+  // антаблемент над колоннами и балкон-перемычка
+  box(CX-.5,XF,EAV-.45,EAV,ZC-2.35,ZC+2.35,M.trim,"entab");box(CX-.62,XF,EAV,EAV+.2,ZC-2.45,ZC+2.45,M.trim,"entab2");
+  {const r=1.05,y=BD+.05;const sl=add(new THREE.CylinderGeometry(r,r-.1,.24,32,1,false,Math.PI,Math.PI),M.trim,XF,y+.12,ZC,"balc");
+    add(new THREE.CylinderGeometry(r-.12,.25,.55,32,1,false,Math.PI,Math.PI),M.trim,XF,y-.27,ZC,"balcBr");
+    const prof=[[0,0],[.07,0],[.07,.05],[.04,.08],[.035,.2],[.07,.38],[.075,.48],[.04,.6],[.035,.68],[.06,.72],[.06,.76],[0,.76]].map(p=>new THREE.Vector2(p[0],p[1]));const lg=new THREE.LatheGeometry(prof,10);
+    const rr=r-.12,n=15;for(let i=0;i<=n;i++){const a=Math.PI+Math.PI*i/n;add(lg,M.trim,XF+rr*Math.sin(a)*1,y+.24,ZC+rr*Math.cos(a),"bal")}
+    const hold=new THREE.Group();hold.position.set(XF,y+1.02,ZC);hold.rotation.y=Math.PI/2;const tr=new THREE.Mesh(new THREE.TorusGeometry(rr,.065,8,32,Math.PI),M.trim);tr.rotation.x=-Math.PI/2;tr.castShadow=true;tr.name="cl_rail";hold.add(tr);G.add(hold);
+    for(const s2 of [-1,1])box(XF-.16,XF,y+.24,y+1.08,ZC+s2*rr-.1,ZC+s2*rr+.1,M.trim,"post")}
+  // крыльцо: чёрный гранит между пьедесталами
+  for(let k=0;k<4;k++){const x0=XF-1.0-k*.35;box(x0,XF,0,P-k*.15,ZC-1.0,ZC+1.0,M.plinth,"stair")}
+  // подвесной фонарь в портике
+  {const y=BD-.02;box(CX+.05,CX+.09,y-.5,y,ZC-.02,ZC+.02,M.lamp,"chain");box(CX-.1,CX+.24,y-.95,y-.5,ZC-.17,ZC+.17,M.light,"lampG");box(CX-.13,CX+.27,y-.53,y-.47,ZC-.2,ZC+.2,M.lamp,"lampT");box(CX-.13,CX+.27,y-1.0,y-.94,ZC-.2,ZC+.2,M.lamp,"lampB")}
+  // МАНСАРДНАЯ крыша
+  const RY0=EAV+.5,RY1=RY0+2.3,RY2=RY1+.55,o=.35,ins=1.15;
+  {const pts=[[XF-o,ZN-o],[XB+o,ZN-o],[XB+o,ZS+o],[XF-o,ZS+o]],tp=[[XF-o+ins,ZN-o+ins],[XB+o-ins,ZN-o+ins],[XB+o-ins,ZS+o-ins],[XF-o+ins,ZS+o-ins]],c=[(XF+XB)/2,(ZN+ZS)/2];
+    const pos=[],uv=[];const quad=(a,b,c2,d,sl,len)=>{pos.push(...a,...b,...c2,...a,...c2,...d);uv.push(0,0,len,0,len,sl,0,0,len,sl,0,sl)};
+    for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4],ta=tp[i],tb=tp[(i+1)%4];const len=Math.hypot(b[0]-a[0],b[1]-a[1]);quad([a[0],RY0,a[1]],[b[0],RY0,b[1]],[tb[0],RY1,tb[1]],[ta[0],RY1,ta[1]],Math.hypot(ins,RY1-RY0),len);
+      const ip=[ta[0]+(c[0]-ta[0])*.25,ta[1]+(c[1]-ta[1])*.25],iq=[tb[0]+(c[0]-tb[0])*.25,tb[1]+(c[1]-tb[1])*.25];quad([ta[0],RY1,ta[1]],[tb[0],RY1,tb[1]],[iq[0],RY2,iq[1]],[ip[0],RY2,ip[1]],1,len)}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));const U=uv.map((v,i)=>v*(i%2?2.6:1.6));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));g.computeVertexNormals();
+    const rm=add(g,M.roof,0,0,0,"roof");rm.material=M.roof;M.roof.side=THREE.DoubleSide;
+    const tq=[0,1,2,3].map(i=>{const t=tp[i];return [t[0]+(c[0]-t[0])*.25,t[1]+(c[1]-t[1])*.25]});box(Math.min(...tq.map(q=>q[0])),Math.max(...tq.map(q=>q[0])),RY2-.02,RY2+.04,Math.min(...tq.map(q=>q[1])),Math.max(...tq.map(q=>q[1])),M.roof,"roofTop");
+    // кант по излому крыши
+    box(tp[0][0]-.06,tp[1][0]+.06,RY1-.05,RY1+.05,tp[0][1]-.06,tp[3][1]+.06,M.pipe,"kink")}
+  // мансардные окна-«чепцы»: арка с окулусом над ризалитами и большой полуциркульный фронтон над портиком
+  const dormer=(uc,wd,yb,rect,ocR,big)=>{const hw=wd/2,sh=new THREE.Shape();sh.moveTo(-hw,0);sh.lineTo(hw,0);sh.lineTo(hw,rect);sh.absarc(0,rect,hw,0,Math.PI,false);sh.lineTo(-hw,0);
+    const ho=new THREE.Path();ho.absarc(0,rect*.55+ocR*.2,ocR,0,Math.PI*2,true);sh.holes.push(ho);const dep=big?1.9:1.6;
+    const g=new THREE.ExtrudeGeometry(sh,{depth:.32,bevelEnabled:false,curveSegments:24});const m=new THREE.Mesh(g,M.trim);m.rotation.y=-Math.PI/2;m.position.set(XF-RD+.02-.28-(big?.45:0),yb,uc);m.castShadow=m.receiveShadow=true;m.name="cl_dormer";G.add(m);
+    // откосы-щёки и тёмный «чепец»
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(hw+.14,hw+.14,dep,28,1,true,0,Math.PI),M.roof);cap.rotation.z=Math.PI/2;cap.rotation.y=0;cap.position.set(XF-RD-.26+dep/2-(big?.45:0),yb+rect,uc);cap.material=M.roof;cap.castShadow=true;cap.name="cl_bonnet";G.add(cap);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(hw+.06,.09,8,28,Math.PI),M.trim);rim.rotation.y=-Math.PI/2;rim.position.set(XF-RD-.3-(big?.45:0),yb+rect,uc);rim.castShadow=true;rim.name="cl_drim";G.add(rim);
+    const back=new THREE.Mesh(new THREE.BoxGeometry(dep,rect,wd),M.wall);back.position.set(XF-RD-.26+dep/2-(big?.45:0)+.02,yb+rect/2,uc);back.name="cl_dback";G.add(back);
+    // окулус: стекло и белое кольцо
+    const oy=yb+rect*.55+ocR*.2,ox=XF-RD-.3-(big?.45:0);const gl=new THREE.Mesh(new THREE.CylinderGeometry(ocR,ocR,.04,28),M.glass);gl.rotation.z=Math.PI/2;gl.position.set(ox+.2,oy,uc);gl.name="cl_oglass";G.add(gl);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(ocR+.03,.08,8,28),M.trim);ring.rotation.y=Math.PI/2;ring.position.set(ox-.02,oy,uc);ring.name="cl_oring";G.add(ring);
+    const fr=new THREE.Mesh(new THREE.TorusGeometry(ocR*.98,.03,6,28),M.frame);fr.rotation.y=Math.PI/2;fr.position.set(ox+.12,oy,uc);G.add(fr)};
+  for(const [a,b] of ris)dormer((a+b)/2,2.5,RY0-.05,.75,.42,false);
+  dormer(ZC,4.0,EAV+.2,1.05,.55,true);
+  // водосточные трубы
+  for(const z of [ZS-RW-.1,ZN+RW+.1,ZC-2.55,ZC+2.55]){add(new THREE.CylinderGeometry(.055,.055,EAV+.3,10),M.pipe,XF-.12,(EAV+.3)/2,z,"pipe")}
+  for(const x of [XF-RD-.12]){for(const z of [ZS+.12,ZN-.12])add(new THREE.CylinderGeometry(.055,.055,EAV+.3,10),M.pipe,x,(EAV+.3)/2,z,"pipe")}
+  return G}
+function hstyleBox(h){const b=new THREE.Box3();h.g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(h.g.matrixWorld).invert();
+  h.g.children.forEach(o=>{if(!o.userData.orig||!/_(N|S|E|W)_w\d+$/.test(o.name))return;const bb=new THREE.Box3().setFromObject(o).applyMatrix4(inv);b.union(bb)});return b.isEmpty()?null:b}
+function applyHStyle(){if(!world)return;const HS=SCS().hstyle||{};
+  for(const pre in HG){const h=HG[pre],st=HS[pre]||"";
+    if(st!==(h.hsK||"")){if(h.cl){h.g.remove(h.cl);h.cl=null}
+      h.g.children.forEach(o=>{if(o.userData.hsHid){o.visible=true;delete o.userData.hsHid}});(h.hsExt||[]).forEach(o=>{o.visible=true;delete o.userData.hsOff});h.hsExt=null;h.hsK=st;
+      if(st==="classic"){const b=hstyleBox(h);if(!b)continue;
+        // дверь — по крыльцу (ступени перед западным фасадом), иначе ближе к югу
+        let door=null;const inv=new THREE.Matrix4().copy(h.g.matrixWorld).invert();const st0=world.getObjectByName("step0");if(st0){const p=new THREE.Box3().setFromObject(st0).getCenter(new THREE.Vector3()).applyMatrix4(inv);if(p.z>b.min.z+3&&p.z<b.max.z-3)door=p.z}
+        if(door==null)door=b.max.z-(b.max.z-b.min.z)*.3;door=Math.max(b.min.z+5.65,Math.min(b.max.z-5.65,door));
+        h.cl=buildClassic({x0:b.min.x,x1:b.max.x,z0:b.min.z,z1:b.max.z,door});h.g.add(h.cl);
+        // старый балкон и бра перед фасадом прячем
+        const wb=new THREE.Box3().setFromObject(h.cl).expandByScalar(.6);h.hsExt=world.children.filter(o=>o.visible&&/^(balcony|bal_|portico|step\d|steplight|sconce)/.test(o.name)&&wb.intersectsBox(new THREE.Box3().setFromObject(o)));h.hsExt.forEach(o=>{o.visible=false;o.userData.hsOff=true})}}
+    if(h.cl){h.g.children.forEach(o=>{if(o!==h.cl&&o.visible){o.visible=false;o.userData.hsHid=true}});(h.hsExt||[]).forEach(o=>o.visible=false)}}}
 // ---------- цвета материалов локации (фасад чайханы и т.п.) ----------
 const MATGRP={choyxona:[["Фасад чайханы",["plaster_darkgrey"],"#dcdcd8"],["Соседние дома",["plaster_cream","plaster_peach","plaster_white"],""],["Рамы окон соседей",["frame_white"],""],["Козырёк и карниз",["white_paint"],""]]};
 function matCols(k){k=k||(cur?cur.scene:sceneKey);const o={},G=MATGRP[k]||[],mc=SCS(k).matcol||{};for(const [,mats,def] of G)for(const m of mats){const v=mc[m]!==undefined?mc[m]:def;if(v)o[m]=v}return o}
@@ -718,7 +844,7 @@ function hcClone(k){const g=new THREE.Group(),p=k.split(":"),sc=p[1],pre=p.slice
 function wtClone(k){const g=new THREE.Group(),p=k.split(":");if(p[1]!==sceneKey||!world)return g;const src=world.children.find(o=>o.name===p.slice(2).join(":"));if(!src)return g;const b=new THREE.Box3().setFromObject(src),c=src.clone(true);c.visible=true;c.userData={};c.position.x-=(b.min.x+b.max.x)/2;c.position.z-=(b.min.z+b.max.z)/2;c.position.y-=b.min.y;c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});g.add(c);return g}
 let WB=[];function buildWBoxes(){regWTrees();WB=[];if(!world)return;world.updateMatrixWorld(true);for(const o of world.children){if(!o.name||NONPICK.test(o.name)||o.userData.isSobj)continue;const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;
   const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if((w>14||d>14)&&Math.min(w,d)>2.5)continue;WB.push({n:o.name,o,x0:b.min.x,x1:b.max.x,y0:-b.max.z,y1:-b.min.z,cx:(b.min.x+b.max.x)/2,cy:-(b.min.z+b.max.z)/2})}}
-function applyHidden(){if(!world)return;const H=new Set(SCS().hide||[]);for(const w of WB){const v=!H.has(w.n)&&!w.o.userData.drvOff;if(w.o.visible!==v)w.o.visible=v}renderHid()}
+function applyHidden(){if(!world)return;const H=new Set(SCS().hide||[]);for(const w of WB){const v=!H.has(w.n)&&!w.o.userData.drvOff&&!w.o.userData.hsOff;if(w.o.visible!==v)w.o.visible=v}renderHid()}
 const NICE=[[/^tapchan/,"Топчан"],[/^bench/,"Скамейка"],[/^hose/,"Шланг"],[/^geranium/,"Герань в горшке"],[/^hydrangea/,"Гортензия"],[/^tree/,"Дерево"],[/^greens/,"Зелень"],[/^cabbage/,"Капуста"],[/^tomato/,"Томаты"],[/^og/,"Грядка"],[/^wall/,"Забор"],[/^lantern/,"Фонарь"],[/^(slat|r-?\d)/,"Ворота"],[/^gp/,"Столб ворот"],[/^nb_|^bk_|^side_/,"Соседний дом"]];
 function niceName(n){for(const [r,t] of NICE)if(r.test(n))return t;return n}
 function stemOf(n){return n.includes("_")?n.split("_")[0]:n.replace(/-?\d.*$/,"")}
@@ -1934,7 +2060,7 @@ function renderBk(){const el=$("bk");if(el.hidden)return;const L=[...bks].sort((
   $("bkNew").onclick=()=>bkSave($("bkName").value.trim()||"Копия "+bkDate(Date.now()));
   $("bkFile").onclick=()=>$("bkIn").click();$("bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const js=await f.text();JSON.parse(js);await bkSave("Авто: перед загрузкой файла",true);bkBusy=true;await bkApply(js);st("проект загружен из файла")}catch(er){st("файл не подошёл: "+(er.message||er))}finally{bkBusy=false;renderBk()}}}
 // ---------- художка: варианты вида локации + общий экспорт ----------
-const ART_K=["colors","plinth","plH","parts","wst","winG","base","canopy","eave","roofT","ivy","matcol"];
+const ART_K=["colors","plinth","plH","parts","wst","winG","base","canopy","eave","roofT","ivy","matcol","hstyle"];
 function artSnap(){const S0=SCS(),d={};for(const k of ART_K)if(S0[k]!==undefined)d[k]=JSON.parse(JSON.stringify(S0[k]));return d}
 function artApply(d){const S0=SCS();for(const k of ART_K){if(d[k]!==undefined)S0[k]=JSON.parse(JSON.stringify(d[k]));else delete S0[k]}SCS();changed()}
 function renderArt(){const el=$("artP"),A=SCS().arts||[],n=[...shots.values()].filter(q=>q.scene===cur.scene).length;
@@ -2054,7 +2180,7 @@ function cpOpen(anchor,hex,onLive,onDone){cpClose(true);const el=$("cpop");let [
   cpState={onDone,anchor};paint();setTimeout(()=>document.addEventListener("pointerdown",cpOutside,true),0)}
 function cpOutside(e){if(!cpState)return;if($("cpop").contains(e.target)||cpState.anchor.contains(e.target))return;cpClose(true)}
 function cpClose(ok){document.removeEventListener("pointerdown",cpOutside,true);const s0=cpState;cpState=null;$("cpop").hidden=true;if(s0)s0.onDone(ok)}
-function renderCols(pre){const el=$("sCol");if(!pre||!HG[pre]){el.hidden=true;el.innerHTML="";return}el.hidden=false;const col=(SCS().colors||{})[pre]||{},cats=(HG[pre].cats||[]).concat((SCS().roofT||{})[pre]&&!(HG[pre].cats||[]).includes("roof")?["roof"]:[]);const h=HG[pre];
+function renderCols(pre){const el=$("sCol");if(!pre||!HG[pre]){el.hidden=true;el.innerHTML="";return}el.hidden=false;const col=(SCS().colors||{})[pre]||{},cats=HG[pre].cl?catsOf(HG[pre].cl):(HG[pre].cats||[]).concat((SCS().roofT||{})[pre]&&!(HG[pre].cats||[]).includes("roof")?["roof"]:[]);const h=HG[pre];
   const def={walls:"#e7b997",plinth:"#6b5a4e",frames:"#f4f4f2",surround:"#efe9dc",doors:"#f4f4f2",roof:"#6d7378",fascia:"#7a5a42"};
   el.innerHTML=(cats.includes("walls")?`<span class="legend">Стены:</span>`+WALL_SW.map(([h,n])=>`<button class="sw" data-sw="${h}" title="${n}" style="background:${h}"></button>`).join(""):"")+
    `<div class="cols">`+CATS.filter(c=>cats.includes(c[0])).map(c=>`<button class="sc cpb" data-cat="${c[0]}" title="${col[c[0]]?"свой цвет":"как в модели"} — нажми, чтобы выбрать"><b>${c[1]}${col[c[0]]?" ●":""}</b><i class="cdot" style="background:${col[c[0]]||def[c[0]]}"></i></button>`).join("")+
@@ -2066,6 +2192,7 @@ function renderCols(pre){const el=$("sCol");if(!pre||!HG[pre]){el.hidden=true;el
    (Object.values(wsOps(pre)).some(N=>N.some(o=>/_gl$/.test(o.name)))?(()=>{const G=(SCS().winG||{})[pre]||{};return `<div class="facb" style="width:100%"><span title="Общий размер и вид всех окон этого дома">Окна дома</span><label class="sc" title="Ширина всех окон, % от модели"><b>Ширина</b><input type="number" step="5" min="30" max="200" data-wg="w" value="${G.w||100}"><i>%</i></label><label class="sc" title="Высота всех окон, % от модели. Верх окна стоит на месте, поднимается низ: 60% делает из окна в пол обычное"><b>Высота</b><input type="number" step="5" min="30" max="160" data-wg="h" value="${G.h||100}"><i>%</i></label><label class="sc"><b>Тип</b><select id="wgT">${WGT.map(t=>`<option value="${t[0]}"${(G.type||"")===t[0]?" selected":""}>${t[1]}</option>`).join("")}</select></label><label class="sc" title="Сколько створок у всех окон дома"><b>Створки</b><select id="wgL"><option value="">как в модели</option>${Object.keys(UT).filter(k=>!UT[k].door).map(k=>`<option value="${k}"${G.t===k?" selected":""}>${UT[k].n}</option>`).join("")}</select></label><button class="btn" id="wgAll" title="Тот же размер и тип окон на все дома локации">всем домам</button></div>`})():"")+
    `<div class="facb" style="width:100%" data-dcadd="1"><span title="Роспись, ганч, майолика или своя картинка на стене дома">Роспись</span><select id="dcF" title="На какую стену">${"NESW".split("").filter(F=>facInfo(pre,F)).map(F=>`<option value="${F}">${({N:"↑ север",S:"↓ юг",W:"← запад",E:"→ восток"})[F]}</option>`).join("")}</select><select id="dcK" title="Что повесить">${Object.entries(DECK).filter(e=>e[0]!=="img").map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select><button class="btn" id="dcAdd">＋ Добавить</button><button class="btn" id="dcImg" title="Загрузить свою картинку (PNG с прозрачностью тоже) — встанет на выбранную стену">＋ Своя картинка</button><input type="file" id="dcFile" accept="image/*" hidden></div>`+
    (SCS().decals||[]).filter(d=>d.house===pre).map(d=>`<div class="facb" style="width:100%" data-dc="${d.id}"><span>${({N:"↑",S:"↓",W:"←",E:"→"})[d.fac]} ${(DECK[d.kind]||["?"])[0].split(":")[0]}</span><label class="sc" title="Вдоль стены, м"><b>Вдоль</b><input type="number" step="0.05" data-df="u" value="${d.u}"></label><label class="sc" title="Высота центра над землёй, м"><b>Высота</b><input type="number" step="0.05" data-df="y" value="${d.y}"></label><label class="sc" title="Ширина, м"><b>Шир.</b><input type="number" step="0.05" min="0.1" data-df="w" value="${d.w}"></label><label class="sc" title="Высота самой росписи, м"><b>Выс.</b><input type="number" step="0.05" min="0.1" data-df="h" value="${d.h}"></label><label class="sc" title="Плотность: меньше — будто выцвела"><b>Плотн.</b><input type="number" step="5" min="10" max="100" data-df="op" value="${Math.round((d.op==null?1:d.op)*100)}"><i>%</i></label><button class="btn" data-dcdup="1" title="Копия рядом">⧉</button><button class="btn" data-dcdel="1" title="Убрать">✕</button></div>`).join("")+
+   `<div class="facb" style="width:100%"><span title="Заменить архитектуру дома: дом строится заново по стилю, место и размер те же">Архитектура</span><select id="hsT">${HSTY.map(t=>`<option value="${t[0]}"${((SCS().hstyle||{})[pre]||"")===t[0]?" selected":""}>${t[1]}</option>`).join("")}</select></div>`+
    `<div class="facb" style="width:100%"><span>Крыша</span><select id="rfT" title="Тип крыши дома">${[["","как в модели"],["gable","двускатная"],["low","пологая двускатная"],["hip","вальмовая (четыре ската)"],["flat","плоская с парапетом"]].map(t=>`<option value="${t[0]}"${((SCS().roofT||{})[pre]||"")===t[0]?" selected":""}>${t[1]}</option>`).join("")}</select></div>`+
    `<div class="facb" style="width:100%"><span title="Плющ растёт по всей стене, обходит окна и двери. Стрелка — сторона дома на плане">Плющ на стену</span>`+[["N","↑"],["S","↓"],["W","←"],["E","→"]].filter(q=>facInfo(pre,q[0])).map(q=>{const c=(SCS().ivy||{})[pre+"|"+q[0]]||{};return `<label class="sc"><b>${q[1]}</b><select data-iv="${q[0]}">${[["","нет"],["green","зелёный"],["grape","красный (девичий виноград)"],["mix","смешанный"]].map(t=>`<option value="${t[0]}"${(c.k||"")===t[0]?" selected":""}>${t[1]}</option>`).join("")}</select></label>`}).join("")+`<label class="sc" title="До какой высоты стены поднялся плющ"><b>Высота</b><input type="number" step="10" min="10" max="100" data-ivh="1" value="${(Object.entries(SCS().ivy||{}).find(e=>e[0].startsWith(pre+"|"))||[0,{}])[1].h||100}"><i>%</i></label><label class="sc" title="Размер листьев плюща"><b>Лист</b><input type="number" step="10" min="30" max="400" data-ivs="1" value="${(Object.entries(SCS().ivy||{}).find(e=>e[0].startsWith(pre+"|"))||[0,{}])[1].sz||100}"><i>%</i></label><label class="sc" title="Густота листвы"><b>Густота</b><input type="number" step="10" min="20" max="200" data-ivd="1" value="${(Object.entries(SCS().ivy||{}).find(e=>e[0].startsWith(pre+"|"))||[0,{}])[1].dn||100}"><i>%</i></label></div>`+
    `<div class="facb" style="width:100%"><span title="Сама крыша дома продолжается над стеной навесом. Стрелка — сторона дома на плане">Свес крыши</span>`+[["N","↑"],["S","↓"],["W","←"],["E","→"]].filter(q=>facInfo(pre,q[0])).map(q=>`<label class="sc"><b>${q[1]}</b><input type="number" step="0.25" min="0" data-ev="${q[0]}" value="${((SCS().eave||{})[pre+"|"+q[0]]||{}).d||0}"><i>м</i></label>`).join("")+`<button class="btn${Object.keys(SCS().eave||{}).some(k=>k.startsWith(pre+"|")&&SCS().eave[k].posts)?" on":""}" data-evp="1" title="Столбы под краем свеса">Столбы</button><button class="btn${Object.keys(SCS().eave||{}).some(k=>k.startsWith(pre+"|")&&SCS().eave[k].flat)?" on":""}" data-evf="1" title="Почти плоский свес вместо уклона крыши">Плоский</button></div>`+
@@ -2086,6 +2213,7 @@ function renderCols(pre){const el=$("sCol");if(!pre||!HG[pre]){el.hidden=true;el
     {const rb=row.querySelector("[data-sroof]");if(rb)rb.onclick=()=>{commitHist();q.roofCut=!q.roofCut;if(!q.roofCut)delete q.roofCut;delete q.roofKeep;commitHist();changed();renderCols(pre)}}
     {const cb=row.querySelector("[data-scor]");if(cb)cb.onclick=()=>{commitHist();q.corner=!q.corner;commitHist();changed();renderCols(pre);st(!q.corner?"угол возвращён":cornerPair(q)?"угол срезан — рустовку на этом углу убирает кнопка «Углы»":"не срезал: на соседней стене у самого угла стоит окно или дверь — сдвинь или убери его и нажми ещё раз")}}
     row.querySelector("[data-sdel]").onclick=()=>{commitHist();SCS().segs=SCS().segs.filter(x=>x!==q);commitHist();changed();renderCols(pre)}});
+  {const hs=el.querySelector("#hsT");if(hs)hs.onchange=()=>{commitHist();const H=SCS().hstyle||(SCS().hstyle={});if(hs.value)H[pre]=hs.value;else delete H[pre];commitHist();changed();hs.blur()}}
   {const rt=el.querySelector("#rfT");if(rt)rt.onchange=()=>{commitHist();if(rt.value)SCS().roofT[pre]=rt.value;else delete SCS().roofT[pre];commitHist();changed();rt.blur()};
     el.querySelectorAll("[data-iv]").forEach(i=>i.onchange=()=>{commitHist();const S0=SCS(),k=pre+"|"+i.dataset.iv,o0=Object.entries(S0.ivy).find(e=>e[0].startsWith(pre+"|"));if(i.value)S0.ivy[k]=Object.assign({h:o0?o0[1].h:100,dn:o0?o0[1].dn:100,sz:o0?o0[1].sz:100},S0.ivy[k],{k:i.value});else delete S0.ivy[k];commitHist();changed();i.blur()});
     for(const [sl,f] of [["[data-ivh]","h"],["[data-ivd]","dn"],["[data-ivs]","sz"]]){const i=el.querySelector(sl);if(i){i.onkeydown=e=>e.stopPropagation();i.onfocus=()=>commitHist();i.onchange=()=>commitHist();i.oninput=()=>{const v=+i.value;if(!(v>=10))return;for(const k in SCS().ivy)if(k.startsWith(pre+"|"))SCS().ivy[k][f]=v;changed()}}}}
