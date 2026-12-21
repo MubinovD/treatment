@@ -77,8 +77,9 @@ const clbl=c=>`${c.g} · ${c.var} · итерация ${c.it}`;
 let MODE=ls.g("rv5.mode",{}),AMT=ls.g("rv5.amt",{});
 function tgt(m){const c=PBY[CMP[m.id]];if(c)return{src:csrc(c),lbl:(c.ok?"✓ ":"")+clbl(c)};if(m.prev)return{src:prevSrc(m),lbl:"Прошлая · "+prevLabel(m)};return null}
 const MODES=[["side","Рядом"],["over","Наложить"],["wipe","Шторка"],["diff","Разница"]];
-function modeOf(m){const md=MODE[m.id]||"side";return md}
-function modeBar(m){const t=tgt(m);if(!t)return"";const md=modeOf(m),a=AMT[m.id]==null?50:AMT[m.id];
+const SHOW_MODES=false; // mode switcher hidden on request (21.12)
+function modeOf(m){if(!SHOW_MODES)return"side";const md=MODE[m.id]||"side";return md}
+function modeBar(m){const t=tgt(m);if(!t||!SHOW_MODES)return"";const md=modeOf(m),a=AMT[m.id]==null?50:AMT[m.id];
   return`<div class="mbar"><div class="seg">${MODES.filter(([k])=>k!=="side"||PBY[CMP[m.id]]||m.prev).map(([k,n])=>`<button data-mode="${k}" data-mid="${m.id}" class="${md===k?"on":""}">${k==="side"&&!PBY[CMP[m.id]]?"Одна":n}</button>`).join("")}</div>${md==="over"||md==="wipe"?`<input type="range" min="0" max="100" value="${a}" data-amt="${m.id}" aria-label="${md==="over"?"Прозрачность прошлого кадра":"Положение шторки"}">`:""}<div class="mlbl">${md==="side"?"":"Сверху: "+esc(t.lbl)}</div></div>`}
 function ovStyle(id){const m=BYID[id],md=modeOf(m),a=AMT[id]==null?50:AMT[id];
   if(md==="over")return`opacity:${a/100}`;if(md==="wipe")return`clip-path:inset(0 ${100-a}% 0 0)`;if(md==="diff")return"mix-blend-mode:difference";return"display:none"}
