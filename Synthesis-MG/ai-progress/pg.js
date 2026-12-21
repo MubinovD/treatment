@@ -1,0 +1,96 @@
+(()=>{
+"use strict";
+const SB={u:"https://ntlgjajvqegubmexstpk.supabase.co/rest/v1/shots",k:"sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3"},PID="mg-ai-progress";
+const H={apikey:SB.k,Authorization:"Bearer "+SB.k,"Content-Type":"application/json"};
+const MODE=document.body.dataset.mode,BASE=MODE==="edit"?"../":"";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rid=()=>Math.random().toString(36).slice(2,10);
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2400)};
+const fmtT=t=>{const d=new Date(t);return d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})};
+
+const ST=[["done","Сдали"],["fix","Вносятся правки"],["wip","В процессе"],["todo","Не начинали"]];
+const STL=Object.fromEntries(ST);
+const FB=[["ok","Утверждено"],["fix","Правки"],["no","Не подходит"],["wait","Ждём ответа"]];
+const FBL=Object.fromEntries(FB);
+const POST=[["comp","Ждёт докомпоза"],["fx","Ждёт эффекта"]];
+const SIT={ZS:"MG ZS · семья героини",HS:"MG HS · сосед и сын",MG5:"MG5 · чайхана","Общие":"Общие кадры"};
+
+const DEF=window.PG_SHOTS||[];
+let ROWS={},ME=ls.g("rv.me",null),FILTER="all",PEND=ls.g("pg.pend",{});
+const shot=d=>{const r=ROWS["pg:"+d.c]||{};const x={...d,...r,post:{...(r.post||{})}};if(x.bg&&!x.st)x.st="todo";return x};
+const all=()=>DEF.map(shot);
+
+async function load(){
+  try{const r=await fetch(SB.u+"?project_id=eq."+PID+"&select=id,data",{headers:H,cache:"no-store"});if(!r.ok)throw 0;
+    const j=await r.json(),n={};j.forEach(x=>{if(x.data&&x.data.kind==="pg")n[x.id]=x.data});Object.assign(n,PEND);
+    const ch=JSON.stringify(n)!==JSON.stringify(ROWS);ROWS=n;if(ch||!load.d)paint();load.d=1}
+  catch(e){if(!load.d){paint();load.d=1}}
+}
+async function flush(){const ids=Object.keys(PEND);if(!ids.length)return;
+  try{const r=await fetch(SB.u+"?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(ids.map(id=>({id,project_id:PID,data:PEND[id]})))});
+    if(!r.ok)throw 0;ids.forEach(i=>delete PEND[i]);ls.s("pg.pend",PEND)}
+  catch(e){toast("Нет связи — сохраню, когда появится")}}
+function save(c,patch){
+  if(!ME||!ME.name){const n=prompt("Как вас зовут? Имя видно рядом с изменением.");if(!n||!n.trim())return false;ME={uid:(ME&&ME.uid)||rid(),name:n.trim()};ls.s("rv.me",ME)}
+  const cur=ROWS["pg:"+c]||{};const d={...cur,...patch,kind:"pg",c,by:ME.name,u:Date.now()};
+  ROWS["pg:"+c]=d;PEND["pg:"+c]=d;ls.s("pg.pend",PEND);flush();return true}
+
+function stats(){const b=all().filter(x=>x.bg),n=b.length,cnt={};ST.forEach(([k])=>cnt[k]=b.filter(x=>x.st===k).length);return{n,cnt,pct:n?Math.round(100*cnt.done/n):0}}
+function bar(){const s=stats();return`<div class="pbar">${ST.map(([k])=>`<i class="s-${k}" style="width:${s.n?100*s.cnt[k]/s.n:0}%"></i>`).join("")}</div>`}
+function progress(){const s=stats();
+  return`<div class="phead"><div class="big"><b>${s.cnt.done}</b> из ${s.n} кадров сдали<span class="pct">${s.pct}%</span></div>${bar()}
+  <div class="legend">${ST.map(([k,n])=>`<button class="lg ${FILTER===k?"on":""}" data-f="${k}"><i class="dot s-${k}"></i>${n} <span>${s.cnt[k]}</span></button>`).join("")}${FILTER!=="all"?`<button class="lg" data-f="all">Показать все</button>`:""}</div>
+  <p class="note">Считаются только ${s.n} кадров, где меняем фон (по превизам микроблокинга). «Сдали» — замену ИИ-фона утвердили.</p></div>`}
+
+const img=(src,cls,alt)=>src?`<img class="${cls||""}" src="${src}" loading="lazy" alt="${esc(alt||"")}">`:"";
+function thumbs(x){const ai=x.ai?BASE+"../"+x.ai:x.pv?BASE+"../ai-review-pv/"+x.pv+"_k.jpg":"";
+  return`<div class="th"><figure><figcaption>Съёмка</figcaption>${img(BASE+"st/"+x.c+".jpg")}</figure>${x.bg?`<figure><figcaption>${x.ai?"ИИ-фон, последняя версия":x.pv?"Превиз":"ИИ-фон"}</figcaption>${ai?(x.aipg?`<a href="${BASE}../${x.aipg}">${img(ai)}</a>`:img(ai)):`<div class="empty">Нет версии</div>`}</figure>`:""}</div>`}
+function fbView(lbl,v,t){return`<div class="fb"><span class="who">${lbl}</span>${v?`<span class="chip f-${v}">${FBL[v]}</span>`:`<span class="chip f-none">—</span>`}${t?`<span class="ft">${esc(t)}</span>`:""}</div>`}
+function cardView(x){
+  return`<article class="card st-${x.st}" id="s-${x.c}">${thumbs(x)}<div class="bd">
+  <div class="row"><h3>${esc(x.l)}</h3>${x.n?`<span class="mut">60s · шот ${x.n}/27</span>`:""}<span class="sp"></span>${x.bg?`<span class="chip s-${x.st}">${STL[x.st]}</span>`:""}</div>
+  ${x.bg?fbView("Дамир и Паша",x.dr,x.drt)+fbView("Агентство / клиент",x.ag,x.agt):""}
+  ${POST.filter(([k])=>x.post[k]).length?`<div class="tags">${POST.filter(([k])=>x.post[k]).map(([k,n])=>`<span class="tag">${n}</span>`).join("")}</div>`:""}
+  ${x.note?`<p class="nt">${esc(x.note)}</p>`:""}
+  <div class="row foot">${x.aipg?`<a href="${BASE}../${x.aipg}">Открыть в отборе</a>`:""}<span class="sp"></span>${x.by?`<span class="mut">${esc(x.by)} · ${fmtT(x.u)}</span>`:""}</div>
+  </div></article>`}
+const seg=(name,c,opts,cur,clear)=>`<div class="seg">${opts.map(([k,n])=>`<button data-set="${name}" data-c="${c}" data-v="${k}" class="${cur===k?"on v-"+k:""}">${n}</button>`).join("")}${clear&&cur?`<button data-set="${name}" data-c="${c}" data-v="" class="clr" title="Сбросить">✕</button>`:""}</div>`;
+function cardEdit(x){
+  return`<article class="card st-${x.st} ed" id="s-${x.c}">${thumbs(x)}<div class="bd">
+  <div class="row"><h3>${esc(x.l)}</h3><span class="sp"></span><label class="sw"><input type="checkbox" data-bg="${x.c}" ${x.bg?"checked":""}> Меняем фон</label></div>
+  ${x.bg?`<div class="lbl">Статус ИИ-фона</div>${seg("st",x.c,ST,x.st)}
+  <div class="lbl">Дамир и Паша</div>${seg("dr",x.c,FB,x.dr,1)}<input class="tx" data-tx="drt" data-c="${x.c}" value="${esc(x.drt||"")}" placeholder="Что сказали">
+  <div class="lbl">Агентство / клиент</div>${seg("ag",x.c,FB,x.ag,1)}<input class="tx" data-tx="agt" data-c="${x.c}" value="${esc(x.agt||"")}" placeholder="Что сказали">`:""}
+  <div class="lbl">После фона</div><div class="tags">${POST.map(([k,n])=>`<label class="sw"><input type="checkbox" data-post="${k}" data-c="${x.c}" ${x.post[k]?"checked":""}> ${n}</label>`).join("")}</div>
+  <textarea class="tx" data-tx="note" data-c="${x.c}" rows="2" placeholder="Комментарий к кадру (по желанию)">${esc(x.note||"")}</textarea>
+  <div class="row foot">${x.aipg?`<a href="${BASE}../${x.aipg}">Открыть в отборе</a>`:""}<span class="sp"></span>${x.by?`<span class="mut">${esc(x.by)} · ${fmtT(x.u)}</span>`:""}</div>
+  </div></article>`}
+
+function paint(){
+  if($("input.tx:focus,textarea.tx:focus"))return; // don't wipe typing
+  const xs=all(),card=MODE==="edit"?cardEdit:cardView;
+  $("#prog").innerHTML=progress();
+  const vis=x=>FILTER==="all"||x.st===FILTER;
+  let h="";
+  Object.keys(SIT).forEach(s=>{const g=xs.filter(x=>x.s===s&&x.bg&&vis(x));if(!g.length)return;
+    h+=`<section class="grp"><h2>${SIT[s]} <span>${g.length}</span></h2><div class="cards">${g.map(card).join("")}</div></section>`});
+  const nb=xs.filter(x=>!x.bg);
+  if(nb.length&&FILTER==="all")h+=`<details class="grp nobg" ${MODE==="edit"?"open":""}><summary>Без замены фона — в прогресс не входят <span>${nb.length}</span></summary><div class="cards ${MODE==="edit"?"":"small"}">${nb.map(card).join("")}</div></details>`;
+  $("#list").innerHTML=h||`<p class="mut">Нет кадров с этим статусом.</p>`;
+  const me=$("#me");if(me)me.textContent=ME&&ME.name?ME.name:"Представиться";
+}
+document.addEventListener("click",e=>{
+  const f=e.target.closest("[data-f]");if(f){FILTER=f.dataset.f;paint();return}
+  const s=e.target.closest("[data-set]");if(s){const p={};p[s.dataset.set]=s.dataset.v;if(save(s.dataset.c,p)){paint();toast("Сохранено")}return}
+  if(e.target.id==="me"){const n=prompt("Ваше имя",(ME&&ME.name)||"");if(n&&n.trim()){ME={uid:(ME&&ME.uid)||rid(),name:n.trim()};ls.s("rv.me",ME);paint()}}
+});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.bg){const x=shot(DEF.find(d=>d.c===t.dataset.bg));if(save(x.c,{bg:t.checked,st:x.st||"todo"})){paint();toast(t.checked?"Кадр учитывается в прогрессе":"Кадр убран из прогресса")}else t.checked=!t.checked;return}
+  if(t.dataset.post){const x=shot(DEF.find(d=>d.c===t.dataset.c));const post={...x.post,[t.dataset.post]:t.checked};if(save(x.c,{post}))toast("Сохранено");else t.checked=!t.checked;return}
+  if(t.dataset.tx){const p={};p[t.dataset.tx]=t.value.trim();if(save(t.dataset.c,p))toast("Сохранено");setTimeout(paint,50)}
+});
+paint();load();flush();setInterval(load,20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+})();
