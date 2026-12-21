@@ -37,7 +37,7 @@ function roundInfo(it){const rows=(RV[it.pid]||[]).filter(d=>!d.del),ppl={};
   ["Дамир","Павел","Агентство"].forEach(k=>ppl[k]=ppl[k]||{n:0,sent:null,last:0});return ppl}
 function roundsHtml(){if(!ITS.length)return"";const cur=ITS[ITS.length-1],first=c=>rounds(c)[0];
   const nm=c=>{const d=DEF.find(x=>x.c===c);return d?d.l.replace(/^MG /,""):c};
-  const resp=it=>{const p=roundInfo(it);return Object.entries(p).map(([k,v])=>`<span class="rp ${v.sent?"ok":v.n?"part":"no"}" title="${v.sent?"Отметил «оставил комментарии» "+fmtT(v.sent):v.n?"Есть оценки и комментарии, но без отметки «готово»":"Ничего не оставил"}">${v.sent?"✓":v.n?"•":"—"} ${esc(k)}${v.n?` <span class="mut">${v.n}</span>`:""}</span>`).join("")};
+  const resp=it=>{const p=roundInfo(it);return Object.entries(p).map(([k,v])=>`<span class="rp ${v.sent&&!(it.lastAdd>v.sent)?"ok":v.n||v.sent?"part":"no"}" title="${v.sent?(it.lastAdd>v.sent?"Отметил до того, как добавили новые кадры ("+fmtT(v.sent)+")":"Отметил «оставил комментарии» "+fmtT(v.sent)):v.n?"Есть оценки и комментарии, но без отметки «готово»":"Ничего не оставил"}">${v.sent?(it.lastAdd>v.sent?"↻":"✓"):v.n?"•":"—"} ${esc(k)}${v.n?` <span class="mut">${v.n}</span>`:""}</span>`).join("")};
   const neu=cur.shots.filter(c=>first(c)===cur.n),old=cur.shots.filter(c=>first(c)!==cur.n);
   const base=location.href.replace(/ai-progress\/.*$/,"");
   return`<section class="rounds"><h2>Круги правок</h2>

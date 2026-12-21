@@ -33,8 +33,8 @@ window.PG_SHOTS=[
 "ag": "",
 "dr": "fix",
 "drt": "Свет бьёт сзади, а должен слева, но не сильно.",
-"ai": "ai-review-r5/t/MG_ZS_30s_sh010_blocking_v1_B.jpg",
-"aipg": "ai-review-r5/#MG_ZS_30s_sh010_blocking_v1_B",
+"ai": "ai-review-r7/t/MG_ZS_30s_sh010_blocking_v3d_passenger_shadewall.jpg",
+"aipg": "ai-review-r7/#MG_ZS_30s_sh010_blocking_v3d_passenger_shadewall",
 "pv": "v1_01"
 },
 {
@@ -163,8 +163,8 @@ window.PG_SHOTS=[
 "ag": "",
 "dr": "",
 "drt": "",
-"ai": "ai-review-r5/t/MG_ZS_30s_sh110_chorsu_END_v7.jpg",
-"aipg": "ai-review-r5/#MG_ZS_30s_sh110_chorsu_END_v7",
+"ai": "ai-review-r7/t/MG_ZS_30s_sh110_chorsu_END_v10.jpg",
+"aipg": "ai-review-r7/#MG_ZS_30s_sh110_chorsu_END_v10",
 "pv": "v1_18"
 },
 {
@@ -176,8 +176,8 @@ window.PG_SHOTS=[
 "ag": "",
 "dr": "no",
 "drt": "n6 не подходит.",
-"ai": "ai-review-r6/t/MG_HS_60s_sh010_villa_n10.jpg",
-"aipg": "ai-review-r6/#MG_HS_60s_sh010_villa_n10",
+"ai": "ai-review-r7/t/MG_HS_60s_sh010_villa_bl3_r4_dof.jpg",
+"aipg": "ai-review-r7/#MG_HS_60s_sh010_villa_bl3_r4_dof",
 "pv": "v2_HS_60s_sh010"
 },
 {
@@ -217,8 +217,8 @@ window.PG_SHOTS=[
 "ag": "",
 "dr": "fix",
 "drt": "В машине должно быть темнее.",
-"ai": "ai-review-r6/t/MG_HS_30s_sh020_villa_v11_B_1.jpg",
-"aipg": "ai-review-r6/#MG_HS_30s_sh020_villa_v11_B_1",
+"ai": "ai-review-r7/t/MG_HS_30s_sh020_villa_final_A_rev1.jpg",
+"aipg": "ai-review-r7/#MG_HS_30s_sh020_villa_final_A_rev1",
 "pv": "v1_13"
 },
 {
