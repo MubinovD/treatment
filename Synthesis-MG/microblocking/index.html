@@ -501,7 +501,7 @@ let HG={};
 function buildHouses(k){HG={};const L=SCENES[k].houses||[];if(!world)return;
   const EX={house_right:["hose_reel","lantern_r","lantern_rg"]};
   for(const [pre,label] of L){const mem=world.children.filter(o=>o.name===pre||o.name.startsWith(pre+"_")||(EX[pre]||[]).includes(o.name));if(!mem.length)continue;
-    const bx=new THREE.Box3();mem.forEach(o=>bx.expandByObject(o));const c=bx.getCenter(new THREE.Vector3());{const bxE=bx.clone().expandByScalar(.35);for(const o of world.children){if(mem.includes(o)||!/^(sconce|lantern|wall_?lamp|wlamp)/i.test(o.name||"")||o.name.startsWith("B:"))continue;const b2=new THREE.Box3().setFromObject(o);if(!b2.isEmpty()&&bxE.intersectsBox(b2))mem.push(o)}}
+    const bx=new THREE.Box3();mem.forEach(o=>bx.expandByObject(o));const c=bx.getCenter(new THREE.Vector3());{const bxE=bx.clone().expandByScalar(.35);for(const o of world.children){if(mem.includes(o)||!/^(sconce|lantern|wall_?lamp|wlamp|balcony|bal_|portico)/i.test(o.name||"")||o.name.startsWith("B:"))continue;const b2=new THREE.Box3().setFromObject(o);if(!b2.isEmpty()&&bxE.intersectsBox(b2))mem.push(o)}}
     const g=new THREE.Group();g.name="B:"+pre;g.position.set(c.x,0,c.z);world.add(g);g.updateMatrixWorld(true);mem.forEach(o=>{o.userData.orig=true;g.attach(o)});
     HG[pre]={g,label,base:g.position.clone(),cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2,full:{cx:c.x,cy:-c.z,hw:(bx.max.x-bx.min.x)/2,hd:(bx.max.z-bx.min.z)/2},var:null,cats:catsOf(g)}}
   buildWBoxes()}
@@ -777,7 +777,16 @@ function applyHStyle(){if(!world)return;const HS=SCS().hstyle||{};
         h.cl=buildClassic({x0:b.min.x,x1:b.max.x,z0:b.min.z,z1:b.max.z,door});h.g.add(h.cl);
         // старый балкон и бра перед фасадом прячем
         const wb=new THREE.Box3().setFromObject(h.cl).expandByScalar(.6);h.hsExt=world.children.filter(o=>o.visible&&(/^(balcony|bal_|portico)/.test(o.name)||/^(step\d|steplight|sconce)/.test(o.name)&&wb.intersectsBox(new THREE.Box3().setFromObject(o))));h.hsExt.forEach(o=>{o.visible=false;o.userData.hsOff=true})}}
-    if(h.cl){h.g.children.forEach(o=>{if(o!==h.cl&&o.visible){o.visible=false;o.userData.hsHid=true}});(h.hsExt||[]).forEach(o=>o.visible=false)}}}
+    if(h.cl){h.g.children.forEach(o=>{if(o!==h.cl&&o.visible){o.visible=false;o.userData.hsHid=true}});(h.hsExt||[]).forEach(o=>o.visible=false)}else sconceFix(h)}}
+// бра на стене не должны висеть на окнах: сдвигаем вдоль стены к ближайшему простенку, иначе прячем
+function sconceFix(h){const sc={};h.g.children.forEach(o=>{const m=(o.name||"").match(/^(sconce|lantern)g?(\d+)/i);if(!m)return;(sc[m[2]]=sc[m[2]]||[]).push(o)});const ids=Object.keys(sc);if(!ids.length)return;
+  h.g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(h.g.matrixWorld).invert(),W=[];
+  h.g.traverse(o=>{if(!o.isMesh||!o.visible)return;let v=true;for(let a=o;a&&a!==h.g;a=a.parent)if(!a.visible){v=false;break}if(!v)return;let nm="";for(let a=o;a&&a!==h.g;a=a.parent)if(/_[NSEW]o\d+_/.test(a.name||"")||/_[NSEW]o\d+$/.test(a.name||"")){nm=a.name;break}if(!nm&&!o.userData.addWin)return;const b=new THREE.Box3().setFromObject(o).applyMatrix4(inv);if(!b.isEmpty())W.push(b)});
+  for(const id of ids){const L=sc[id];for(const o of L){if(!o.userData.sp0)o.userData.sp0=o.position.clone();o.position.copy(o.userData.sp0);o.visible=!o.userData.hsHid&&!o.userData.scHid?true:o.visible;delete o.userData.scHid}
+    const B=new THREE.Box3();L.forEach(o=>B.union(new THREE.Box3().setFromObject(o).applyMatrix4(inv)));if(B.isEmpty())continue;const bc=B.getCenter(new THREE.Vector3()),ax=Math.abs(bc.x)/Math.max(.1,h.hw)>Math.abs(bc.z)/Math.max(.1,h.hd)?"z":"x",dp=ax==="z"?"x":"z";
+    const hit=(d)=>{const b=B.clone();b.min[ax]+=d-.12;b.max[ax]+=d+.12;b.min.y-=.1;b.max.y+=.1;return W.some(w=>!(w.max[ax]<b.min[ax]||w.min[ax]>b.max[ax]||w.max.y<b.min.y||w.min.y>b.max.y||Math.abs((w.min[dp]+w.max[dp])/2-(b.min[dp]+b.max[dp])/2)>.6))};if(!hit(0))continue;let best=null;
+    for(let k=1;k<=40&&best===null;k++)for(const sgn of [1,-1]){const d=sgn*k*.05;if(!hit(d)){best=d;break}}
+    if(best===null){L.forEach(o=>{o.visible=false;o.userData.scHid=true})}else L.forEach(o=>{o.position[ax]+=best})}}
 // ---------- цвета материалов локации (фасад чайханы и т.п.) ----------
 const MATGRP={choyxona:[["Фасад чайханы",["plaster_darkgrey"],"#dcdcd8"],["Соседние дома",["plaster_cream","plaster_peach","plaster_white"],""],["Рамы окон соседей",["frame_white"],""],["Козырёк и карниз",["white_paint"],""]]};
 function matCols(k){k=k||(cur?cur.scene:sceneKey);const o={},G=MATGRP[k]||[],mc=SCS(k).matcol||{};for(const [,mats,def] of G)for(const m of mats){const v=mc[m]!==undefined?mc[m]:def;if(v)o[m]=v}return o}
@@ -2246,7 +2255,9 @@ function renderCols(pre){const el=$("sCol");if(!pre||!HG[pre]){el.hidden=true;el
     {const rb=row.querySelector("[data-sroof]");if(rb)rb.onclick=()=>{commitHist();q.roofCut=!q.roofCut;if(!q.roofCut)delete q.roofCut;delete q.roofKeep;commitHist();changed();renderCols(pre)}}
     {const cb=row.querySelector("[data-scor]");if(cb)cb.onclick=()=>{commitHist();q.corner=!q.corner;commitHist();changed();renderCols(pre);st(!q.corner?"угол возвращён":cornerPair(q)?"угол срезан — рустовку на этом углу убирает кнопка «Углы»":"не срезал: на соседней стене у самого угла стоит окно или дверь — сдвинь или убери его и нажми ещё раз")}}
     row.querySelector("[data-sdel]").onclick=()=>{commitHist();SCS().segs=SCS().segs.filter(x=>x!==q);commitHist();changed();renderCols(pre)}});
-  {const hs=el.querySelector("#hsT");if(hs)hs.onchange=()=>{commitHist();const H=SCS().hstyle||(SCS().hstyle={});if(hs.value)H[pre]=hs.value;else delete H[pre];commitHist();changed();hs.blur()}}
+  {const hs=el.querySelector("#hsT");if(hs)hs.onchange=()=>{commitHist();const H=SCS().hstyle||(SCS().hstyle={}),S0=SCS(),P=S0.hsPrev||(S0.hsPrev={}),K=["colors","winG","plinth","roofT"],snap=()=>{const o={};for(const k of K)o[k]=S0[k]&&S0[k][pre]!==undefined?JSON.parse(JSON.stringify(S0[k][pre])):null;return o},put=o=>{for(const k of K){S0[k]=S0[k]||{};if(o[k]==null)delete S0[k][pre];else S0[k][pre]=o[k]}};
+    const was=H[pre]||"";if(was!==hs.value){const cur0=snap();if(P[pre+"|"+hs.value])put(P[pre+"|"+hs.value]);P[pre+"|"+was]=cur0}
+    if(hs.value)H[pre]=hs.value;else delete H[pre];commitHist();changed();hs.blur()}}
   {const rt=el.querySelector("#rfT");if(rt)rt.onchange=()=>{commitHist();if(rt.value)SCS().roofT[pre]=rt.value;else delete SCS().roofT[pre];commitHist();changed();rt.blur()};
     el.querySelectorAll("[data-iv]").forEach(i=>i.onchange=()=>{commitHist();const S0=SCS(),k=pre+"|"+i.dataset.iv,o0=Object.entries(S0.ivy).find(e=>e[0].startsWith(pre+"|"));if(i.value)S0.ivy[k]=Object.assign({h:o0?o0[1].h:100,dn:o0?o0[1].dn:100,sz:o0?o0[1].sz:100},S0.ivy[k],{k:i.value});else delete S0.ivy[k];commitHist();changed();i.blur()});
     for(const [sl,f] of [["[data-ivh]","h"],["[data-ivd]","dn"],["[data-ivs]","sz"]]){const i=el.querySelector(sl);if(i){i.onkeydown=e=>e.stopPropagation();i.onfocus=()=>commitHist();i.onchange=()=>commitHist();i.oninput=()=>{const v=+i.value;if(!(v>=10))return;for(const k in SCS().ivy)if(k.startsWith(pre+"|"))SCS().ivy[k][f]=v;changed()}}}}
