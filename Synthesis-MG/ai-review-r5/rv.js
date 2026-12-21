@@ -84,7 +84,7 @@ function srcs(m){const r=[],p=PVB[pvKey(m)];
   if(m.prev)r.push(["prev","Прошлая"]);
   const c=PBY[CMP[m.id]];if(c)r.push(["cmp",c.var+" · ит. "+c.it]);return r}
 function tgt(m){const c=CP[m.id];if(!c||!c.on)return null;const s=cpOf(m).src,p=PVB[pvKey(m)];
-  if((s==="pv"||s==="bg")&&p)return{src:BASE+"../ai-review-pv/"+p.key+(s==="pv"?"_k":"_bg")+".jpg",lbl:(s==="pv"?"Превиз":"3D-фон")+" · "+p.name+" · "+(p.it===2?"обновлённый "+p.date:"первая итерация "+p.date),fill:1};
+  if((s==="pv"||s==="bg")&&p)return{src:BASE+"../ai-review-pv/"+p.key+(s==="pv"?"_k":"_bg")+".jpg",lbl:(s==="pv"?"Превиз":"3D-фон")+" · "+p.name+" · "+(p.it===2?"обновлённый "+p.date:"первая итерация "+p.date)};
   if(s==="prev"&&m.prev)return{src:prevSrc(m),lbl:"Прошлая · "+prevLabel(m)};
   const cc=PBY[CMP[m.id]];if(s==="cmp"&&cc)return{src:csrc(cc),lbl:(cc.ok?"✓ ":"")+clbl(cc)};return null}
 const MODES=[["over","Наложить"],["wipe","Шторка"],["diff","Разница"],["side","Рядом"]];
