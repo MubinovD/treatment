@@ -1,13 +1,21 @@
-(()=>{if(new URLSearchParams(location.search).has("agency"))return; // compact AI-background progress for other pages
+(()=>{if(new URLSearchParams(location.search).has("agency"))return; // AI-background progress block for review pages (team only)
 const SB="https://ntlgjajvqegubmexstpk.supabase.co/rest/v1/shots",K="sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3";
 const s=document.currentScript,base=s.src.replace(/pgbar\.js.*$/,"");
-const host=document.querySelector("header.top .wrap");if(!host)return;
-const a=document.createElement("a");a.href=base;a.className="pgmini";a.title="Прогресс ИИ-фонов";
-const st=document.createElement("style");st.textContent=".pgmini{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:inherit;border:1px solid #262a30;border-radius:999px;padding:6px 12px;min-height:36px;white-space:nowrap}.pgmini .b{display:flex;width:90px;height:6px;border-radius:3px;overflow:hidden;background:#262a30}.pgmini .b i{height:100%}";
-document.head.appendChild(st);const sp=host.querySelector(".sp");sp?sp.after(a):host.appendChild(a);
+const anc=document.querySelector("p.intro")||document.querySelector("#filters")||document.querySelector("main");
+const box=document.createElement("section");box.className="pgblk";
+const st=document.createElement("style");st.textContent=`.pgblk{margin:16px 0 0;padding:14px 16px;background:#171a1e;border-radius:12px}
+.pgblk .r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pgblk .t{font-size:15px}.pgblk .t b{font-size:22px;font-weight:500;margin-right:4px}.pgblk .pc{color:#8b949e}
+.pgblk .sp{flex:1}.pgblk a.bt{border:1px solid #262a30;border-radius:999px;padding:7px 14px;font-size:14px;color:#e9ecef;min-height:38px;display:inline-flex;align-items:center}.pgblk a.bt.acc{background:#f2c230;color:#111;border-color:#f2c230}
+.pgblk .b{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#262a30;margin:12px 0 8px}.pgblk .b i{height:100%}
+.pgblk .lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#8b949e}.pgblk .lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.pgblk .lg b{color:#e9ecef;font-weight:400;margin-left:4px}`;
+document.head.appendChild(st);anc.before(box);
+const L=[["done","Сдали","#3fb950"],["fix","Вносятся правки","#e3a72f"],["wip","В процессе","#f2c230"],["todo","Не начинали","#4a5059"]];
 function draw(rows){const D=(window.PG_SHOTS||[]).map(d=>({...d,...(rows["pg:"+d.c]||{})})).filter(x=>x.bg);
-  const n=D.length,c=k=>D.filter(x=>(x.st||"todo")===k).length,col={done:"#3fb950",fix:"#e3a72f",wip:"#f2c230",todo:"#4a5059"};
-  a.innerHTML=`ИИ-фоны ${c("done")}/${n}<span class="b">${["done","fix","wip","todo"].map(k=>`<i style="width:${n?100*c(k)/n:0}%;background:${col[k]}"></i>`).join("")}</span>`}
+  const n=D.length,c=k=>D.filter(x=>(x.st||"todo")===k).length,pct=n?Math.round(100*c("done")/n):0;
+  box.innerHTML=`<div class="r"><span class="t"><b>${c("done")}</b> из ${n} ИИ-фонов сдали <span class="pc">${pct}%</span></span><span class="sp"></span><a class="bt" href="${base}">Все шоты</a><a class="bt acc" href="${base}edit/">Настроить статусы</a></div>
+  <div class="b">${L.map(([k,,col])=>`<i style="width:${n?100*c(k)/n:0}%;background:${col}"></i>`).join("")}</div>
+  <div class="lg">${L.map(([k,nm,col])=>`<span><i style="background:${col}"></i>${nm}<b>${c(k)}</b></span>`).join("")}</div>`}
 const go=()=>{draw({});fetch(SB+"?project_id=eq.mg-ai-progress&select=id,data",{headers:{apikey:K,Authorization:"Bearer "+K},cache:"no-store"}).then(r=>r.json()).then(j=>{const r={};j.forEach(x=>r[x.id]=x.data);draw(r)}).catch(()=>{})};
 if(window.PG_SHOTS)go();else{const d=document.createElement("script");d.src=base+"data.js?v="+Date.now();d.onload=go;document.head.appendChild(d)}
+setInterval(go,30000);
 })();
