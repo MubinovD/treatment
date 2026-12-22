@@ -5,16 +5,16 @@
 <style>
 main.wrap{max-width:1800px}
 .lay{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-@media(max-width:900px){.lay{grid-template-columns:1fr}}
+@media(max-width:900px){.lay{gap:4px}main.wrap{padding:0 4px}.pane h2{font-size:12px;min-height:30px}.pane h2 span{display:none}h1 small{display:none}.strip{grid-template-columns:repeat(5,1fr)!important;gap:3px}.vc .bt button{min-height:30px;font-size:11px}.note{font-size:12px!important}.pickb{font-size:12px;padding:8px 10px}}
 .pane h2{font-size:14px;font-weight:500;margin:0 0 8px;display:flex;gap:8px;align-items:center}.pane h2 span{color:var(--mut);font-weight:400}
-.view{position:relative;aspect-ratio:1280/853;background:#000;border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.view{position:relative;aspect-ratio:1280/853;max-height:calc(100svh - 150px);margin:0 auto;background:#000;border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .view .top{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
 .view .ln{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:var(--acc)}
 .view .kn{position:absolute;top:50%;left:var(--x,50%);width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:var(--acc);color:#111;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 .view .tg{position:absolute;top:8px;font-size:12px;background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:6px}.view .tg.a{left:8px}.view .tg.b{right:8px}
 .view.one .top,.view.one .ln,.view.one .kn,.view.one .tg.b{display:none}
-.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;max-width:900px}
 .vc{background:var(--bg2);border-radius:8px;overflow:hidden;border:2px solid transparent;position:relative}.vc.pick{border-color:var(--ok)}
 .vc img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;cursor:pointer}
 .vc .bt{display:flex;gap:2px;padding:4px}.vc .bt button{flex:1;font-size:12px;border:1px solid var(--line);background:none;border-radius:6px;padding:5px 0;cursor:pointer;color:var(--fg);min-height:32px}
@@ -24,21 +24,22 @@ main.wrap{max-width:1800px}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .pickb{font-size:14px;font-weight:500;background:var(--ok);color:#111;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;min-height:42px}
 .who{font-size:13px;color:var(--mut)}
-@media(max-width:600px){.strip{grid-template-columns:repeat(3,1fr)}}
+
 </style></head>
 <body><header class="top"><div class="wrap"><h1>MG HS · садовник и машина<small>варианты дома, выбрать один</small></h1><span class="sp"></span><button class="pill" id="me">Представиться</button><button class="pill thm" id="theme" aria-label="Тема"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button></div></header>
 <main class="wrap">
-<p class="note" style="color:var(--fg);font-size:14px;margin-top:14px">Слева кадр с садовником (HS 60s sh010): под ним пять вариантов, кнопками <b style="color:#4a90e2">A</b> и <b style="color:var(--acc)">B</b> ставите два варианта на шторку и тянете линию. Справа кадр с машиной (HS 30s sh010), чтобы сверять дом и двор на одном экране. Клавиши ← → двигают шторку, 1–5 ставят вариант на B.</p>
+<p class="note" style="color:var(--fg);font-size:14px;margin-top:14px">Слева кадр с садовником (HS 60s sh010), справа кадр с машиной (HS 30s sh010). Ниже пять вариантов садовника: кнопками <b style="color:#4a90e2">A</b> и <b style="color:var(--acc)">B</b> ставите два варианта на шторку и тянете линию. Клавиши ← → двигают шторку, 1–5 ставят вариант на B.</p>
 <div class="lay">
  <section class="pane"><h2>Садовник <span>HS 60s sh010</span><span class="sp"></span><label class="sw"><input type="checkbox" id="wipe" checked> Шторка</label></h2>
   <div class="view" id="v"><img class="bot" id="ib" alt=""><img class="top" id="ia" alt=""><i class="ln"></i><i class="kn">⇆</i><span class="tg a" id="ta"></span><span class="tg b" id="tb"></span></div>
-  <div class="strip" id="strip"></div>
-  <div class="ctl"><button class="pickb" id="pick">Выбираю вариант A</button><span class="who" id="votes"></span></div>
  </section>
  <section class="pane"><h2>Машина <span>HS 30s sh010</span></h2>
   <div class="view one"><img src="img/MG_HS_30s_sh010_villa_tg_9770.jpg" alt="Кадр с машиной во дворе"></div>
  </section>
-</div><div style="height:60px"></div></main><div id="toast"></div>
+</div>
+<div class="strip" id="strip"></div>
+<div class="ctl"><button class="pickb" id="pick">Выбираю вариант A</button><span class="who" id="votes"></span></div>
+<div style="height:60px"></div></main><div id="toast"></div>
 <script>
 (()=>{
 const SB="https://ntlgjajvqegubmexstpk.supabase.co/rest/v1/shots",K="sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3",PID="mg-ai-pick",H={apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"};
