@@ -53,7 +53,7 @@ function roundsHtml(){if(!ITS.length)return"";const cur=ITS[ITS.length-1],first=
   const base=location.href.replace(/ai-progress\/.*$/,"");
   return`<section class="rounds"><h2>Круги правок</h2>
   <div class="rcur"><div class="row"><b>Сейчас: итерация ${cur.n}${cur.title?" · «"+esc(cur.title)+"»":""}</b><button class="pill ren" data-ren="${cur.n}" title="Подписать итерацию">✎</button><span class="mut">${cur.date} · ${cur.frames} кадров · ${cur.shots.length} шотов</span><span class="sp"></span>
-  <a class="pill" href="${BASE}../${cur.url}">Открыть</a><button class="pill" data-copy="${base+cur.url}">Ссылка для нас</button><button class="pill" data-copy="${base+cur.url}?agency">Ссылка для агентства</button></div>
+  <a class="pill" href="${BASE}../${cur.url}">Открыть</a><button class="pill" data-copy="${base+cur.url}">Ссылка для нас</button><button class="pill" data-copy="${base+cur.url+(cur.url.includes("?")?"&":"?")}agency">Ссылка для агентства</button></div>
   <div class="resp">${resp(cur)}</div>
   ${neu.length?`<div class="sh"><span class="mut">Новые шоты:</span> ${neu.map(nm).join(", ")}</div>`:""}${old.length?`<div class="sh"><span class="mut">Хвост с прошлых кругов:</span> ${old.map(c=>nm(c)+` <span class="mut">с ${first(c)}-й</span>`).join(", ")}</div>`:""}</div>
   <details><summary>Прошлые итерации</summary>${ITS.slice(0,-1).reverse().map(it=>`<div class="rold"><a href="${BASE}../${it.url}">Итерация ${it.n}${it.title?" · «"+esc(it.title)+"»":""}</a> <button class="pill ren" data-ren="${it.n}" title="Подписать итерацию">✎</button> <span class="mut">${it.date} · ${it.frames} кадров</span><div class="resp">${resp(it)}</div></div>`).join("")}</details></section>`}

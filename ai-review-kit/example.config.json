@@ -1,0 +1,17 @@
+{
+ "prefix": "agrodep-ai",
+ "name": "Агробанк",
+ "full": "Агробанк. Депозиты",
+ "agency": "Агентство",
+ "teamLabel": "Дамир",
+ "quick": ["Дамир"],
+ "people": [["Дамир", ["damir", "mubinovs"]]],
+ "groups": [["S1", "Сцена 1"], ["S2", "Сцена 2"]],
+ "shots": [
+  {"c": "S1_sh010", "l": "Сцена 1 · sh010", "short": "S1 sh010", "s": "S1", "bg": true, "keys": ["S1_sh010", "sc1 sh010"]},
+  {"c": "S1_sh020", "l": "Сцена 1 · sh020", "short": "S1 sh020", "s": "S1", "bg": true, "pv": "p1"},
+  {"c": "S2_sh010", "l": "Сцена 2 · sh010", "short": "S2 sh010", "s": "S2", "bg": false}
+ ],
+ "pv": [{"key": "p1", "name": "S1 sh020", "loc": "Гостиная", "date": "", "bg": false}],
+ "picks": {}
+}
