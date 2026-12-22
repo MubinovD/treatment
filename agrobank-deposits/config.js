@@ -51,7 +51,7 @@ window.AIR={
    "s": "D",
    "bg": true,
    "pv": "k01",
-   "st": "todo",
+   "st": "wip",
    "vst": "todo",
    "keys": [
     "kadr01",
@@ -438,6 +438,14 @@ window.AIR={
   {
    "key": "k05",
    "name": "Кадр 05",
+   "loc": "Рахматбой",
+   "date": "17.12",
+   "bg": false,
+   "it": 1
+  },
+  {
+   "key": "k05b",
+   "name": "Кадр 05, конец",
    "loc": "Рахматбой",
    "date": "17.12",
    "bg": false,
