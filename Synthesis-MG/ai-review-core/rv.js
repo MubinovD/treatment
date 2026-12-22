@@ -124,7 +124,7 @@ function setVer(id,v,scope){VER[id]=v;const m=BYID[id],old=v==="old";
   $$(`[data-sw="${id}"] [data-ver]`).forEach(b=>b.classList.toggle("on",b.dataset.ver===v))}
 const CHK={ok:["✓","var(--ok)","сделано"],part:["~","var(--fix)","частично"],no:["✗","var(--no)","не сделано"],q:["?","#8b949e","проверить"]};
 const PREVN={};let PREVN_LOADED=false;
-async function loadPrevNotes(){const refs=IMGS.filter(m=>!m.check&&m.prevRef).map(m=>m.prevRef);if(!refs.length)return;
+async function loadPrevNotes(){const refs=IMGS.filter(m=>m.prevRef).map(m=>m.prevRef);if(!refs.length)return;
   const pids=[...new Set(refs.map(r=>r.pid))];
   try{const r=await fetch(SB.u+"?project_id=in.("+pids.join(",")+")&select=id,project_id,data",{headers:H,cache:"no-store"});const j=await r.json();
     j.forEach(x=>{const d=x.data||{};if(d.del||!(d.kind==="rv-note"||d.kind==="rv-reply")||!d.img)return;(PREVN[x.project_id+"|"+d.img]=PREVN[x.project_id+"|"+d.img]||[]).push(d)});
@@ -133,9 +133,9 @@ function prevNotesHtml(m,open){const r=m.prevRef;if(!r)return"";const ns=(PREVN[
   if(!PREVN_LOADED)return"";if(!ns.length)return`<div class="chk mut" style="font-size:13px;padding:6px 0">К прошлой версии комментариев не было</div>`;
   const nm=d=>esc(typeof canon==="function"?canon(d.name):d.name);
   return`<details class="chk"${open?" open":""}><summary>Комментарии к прошлой версии: ${ns.length}</summary><ul>${ns.map(d=>`<li><b style="color:${d.kind==="rv-reply"?"var(--mut)":(V[d.tone]?V[d.tone].hex:"var(--mut)")}">${d.kind==="rv-reply"?"↳":"•"}</b><span><span class="mut">${nm(d)}:</span> ${esc(d.text||"")}</span></li>`).join("")}</ul></details>`}
-function chkHtml(m,open){const c=m.check||[];if(!c.length)return prevNotesHtml(m,open);const n={};c.forEach(([s])=>n[s]=(n[s]||0)+1);
+function chkHtml(m,open){const c=m.check||[];if(!c.length)return prevNotesHtml(m,open);const pn=prevNotesHtml(m,false);const n={};c.forEach(([s])=>n[s]=(n[s]||0)+1);
   const sum=["ok","part","no","q"].filter(k=>n[k]).map(k=>`<span style="color:${CHK[k][1]}">${CHK[k][0]} ${n[k]}</span>`).join(" · ");
-  return `<details class="chk"${open?" open":""}><summary>Прошлые правки: ${sum}</summary><ul>${c.map(([s,t])=>`<li><b style="color:${CHK[s][1]}">${CHK[s][0]}</b><span>${esc(t)}</span></li>`).join("")}</ul></details>`}
+  return `<details class="chk"${open?" open":""}><summary>Прошлые правки: ${sum}</summary><ul>${c.map(([s,t])=>`<li><b style="color:${CHK[s][1]}">${CHK[s][0]}</b><span>${esc(t)}</span></li>`).join("")}</ul></details>`+pn}
 
 /* ---------- derived ---------- */
 function votes(img){return Object.values(ROWS).filter(d=>d.kind==="rv-verdict"&&d.img===img&&d.v).sort((a,b)=>a.t-b.t)}

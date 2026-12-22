@@ -18,9 +18,9 @@ const dynPrev=imgs.filter(d=>d.n<N||!N).sort((a,b)=>b.n-a.n).map(d=>({id:d.id,g:
 window.RV_PREV=window.RV_PREV?dynPrev.concat(window.RV_PREV):dynPrev.concat(S.prev);
 window.RV_PV=window.RV_PV||S.pv;
 if(N){window.RV_PID=window.RV_PID||"mg-ai-review-r"+N;window.RV_KEY=window.RV_KEY||"rv"+N}
+const ttl=meta&&meta.title?" · "+meta.title:"";
+if(N){const sm=document.querySelector("h1 small");if(sm)sm.textContent="итерация "+N+ttl;document.title="MG — AI-кадры, итерация "+N+ttl}
 if(!window.RV_STATIC_PAGE){
-  const sm=document.querySelector("h1 small");if(sm)sm.textContent="итерация "+N;
-  document.title="MG — AI-кадры, итерация "+N;
   const it=document.querySelector("p.intro");
   if(it){if(!meta&&!mine.length)it.innerHTML="Итерации "+N+" нет. Проверьте ссылку.";
     else it.textContent=(meta&&meta.intro)||("Итерация "+N+(meta&&meta.date?" ("+meta.date+")":"")+": "+mine.length+" кадров. Под каждым — «Композит» с превизом, 3D-фоном и прошлой версией, ниже комментарии к прошлой версии.")}

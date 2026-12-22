@@ -35,7 +35,7 @@ async function loadDynIters(){try{const r=await fetch(SB.u+"?project_id=eq.mg-ai
     let it=ITS.find(i=>i.n===m.n);
     if(!it){it={n:m.n,url:"ai-review-n/?n="+m.n,pid:"mg-ai-review-r"+m.n,date:m.date||"",frames:0,shots:[],title:m.title||""};ITS.push(it)}
     if(it.static0==null)it.static0=it.url.startsWith("ai-review-n")?0:it.frames;it.frames=it.static0+imgs.length;
-    shots.forEach(c=>{if(!it.shots.includes(c))it.shots.push(c)});if(m.lastAdd)it.lastAdd=m.lastAdd;if(m.title&&!it.title)it.title=m.title});
+    shots.forEach(c=>{if(!it.shots.includes(c))it.shots.push(c)});if(m.lastAdd)it.lastAdd=m.lastAdd;if(m.title)it.title=m.title});
   ITS.sort((a,b)=>a.n-b.n);
   // newest AI frame per shot
   DEF.forEach(x=>{const l=DYNI.filter(d=>d.code===x.c).sort((a,b)=>b.n-a.n||(b.t||0)-(a.t||0))[0];if(l){x.ai=l.ut;x.aipg=(ITS.find(i=>i.n===l.n)||{url:"ai-review-n/?n="+l.n}).url+"#"+l.id}});
@@ -52,11 +52,11 @@ function roundsHtml(){if(!ITS.length)return"";const cur=ITS[ITS.length-1],first=
   const neu=cur.shots.filter(c=>first(c)===cur.n),old=cur.shots.filter(c=>first(c)!==cur.n);
   const base=location.href.replace(/ai-progress\/.*$/,"");
   return`<section class="rounds"><h2>Круги правок</h2>
-  <div class="rcur"><div class="row"><b>Сейчас: итерация ${cur.n}${cur.title?" · «"+esc(cur.title)+"»":""}</b><span class="mut">${cur.date} · ${cur.frames} кадров · ${cur.shots.length} шотов</span><span class="sp"></span>
+  <div class="rcur"><div class="row"><b>Сейчас: итерация ${cur.n}${cur.title?" · «"+esc(cur.title)+"»":""}</b><button class="pill ren" data-ren="${cur.n}" title="Подписать итерацию">✎</button><span class="mut">${cur.date} · ${cur.frames} кадров · ${cur.shots.length} шотов</span><span class="sp"></span>
   <a class="pill" href="${BASE}../${cur.url}">Открыть</a><button class="pill" data-copy="${base+cur.url}">Ссылка для нас</button><button class="pill" data-copy="${base+cur.url}?agency">Ссылка для агентства</button></div>
   <div class="resp">${resp(cur)}</div>
   ${neu.length?`<div class="sh"><span class="mut">Новые шоты:</span> ${neu.map(nm).join(", ")}</div>`:""}${old.length?`<div class="sh"><span class="mut">Хвост с прошлых кругов:</span> ${old.map(c=>nm(c)+` <span class="mut">с ${first(c)}-й</span>`).join(", ")}</div>`:""}</div>
-  <details><summary>Прошлые итерации</summary>${ITS.slice(0,-1).reverse().map(it=>`<div class="rold"><a href="${BASE}../${it.url}">Итерация ${it.n}</a> <span class="mut">${it.date} · ${it.frames} кадров</span><div class="resp">${resp(it)}</div></div>`).join("")}</details></section>`}
+  <details><summary>Прошлые итерации</summary>${ITS.slice(0,-1).reverse().map(it=>`<div class="rold"><a href="${BASE}../${it.url}">Итерация ${it.n}${it.title?" · «"+esc(it.title)+"»":""}</a> <button class="pill ren" data-ren="${it.n}" title="Подписать итерацию">✎</button> <span class="mut">${it.date} · ${it.frames} кадров</span><div class="resp">${resp(it)}</div></div>`).join("")}</details></section>`}
 async function load(){
   try{const r=await fetch(SB.u+"?project_id=eq."+PID+"&select=id,data",{headers:H,cache:"no-store"});if(!r.ok)throw 0;
     const j=await r.json(),n={};j.forEach(x=>{if(x.data&&x.data.kind==="pg")n[x.id]=x.data});Object.assign(n,PEND);
@@ -125,6 +125,9 @@ function paint(){
   const me=$("#me");if(me)me.textContent=ME&&ME.name?ME.name:"Представиться";
 }
 document.addEventListener("click",e=>{
+  const rn=e.target.closest("[data-ren]");if(rn){const n=+rn.dataset.ren,it=ITS.find(i=>i.n===n)||{};const t=prompt("Подпись итерации "+n,it.title||"");if(t===null)return;
+    fetch(SB.u+"?project_id=eq.mg-ai-iters&id=eq.itm:"+n+"&select=data",{headers:H,cache:"no-store"}).then(r=>r.json()).then(j=>{const old=(j[0]&&j[0].data)||{kind:"it-meta",n,static:!String(it.url||"").startsWith("ai-review-n"),created:Date.now()};
+      return fetch(SB.u+"?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:"itm:"+n,project_id:"mg-ai-iters",data:{...old,title:t.trim()}}])})}).then(r=>{if(!r.ok)throw 0;it.title=t.trim();paint();toast("Подпись сохранена")}).catch(()=>toast("Не сохранилось, попробуйте ещё раз"));return}
   const cp=e.target.closest("[data-copy]");if(cp){const u=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Ссылка скопирована")).catch(()=>prompt("Скопируйте ссылку",u));return}
   const ob=e.target.closest("[data-open]");if(ob){const c=ob.dataset.open;OPEN.has(c)?OPEN.delete(c):OPEN.add(c);paint();return}
   if(e.target.closest("#theme")){theme(document.documentElement.dataset.theme==="light"?"dark":"light");return}

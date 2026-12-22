@@ -73,3 +73,5 @@ html[data-theme=light] a{color:#9a7300}
 .legend .sw{font-size:13px;color:var(--mut)}
 
 .hsel{width:auto;min-height:32px;padding:5px 26px 5px 9px}
+
+.pill.ren{min-height:30px;padding:3px 10px;font-size:13px}
