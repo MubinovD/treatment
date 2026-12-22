@@ -255,7 +255,7 @@ window.AIR={
    "s": "A",
    "bg": true,
    "pv": "k13",
-   "st": "todo",
+   "st": "wip",
    "vst": "todo",
    "keys": [
     "kadr13",
@@ -272,7 +272,7 @@ window.AIR={
    "s": "A",
    "bg": true,
    "pv": "k14",
-   "st": "todo",
+   "st": "wip",
    "vst": "todo",
    "keys": [
     "kadr14",
