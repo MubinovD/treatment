@@ -77,6 +77,13 @@ def hit(c,n):
             q='_'+re.sub(r'[^a-z0-9а-яё]+','_',k.lower()).strip('_')+'_';i=s.find(q)
             if i>=0 and(not b or len(q)>len(b[1])):b=(x,q,i)
     return s,b
+def poster(f):
+    """Обложка видео: <имя>.poster.jpg рядом или кадр из середины (нужен ffmpeg)."""
+    import subprocess
+    j=f[:-4]+'.poster.jpg'
+    if os.path.exists(j):return open(j,'rb').read()
+    t=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f]))/2
+    return subprocess.check_output(['ffmpeg','-v','error','-ss',str(t),'-i',f,'-frames:v','1','-q:v','2','-f','image2pipe','-c:v','mjpeg','-'])
 def add(p,src,title,to,dry):
     from PIL import Image;import hashlib,io
     Image.MAX_IMAGE_PIXELS=None
@@ -84,7 +91,7 @@ def add(p,src,title,to,dry):
     N=to or max([0,*me])+1
     if to and to not in me:die(f"итерации {to} нет, есть: {sorted(me)}")
     now=int(time.time()*1000);seen=set();ids={d['id'] for d in im if d['n']==N};new=[]
-    fs=sorted(f for f in os.listdir(src) if re.search(r'\.(png|jpe?g|webp)$',f,re.I))
+    fs=sorted(f for f in os.listdir(src) if re.search(r'\.(png|jpe?g|webp|mp4)$',f,re.I) and not re.search(r'\.poster\.\w+$',f,re.I))
     if not fs:die("в папке нет картинок")
     for f in fs:
         raw=open(os.path.join(src,f),'rb').read();h=hashlib.md5(raw).hexdigest()
@@ -94,20 +101,25 @@ def add(p,src,title,to,dry):
         i=re.sub(r'[^\w.-]+','_',re.sub(r'\s*\(\d+\)$','',re.sub(r'\.[a-z0-9]+$','',f,flags=re.I)),flags=re.A)
         while i in ids:i+='_'+''.join(random.choices(string.ascii_lowercase,k=4))
         ids.add(i);pr=sorted([d for d in im if x and d.get('code')==x['c'] and d['n']<N],key=lambda d:(-d['n'],-d.get('t',0)))
+        if f.lower().endswith('.mp4') and len(raw)>50*2**20:die('видео больше 50 МБ: '+f)
         d=dict(kind='it-img',n=N,id=i,code=x['c'] if x else'',g=x['l'] if x else c['name'],var=var,pv=(x or{}).get('pv',''),by='Claude',t=now)
         if pr:q=pr[0];d.update(prev=q['u'],prevName=f"итерация {q['n']} ({q['var']})",prevRef=dict(pid=f"{px}-review-r{q['n']}",img=q['id']))
         if to:d['addT']=now
-        print(f"{'!! шот не узнан' if not x else x['c']:<20} {var:<30} прошлая: {d.get('prevName','—')}   {f}");new.append((d,raw))
+        print(f"{'!! шот не узнан' if not x else x['c']:<20} {var:<30} прошлая: {d.get('prevName','—')}   {f}");new.append((d,raw,f))
     if dry:print("Проверка без загрузки: итерация",N);return
     rnd=''.join(random.choices(string.ascii_lowercase+string.digits,k=5))
     base=len([d for d in im if d['n']==N])
-    for o,(d,raw) in enumerate(new):
+    for o,(d,raw,f) in enumerate(new):
+        vraw=None
+        if f.lower().endswith('.mp4'):vraw=raw;raw=poster(os.path.join(src,f))
         I=Image.open(io.BytesIO(raw)).convert('RGB');d['w'],d['h']=I.size;d['ord']=base+o
         for k,W,q,sub in(('u',2400,86,''),('ut',720,80,'t/')):
             J=I if I.width<=W else I.resize((W,round(I.height*W/I.width)),Image.LANCZOS);buf=io.BytesIO();J.save(buf,'JPEG',quality=q,progressive=True)
             path=f"{px}-iters/r{N}/{sub}{d['id']}-{rnd}.jpg";req('/storage/v1/object/media/'+urllib.parse.quote(path),buf.getvalue(),'image/jpeg',{'cache-control':'max-age=31536000'});d[k]=f"{SB}/storage/v1/object/public/media/{path}"
+        if vraw:
+            path=f"{px}-iters/r{N}/v/{d['id']}-{rnd}.mp4";req('/storage/v1/object/media/'+urllib.parse.quote(path),vraw,'video/mp4',{'cache-control':'max-age=31536000'});d['vid']=f"{SB}/storage/v1/object/public/media/{path}"
         put([dict(id=f"it:{N}:{d['id']}",project_id=px+'-iters',data=d)]);print("загружен",d['id'])
-    al=[d for d in im if d['n']==N]+[d for d,_ in new];old=me.get(N,{})
+    al=[d for d in im if d['n']==N]+[x[0] for x in new];old=me.get(N,{})
     m={**old,'kind':'it-meta','n':N,'title':title or old.get('title',''),'date':old.get('date') or time.strftime('%d.%m'),'created':old.get('created') or now,'frames':len(al),'shots':sorted({d['code'] for d in al if d['code']}),'by':'Claude'}
     if to:m['lastAdd']=now
     put([dict(id=f"itm:{N}",project_id=px+'-iters',data=m)]);links(p,N)

@@ -80,7 +80,13 @@ function autoFill(f,force){if(!f.code&&!force)f.code=codeOf(f.name);
   const cs=prevCands(f.code);if(force||f.prevKey==null||!cs.some(c=>c.src+"/"+c.id===f.prevKey))f.prevKey=cs[0]?cs[0].src+"/"+cs[0].id:"";
   if(force||f.pv==null)f.pv=(S.byCode[f.code]||{}).pv||"";
   const p=cs[0];f.g=p?p.g:((S.byCode[f.code]||{}).l||AIR.name);}
-function addFiles(list){[...list].filter(f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp)$/i.test(f.name)).forEach(file=>{
+function poster(file){return new Promise((res,rej)=>{const v=document.createElement("video"),u=URL.createObjectURL(file),end=()=>URL.revokeObjectURL(u);v.muted=true;v.playsInline=true;v.preload="auto";
+  v.onloadeddata=()=>{v.currentTime=v.duration/2};v.onerror=()=>{end();rej(0)};
+  v.onseeked=()=>{const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);end();c.toBlob(b=>b?res(b):rej(0),"image/jpeg",.92)};v.src=u})}
+async function addVideo(file){const name=file.name;if(FILES.some(f=>f.name===name&&f.size===file.size)){toast("Дубликат пропущен: "+name);return}
+  if(file.size>50*1048576){toast("Видео больше 50 МБ: "+name);return}
+  try{const p=await poster(file),f={file:p,vfile:file,name,size:file.size,url:URL.createObjectURL(p),code:"",var:varOf(name,""),st:""};autoFill(f);FILES.push(f);paint();analyse()}catch(e){toast("Браузер не открыл видео: "+name)}}
+function addFiles(list){[...list].filter(f=>/\.mp4$/i.test(f.name)).forEach(addVideo);[...list].filter(f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp)$/i.test(f.name)).forEach(file=>{
   const name=file.name;if(FILES.some(f=>f.name.replace(/\s*\(\d+\)(\.\w+)$/,"$1")===name.replace(/\s*\(\d+\)(\.\w+)$/,"$1")&&f.size===file.size)){toast("Дубликат пропущен: "+name);return}
   const f={file,name,size:file.size,url:URL.createObjectURL(file),code:"",var:varOf(name,""),st:""};autoFill(f);FILES.push(f)});paint();analyse()}
 const dz=$("#drop");dz.onclick=()=>$("#file").click();$("#file").onchange=e=>{addFiles(e.target.files);e.target.value=""};
@@ -114,7 +120,7 @@ function paint(){paintMode();
 async function toJpeg(file,w){const bm=await createImageBitmap(file);const sc=Math.min(1,w/bm.width),cw=Math.round(bm.width*sc),ch=Math.round(bm.height*sc);
   const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const cx=cv.getContext("2d");cx.imageSmoothingQuality="high";cx.drawImage(bm,0,0,cw,ch);
   const b=await new Promise(r=>cv.toBlob(r,"image/jpeg",w>1000?.86:.8));const W=bm.width,Hh=bm.height;bm.close&&bm.close();return{b,W,H:Hh}}
-async function up(path,blob){for(let a=0;a<3;a++){try{const r=await fetch(ST+"media/"+path,{method:"POST",headers:{...H,"Content-Type":"image/jpeg","cache-control":"max-age=31536000"},body:blob});if(r.ok)return ST+"public/media/"+path}catch(e){}}throw new Error("upload")}
+async function up(path,blob,ct="image/jpeg"){for(let a=0;a<3;a++){try{const r=await fetch(ST+"media/"+path,{method:"POST",headers:{...H,"Content-Type":ct,"cache-control":"max-age=31536000"},body:blob});if(r.ok)return ST+"public/media/"+path}catch(e){}}throw new Error("upload")}
 async function putRows(rows){const r=await fetch(REST+"?on_conflict=id",{method:"POST",headers:{...H,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(rows)});if(!r.ok)throw new Error("db")}
 let BUSY=false;
 $("#go").onclick=async()=>{if(BUSY||!FILES.length)return;
@@ -127,8 +133,10 @@ $("#go").onclick=async()=>{if(BUSY||!FILES.length)return;
     try{f.st="сжимаю…";paint();const full=await toJpeg(f.file,2400),th=await toJpeg(f.file,720);
       let id=idOf(f.name);while(existing.has(id))id+="_"+rid();existing.add(id);
       f.st="загружаю…";paint();const k=rid(),u=await up(`${AIR.prefix}-iters/r${N}/${id}-${k}.jpg`,full.b),ut=await up(`${AIR.prefix}-iters/r${N}/t/${id}-${k}.jpg`,th.b);
+      const vid=f.vfile?await up(`${AIR.prefix}-iters/r${N}/v/${id}-${k}.mp4`,f.vfile,"video/mp4"):"";
       const pc=catalog().find(c=>c.src+"/"+c.id===f.prevKey);
       const d={kind:"it-img",n:N,id,code:f.code,g:f.g||AIR.name,var:f.var,w:full.W,h:full.H,u,ut,pv:f.pv||"",ord:ord++,by,t:now};
+      if(vid)d.vid=vid;
       if(pc){d.prev=pc.u?pc.u:pc.src+"/img/"+pc.id;d.prevName="итерация "+pc.it+(pc.var?" ("+pc.var+")":"");d.prevRef={pid:pidOf(pc.src),img:pc.id}}
       if(!isNew)d.addT=now;
       await putRows([{id:`it:${N}:${id}`,project_id:AIR.prefix+"-iters",data:d}]);f.st="готово";done.push(d);paint()}

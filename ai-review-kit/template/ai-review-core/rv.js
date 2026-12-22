@@ -209,7 +209,7 @@ let FILTER=ls.g("rv.filter","all");
 function cardHtml(m){
   const o=overall(m.id),my=myVote(m.id);
   return `<article class="card v-${o.k}" id="c-${m.id}" data-img="${m.id}">
-    ${duo(m,`<div class="fig" data-open="${m.id}" style="aspect-ratio:${m.w}/${m.h}"><img src="${IS(m)}" loading="lazy" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}<span class="hint">Отметить на кадре</span><span class="vbadge">Прошлая версия · ${prevLabel(m)}</span></div>`)}
+    ${duo(m,`<div class="fig" data-open="${m.id}" style="aspect-ratio:${m.w}/${m.h}"><img src="${IS(m)}" loading="lazy" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}${m.vid?`<button class="vplay" data-vid="${m.id}" aria-label="Смотреть видео"><i></i>Видео</button>`:""}<span class="hint">Отметить на кадре</span><span class="vbadge">Прошлая версия · ${prevLabel(m)}</span></div>`)}
     <div class="body">
       ${false?`<div class="vsw" data-sw="${m.id}"><button data-ver="new" class="on">Новая</button><button data-ver="old">Прошлая · ${prevLabel(m)}</button></div>`:""}
       ${newBadge(m)}<div class="row"><span class="var">${esc(m.var)}</span><span class="sp"></span><span class="ov">${ovText(o)}${o.n?` · ${o.n}`:""}</span></div>
@@ -286,6 +286,7 @@ function paintSocial(){
 }
 function bindReview(){
   document.addEventListener("click",e=>{
+    const vb=e.target.closest("[data-vid]");if(vb){openVid(vb.dataset.vid);return}
     const sv=e.target.closest("[data-sw] [data-ver]");if(sv){const id=sv.closest("[data-sw]").dataset.sw;if(e.target.closest("#ed")){ED.old=sv.dataset.ver==="old";paintEd();}else setVer(id,sv.dataset.ver);return}
     const rb=e.target.closest("[data-rbox]");if(rb){const nid=rb.dataset.rbox;needMe(()=>{OPENR.add(nid);paint();const i=$(`#ed.on input[data-rin="${nid}"]`)||$(`input[data-rin="${nid}"]`);if(i){if(rb.dataset.at&&rb.dataset.at!==ME.name&&!i.value)i.value="@"+rb.dataset.at+" ";i.focus();i.setSelectionRange(i.value.length,i.value.length)}});return}
     const rs=e.target.closest("[data-rsend]");if(rs){sendReply(rs.dataset.rsend);return}
@@ -306,7 +307,7 @@ function bindReview(){
     if(t.dataset.f){FILTER=t.dataset.f;ls.s("rv.filter",FILTER);paint();window.scrollTo({top:0});return}
     if(t.dataset.v){if(e.target.closest("#ed"))return;vote(t.dataset.img,t.dataset.v);return}
     if(t.dataset.open){openEd(t.dataset.open);return}
-    if(t.dataset.send){const k="c:"+t.dataset.send,i=$(`input[data-free="${t.dataset.send}"]`);const v=i.value.trim(),p=stageUrls(k);if(stageBusy(k))return toast("Картинка ещё загружается");if(!v&&!p.length)return i.focus();addNote(t.dataset.send,v,null,null,p);i.value="";clearStage(k);return}
+    if(t.dataset.send){const k="c:"+t.dataset.send,i=$(`input[data-free="${t.dataset.send}"]`);const v=i.value.trim(),p=stageUrls(k);if(stageBusy(k))return toast("Картинка ещё загружается");if(!v&&!p.length)return i.focus();i.value="";clearStage(k);addNote(t.dataset.send,v,null,null,p);return}
     if(t.dataset.pick){pickFiles(t.dataset.pick);return}
     if(t.dataset.unstage){const[k,id]=t.dataset.unstage.split("|");STAGE[k]=(STAGE[k]||[]).filter(x=>x.id!==id);paintStage(k);return}
     if(t.dataset.lb){e.preventDefault();lightbox(t.dataset.lb);return}
@@ -320,6 +321,25 @@ function bindReview(){
   document.addEventListener("keydown",e=>{const i=e.target;if(i.dataset&&i.dataset.free&&e.key==="Enter"){e.preventDefault();$(`button[data-send="${i.dataset.free}"]`).click()}});
   bindEd();
 }
+
+/* ---------- video: player over the page, comment with timecode and the paused frame ---------- */
+let VID=null;
+const tcode=t=>Math.floor(t/60)+":"+(t%60<10?"0":"")+(Math.floor(t%60*10)/10).toFixed(1);
+function vidBox(){let b=$("#vp");if(b)return b;b=document.createElement("div");b.id="vp";
+  b.innerHTML=`<div class="vh"><b></b><span class="sp"></span><button class="tool" data-vx="close" title="Закрыть (Esc)">✕</button></div><video controls loop playsinline crossorigin="anonymous"></video><div class="vf"><button class="btn" data-vx="back" title="Кадр назад">‹ кадр</button><button class="btn" data-vx="fwd" title="Кадр вперёд">кадр ›</button><button class="btn pri" data-vx="note">Комментарий к <span class="tc">0:00.0</span></button></div>`;
+  document.body.appendChild(b);const v=$("video",b);
+  const tick=()=>{$(".tc",b).textContent=tcode(v.currentTime);if(VID)requestAnimationFrame(tick)};b.tick=tick;
+  b.addEventListener("click",e=>{if(e.target===b)return closeVid();const x=e.target.closest("[data-vx]");if(!x)return;const k=x.dataset.vx;
+    if(k==="close")closeVid();if(k==="back"||k==="fwd"){v.pause();v.currentTime=Math.min(v.duration||0,Math.max(0,v.currentTime+(k==="fwd"?.04:-.04)))}if(k==="note")vidNote()});
+  return b}
+function openVid(id){const m=BYID[id];if(!m||!m.vid)return;const b=vidBox(),v=$("video",b);VID=id;$(".vh b",b).textContent=m.g+" · "+m.var;v.poster=IS(m);if(v.dataset.src!==m.vid){v.dataset.src=m.vid;v.src=m.vid}else v.currentTime=0;b.classList.add("on");v.play().catch(()=>{});b.tick()}
+function closeVid(){const b=$("#vp");if(!b)return;$("video",b).pause();b.classList.remove("on");VID=null}
+function vidNote(){const id=VID,v=$("#vp video"),t=tcode(v.currentTime),ed=ED.img===id;v.pause();
+  const key=ed?"side":"c:"+id,inp=ed?$("#edtxt"):$(`input[data-free="${id}"]`);
+  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
+  try{c.getContext("2d").drawImage(v,0,0);c.toBlob(b=>{if(b)upOne(key,b)},"image/jpeg",.9)}catch(e){toast("Стоп-кадр не прикрепился, таймкод поставил")}
+  closeVid();if(inp){inp.value=(inp.value.trim()?inp.value.trim()+" ":"")+t+" — ";inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);inp.scrollIntoView({block:"center"})}}
+document.addEventListener("keydown",e=>{if(!VID)return;if(e.key==="Escape"){closeVid();e.preventDefault();e.stopImmediatePropagation()}else if(/^Arrow(Left|Right)$/.test(e.key)){const v=$("#vp video");v.pause();v.currentTime=Math.max(0,v.currentTime+(e.key==="ArrowRight"?.04:-.04));e.preventDefault();e.stopImmediatePropagation()}},true);
 
 /* ---------- editor ---------- */
 const ED={img:null,tool:ls.g("rv.tool","pin"),tone:ls.g(RVK+"tone","fix"),draft:null,drawing:false};
@@ -352,7 +372,7 @@ function paintEd(){
   $("#edvb").innerHTML=["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-ev="${k}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("");
   const cc=PBY[CMP[m.id]];
   const tt=tgt(m);
-  const ck=$("#edchk");if(ck)ck.innerHTML=(tt&&modeOf(m)==="side"?`<div class="edcmp"><div class="dl">${esc(tt.lbl)}</div>${sideFig(m,tt)}</div>`:"")+`<div class="cmprow" style="margin:0 0 4px">${compBtn(m)}</div>`+compPanel(m)+'<div style="height:12px"></div>'+chkHtml(m,true);
+  const ck=$("#edchk");if(ck)ck.innerHTML=(tt&&modeOf(m)==="side"?`<div class="edcmp"><div class="dl">${esc(tt.lbl)}</div>${sideFig(m,tt)}</div>`:"")+(m.vid?`<button class="btn vside" data-vid="${m.id}">▶ Смотреть видео</button>`:"")+`<div class="cmprow" style="margin:0 0 4px">${compBtn(m)}</div>`+compPanel(m)+'<div style="height:12px"></div>'+chkHtml(m,true);
   ED.ftone=ED.ftone||ls.g("rv.ftone","fix");
   $("#edtone").innerHTML=Object.keys(V).map(k=>`<button class="ft ${ED.ftone===k?"on":""}" data-ftone="${k}" style="--c:${V[k].hex}">${T[k]}</button>`).join("");
   const ns=numbered(m.id);$("#edn").textContent=ns.length?`Комментарии · ${ns.length}`:"Комментариев пока нет";

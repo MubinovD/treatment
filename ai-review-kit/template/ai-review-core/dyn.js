@@ -12,7 +12,7 @@ const metas=rows.filter(d=>d.kind==="it-meta"),imgs=rows.filter(d=>d.kind==="it-
 const meta=metas.find(d=>d.n===N);
 const mine=imgs.filter(d=>d.n===N).sort((a,b)=>(a.addT||0)-(b.addT||0)||(a.ord||0)-(b.ord||0));
 const item=d=>{const o={id:d.id,g:d.g,var:d.var,w:d.w,h:d.h,u:d.u,ut:d.ut,code:d.code};
-  ["prev","prevName","prevRef","pv","check","addT"].forEach(k=>{if(d[k]!=null&&d[k]!=="")o[k]=d[k]});return o};
+  ["prev","prevName","prevRef","pv","check","addT","vid"].forEach(k=>{if(d[k]!=null&&d[k]!=="")o[k]=d[k]});return o};
 window.RV_IMGS=(window.RV_IMGS||[]).concat(mine.map(item));
 const dynPrev=imgs.filter(d=>d.n<N||!N).sort((a,b)=>b.n-a.n).map(d=>({id:d.id,g:d.g,var:d.var,w:d.w,h:d.h,u:d.u,ut:d.ut,src:"dyn-"+d.n,it:d.n,code:d.code}));
 window.RV_PREV=window.RV_PREV?dynPrev.concat(window.RV_PREV):dynPrev.concat(S.prev);

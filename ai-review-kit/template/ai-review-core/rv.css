@@ -240,3 +240,12 @@ html.ag .sentinfo,html.ag .pgmini{display:none!important}
 body:has(#ed.on) #sentbar{display:none}
 
 .nwb.hot{background:#f85149;color:#fff}.sentinfo .sent.old{color:var(--fix,#e3a72f)}
+
+/* video */
+.vplay{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:#fff;color:#111;font:500 14px/1.3 inherit;font-family:inherit;padding:8px 15px 8px 13px;cursor:pointer}
+.vplay i{width:0;height:0;border:6px solid transparent;border-left:10px solid #111;border-right:0}
+.vside{width:100%;margin:0 0 12px}
+#vp{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
+#vp.on{display:flex}#vp video{width:min(100%,calc((100dvh - 150px)*16/9));max-height:calc(100dvh - 150px);background:#000;border-radius:8px}
+#vp .vh,#vp .vf{display:flex;align-items:center;gap:8px;width:100%;max-width:1200px;color:#fff}#vp .vf{justify-content:center;flex-wrap:wrap}#vp .tc{font-variant-numeric:tabular-nums}
+@media print{.vplay,#vp{display:none!important}}
