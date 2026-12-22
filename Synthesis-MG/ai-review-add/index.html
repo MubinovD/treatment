@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MG — добавить итерацию</title><meta name="robots" content="noindex">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("pg.theme"))||"dark"}catch(e){}</script>
+<link rel="stylesheet" href="../ai-progress/pg.css?v=1">
+<style>
+.drop{border:2px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;color:var(--mut);cursor:pointer;margin:14px 0}
+.drop.on{border-color:var(--acc);color:var(--fg)}.drop b{color:var(--fg);font-weight:500}
+.mode{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mode label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:10px 14px;cursor:pointer;font-size:14px}
+.mode label:has(input:checked){border-color:var(--acc)}.mode input{accent-color:var(--acc)}
+.fl{display:flex;flex-direction:column;gap:8px}
+.fr{display:grid;grid-template-columns:120px 1fr;gap:12px;background:var(--bg2);border-radius:10px;padding:10px;align-items:start}
+.fr .pic{position:relative}.fr .pic img{width:120px;height:80px;object-fit:cover;border-radius:6px;display:block;background:var(--line)}
+.fr .pic .pp{position:absolute;right:4px;bottom:4px;font-size:11px;background:rgba(0,0,0,.6);color:#fff;border-radius:4px;padding:1px 5px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.fg label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mut)}
+.fg input.tx{margin:0;padding:7px 9px;font-size:13px}.fn{font-size:13px;margin-bottom:6px;word-break:break-all}.fn .mut{margin-left:6px}
+.pvw{display:flex;gap:6px;margin-top:6px}.pvw img{width:72px;height:48px;object-fit:cover;border-radius:4px;background:var(--line)}.pvw span{font-size:11px;color:var(--mut);display:block}
+.st{font-size:12px}.st.ok{color:var(--ok)}.st.err{color:var(--no)}
+.go{font-size:16px;font-weight:500;background:var(--acc);color:#111;border:0;border-radius:12px;padding:13px 24px;cursor:pointer;min-height:48px}.go:disabled{opacity:.5;cursor:default}
+.res{background:var(--bg2);border-radius:12px;padding:16px;margin:16px 0;display:none}.res.on{display:block}.res .row{gap:8px;margin-top:8px}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:18px;justify-self:end}
+@media(max-width:600px){.fr{grid-template-columns:1fr}.fr .pic img{width:100%;height:auto;aspect-ratio:3/2}}
+</style></head>
+<body data-mode="add"><header class="top"><div class="wrap"><h1>MG · Добавить итерацию<small>кадры от Виталия → страница для комментариев</small></h1><span class="sp"></span><a class="pill" href="../ai-progress/">Обзор</a><button class="pill thm" id="theme" aria-label="Тема"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button></div></header>
+<main class="wrap">
+<p class="note" style="font-size:14px;color:var(--fg);margin-top:18px">Скачайте кадры из папки Виталия и перетащите сюда. Сайт сам узнает шот по имени файла, подставит прошлую версию, превиз и 3D-фон, а под кадром покажет комментарии к прошлой версии. Проверьте строки и нажмите «Загрузить».</p>
+<div class="mode" id="mode"></div>
+<div class="row" style="gap:8px"><input class="tx" id="title" placeholder="Подпись итерации, например «Обновления v6» (по желанию)" style="max-width:520px"></div>
+<div class="drop" id="drop"><b>Перетащите PNG/JPG сюда</b> или нажмите, чтобы выбрать<br><span style="font-size:12px">Большие PNG сожмутся в браузере до 2400 px, оригиналы никуда не уходят</span><input type="file" id="file" accept="image/*" multiple hidden></div>
+<div class="fl" id="fl"></div>
+<div class="row" style="margin:16px 0;gap:12px"><button class="go" id="go" disabled>Загрузить</button><span class="mut" id="sum"></span></div>
+<div class="res" id="res"></div>
+<div style="height:60px"></div>
+</main><div id="toast"></div>
+<script src="../ai-review-core/static.js?v=1"></script>
+<script src="add.js?v=1"></script>
+</body></html>

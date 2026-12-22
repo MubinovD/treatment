@@ -19,7 +19,7 @@ const FBL=Object.fromEntries(FB);
 const POST=[["comp","Ждёт докомпоза"],["fx","Ждёт эффекта"]];
 const SIT={ZS:"MG ZS · семья героини",HS:"MG HS · сосед и сын",MG5:"MG5 · чайхана","Общие":"Общие кадры"};
 
-const DEF=window.PG_SHOTS||[],ITS=window.PG_ITERS||[];
+const DEF=window.PG_SHOTS||[],ITS=(window.PG_ITERS||[]).slice();let DYNI=[];
 const PEOPLE=[["Дамир",["дамир","damir","mubinovs","дамирский"]],["Павел",["павел","паша","pavel","pasha"]],["Агентство",["агентство","agency"]]];
 const canon=n=>{const l=String(n||"").trim().toLowerCase();const p=PEOPLE.find(([c,a])=>c.toLowerCase()===l||a.includes(l));return p?p[0]:String(n||"").trim()};
 let RV={}; // pid -> rows of review pages
@@ -29,6 +29,17 @@ const theme=t=>{document.documentElement.dataset.theme=t;ls.s("pg.theme",t)};the
 const shot=d=>{const r=ROWS["pg:"+d.c]||{};const x={...d,...r,post:{...(r.post||{})}};if(x.bg&&!x.st)x.st="todo";if(x.bg&&!x.vst)x.vst="todo";return x};
 const all=()=>DEF.map(shot);
 
+async function loadDynIters(){try{const r=await fetch(SB.u+"?project_id=eq.mg-ai-iters&select=id,data",{headers:H,cache:"no-store"});if(!r.ok)return;
+  const rows=(await r.json()).map(x=>x.data).filter(d=>d&&!d.del);DYNI=rows.filter(d=>d.kind==="it-img");
+  rows.filter(d=>d.kind==="it-meta").sort((a,b)=>a.n-b.n).forEach(m=>{const imgs=DYNI.filter(d=>d.n===m.n),shots=[...new Set(imgs.map(d=>d.code).filter(Boolean))];
+    let it=ITS.find(i=>i.n===m.n);
+    if(!it){it={n:m.n,url:"ai-review-n/?n="+m.n,pid:"mg-ai-review-r"+m.n,date:m.date||"",frames:0,shots:[],title:m.title||""};ITS.push(it)}
+    if(it.static0==null)it.static0=it.url.startsWith("ai-review-n")?0:it.frames;it.frames=it.static0+imgs.length;
+    shots.forEach(c=>{if(!it.shots.includes(c))it.shots.push(c)});if(m.lastAdd)it.lastAdd=m.lastAdd;if(m.title&&!it.title)it.title=m.title});
+  ITS.sort((a,b)=>a.n-b.n);
+  // newest AI frame per shot
+  DEF.forEach(x=>{const l=DYNI.filter(d=>d.code===x.c).sort((a,b)=>b.n-a.n||(b.t||0)-(a.t||0))[0];if(l){x.ai=l.ut;x.aipg=(ITS.find(i=>i.n===l.n)||{url:"ai-review-n/?n="+l.n}).url+"#"+l.id}});
+  paint();loadRV()}catch(e){}}
 async function loadRV(){if(!ITS.length)return;try{const r=await fetch(SB.u+"?project_id=in.("+ITS.map(i=>i.pid).join(",")+")&select=id,project_id,data",{headers:H,cache:"no-store"});if(!r.ok)return;
   const j=await r.json(),n={};j.forEach(x=>{(n[x.project_id]=n[x.project_id]||[]).push({id:x.id,...x.data})});const ch=JSON.stringify(n)!==JSON.stringify(RV);RV=n;if(ch)paint()}catch(e){}}
 function roundInfo(it){const rows=(RV[it.pid]||[]).filter(d=>!d.del),ppl={};
@@ -72,7 +83,7 @@ function progress(){const s=stats();
   <p class="note">Видео генерируют после того, как утвердили кадр. Считаются только ${s.n} кадров, где меняем фон (по превизам микроблокинга). «Сдали» — замену ИИ-фона утвердили.</p></div>`}
 
 const img=(src,cls,alt)=>src?`<img class="${cls||""}" src="${src}" loading="lazy" alt="${esc(alt||"")}">`:"";
-function thumbs(x){const ai=x.ai?BASE+"../"+x.ai:x.pv?BASE+"../ai-review-pv/"+x.pv+"_k.jpg":"";
+function thumbs(x){const ai=x.ai?(/^https?:/.test(x.ai)?x.ai:BASE+"../"+x.ai):x.pv?BASE+"../ai-review-pv/"+x.pv+"_k.jpg":"";
   return`<div class="th"><figure><figcaption>Съёмка</figcaption>${img(BASE+"st/"+x.c+".jpg")}</figure>${x.bg?`<figure><figcaption>${x.ai?"ИИ-фон, последняя версия":x.pv?"Превиз":"ИИ-фон"}</figcaption>${ai?(x.aipg?`<a href="${BASE}../${x.aipg}">${img(ai)}</a>`:img(ai)):`<div class="empty">Нет версии</div>`}</figure>`:""}</div>`}
 function fbView(lbl,v,t){return`<div class="fb"><span class="who">${lbl}</span>${v?`<span class="chip f-${v}">${FBL[v]}</span>`:`<span class="chip f-none">—</span>`}${t?`<span class="ft">${esc(t)}</span>`:""}</div>`}
 function cardView(x){
@@ -85,7 +96,7 @@ function cardView(x){
   </div></article>`}
 const seg=(name,c,opts,cur,clear)=>`<div class="seg">${opts.map(([k,n])=>`<button data-set="${name}" data-c="${c}" data-v="${k}" class="${cur===k?"on v-"+k:""}">${n}</button>`).join("")}${clear&&cur?`<button data-set="${name}" data-c="${c}" data-v="" class="clr" title="Сбросить">✕</button>`:""}</div>`;
 const sel=(name,c,opts,cur,empty)=>`<select class="sel v-${cur||"none"}" data-sel="${name}" data-c="${c}">${empty?`<option value="" ${cur?"":"selected"}>—</option>`:""}${opts.map(([k,n])=>`<option value="${k}" ${cur===k?"selected":""}>${n}</option>`).join("")}</select>`;
-function cardEdit(x){const op=OPEN.has(x.c),ai=x.ai?BASE+"../"+x.ai:x.pv?BASE+"../ai-review-pv/"+x.pv+"_k.jpg":"";
+function cardEdit(x){const op=OPEN.has(x.c),ai=x.ai?(/^https?:/.test(x.ai)?x.ai:BASE+"../"+x.ai):x.pv?BASE+"../ai-review-pv/"+x.pv+"_k.jpg":"";
   const hasTx=x.drt||x.agt||x.note||POST.some(([k])=>x.post[k]);
   return`<div class="er st-${x.st||"none"} ${op?"op":""}" id="s-${x.c}">
   <div class="erm"><div class="eth">${img(BASE+"st/"+x.c+".jpg")}${x.bg&&ai?img(ai):""}</div>
@@ -128,6 +139,6 @@ document.addEventListener("change",e=>{const t=e.target;
   if(t.dataset.post){const x=shot(DEF.find(d=>d.c===t.dataset.c));const post={...x.post,[t.dataset.post]:t.checked};if(save(x.c,{post}))toast("Сохранено");else t.checked=!t.checked;return}
   if(t.dataset.tx){const p={};p[t.dataset.tx]=t.value.trim();if(save(t.dataset.c,p))toast("Сохранено");setTimeout(paint,50)}
 });
-paint();load();loadRV();flush();setInterval(()=>{load();loadRV()},20000);
+paint();load();loadDynIters();loadRV();flush();setInterval(()=>{load();loadRV()},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 })();

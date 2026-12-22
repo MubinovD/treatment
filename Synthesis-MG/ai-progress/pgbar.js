@@ -13,7 +13,7 @@ const L=[["done","Сдали","#3fb950"],["fix","Вносятся правки",
 const VL=[["done","Сдали","#3fb950"],["fix","Вносятся правки","#e3a72f"],["wip","Генерится","#f2c230"],["todo","Не начинали","#4a5059"]];
 function draw(rows){const D=(window.PG_SHOTS||[]).map(d=>({...d,...(rows["pg:"+d.c]||{})})).filter(x=>x.bg);
   const n=D.length,c=k=>D.filter(x=>(x.st||"todo")===k).length,v=k=>D.filter(x=>(x.vst||"todo")===k).length,pct=n?Math.round(100*c("done")/n):0;
-  box.innerHTML=`<div class="r"><span class="t">Кадры: <b>${c("done")}</b> из ${n} ИИ-фонов сдали <span class="pc">${pct}%</span></span><span class="sp"></span><a class="bt" href="${base}">Все шоты</a><a class="bt acc" href="${base}edit/">Настроить статусы</a></div>
+  box.innerHTML=`<div class="r"><span class="t">Кадры: <b>${c("done")}</b> из ${n} ИИ-фонов сдали <span class="pc">${pct}%</span></span><span class="sp"></span><a class="bt" href="${base}../ai-review-add/">+ Итерация</a><a class="bt" href="${base}">Все шоты</a><a class="bt acc" href="${base}edit/">Настроить статусы</a></div>
   <div class="b">${L.map(([k,,col])=>`<i style="width:${n?100*c(k)/n:0}%;background:${col}"></i>`).join("")}</div>
   <div class="lg">${L.map(([k,nm,col])=>`<span><i style="background:${col}"></i>${nm}<b>${c(k)}</b></span>`).join("")}</div>
   <div class="r" style="margin-top:12px"><span class="t">Видео: <b style="font-size:18px">${v("done")}</b> из ${n} сдали <span class="pc">${n?Math.round(100*v("done")/n):0}%</span></span></div>

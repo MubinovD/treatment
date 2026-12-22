@@ -1,0 +1,109 @@
+(()=>{
+"use strict";
+const SBU="https://ntlgjajvqegubmexstpk.supabase.co",K="sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3";
+const REST=SBU+"/rest/v1/shots",ST=SBU+"/storage/v1/object/",H={apikey:K,Authorization:"Bearer "+K};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2600)};
+const rid=()=>Math.random().toString(36).slice(2,8);
+const S=window.RV_STATIC||{prev:[],pv:[],byCode:{},lastStatic:7};
+const PVB={};S.pv.forEach(p=>PVB[p.key]=p);
+const theme=t=>{document.documentElement.dataset.theme=t;ls.s("pg.theme",t)};
+$("#theme").onclick=()=>theme(document.documentElement.dataset.theme==="light"?"dark":"light");
+
+const codeOf=n=>{const m=n.match(/MG[_-](ZS|HS|5)[_-](30s|60s)[_-](sh\d{3})/i);if(m)return`${m[1].toUpperCase()}_${m[2].toLowerCase()}_${m[3].toLowerCase()}`;if(/pshot|packshot/i.test(n))return"60s_pshot";return""};
+const varOf=(n,c)=>{let v=n.replace(/\.[a-z0-9]+$/i,"").replace(/\s*\(\d+\)$/,"");const m=v.match(/MG[_-](ZS|HS|5)[_-](30s|60s)[_-]sh\d{3}[_-]?/i);if(m)v=v.slice(m.index+m[0].length);return v.replace(/[_]+/g," ").trim()||"v1"};
+const idOf=n=>n.replace(/\.[a-z0-9]+$/i,"").replace(/\s*\(\d+\)$/,"").replace(/[^\w.-]+/g,"_");
+const pidOf=src=>src==="ai-review"?"mg-ai-review":/^ai-review-r(\d+)$/.test(src)?"mg-ai-review-r"+src.slice(11):/^dyn-(\d+)$/.test(src)?"mg-ai-review-r"+src.slice(4):"";
+const thumbOf=c=>c.u?(c.ut||c.u):"../"+c.src+"/t/"+c.id+".jpg";
+
+let DYN=[],FILES=[],MODE="new",TARGET=0;
+const ME=ls.g("rv.me",null);
+async function loadDyn(){try{const r=await fetch(REST+"?project_id=eq.mg-ai-iters&select=id,data",{headers:H,cache:"no-store"});DYN=(await r.json()).map(x=>x.data).filter(d=>d&&!d.del)}catch(e){DYN=[]}}
+const dynMetas=()=>DYN.filter(d=>d.kind==="it-meta").sort((a,b)=>a.n-b.n);
+const nextN=()=>Math.max(S.lastStatic||7,...dynMetas().map(m=>m.n))+1;
+function catalog(){ // every earlier frame, newest first
+  const dyn=DYN.filter(d=>d.kind==="it-img").map(d=>({id:d.id,g:d.g,var:d.var,w:d.w,h:d.h,u:d.u,ut:d.ut,src:"dyn-"+d.n,it:d.n,code:d.code}));
+  return dyn.concat(S.prev).sort((a,b)=>b.it-a.it)}
+const targetN=()=>MODE==="new"?nextN():TARGET;
+function prevCands(code){const N=targetN();return catalog().filter(c=>c.code===code&&c.it<N)}
+
+function paintMode(){const n=nextN(),ex=[S.lastStatic||7,...dynMetas().map(m=>m.n)];
+  if(MODE!=="new"&&!ex.includes(TARGET))TARGET=ex[ex.length-1];
+  $("#mode").innerHTML=`<label><input type="radio" name="m" value="new" ${MODE==="new"?"checked":""}> Новая итерация №${n}</label>
+  <label><input type="radio" name="m" value="add" ${MODE==="add"?"checked":""}> Добавить в итерацию <select class="sel hsel" id="tgt">${ex.slice().reverse().map(k=>`<option value="${k}" ${k===TARGET?"selected":""}>№${k}</option>`).join("")}</select></label>`;
+  $("#title").style.display=MODE==="new"?"":"none"}
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.name==="m"){MODE=t.value;if(MODE==="add"&&!TARGET)TARGET=+($("#tgt")||{}).value||S.lastStatic;FILES.forEach(autoFill);paint();return}
+  if(t.id==="tgt"){TARGET=+t.value;MODE="add";FILES.forEach(autoFill);paint();return}
+  if(t.dataset.k!=null){const f=FILES[+t.dataset.i];f[t.dataset.k]=t.value;if(t.dataset.k==="code"){autoFill(f,true)}paint()}
+});
+
+function autoFill(f,force){if(!f.code&&!force)f.code=codeOf(f.name);
+  const cs=prevCands(f.code);if(force||f.prevKey==null||!cs.some(c=>c.src+"/"+c.id===f.prevKey))f.prevKey=cs[0]?cs[0].src+"/"+cs[0].id:"";
+  if(force||f.pv==null)f.pv=(S.byCode[f.code]||{}).pv||"";
+  const p=cs[0];f.g=p?p.g:((S.byCode[f.code]||{}).l||"MG");}
+function addFiles(list){[...list].filter(f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp)$/i.test(f.name)).forEach(file=>{
+  const name=file.name;if(FILES.some(f=>f.name.replace(/\s*\(\d+\)(\.\w+)$/,"$1")===name.replace(/\s*\(\d+\)(\.\w+)$/,"$1")&&f.size===file.size)){toast("Дубликат пропущен: "+name);return}
+  const f={file,name,size:file.size,url:URL.createObjectURL(file),code:"",var:varOf(name,""),st:""};autoFill(f);FILES.push(f)});paint()}
+const dz=$("#drop");dz.onclick=()=>$("#file").click();$("#file").onchange=e=>{addFiles(e.target.files);e.target.value=""};
+["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("on")}));
+["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("on")}));
+dz.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+document.addEventListener("click",e=>{const x=e.target.closest("[data-rm]");if(x){FILES.splice(+x.dataset.rm,1);paint()}});
+
+const codes=()=>Object.keys(S.byCode).sort();
+function paint(){paintMode();
+  $("#fl").innerHTML=FILES.map((f,i)=>{const cs=prevCands(f.code),pc=cs.find(c=>c.src+"/"+c.id===f.prevKey),pv=PVB[f.pv];
+    return`<div class="fr"><div class="pic"><img src="${f.url}" alt=""><span class="pp">${(f.size/1048576).toFixed(1)} МБ</span></div><div>
+    <div class="row"><div class="fn">${esc(f.name)}${f.code?"":`<span class="st err">шот не узнан — выберите</span>`}</div><span class="sp"></span>${f.st?`<span class="st ${f.st==="готово"?"ok":/ошибка/.test(f.st)?"err":""}">${esc(f.st)}</span>`:`<button class="x" data-rm="${i}" title="Убрать">✕</button>`}</div>
+    <div class="fg"><label>Шот<select class="sel" data-i="${i}" data-k="code"><option value="">—</option>${codes().map(c=>`<option value="${c}" ${c===f.code?"selected":""}>${esc((S.byCode[c]||{}).l||c)}</option>`).join("")}</select></label>
+    <label>Вариант<input class="tx" data-i="${i}" data-k="var" value="${esc(f.var)}"></label>
+    <label>Прошлая версия<select class="sel" data-i="${i}" data-k="prevKey"><option value="">— нет —</option>${cs.map(c=>`<option value="${esc(c.src+"/"+c.id)}" ${c.src+"/"+c.id===f.prevKey?"selected":""}>ит. ${c.it} · ${esc(c.var)}</option>`).join("")}</select></label>
+    <label>Превиз<select class="sel" data-i="${i}" data-k="pv"><option value="">— нет —</option>${S.pv.map(p=>`<option value="${p.key}" ${p.key===f.pv?"selected":""}>${esc(p.name)}${p.it>1?" · обновл.":""}</option>`).join("")}</select></label></div>
+    <div class="pvw">${pc?`<div><img src="${esc(thumbOf(pc))}" alt=""><span>прошлая</span></div>`:""}${pv?`<div><img src="../ai-review-pv/${pv.key}_k.jpg" alt=""><span>превиз</span></div>`:""}</div>
+    </div></div>`}).join("");
+  const n=FILES.length,bad=FILES.filter(f=>!f.code).length;
+  $("#sum").textContent=n?`${n} кадр${n===1?"":n<5?"а":"ов"} → ${MODE==="new"?"новая итерация №"+nextN():"добавка в итерацию №"+TARGET}${bad?` · ${bad} без шота`:""}`:"";
+  $("#go").disabled=!n||BUSY}
+
+/* ---- processing & upload ---- */
+async function toJpeg(file,w){const bm=await createImageBitmap(file);const sc=Math.min(1,w/bm.width),cw=Math.round(bm.width*sc),ch=Math.round(bm.height*sc);
+  const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const cx=cv.getContext("2d");cx.imageSmoothingQuality="high";cx.drawImage(bm,0,0,cw,ch);
+  const b=await new Promise(r=>cv.toBlob(r,"image/jpeg",w>1000?.86:.8));const W=bm.width,Hh=bm.height;bm.close&&bm.close();return{b,W,H:Hh}}
+async function up(path,blob){for(let a=0;a<3;a++){try{const r=await fetch(ST+"media/"+path,{method:"POST",headers:{...H,"Content-Type":"image/jpeg","cache-control":"max-age=31536000"},body:blob});if(r.ok)return ST+"public/media/"+path}catch(e){}}throw new Error("upload")}
+async function putRows(rows){const r=await fetch(REST+"?on_conflict=id",{method:"POST",headers:{...H,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(rows)});if(!r.ok)throw new Error("db")}
+let BUSY=false;
+$("#go").onclick=async()=>{if(BUSY||!FILES.length)return;
+  if(FILES.some(f=>!f.code)&&!confirm("У некоторых кадров не выбран шот. Они встанут без прошлой версии и превиза. Продолжить?"))return;
+  BUSY=true;paint();await loadDyn();
+  const N=targetN(),isNew=MODE==="new",now=Date.now(),by=(ME&&ME.name)||"";
+  const existing=new Set(DYN.filter(d=>d.kind==="it-img"&&d.n===N).map(d=>d.id));
+  const done=[];let ord=DYN.filter(d=>d.kind==="it-img"&&d.n===N).length;
+  for(const f of FILES){if(f.st==="готово")continue;
+    try{f.st="сжимаю…";paint();const full=await toJpeg(f.file,2400),th=await toJpeg(f.file,720);
+      let id=idOf(f.name);while(existing.has(id))id+="_"+rid();existing.add(id);
+      f.st="загружаю…";paint();const k=rid(),u=await up(`mg-ai-iters/r${N}/${id}-${k}.jpg`,full.b),ut=await up(`mg-ai-iters/r${N}/t/${id}-${k}.jpg`,th.b);
+      const pc=catalog().find(c=>c.src+"/"+c.id===f.prevKey);
+      const d={kind:"it-img",n:N,id,code:f.code,g:f.g||"MG",var:f.var,w:full.W,h:full.H,u,ut,pv:f.pv||"",ord:ord++,by,t:now};
+      if(pc){d.prev=pc.u?pc.u:pc.src+"/img/"+pc.id;d.prevName="итерация "+pc.it+(pc.var?" ("+pc.var+")":"");d.prevRef={pid:pidOf(pc.src),img:pc.id}}
+      if(!isNew)d.addT=now;
+      await putRows([{id:`it:${N}:${id}`,project_id:"mg-ai-iters",data:d}]);f.st="готово";done.push(d);paint()}
+    catch(e){f.st="ошибка — нажмите «Загрузить» ещё раз";paint()}}
+  try{const metaId="itm:"+N,old=DYN.find(d=>d.kind==="it-meta"&&d.n===N);const all=DYN.filter(d=>d.kind==="it-img"&&d.n===N).concat(done);
+    const meta={...(old||{}),kind:"it-meta",n:N,title:isNew?($("#title").value.trim()||(old&&old.title)||""):(old&&old.title)||"",date:(old&&old.date)||new Date().toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"}),created:(old&&old.created)||now,frames:all.length,shots:[...new Set(all.map(d=>d.code).filter(Boolean))],by};
+    if(!isNew)meta.lastAdd=now;
+    if(N>(S.lastStatic||7)||old)await putRows([{id:metaId,project_id:"mg-ai-iters",data:meta}]);
+    else await putRows([{id:metaId,project_id:"mg-ai-iters",data:{...meta,static:true}}]);
+  }catch(e){toast("Не сохранилась запись итерации — нажмите «Загрузить» ещё раз")}
+  BUSY=false;await loadDyn();paint();
+  const ok=FILES.filter(f=>f.st==="готово").length;
+  if(ok){const base=location.href.replace(/ai-review-add\/.*$/,""),url=N<=(S.lastStatic||7)?`${base}ai-review-r${N}/`:`${base}ai-review-n/?n=${N}`,ag=url+(url.includes("?")?"&":"?")+"agency";
+    $("#res").classList.add("on");$("#res").innerHTML=`<b>${isNew?"Итерация №"+N+" создана":"Добавлено в итерацию №"+N}: ${ok} кадр${ok===1?"":ok<5?"а":"ов"}</b>${!isNew?`<p class="note">У тех, кто уже отметил «оставил комментарии», новые кадры будут помечены красным.</p>`:""}
+    <div class="row"><a class="pill acc" href="${url}" target="_blank">Открыть</a><button class="pill" data-copy="${url}">Ссылка для нас</button><button class="pill" data-copy="${ag}">Ссылка для агентства</button></div><p class="note">${esc(url)}<br>${esc(ag)}</p>`;
+    if(ok===FILES.length){FILES=[];paint()}}
+};
+document.addEventListener("click",e=>{const c=e.target.closest("[data-copy]");if(!c)return;const u=c.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Ссылка скопирована")).catch(()=>prompt("Скопируйте ссылку",u))});
+loadDyn().then(paint);paint();
+})();
