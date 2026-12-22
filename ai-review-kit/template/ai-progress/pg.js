@@ -12,7 +12,8 @@ const fmtT=t=>{const d=new Date(t);return d.toLocaleDateString("ru-RU",{day:"num
 
 const ST=[["done","Сдали"],["fix","Вносятся правки"],["wip","В процессе"],["todo","Не начинали"]];
 const STL=Object.fromEntries(ST);
-const VS=[["done","Сдали"],["fix","Вносятся правки"],["wip","Генерится"],["todo","Не начинали"]];
+const [L1,L2]=AIR.stages||["Кадр","Видео"],STG=!!AIR.stages;
+const VS=[["done","Сдали"],["fix","Вносятся правки"],["wip",STG?"В процессе":"Генерится"],["todo","Не начинали"]];
 const VSL=Object.fromEntries(VS);
 const FB=[["ok","Утверждено"],["fix","Правки"],["no","Не подходит"],["wait","Ждём ответа"]];
 const FBL=Object.fromEntries(FB);
@@ -76,19 +77,19 @@ function vstats(){const b=all().filter(x=>x.bg),n=b.length,cnt={};VS.forEach(([k
 function stats(){const b=all().filter(x=>x.bg),n=b.length,cnt={};ST.forEach(([k])=>cnt[k]=b.filter(x=>x.st===k).length);return{n,cnt,pct:n?Math.round(100*cnt.done/n):0}}
 function bar(){const s=stats();return`<div class="pbar">${ST.map(([k])=>`<i class="s-${k}" style="width:${s.n?100*s.cnt[k]/s.n:0}%"></i>`).join("")}</div>`}
 function progress(){const s=stats();
-  return`<div class="phead"><div class="big"><b>${s.cnt.done}</b> из ${s.n} кадров сдали<span class="pct">${s.pct}%</span></div>${bar()}
-  <div class="legend">${ST.map(([k,n])=>`<button class="lg ${FILTER===k?"on":""}" data-f="${k}"><i class="dot s-${k}"></i>${n} <span>${s.cnt[k]}</span></button>`).join("")}${FILTER!=="all"?`<button class="lg" data-f="all">Показать все</button>`:""}<span class="sp"></span><label class="sw">Скрыть <select class="sel hsel" id="hide"><option value="" ${!HIDE?"selected":""}>ничего</option><option value="frame" ${HIDE==="frame"?"selected":""}>со сданным кадром</option><option value="both" ${HIDE==="both"?"selected":""}>где сданы кадр и видео</option></select></label></div>
-  <div class="vrow"><div class="big sm">Видео: <b>${vstats().cnt.done}</b> из ${vstats().n} сдали<span class="pct">${vstats().pct}%</span></div><div class="pbar thin">${VS.map(([k])=>`<i class="s-${k}" style="width:${vstats().n?100*vstats().cnt[k]/vstats().n:0}%"></i>`).join("")}</div>
+  return`<div class="phead"><div class="big">${STG?L1+": ":""}<b>${s.cnt.done}</b> из ${s.n} кадров сдали<span class="pct">${s.pct}%</span></div>${bar()}
+  <div class="legend">${ST.map(([k,n])=>`<button class="lg ${FILTER===k?"on":""}" data-f="${k}"><i class="dot s-${k}"></i>${n} <span>${s.cnt[k]}</span></button>`).join("")}${FILTER!=="all"?`<button class="lg" data-f="all">Показать все</button>`:""}<span class="sp"></span><label class="sw">Скрыть <select class="sel hsel" id="hide"><option value="" ${!HIDE?"selected":""}>ничего</option><option value="frame" ${HIDE==="frame"?"selected":""}>${STG?"где сдан этап «"+L1+"»":"со сданным кадром"}</option><option value="both" ${HIDE==="both"?"selected":""}>${STG?"где сданы оба этапа":"где сданы кадр и видео"}</option></select></label></div>
+  <div class="vrow"><div class="big sm">${L2}: <b>${vstats().cnt.done}</b> из ${vstats().n} сдали<span class="pct">${vstats().pct}%</span></div><div class="pbar thin">${VS.map(([k])=>`<i class="s-${k}" style="width:${vstats().n?100*vstats().cnt[k]/vstats().n:0}%"></i>`).join("")}</div>
   <div class="legend sm">${VS.map(([k,n])=>`<span class="lgv"><i class="dot s-${k}"></i>${n} <span>${vstats().cnt[k]}</span></span>`).join("")}</div></div>
-  <p class="note">Видео генерируют после того, как утвердили кадр. Считаются только ${s.n} кадров, где меняем фон. «Сдали» — замену ИИ-фона утвердили.</p></div>`}
+  <p class="note">${STG?`Сначала утверждаем этап «${esc(L1)}», потом переходим к этапу «${esc(L2)}». В прогрессе только кадры, где меняем фон: ${s.n}.`:`Видео генерируют после того, как утвердили кадр. Считаются только ${s.n} кадров, где меняем фон. «Сдали» — замену ИИ-фона утвердили.`}</p></div>`}
 
 const img=(src,cls,alt)=>src?`<img class="${cls||""}" src="${src}" onerror="this.remove()" loading="lazy" alt="${esc(alt||"")}">`:"";
-function thumbs(x){const ai=x.ai?(/^https?:/.test(x.ai)?x.ai:BASE+"../"+x.ai):x.pv?BASE+"../ai-review-pv/"+x.pv+"_k.jpg":"";
-  return`<div class="th"><figure><figcaption>Съёмка</figcaption>${img(BASE+"st/"+x.c+".jpg")}</figure>${x.bg?`<figure><figcaption>${x.ai?"ИИ-фон, последняя версия":x.pv?"Превиз":"ИИ-фон"}</figcaption>${ai?(x.aipg?`<a href="${BASE}../${x.aipg}">${img(ai)}</a>`:img(ai)):`<div class="empty">Нет версии</div>`}</figure>`:""}</div>`}
+function thumbs(x){const ai=x.ai?(/^https?:/.test(x.ai)?x.ai:BASE+"../"+x.ai):x.pv&&!AIR.pvLabel?BASE+"../ai-review-pv/"+x.pv+"_k.jpg":"";
+  return`<div class="th"><figure><figcaption>Съёмка</figcaption>${img(BASE+"st/"+x.c+".jpg")}</figure>${x.bg?`<figure><figcaption>${x.ai?"ИИ-фон, последняя версия":x.pv&&!AIR.pvLabel?"Превиз":"ИИ-фон"}</figcaption>${ai?(x.aipg?`<a href="${BASE}../${x.aipg}">${img(ai)}</a>`:img(ai)):`<div class="empty">Нет версии</div>`}</figure>`:""}</div>`}
 function fbView(lbl,v,t){return`<div class="fb"><span class="who">${lbl}</span>${v?`<span class="chip f-${v}">${FBL[v]}</span>`:`<span class="chip f-none">—</span>`}${t?`<span class="ft">${esc(t)}</span>`:""}</div>`}
 function cardView(x){
   return`<article class="card st-${x.st}" id="s-${x.c}">${thumbs(x)}<div class="bd">
-  <div class="row"><h3>${esc(x.l)}</h3>${x.n?`<span class="mut">шот ${x.n}</span>`:""}${rounds(x.c).length?`<span class="mut">итерации ${rounds(x.c).join(", ")}</span>`:""}<span class="sp"></span>${x.bg?`<span class="chip s-${x.st}" title="Кадр (ИИ-фон)">Кадр: ${STL[x.st]}</span><span class="chip s-${x.vst}" title="Видео">Видео: ${VSL[x.vst]}</span>`:""}</div>
+  <div class="row"><h3>${esc(x.l)}</h3>${x.n?`<span class="mut">шот ${x.n}</span>`:""}${rounds(x.c).length?`<span class="mut">итерации ${rounds(x.c).join(", ")}</span>`:""}<span class="sp"></span>${x.bg?`<span class="chip s-${x.st}" title="${L1}">${L1}: ${STL[x.st]}</span><span class="chip s-${x.vst}" title="${L2}">${L2}: ${VSL[x.vst]}</span>`:""}</div>
   ${x.bg?fbView(AIR.teamLabel,x.dr,x.drt)+fbView("Агентство / клиент",x.ag,x.agt):""}
   ${POST.filter(([k])=>x.post[k]).length?`<div class="tags">${POST.filter(([k])=>x.post[k]).map(([k,n])=>`<span class="tag">${n}</span>`).join("")}</div>`:""}
   ${x.note?`<p class="nt">${esc(x.note)}</p>`:""}
@@ -96,12 +97,12 @@ function cardView(x){
   </div></article>`}
 const seg=(name,c,opts,cur,clear)=>`<div class="seg">${opts.map(([k,n])=>`<button data-set="${name}" data-c="${c}" data-v="${k}" class="${cur===k?"on v-"+k:""}">${n}</button>`).join("")}${clear&&cur?`<button data-set="${name}" data-c="${c}" data-v="" class="clr" title="Сбросить">✕</button>`:""}</div>`;
 const sel=(name,c,opts,cur,empty)=>`<select class="sel v-${cur||"none"}" data-sel="${name}" data-c="${c}">${empty?`<option value="" ${cur?"":"selected"}>—</option>`:""}${opts.map(([k,n])=>`<option value="${k}" ${cur===k?"selected":""}>${n}</option>`).join("")}</select>`;
-function cardEdit(x){const op=OPEN.has(x.c),ai=x.ai?(/^https?:/.test(x.ai)?x.ai:BASE+"../"+x.ai):x.pv?BASE+"../ai-review-pv/"+x.pv+"_k.jpg":"";
+function cardEdit(x){const op=OPEN.has(x.c),ai=x.ai?(/^https?:/.test(x.ai)?x.ai:BASE+"../"+x.ai):x.pv&&!AIR.pvLabel?BASE+"../ai-review-pv/"+x.pv+"_k.jpg":"";
   const hasTx=x.drt||x.agt||x.note||POST.some(([k])=>x.post[k]);
   return`<div class="er st-${x.st||"none"} ${op?"op":""}" id="s-${x.c}">
   <div class="erm"><div class="eth">${img(BASE+"st/"+x.c+".jpg")}${x.bg&&ai?img(ai):""}</div>
   <div class="enm"><b>${esc(x.short||x.l)}</b><span class="mut">${rounds(x.c).length?"итер. "+rounds(x.c).join(", "):x.bg?"":"фон не меняем"}</span></div>
-  ${x.bg?`<label class="ef"><span>Кадр</span>${sel("st",x.c,ST,x.st)}</label><label class="ef"><span>Видео</span>${sel("vst",x.c,VS,x.vst)}</label>
+  ${x.bg?`<label class="ef"><span>${L1}</span>${sel("st",x.c,ST,x.st)}</label><label class="ef"><span>${L2}</span>${sel("vst",x.c,VS,x.vst)}</label>
   <label class="ef"><span>${esc(AIR.teamLabel)}</span>${sel("dr",x.c,FB,x.dr,1)}</label><label class="ef"><span>Агентство</span>${sel("ag",x.c,FB,x.ag,1)}</label>`:`<span class="sp"></span>`}
   <button class="emore" data-open="${x.c}" title="Комментарии и детали">${hasTx?'<i class="hd"></i>':""}${op?"Свернуть":"Ещё"}</button></div>
   ${op?`<div class="erx">

@@ -107,9 +107,9 @@ function paint(){paintMode();
     <div class="fg"><label>Шот<select class="sel" data-i="${i}" data-k="code"><option value="">—</option>${codes().map(c=>`<option value="${c}" ${c===f.code?"selected":""}>${esc((S.byCode[c]||{}).l||c)}</option>`).join("")}</select></label>
     <label>Вариант<input class="tx" data-i="${i}" data-k="var" value="${esc(f.var)}"></label>
     <label>Прошлая версия<select class="sel" data-i="${i}" data-k="prevKey"><option value="">— нет —</option>${cs.map(c=>`<option value="${esc(c.src+"/"+c.id)}" ${c.src+"/"+c.id===f.prevKey?"selected":""}>ит. ${c.it} · ${esc(c.var)}</option>`).join("")}</select></label>
-    <label>Превиз<select class="sel" data-i="${i}" data-k="pv"><option value="">— нет —</option>${S.pv.map(p=>`<option value="${p.key}" ${p.key===f.pv?"selected":""}>${esc(p.name)}${p.it>1?" · обновл.":""}</option>`).join("")}</select></label></div>
+    <label>${esc(AIR.pvLabel||"Превиз")}<select class="sel" data-i="${i}" data-k="pv"><option value="">— нет —</option>${S.pv.map(p=>`<option value="${p.key}" ${p.key===f.pv?"selected":""}>${esc(p.name)}${p.it>1?" · обновл.":""}</option>`).join("")}</select></label></div>
     <div class="vd lv-${v.lvl}">${v.lvl==="ok"?"✓":v.lvl==="wait"?"…":"⚠"} ${esc(v.txt)}${v.sug&&!v.dup?` <button class="pill sm" data-sug="${i}">Принять</button>`:""}${v.dup?` <button class="pill sm" data-rm="${i}">Убрать</button>`:""}</div>
-    <div class="pvw">${pc?`<div><img src="${esc(thumbOf(pc))}" alt=""><span>прошлая</span></div>`:""}${pv?`<div><img src="../ai-review-pv/${pv.key}_k.jpg" alt=""><span>превиз</span></div>`:""}</div>
+    <div class="pvw">${pc?`<div><img src="${esc(thumbOf(pc))}" alt=""><span>прошлая</span></div>`:""}${pv?`<div><img src="../ai-review-pv/${pv.key}_k.jpg" alt=""><span>${esc((AIR.pvLabel||"Превиз").toLowerCase())}</span></div>`:""}</div>
     </div></div>`}).join("");
   const n=FILES.length,bad=FILES.filter(f=>!f.code).length,dbt=FILES.filter(f=>["bad","warn"].includes(verdict(f).lvl)).length;
   $("#sum").innerHTML=n?`${n} кадр${n===1?"":n<5?"а":"ов"} → ${MODE==="new"?"новая итерация №"+nextN():"добавка в итерацию №"+TARGET}${dbt?` · <b class="lv-t">проверьте ${dbt}</b> <button class="pill sm" data-onlybad>${ONLYBAD?"Показать все":"Только сомнительные"}</button>`:FILES.some(f=>!f.ana)?" · сверяю с прошлыми кадрами…":" · всё совпало"}`:"";

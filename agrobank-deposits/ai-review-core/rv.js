@@ -87,11 +87,11 @@ const pvKey=m=>PVO[m.id]||m.pv;
 function cpOf(m){const c=CP[m.id]||{};if(!c.src)c.src=pvKey(m)?"pv":m.prev?"prev":PBY[CMP[m.id]]?"cmp":"pv";if(!c.mode)c.mode="over";if(c.amt==null)c.amt=50;return c}
 function cpSet(id,o){CP[id]={...cpOf(BYID[id]),...o};ls.s(RVK+"cp",CP)}
 function srcs(m){const r=[],p=PVB[pvKey(m)];
-  if(p){r.push(["pv","Превиз"]);if(p.bg!==false)r.push(["bg","3D-фон"])}
+  if(p){r.push(["pv",AIR.pvLabel||"Превиз"]);if(p.bg!==false)r.push(["bg","3D-фон"])}
   if(m.prev)r.push(["prev","Прошлая"]);
   const c=PBY[CMP[m.id]];if(c)r.push(["cmp",c.var+" · ит. "+c.it]);return r}
 function tgt(m){const c=CP[m.id];if(!c||!c.on)return null;const s=cpOf(m).src,p=PVB[pvKey(m)];
-  if((s==="pv"||s==="bg")&&p)return{src:BASE+"../ai-review-pv/"+p.key+(s==="pv"?"_k":"_bg")+".jpg",lbl:(s==="pv"?"Превиз":"3D-фон")+" · "+p.name+(p.date?" · "+p.date:"")};
+  if((s==="pv"||s==="bg")&&p)return{src:BASE+"../ai-review-pv/"+p.key+(s==="pv"?"_k":"_bg")+".jpg",lbl:(s==="pv"?AIR.pvLabel||"Превиз":"3D-фон")+" · "+p.name+(p.date?" · "+p.date:"")};
   if(s==="prev"&&m.prev)return{src:prevSrc(m),lbl:"Прошлая · "+prevLabel(m)};
   const cc=PBY[CMP[m.id]];if(s==="cmp"&&cc)return{src:csrc(cc),lbl:(cc.ok?"✓ ":"")+clbl(cc)};return null}
 const MODES=[["over","Наложить"],["wipe","Шторка"],["diff","Разница"],["side","Рядом"]];
@@ -115,7 +115,7 @@ function openPick(id){PICK=id;const b=$("#appr"),m=BYID[id],cur=CMP[id];
   const card=c=>{const k=c.src+"/"+c.id;return`<button class="ai ${cur===k?"on":""}" data-pk="${esc(k)}"><img src="${csrc(c,1)}" loading="lazy" alt=""><b>${esc(c.g)}</b><span>${esc(c.var)} · итерация ${c.it}</span>${c.ok?`<span class="okt">✓ Утвердил${c.ok.length>1?"и":""}: ${esc(c.ok.join(", "))}</span>`:""}</button>`};
   $(".hd h3",b).textContent="Сравнить: "+m.g+" · "+m.var;
   const pvc=p=>`<button class="ai ${pvKey(m)===p.key?"on":""}" data-pvk="${p.key}"><img src="${BASE}../ai-review-pv/${p.key}_k.jpg" loading="lazy" alt=""><b>${esc(p.name)}</b><span>${esc([p.loc,p.date].filter(Boolean).join(" · "))}</span></button>`;
-  $(".grid",b).innerHTML=(PVC.length?`<div class="gh">Превиз</div>`:"")+PVC.slice().sort((a,b)=>b.it-a.it).map(pvc).join("")+(PREV.some(c=>c.ok)?`<div class="gh">Утверждённые</div>`:"")+PREV.filter(c=>c.ok).map(card).join("")+[...new Set(PREV.map(c=>c.it))].sort((a,b)=>b-a).map(n=>`<div class="gh">Итерация ${n}</div>`+PREV.filter(c=>c.it===n&&!c.ok).map(card).join("")).join("");
+  $(".grid",b).innerHTML=(PVC.length?`<div class="gh">${esc(AIR.pvLabel||"Превиз")}</div>`:"")+PVC.slice().sort((a,b)=>b.it-a.it).map(pvc).join("")+(PREV.some(c=>c.ok)?`<div class="gh">Утверждённые</div>`:"")+PREV.filter(c=>c.ok).map(card).join("")+[...new Set(PREV.map(c=>c.it))].sort((a,b)=>b-a).map(n=>`<div class="gh">Итерация ${n}</div>`+PREV.filter(c=>c.it===n&&!c.ok).map(card).join("")).join("");
   b.classList.add("on")}
 const prevSrc=m=>/^https?:/.test(m.prev)?m.prev:m.prev.includes("/")?"../"+m.prev+".jpg":"../ai-review/img/"+m.prev+".jpg";
 const prevLabel=m=>!m.prev?"":m.prevName?m.prevName:/ai-review-r(\d)/.test(m.prev)?"итерация "+m.prev.match(/ai-review-r(\d)/)[1]:"итерация 1";
