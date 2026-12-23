@@ -36,7 +36,7 @@ async function load(){
     if(!r.ok)throw 0;const j=await r.json();
     const n={};j.forEach(x=>{if(x.data&&String(x.data.kind||"").startsWith("rv-"))n[x.id]=inD(PIDN[x.project_id],x.data)});
     Object.assign(n,PEND);
-    const changed=JSON.stringify(n)!==JSON.stringify(ROWS);ROWS=n;
+    const changed=JSON.stringify(n)!==JSON.stringify(ROWS);ROWS=n;LOADED=true;
     if(changed||!load.done)paint();load.done=1;
   }catch(e){if(!load.done){paint();load.done=1}}
 }
@@ -233,12 +233,12 @@ function ovText(o){
 /* ================= REVIEW PAGE ================= */
 let FILTER="all";
 function cardHtml(m){
-  const o=overall(m.id),my=myVote(m.id);
-  return `<article class="card v-${o.k}" id="c-${m.id}" data-img="${m.id}">
-    ${duo(m,`<div class="fig" data-open="${m.id}" style="aspect-ratio:${m.w}/${m.h}"><img src="${IS(m)}" loading="lazy" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}${m.vid?`<button class="vplay" data-vid="${m.id}" aria-label="Смотреть видео"><i></i>Видео</button>`:""}<span class="hint">${m.vid?"Отметить на видео":"Отметить на кадре"}</span><span class="vbadge">Прошлая версия · ${prevLabel(m)}</span></div>`)}
+  const o=overall(m.id),my=myVote(m.id),past=startIx()===0&&CARRY.has(m.id);
+  return `<article class="card v-${o.k}${past?" past":""}" id="c-${m.id}" data-img="${m.id}">
+    ${duo(m,`<div class="fig" data-open="${m.id}" style="aspect-ratio:${m.w}/${m.h}"><img src="${IS(m)}" loading="lazy" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}${m.vid?`<button class="vplay" data-vid="${m.id}" aria-label="Смотреть видео"><i></i>Видео</button>`:""}${past?`<span class="oldb">${m.vid?"Видео":"Изображение"} из прошлой волны · итерация ${numOf(m)}</span>`:""}<span class="hint">${m.vid?"Отметить на видео":"Отметить на кадре"}</span><span class="vbadge">Прошлая версия · ${prevLabel(m)}</span></div>`)}
     <div class="body">
       ${false?`<div class="vsw" data-sw="${m.id}"><button data-ver="new" class="on">Новая</button><button data-ver="old">Прошлая · ${prevLabel(m)}</button></div>`:""}
-      ${newBadge(m)}<div class="row"><span class="var">${esc(m.var)}</span><span class="sp"></span><span class="ov">${ovText(o)}${o.n?` · ${o.n}`:""}</span></div>
+      ${past?`<div class="pg">${esc(m.g)}</div>`:newBadge(m)}<div class="row"><span class="var">${esc(m.var)}</span><span class="sp"></span><span class="ov">${ovText(o)}${o.n?` · ${o.n}`:""}</span></div>
       <div class="vb">${["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-v="${k}" data-img="${m.id}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("")}</div>
       ${whoLine(m.id)}
       ${chkHtml(m)}
@@ -259,20 +259,39 @@ const kadr=n=>n+" "+plur(n,"кадр","кадра","кадров");
 const itUrl=(n,ag)=>location.origin+location.pathname+"?n="+n+(ag||AG?"&agency":"");
 function titleHtml(x,first){const c={ok:0,fix:0,no:0,split:0,none:0};x.items.forEach(m=>c[overall(m.id).k]++);const rated=x.items.length-c.none,sr=sentRows(x.n),la=Math.max(0,...x.items.map(m=>m.addT||0)),add=x.items.filter(m=>m.addT).length;
   return`<header class="slide ${first?"first":""}"><div class="sn">Итерация ${x.n}</div>${x.title?`<div class="st">${esc(x.title)}</div>`:""}
-  <div class="sm">${x.date?esc(x.date)+" · ":""}${(v=>[x.items.length-v?kadr(x.items.length-v):"",v?v+" видео":""].filter(Boolean).join(" и "))(x.items.filter(m=>m.vid).length)}${add?` · добавлено позже: ${add}`:""} · оценено ${rated} из ${x.items.length}</div>
+  <div class="sm">${x.date?esc(x.date)+" · ":""}${(v=>[x.items.length-v?kadr(x.items.length-v):"",v?v+" видео":""].filter(Boolean).join(" и "))(x.items.filter(m=>m.vid).length)}${add?` · добавлено позже: ${add}`:""} · оценено ${rated} из ${x.items.length}${first&&carried().length?` · и ещё ${carried().length} из прошлых`:""}</div>
   <div class="sc">${["ok","fix","no"].filter(k=>c[k]).map(k=>`<span><i style="background:${V[k].hex}"></i>${V[k].ru} ${c[k]}</span>`).join("")}${c.split?`<span><i style="background:var(--split)"></i>Разделились ${c.split}</span>`:""}</div>
   ${x.intro&&first?`<p class="si">${esc(x.intro)}</p>`:""}
   <div class="strip">${x.items.slice(0,14).map(m=>`<button data-feed="go" data-id="${m.id}" title="${esc(m.g+" · "+m.var)}"><img src="${IS(m,1)}" loading="lazy" alt="${esc(m.g)}"></button>`).join("")}</div>
   <div class="sb"><button class="pill" data-feed="copy" data-u="${esc(itUrl(x.n))}">${AG?"Скопировать ссылку":"Ссылка для нас"}</button>${AG?"":`<button class="pill" data-feed="copy" data-u="${esc(itUrl(x.n,1))}" ${x.n<6?"hidden":""}>Ссылка для агентства</button>`}<a class="pill" href="summary/?n=${x.n}${AG?"&agency":""}">Сводка</a></div>
   ${AG?"":`<div class="sentinfo"><span class="mut">Оставили комментарии:</span> ${sr.length?sr.map(d=>`<span class="sent ${la>d.t?"old":""}" title="${la>d.t?"После отметки в итерацию добавили кадры":""}">${la>d.t?"↻":"✓"} ${esc(canon(d.name))} <span class="mut">${fmtT(d.t)}${la>d.t?" · есть новые кадры":""}</span></span>`).join(""):`<span class="mut">пока никто</span>`}</div>`}</header>`}
-function secHtml(x,first){const vis=x.items.filter(passes);let h=titleHtml(x,first);
-  if(!vis.length)return h+`<div class="empty">По этому фильтру здесь ничего нет</div>`;
+/* carry-over: frames of earlier iterations this person has not commented on yet stay at the top, under the newest ones.
+   A frame leaves the list when a newer one of the same shot exists (a still never replaces a video), when this person
+   approved another variant of it in the same iteration, or when the shot is marked done on the progress page.
+   The set only grows while the page is open, so a card does not jump away right after a click. */
+const mineRow=d=>(d.kind==="rv-verdict"&&d.v||d.kind==="rv-note"||d.kind==="rv-reply")&&!d.del&&(!ME||d.uid===ME.uid);
+let CARRY=new Set(),CARRYU=null,LOADED=false;
+function carry(){if(!LOADED||PAGE==="summary"||!FEED.length)return;const u=ME?ME.uid:"";if(CARRYU!==u){CARRYU=u;CARRY=new Set()}
+  const seen=new Set(),okd=new Set();Object.values(ROWS).forEach(d=>{if(!mineRow(d))return;seen.add(d.img);if(d.kind==="rv-verdict"&&d.v==="ok")okd.add(d.img)});
+  const D=window.RV_DONE||{still:{},vid:{}},vid={},still={};
+  FEED.forEach((x,i)=>{const by={};x.items.forEach(m=>{if(m.code)(by[(m.vid?"v:":"s:")+m.code]=by[(m.vid?"v:":"s:")+m.code]||[]).push(m)});
+    Object.entries(by).forEach(([k,a])=>{const v=k[0]==="v",c=k.slice(2),old=v?vid[c]:vid[c]||still[c];if(!old&&i>0&&!(v?D.vid:D.still)[c]&&!a.some(m=>okd.has(m.id)))a.forEach(m=>{if(!seen.has(m.id))CARRY.add(m.id)})});
+    Object.keys(by).forEach(k=>{(k[0]==="v"?vid:still)[k.slice(2)]=1})})}
+const carried=()=>startIx()===0?IMGS.filter(m=>CARRY.has(m.id)):[];
+const mineOn=id=>Object.values(ROWS).some(d=>d.img===id&&mineRow(d));
+function secHtml(x,first){const cr=carried(),up=new Set(cr.map(m=>m.id)),mv=x.items.filter(m=>up.has(m.id)),vis=x.items.filter(m=>passes(m)&&!up.has(m.id));let h=titleHtml(x,first);
+  if(mv.length)h+=`<button class="newer moved" data-feed="go" data-id="${mv[0].id}">↑ ${mv.length===x.items.length?"Все кадры":kadr(mv.length)} этой итерации наверху: ждут комментария</button>`;
+  const tail=()=>{const a=first&&startIx()===0?cr.filter(passes):[];if(!a.length)return"";const left=cr.filter(m=>!mineOn(m.id)).length;
+    return`<div class="bh old">Из прошлых итераций · ${left?(ME?"вы ещё не прокомментировали: ":"ещё без комментариев: ")+left:"всё прокомментировано ✓"}</div><section class="grp carry"><div class="cards">${a.map(cardHtml).join("")}</div></section>`};
+  if(!vis.length&&mv.length)return h+tail();
+  if(!vis.length)return h+(tail()||`<div class="empty">По этому фильтру здесь ничего нет</div>`);
   const batches=[];vis.forEach(m=>{const k=m.addT||0;let b=batches.find(b=>b.k===k);if(!b)batches.push(b={k,a:[]});b.a.push(m)});
   return h+batches.map((b,i)=>{const gs=[];b.a.forEach(m=>{let g=gs.find(g=>g.g===m.g);if(!g)gs.push(g={g:m.g,a:[]});g.a.push(m)});
-    return(b.k?`<div class="bh new">Новое в этой итерации · ${fmtT(b.k)}</div>`:i?`<div class="bh">Было раньше</div>`:"")+gs.map(g=>{const p=g.g.split(" · ");return`<section class="grp"><h2>${esc(p[0])} <span>${esc(p.slice(1).join(" · "))}</span></h2><div class="cards">${g.a.map(cardHtml).join("")}</div></section>`}).join("")}).join("")}
+    return(b.k?`<div class="bh new">Новое в этой итерации · ${fmtT(b.k)}</div>`:i?`<div class="bh">Было раньше</div>`:"")+gs.map(g=>{const p=g.g.split(" · ");return`<section class="grp"><h2>${esc(p[0])} <span>${esc(p.slice(1).join(" · "))}</span></h2><div class="cards">${g.a.map(cardHtml).join("")}</div></section>`}).join("")}).join("")+tail()}
 function paintReview(){
   const main=$("#list");if(!main)return;
   if(!FEED.length){main.innerHTML=`<div class="empty">${window.RV_FAIL?"Нет связи с базой. Обновите страницу.":"Итераций пока нет"}</div>`;return}
+  carry();
   const cnt={all:IMGS.length,mine:0,added:0,ok:0,fix:0,no:0,split:0,none:0};IMGS.forEach(m=>{cnt[overall(m.id).k]++;if(!myVote(m.id))cnt.mine++;if(m.addT)cnt.added++});
   $("#filters").innerHTML=`<select id="jump" class="pill" aria-label="Перейти к итерации">${FEED.map(x=>`<option value="${x.n}" ${x.n===CUR?"selected":""}>Итерация ${x.n}${x.title?" · "+esc(x.title):""}</option>`).join("")}</select>`+[["all","Все"],["mine","Без моей оценки"],...(cnt.added?[["added","Добавленные позже"]]:[]),["ok","Подходит"],["fix","Доработать"],["no","Не подходит"],["split","Разделились"]].map(([k,t])=>`<button class="pill ${FILTER===k?"on":""}" data-f="${k}">${t}<span class="n">${cnt[k]}</span></button>`).join("");
   const act=document.activeElement,keep={},rk={};$$("input[data-free]").forEach(i=>{if(i.value)keep[i.dataset.free]=i.value});$$("input[data-rin]").forEach(i=>{if(i.value)rk[i.dataset.rin]=i.value});const rfoc=act&&act.dataset&&act.dataset.rin,focusId=act&&act.dataset&&act.dataset.free;
