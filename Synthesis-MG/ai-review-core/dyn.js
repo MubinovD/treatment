@@ -9,10 +9,8 @@ let N=parseInt(q.get("n"),10)||0;
 const S=window.RV_STATIC||{prev:[],pv:[]},IT={};
 (window.RV_ITERS||[]).forEach(x=>{IT[x.n]={n:x.n,pid:x.pid,date:x.date,title:x.title,intro:"",items:x.items.map(m=>({...m,u:core+"../"+x.src+"/img/"+m.id+".jpg",ut:core+"../"+x.src+"/t/"+m.id+".jpg"}))}});
 let rows=[],fail=false;
-const get=async(pid="mg-ai-iters")=>{const r=await fetch(SB+"?project_id=eq."+pid+"&select=id,data&limit=5000",{headers:{apikey:K,Authorization:"Bearer "+K},cache:"no-store"});if(!r.ok)throw 0;return(await r.json()).map(x=>x.data).filter(d=>d&&!d.del)};
+const get=async()=>{const r=await fetch(SB+"?project_id=eq.mg-ai-iters&select=id,data&limit=5000",{headers:{apikey:K,Authorization:"Bearer "+K},cache:"no-store"});if(!r.ok)throw 0;return(await r.json()).map(x=>x.data).filter(d=>d&&!d.del)};
 try{rows=await get()}catch(e){try{rows=await get()}catch(e){fail=true}}
-/* approved shots: nobody has to comment on them any more, so they are not carried over */
-window.RV_DONE={still:{},vid:{}};if(!SUM)try{(await get("mg-ai-progress")).forEach(d=>{if(d.st==="done")RV_DONE.still[d.c]=1;if(d.vst==="done")RV_DONE.vid[d.c]=1})}catch(e){}
 const imgs=rows.filter(d=>d.kind==="it-img");
 rows.filter(d=>d.kind==="it-meta").forEach(d=>{const x=IT[d.n]||(IT[d.n]={n:d.n,pid:"mg-ai-review-r"+d.n,items:[]});if(d.title)x.title=d.title;x.date=x.date||d.date;x.intro=d.intro||""});
 const item=d=>{const o={id:d.id,g:d.g,var:d.var,w:d.w,h:d.h,u:d.u,ut:d.ut,code:d.code};

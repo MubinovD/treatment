@@ -266,23 +266,23 @@ function titleHtml(x,first){const c={ok:0,fix:0,no:0,split:0,none:0};x.items.for
   <div class="sb"><button class="pill" data-feed="copy" data-u="${esc(itUrl(x.n))}">${AG?"Скопировать ссылку":"Ссылка для нас"}</button>${AG?"":`<button class="pill" data-feed="copy" data-u="${esc(itUrl(x.n,1))}" ${x.n<6?"hidden":""}>Ссылка для агентства</button>`}<a class="pill" href="summary/?n=${x.n}${AG?"&agency":""}">Сводка</a></div>
   ${AG?"":`<div class="sentinfo"><span class="mut">Оставили комментарии:</span> ${sr.length?sr.map(d=>`<span class="sent ${la>d.t?"old":""}" title="${la>d.t?"После отметки в итерацию добавили кадры":""}">${la>d.t?"↻":"✓"} ${esc(canon(d.name))} <span class="mut">${fmtT(d.t)}${la>d.t?" · есть новые кадры":""}</span></span>`).join(""):`<span class="mut">пока никто</span>`}</div>`}</header>`}
 /* carry-over: frames of earlier iterations this person has not commented on yet stay at the top, under the newest ones.
-   A frame leaves the list when a newer one of the same shot exists (a still never replaces a video), when this person
-   approved another variant of it in the same iteration, or when the shot is marked done on the progress page.
+   A frame leaves the list when a newer one of the same shot exists (a still never replaces a video), or when this person
+   rated or commented it. Statuses and ratings of other people do not remove it.
    The set only grows while the page is open, so a card does not jump away right after a click. */
 const mineRow=d=>(d.kind==="rv-verdict"&&d.v||d.kind==="rv-note"||d.kind==="rv-reply")&&!d.del&&(!ME||d.uid===ME.uid);
 let CARRY=new Set(),CARRYU=null,LOADED=false;
 function carry(){if(!LOADED||PAGE==="summary"||!FEED.length)return;const u=ME?ME.uid:"";if(CARRYU!==u){CARRYU=u;CARRY=new Set()}
-  const seen=new Set(),okd=new Set();Object.values(ROWS).forEach(d=>{if(!mineRow(d))return;seen.add(d.img);if(d.kind==="rv-verdict"&&d.v==="ok")okd.add(d.img)});
-  const D=window.RV_DONE||{still:{},vid:{}},vid={},still={};
+  const seen=new Set();Object.values(ROWS).forEach(d=>{if(!mineRow(d))return;seen.add(d.img)});
+  const vid={},still={};
   FEED.forEach((x,i)=>{const by={};x.items.forEach(m=>{if(m.code)(by[(m.vid?"v:":"s:")+m.code]=by[(m.vid?"v:":"s:")+m.code]||[]).push(m)});
-    Object.entries(by).forEach(([k,a])=>{const v=k[0]==="v",c=k.slice(2),old=v?vid[c]:vid[c]||still[c];if(!old&&i>0&&!(v?D.vid:D.still)[c]&&!a.some(m=>okd.has(m.id)))a.forEach(m=>{if(!seen.has(m.id))CARRY.add(m.id)})});
+    Object.entries(by).forEach(([k,a])=>{const v=k[0]==="v",c=k.slice(2),old=v?vid[c]:vid[c]||still[c];if(!old&&i>0)a.forEach(m=>{if(!seen.has(m.id))CARRY.add(m.id)})});
     Object.keys(by).forEach(k=>{(k[0]==="v"?vid:still)[k.slice(2)]=1})})}
 const carried=()=>startIx()===0?IMGS.filter(m=>CARRY.has(m.id)):[];
 const mineOn=id=>Object.values(ROWS).some(d=>d.img===id&&mineRow(d));
 function secHtml(x,first){const cr=carried(),up=new Set(cr.map(m=>m.id)),mv=x.items.filter(m=>up.has(m.id)),vis=x.items.filter(m=>passes(m)&&!up.has(m.id));let h=titleHtml(x,first);
-  if(mv.length)h+=`<button class="newer moved" data-feed="go" data-id="${mv[0].id}">↑ ${mv.length===x.items.length?"Все кадры":kadr(mv.length)} этой итерации наверху: ждут комментария</button>`;
+  if(mv.length)h+=`<button class="newer moved" data-feed="go" data-id="${mv[0].id}">↑ ${mv.length===x.items.length?"Все кадры":kadr(mv.length)} этой итерации наверху: ждут оценки или комментария</button>`;
   const tail=()=>{const a=first&&startIx()===0?cr.filter(passes):[];if(!a.length)return"";const left=cr.filter(m=>!mineOn(m.id)).length;
-    return`<div class="bh old">Из прошлых итераций · ${left?(ME?"вы ещё не прокомментировали: ":"ещё без комментариев: ")+left:"всё прокомментировано ✓"}</div><section class="grp carry"><div class="cards">${a.map(cardHtml).join("")}</div></section>`};
+    return`<div class="bh old">Из прошлых итераций · ${left?(ME?"ждут вашей оценки или комментария: ":"ещё без комментариев: ")+left:"всё отмечено ✓"}</div><section class="grp carry"><div class="cards">${a.map(cardHtml).join("")}</div></section>`};
   if(!vis.length&&mv.length)return h+tail();
   if(!vis.length)return h+(tail()||`<div class="empty">По этому фильтру здесь ничего нет</div>`);
   const batches=[];vis.forEach(m=>{const k=m.addT||0;let b=batches.find(b=>b.k===k);if(!b)batches.push(b={k,a:[]});b.a.push(m)});
