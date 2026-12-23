@@ -1,10 +1,16 @@
-const RVK=(window.RV_KEY||"rv7")+".";
+const RVK="rvf.";
 (()=>{
 "use strict";
-const SB={u:"https://ntlgjajvqegubmexstpk.supabase.co/rest/v1/shots",k:"sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3"},PID=window.RV_PID||"mg-ai-review-r7";
+const SB={u:"https://ntlgjajvqegubmexstpk.supabase.co/rest/v1/shots",k:"sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3"};
 const H={apikey:SB.k,Authorization:"Bearer "+SB.k,"Content-Type":"application/json"};
 const PAGE=document.body.dataset.page, BASE=PAGE==="summary"?"../":"";
-const IMGS=window.RV_IMGS||[], BYID={};IMGS.forEach((m,i)=>{m.i=i;BYID[m.id]=m});
+/* feed: iterations newest first. Inside the page a frame is "it<N>__<file id>"; the database keeps the plain file id
+   and the iteration's own project_id, so the same file name in two iterations never mixes comments. */
+const FEED=window.RV_FEED||[],ITB={},PIDN={},IMGS=[],BYID={},key=(n,id)=>"it"+n+"__"+id;
+FEED.forEach(x=>{ITB[x.n]=x;PIDN[x.pid]=x.n;x.items=x.items.map((m,i)=>({...m,raw:m.id,id:key(x.n,m.id),n:x.n,i}));x.items.forEach(m=>{IMGS.push(m);BYID[m.id]=m})});
+const numOf=d=>d.n||+(/^it(\d+)__/.exec(d.img||"")||[])[1]||0;
+const inD=(n,d)=>{const o={...d,n};if(d.img)o.img=key(n,d.img);return o};
+const outD=d=>{const o={...d},n=numOf(d);if(o.img)o.img=o.img.replace(/^it\d+__/,"");o.n=n;return o};
 const V={ok:{ru:"Подходит",c:"var(--ok)",hex:"#3fb950",tip:"почти ничего не менять"},fix:{ru:"Доработать",c:"var(--fix)",hex:"#e3a72f",tip:"хорошо, но стоит доработать"},no:{ru:"Не подходит",c:"var(--no)",hex:"#f85149",tip:"не подходит вообще"}};
 const T={ok:"Работает",fix:"Доработать",no:"Не работает"};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -20,14 +26,15 @@ const canon=n=>{const l=String(n||"").trim().toLowerCase();const p=PEOPLE.find((
 let ME=ls.g(MEK,null);if(AG&&!(ME&&ME.name)){ME={uid:"ag-"+Math.random().toString(36).slice(2,10),name:"Агентство"};try{localStorage.setItem(MEK,JSON.stringify(ME))}catch(e){}}
 let OPENR=new Set();
 let ROWS={};           // id -> data
-let PEND=ls.g("rv.pend",{}); // id -> data not yet sent
+let PEND=ls.g("rvf.pend",{}); // id -> data not yet sent
+{const old=ls.g("rv.pend",{});Object.entries(old).forEach(([id,d])=>{const x=FEED.find(f=>f.items.some(m=>m.raw===d.img));if(x&&!PEND[id])PEND[id]=inD(x.n,d)});if(Object.keys(old).length){ls.s("rvf.pend",PEND);ls.s("rv.pend",{})}}
 Object.assign(ROWS,PEND);
 
 async function load(){
   try{
-    const r=await fetch(SB.u+"?project_id=eq."+PID+"&select=id,data",{headers:H,cache:"no-store"});
+    const r=await fetch(SB.u+"?project_id=in.("+FEED.map(x=>x.pid).join(",")+")&select=id,project_id,data&order=id&limit=10000",{headers:H,cache:"no-store"});
     if(!r.ok)throw 0;const j=await r.json();
-    const n={};j.forEach(x=>{if(x.data&&String(x.data.kind||"").startsWith("rv-"))n[x.id]=x.data});
+    const n={};j.forEach(x=>{if(x.data&&String(x.data.kind||"").startsWith("rv-"))n[x.id]=inD(PIDN[x.project_id],x.data)});
     Object.assign(n,PEND);
     const changed=JSON.stringify(n)!==JSON.stringify(ROWS);ROWS=n;
     if(changed||!load.done)paint();load.done=1;
@@ -35,16 +42,16 @@ async function load(){
 }
 async function put(id,data){
   data.t=data.t||Date.now();data.u=Date.now();if(AG&&!data.role&&data.kind!=="rv-verdict")data.role="agency";if(AG&&data.kind==="rv-verdict")data.role="agency";
-  ROWS[id]=data;PEND[id]=data;ls.s("rv.pend",PEND);paint();
+  ROWS[id]=data;PEND[id]=data;ls.s("rvf.pend",PEND);paint();
   flush();
 }
 async function flush(){
   const ids=Object.keys(PEND);if(!ids.length)return;
   try{
-    const body=ids.map(id=>({id,project_id:PID,data:PEND[id]}));
+    const body=ids.filter(id=>ITB[numOf(PEND[id])]).map(id=>({id,project_id:ITB[numOf(PEND[id])].pid,data:outD(PEND[id])}));if(!body.length)return;
     const r=await fetch(SB.u+"?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(body)});
     if(!r.ok)throw 0;
-    ids.forEach(id=>{if(PEND[id]&&PEND[id].u===body.find(b=>b.id===id).data.u)delete PEND[id]});ls.s("rv.pend",PEND);
+    body.forEach(({id,data})=>{if(PEND[id]&&PEND[id].u===data.u)delete PEND[id]});ls.s("rvf.pend",PEND);
   }catch(e){toast("Нет связи. Сохранил на устройстве, отправлю позже");clearTimeout(flush.h);flush.h=setTimeout(flush,15000)}
 }
 
@@ -135,7 +142,7 @@ function openPick(id){PICK=id;const b=$("#appr"),m=BYID[id],cur=CMP[id];
   const pvc=p=>`<button class="ai ${pvKey(m)===p.key?"on":""}" data-pvk="${p.key}"><img src="${BASE}../ai-review-pv/${p.key}_k.jpg" loading="lazy" alt=""><b>${esc(p.name)}</b><span>${esc(p.loc)} · ${p.it===2?"обновлённый "+p.date:"первая итерация "+p.date}</span></button>`;
   $(".grid",b).innerHTML=`<div class="gh">Превиз (микроблокинг)</div>`+PVC.slice().sort((a,b)=>b.it-a.it).map(pvc).join("")+`<div class="gh">Утверждённые</div>`+PREV.filter(c=>c.ok).map(card).join("")+[...new Set(PREV.map(c=>c.it))].sort((a,b)=>b-a).map(n=>`<div class="gh">Итерация ${n}</div>`+PREV.filter(c=>c.it===n&&!c.ok).map(card).join("")).join("");
   b.classList.add("on")}
-const prevSrc=m=>/^https?:/.test(m.prev)?m.prev:m.prev.includes("/")?"../"+m.prev+".jpg":"../ai-review/img/"+m.prev+".jpg";
+const prevSrc=m=>/^https?:/.test(m.prev)?m.prev:BASE+(m.prev.includes("/")?"../"+m.prev:"../ai-review/img/"+m.prev)+".jpg";
 const prevLabel=m=>!m.prev?"":m.prevName?m.prevName:/ai-review-r(\d)/.test(m.prev)?"итерация "+m.prev.match(/ai-review-r(\d)/)[1]:"итерация 1";
 const VER={};
 function setVer(id,v,scope){VER[id]=v;const m=BYID[id],old=v==="old";
@@ -158,7 +165,8 @@ function chkHtml(m,open){const c=m.check||[];if(!c.length)return prevNotesHtml(m
 
 /* ---------- derived ---------- */
 function votes(img){return Object.values(ROWS).filter(d=>d.kind==="rv-verdict"&&d.img===img&&d.v).sort((a,b)=>a.t-b.t)}
-function myVote(img){if(!ME)return null;const d=ROWS["rv:v:"+img+":"+ME.uid];return d&&d.v||null}
+function myVoteRow(img){return ME?Object.entries(ROWS).find(([id,d])=>d.kind==="rv-verdict"&&d.img===img&&d.uid===ME.uid):null}
+function myVote(img){const r=myVoteRow(img);return r&&r[1].v||null}
 function overall(img){
   const vs=votes(img);if(!vs.length)return{k:"none",c:{ok:0,fix:0,no:0},n:0};
   const c={ok:0,fix:0,no:0};vs.forEach(v=>c[v.v]++);
@@ -166,7 +174,7 @@ function overall(img){
   return{k:top.length>1?"split":top[0],c,n:vs.length};
 }
 function notes(img){return Object.entries(ROWS).filter(([id,d])=>d.kind==="rv-note"&&d.img===img&&!d.del).map(([id,d])=>({...d,id})).sort((a,b)=>a.t-b.t)}
-function numbered(img){let n=0;return notes(img).map(x=>({...x,no:x.shape?++n:0}))}
+function numbered(img){let n=0;return notes(img).map(x=>({...x,no:x.shape||x.vm?++n:0}))}
 function knownNames(){const s=new Set(["Дамир","Павел","Агентство"]);Object.values(ROWS).forEach(d=>{if(d.name)s.add(canon(d.name))});if(ME&&ME.name)s.add(ME.name);return[...s]}
 function rich(t){let h=esc(t);const ns=knownNames().concat(...PEOPLE.map(p=>p[1].map(a=>a[0].toUpperCase()+a.slice(1)))).sort((a,b)=>b.length-a.length);
   ns.forEach(n=>{h=h.replace(new RegExp("@"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![\\p{L}\\d])","giu"),m=>`<b class="mn${ME&&canon(m.slice(1))===ME.name?" me":""}">${m}</b>`)});return h}
@@ -210,7 +218,7 @@ function noteList(img,ro){
   const ns=numbered(img);if(!ns.length)return"";
   return `<ul class="notes">${ns.map(x=>{
     const reps=replies(x.id),op=OPENR.has(x.id);
-    return `<li class="note" data-id="${esc(x.id)}"><span class="num ${x.no?"":"free"}" style="${V[x.tone]?"background:"+V[x.tone].hex:""}" title="${x.no?"":"Ко всему кадру"}">${x.no||"▢"}</span><div class="tx"><span class="tl" style="color:${V[x.tone]?V[x.tone].hex:"inherit"}">${x.tone?esc(T[x.tone])+" · ":""}</span><span class="tt">${rich(x.text||"")}</span>${picsHtml(x.pics,ro)}${filesHtml(x.files)}<div class="meta">${who(x)} · ${fmtT(x.t)}${!ro?`<button data-rbox="${esc(x.id)}">ответить</button>`:""}${!ro&&ME&&x.uid===ME.uid?`<button data-del="${esc(x.id)}">удалить</button>`:""}</div>${reps.length?`<div class="reps">${reps.map(r=>`<div class="rep"><span class="rn">${who(r)}</span> ${rich(r.text)}${picsHtml(r.pics,ro)}${filesHtml(r.files)} <span class="meta">${fmtT(r.t)}${!ro?`<button data-rbox="${esc(x.id)}" data-at="${esc(canon(r.name))}">ответить</button>`:""}${!ro&&ME&&r.uid===ME.uid?`<button data-del="${esc(r.id)}">удалить</button>`:""}</span></div>`).join("")}</div>`:""}${!ro&&op?`<div class="rbox"><input data-rin="${esc(x.id)}" placeholder="Ответ. @ — отметить человека"><button data-rsend="${esc(x.id)}">Отправить</button></div>`:""}</div></li>`}).join("")}</ul>`;
+    return `<li class="note" data-id="${esc(x.id)}"><span class="num ${x.no?"":"free"}" style="${V[x.tone]?"background:"+V[x.tone].hex:""}" title="${x.no?"":"Ко всему кадру"}">${x.no||"▢"}</span><div class="tx"><span class="tl" style="color:${V[x.tone]?V[x.tone].hex:"inherit"}">${x.tone?esc(T[x.tone])+" · ":""}</span><span class="tt">${rich(x.text||"")}</span>${vmHtml(x)}${picsHtml(x.pics,ro)}${filesHtml(x.files)}<div class="meta">${who(x)} · ${fmtT(x.t)}${!ro?`<button data-rbox="${esc(x.id)}">ответить</button>`:""}${!ro&&ME&&x.uid===ME.uid?`${x.vm?`<button data-vedit="${esc(x.id)}" data-img="${esc(x.img)}">изменить маску</button>`:""}<button data-del="${esc(x.id)}">удалить</button>`:""}</div>${reps.length?`<div class="reps">${reps.map(r=>`<div class="rep"><span class="rn">${who(r)}</span> ${rich(r.text)}${picsHtml(r.pics,ro)}${filesHtml(r.files)} <span class="meta">${fmtT(r.t)}${!ro?`<button data-rbox="${esc(x.id)}" data-at="${esc(canon(r.name))}">ответить</button>`:""}${!ro&&ME&&r.uid===ME.uid?`<button data-del="${esc(r.id)}">удалить</button>`:""}</span></div>`).join("")}</div>`:""}${!ro&&op?`<div class="rbox"><input data-rin="${esc(x.id)}" placeholder="Ответ. @ — отметить человека"><button data-rsend="${esc(x.id)}">Отправить</button></div>`:""}</div></li>`}).join("")}</ul>`;
 }
 function whoLine(img){
   const vs=votes(img);if(!vs.length)return`<div class="who">Пока никто не оценил</div>`;
@@ -223,11 +231,11 @@ function ovText(o){
 }
 
 /* ================= REVIEW PAGE ================= */
-let FILTER=ls.g("rv.filter","all");
+let FILTER="all";
 function cardHtml(m){
   const o=overall(m.id),my=myVote(m.id);
   return `<article class="card v-${o.k}" id="c-${m.id}" data-img="${m.id}">
-    ${duo(m,`<div class="fig" data-open="${m.id}" style="aspect-ratio:${m.w}/${m.h}"><img src="${IS(m)}" loading="lazy" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}<span class="hint">Отметить на кадре</span><span class="vbadge">Прошлая версия · ${prevLabel(m)}</span></div>`)}
+    ${duo(m,`<div class="fig" data-open="${m.id}" style="aspect-ratio:${m.w}/${m.h}"><img src="${IS(m)}" loading="lazy" width="${m.w}" height="${m.h}" alt="">${overlay(m.id)}${m.vid?`<button class="vplay" data-vid="${m.id}" aria-label="Смотреть видео"><i></i>Видео</button>`:""}<span class="hint">${m.vid?"Отметить на видео":"Отметить на кадре"}</span><span class="vbadge">Прошлая версия · ${prevLabel(m)}</span></div>`)}
     <div class="body">
       ${false?`<div class="vsw" data-sw="${m.id}"><button data-ver="new" class="on">Новая</button><button data-ver="old">Прошлая · ${prevLabel(m)}</button></div>`:""}
       ${newBadge(m)}<div class="row"><span class="var">${esc(m.var)}</span><span class="sp"></span><span class="ov">${ovText(o)}${o.n?` · ${o.n}`:""}</span></div>
@@ -244,31 +252,66 @@ function passes(m){
   if(FILTER==="added")return !!m.addT;
   return overall(m.id).k===FILTER;
 }
+let OPENN=1,START=window.RV_START,CUR=START;const SECH={};
+const startIx=()=>Math.max(0,FEED.findIndex(x=>x.n===START)),shown=()=>FEED.slice(startIx(),startIx()+OPENN);
+const plur=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+const kadr=n=>n+" "+plur(n,"кадр","кадра","кадров");
+const itUrl=(n,ag)=>location.origin+location.pathname+"?n="+n+(ag||AG?"&agency":"");
+function titleHtml(x,first){const c={ok:0,fix:0,no:0,split:0,none:0};x.items.forEach(m=>c[overall(m.id).k]++);const rated=x.items.length-c.none,sr=sentRows(x.n),la=Math.max(0,...x.items.map(m=>m.addT||0)),add=x.items.filter(m=>m.addT).length;
+  return`<header class="slide ${first?"first":""}"><div class="sn">Итерация ${x.n}</div>${x.title?`<div class="st">${esc(x.title)}</div>`:""}
+  <div class="sm">${x.date?esc(x.date)+" · ":""}${(v=>[x.items.length-v?kadr(x.items.length-v):"",v?v+" видео":""].filter(Boolean).join(" и "))(x.items.filter(m=>m.vid).length)}${add?` · добавлено позже: ${add}`:""} · оценено ${rated} из ${x.items.length}</div>
+  <div class="sc">${["ok","fix","no"].filter(k=>c[k]).map(k=>`<span><i style="background:${V[k].hex}"></i>${V[k].ru} ${c[k]}</span>`).join("")}${c.split?`<span><i style="background:var(--split)"></i>Разделились ${c.split}</span>`:""}</div>
+  ${x.intro&&first?`<p class="si">${esc(x.intro)}</p>`:""}
+  <div class="strip">${x.items.slice(0,14).map(m=>`<button data-feed="go" data-id="${m.id}" title="${esc(m.g+" · "+m.var)}"><img src="${IS(m,1)}" loading="lazy" alt="${esc(m.g)}"></button>`).join("")}</div>
+  <div class="sb"><button class="pill" data-feed="copy" data-u="${esc(itUrl(x.n))}">${AG?"Скопировать ссылку":"Ссылка для нас"}</button>${AG?"":`<button class="pill" data-feed="copy" data-u="${esc(itUrl(x.n,1))}" ${x.n<6?"hidden":""}>Ссылка для агентства</button>`}<a class="pill" href="summary/?n=${x.n}${AG?"&agency":""}">Сводка</a></div>
+  ${AG?"":`<div class="sentinfo"><span class="mut">Оставили комментарии:</span> ${sr.length?sr.map(d=>`<span class="sent ${la>d.t?"old":""}" title="${la>d.t?"После отметки в итерацию добавили кадры":""}">${la>d.t?"↻":"✓"} ${esc(canon(d.name))} <span class="mut">${fmtT(d.t)}${la>d.t?" · есть новые кадры":""}</span></span>`).join(""):`<span class="mut">пока никто</span>`}</div>`}</header>`}
+function secHtml(x,first){const vis=x.items.filter(passes);let h=titleHtml(x,first);
+  if(!vis.length)return h+`<div class="empty">По этому фильтру здесь ничего нет</div>`;
+  const batches=[];vis.forEach(m=>{const k=m.addT||0;let b=batches.find(b=>b.k===k);if(!b)batches.push(b={k,a:[]});b.a.push(m)});
+  return h+batches.map((b,i)=>{const gs=[];b.a.forEach(m=>{let g=gs.find(g=>g.g===m.g);if(!g)gs.push(g={g:m.g,a:[]});g.a.push(m)});
+    return(b.k?`<div class="bh new">Новое в этой итерации · ${fmtT(b.k)}</div>`:i?`<div class="bh">Было раньше</div>`:"")+gs.map(g=>{const p=g.g.split(" · ");return`<section class="grp"><h2>${esc(p[0])} <span>${esc(p.slice(1).join(" · "))}</span></h2><div class="cards">${g.a.map(cardHtml).join("")}</div></section>`}).join("")}).join("")}
 function paintReview(){
   const main=$("#list");if(!main)return;
-  const cnt={all:IMGS.length,mine:IMGS.filter(m=>!myVote(m.id)).length,added:IMGS.filter(m=>m.addT).length,ok:0,fix:0,no:0,split:0,none:0};
-  IMGS.forEach(m=>cnt[overall(m.id).k]++);
-  $("#filters").innerHTML=[["all","Все"],["mine","Без моей оценки"],...(IMGS.some(m=>m.addT)?[["added","Добавленные позже"]]:[]),["ok","Подходит"],["fix","Доработать"],["no","Не подходит"],["split","Разделились"]].map(([k,t])=>`<button class="pill ${FILTER===k?"on":""}" data-f="${k}">${t}<span class="n">${cnt[k]}</span></button>`).join("");
-  const rated=IMGS.length-cnt.none;$("#prog i").style.width=(rated/IMGS.length*100)+"%";
-  $("#progt").textContent=`Оценено ${rated} из ${IMGS.length}`;
-  // keep focus / typed text
-  const act=document.activeElement,keep={},rk={};$$("input[data-free]").forEach(i=>{if(i.value)keep[i.dataset.free]=i.value});$$("input[data-rin]").forEach(i=>{if(i.value)rk[i.dataset.rin]=i.value});const rfoc=act&&act.dataset&&act.dataset.rin;
-  const focusId=act&&act.dataset&&act.dataset.free;
-  const groups=[];IMGS.filter(passes).forEach(m=>{let g=groups.find(x=>x.g===m.g);if(!g)groups.push(g={g:m.g,a:[]});g.a.push(m)});
-  main.innerHTML=groups.length?groups.map(g=>{const p=g.g.split(" · ");return`<section class="grp"><h2>${esc(p[0])} <span>${esc(p.slice(1).join(" · "))}</span></h2><div class="cards">${g.a.map(cardHtml).join("")}</div></section>`}).join(""):`<div class="empty">Здесь пусто</div>`;
-  Object.entries(keep).forEach(([k,v])=>{const i=$(`input[data-free="${k}"]`);if(i)i.value=v});Object.keys(STAGE).forEach(paintStage);
-  if(focusId){const i=$(`input[data-free="${focusId}"]`);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
-  restoreR(rk,rfoc);paintSocial();
+  if(!FEED.length){main.innerHTML=`<div class="empty">${window.RV_FAIL?"Нет связи с базой. Обновите страницу.":"Итераций пока нет"}</div>`;return}
+  const cnt={all:IMGS.length,mine:0,added:0,ok:0,fix:0,no:0,split:0,none:0};IMGS.forEach(m=>{cnt[overall(m.id).k]++;if(!myVote(m.id))cnt.mine++;if(m.addT)cnt.added++});
+  $("#filters").innerHTML=`<select id="jump" class="pill" aria-label="Перейти к итерации">${FEED.map(x=>`<option value="${x.n}" ${x.n===CUR?"selected":""}>Итерация ${x.n}${x.title?" · "+esc(x.title):""}</option>`).join("")}</select>`+[["all","Все"],["mine","Без моей оценки"],...(cnt.added?[["added","Добавленные позже"]]:[]),["ok","Подходит"],["fix","Доработать"],["no","Не подходит"],["split","Разделились"]].map(([k,t])=>`<button class="pill ${FILTER===k?"on":""}" data-f="${k}">${t}<span class="n">${cnt[k]}</span></button>`).join("");
+  const act=document.activeElement,keep={},rk={};$$("input[data-free]").forEach(i=>{if(i.value)keep[i.dataset.free]=i.value});$$("input[data-rin]").forEach(i=>{if(i.value)rk[i.dataset.rin]=i.value});const rfoc=act&&act.dataset&&act.dataset.rin,focusId=act&&act.dataset&&act.dataset.free;
+  const six=startIx(),sh=shown(),miss=window.RV_MISS?`<div class="newer">Итерации ${window.RV_MISS} нет. Показываю последнюю.</div>`:"";
+  let up=$("#newer");if(!up){main.innerHTML='<div id="newer"></div><div id="secs"></div><div id="more"></div>';up=$("#newer")}
+  const uh=miss+(six>0?`<button class="newer" data-feed="top">↑ Есть новее: итерация ${FEED[0].n}${FEED[0].title?" · "+esc(FEED[0].title):""}</button>`:"");if(up.dataset.h!==uh){up.dataset.h=uh;up.innerHTML=uh}
+  const box=$("#secs");[...box.children].forEach(e=>{if(!sh.some(x=>x.n===+e.dataset.n)){delete SECH[e.dataset.n];e.remove()}});
+  sh.forEach((x,i)=>{let e=box.querySelector(`[data-n="${x.n}"]`);if(!e){e=document.createElement("div");e.className="itsec";e.id="i"+x.n;e.dataset.n=x.n;box.appendChild(e)}
+    const h=secHtml(x,!i);if(SECH[x.n]!==h){SECH[x.n]=h;e.innerHTML=h}});
+  const nx=FEED[six+OPENN],m=$("#more"),mh=nx?`<button class="newer" data-feed="more">Дальше: итерация ${nx.n}${nx.title?" · "+esc(nx.title):""} ↓</button>`:`<div class="empty">Это начало истории: ${AG?"более ранних итераций нет":"итерация "+FEED[FEED.length-1].n}</div>`;if(m.dataset.h!==mh){m.dataset.h=mh;m.innerHTML=mh}
+  Object.entries(keep).forEach(([k,v])=>{const i=$(`input[data-free="${k}"]`);if(i&&!i.value&&!i.dataset.sent)i.value=v});Object.keys(STAGE).forEach(paintStage);
+  if(focusId&&document.activeElement!==act){const i=$(`input[data-free="${focusId}"]`);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+  restoreR(rk,rfoc);paintSocial();requestAnimationFrame(onFeedScroll);
 }
-function restoreR(rk,rfoc){Object.entries(rk).forEach(([k,v])=>$$(`input[data-rin="${k}"]`).forEach(i=>i.value=v));if(rfoc){const i=$(`#list input[data-rin="${rfoc}"]`)||$(`input[data-rin="${rfoc}"]`);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
-function vote(img,v){needMe(()=>{const id="rv:v:"+img+":"+ME.uid,cur=ROWS[id];
+function openMore(){if(startIx()+OPENN<FEED.length){OPENN++;paint();return true}}
+/* open the feed far enough to have this iteration on the page */
+function reveal(n){const k=FEED.findIndex(x=>x.n===n);if(k<0)return;if(k<startIx())START=n,OPENN=1;else OPENN=Math.max(OPENN,k-startIx()+1);paint()}
+function goIt(n){reveal(n);const e=$("#i"+n);if(e)scrollTo({top:n===START?0:e.getBoundingClientRect().top+scrollY-($("header.top")||{offsetHeight:0}).offsetHeight})}
+function feedAct(b){const k=b.dataset.feed;
+  if(k==="more"){const nx=FEED[startIx()+OPENN];if(nx)goIt(nx.n)}
+  if(k==="top"){START=FEED[0].n;OPENN=1;window.RV_MISS=0;history.replaceState(null,"",location.pathname+(AG?"?agency":""));paint();scrollTo({top:0})}
+  if(k==="go"){const c=document.getElementById("c-"+b.dataset.id);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1600)}else toast("Кадр скрыт фильтром")}
+  if(k==="copy")navigator.clipboard.writeText(b.dataset.u).then(()=>toast("Ссылка скопирована")).catch(()=>prompt("Скопируйте ссылку",b.dataset.u))}
+let FSB=false;
+function onFeedScroll(){if(FSB)return;FSB=true;requestAnimationFrame(()=>{FSB=false;
+  const m=$("#more");if(m&&!$("#ed.on")&&m.getBoundingClientRect().top<innerHeight*1.6)openMore();
+  let c=START;$$(".itsec").forEach(e=>{if(e.getBoundingClientRect().top<innerHeight*.5)c=+e.dataset.n});
+  if(c!==CUR){CUR=c;const j=$("#jump");if(j)j.value=c;paintSocial()}
+  const x=ITB[CUR],sm=$("h1 small");if(sm&&x)sm.textContent="итерация "+x.n+(x.title?" · "+x.title:"")})}
+const rinEl=n=>$(`#vr.on input[data-rin="${n}"]`)||$(`#ed.on input[data-rin="${n}"]`)||$(`input[data-rin="${n}"]`);
+function restoreR(rk,rfoc){Object.entries(rk).forEach(([k,v])=>$$(`input[data-rin="${k}"]`).forEach(i=>i.value=v));if(rfoc){const i=rinEl(rfoc);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
+function vote(img,v){needMe(()=>{const r=myVoteRow(img),id=r?r[0]:"rv:v:"+img+":"+ME.uid,cur=r&&r[1];
   put(id,{kind:"rv-verdict",img,uid:ME.uid,name:ME.name,v:cur&&cur.v===v?null:v,t:cur&&cur.t||Date.now()})})}
 function addNote(img,text,shape,tone,pics,files){needMe(()=>{const d={kind:"rv-note",img,uid:ME.uid,name:ME.name,text,shape:shape||null,tone:tone||null};if(pics&&pics.length)d.pics=pics;if(files&&files.length)d.files=files;put("rv:n:"+rid(),d)})}
 function del(id){const d=ROWS[id];if(!d)return;if(!confirm("Удалить комментарий?"))return;put(id,{...d,del:true})}
 function reply(nid){needMe(()=>{const n=ROWS[nid];if(!n)return;if(ED.img!==n.img)openEd(n.img);openReply(nid)})}
 
 document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.amt;if(!id)return;cpSet(id,{amt:+e.target.value});$$(`[data-amt="${id}"]`).forEach(x=>{if(x!==e.target)x.value=e.target.value});applyOv(id)});
-function sendReply(nid){const i=$(`#ed.on input[data-rin="${nid}"]`)||$(`input[data-rin="${nid}"]`);const v=i&&i.value.trim();if(!v){i&&i.focus();return}
+function sendReply(nid){const i=rinEl(nid);const v=i&&i.value.trim();if(!v){i&&i.focus();return}
   const n=ROWS[nid];if(!n)return;needMe(()=>{$$(`input[data-rin="${nid}"]`).forEach(x=>x.value="");OPENR.delete(nid);put("rv:r:"+rid(),{kind:"rv-reply",note:nid,img:n.img,uid:ME.uid,name:ME.name,text:v});toast("Ответ отправлен")})}
 document.addEventListener("keydown",e=>{const t=e.target;if(t.dataset&&t.dataset.rin&&e.key==="Enter"&&!MNL.on){e.preventDefault();sendReply(t.dataset.rin)}});
 /* ---- @mentions autocomplete ---- */
@@ -285,29 +328,31 @@ document.addEventListener("keydown",e=>{if(!MNL.on)return;if(e.key==="Escape"){h
 document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("textarea,input"))hideMn()},150));
 /* ---- who has finished commenting ---- */
 // frames added to an iteration after it was published: addT = epoch ms
-function mySentT(){const d=ME&&ROWS["rv:sent:"+ME.uid];return d&&!d.del?d.t:0}
+function mySent(n){return ME?Object.entries(ROWS).filter(([id,d])=>d.kind==="rv-sent"&&!d.del&&d.uid===ME.uid&&numOf(d)===n).sort((a,b)=>b[1].t-a[1].t)[0]:null}
 function newBadge(m){if(!m.addT)return m.nw?`<div class="nwb">${esc(m.nw)}</div>`:"";
-  const st=mySentT(),after=st&&m.addT>st;return`<div class="nwb ${after?"hot":""}">${after?"Новый — добавлен после вашей отметки":"Добавлен позже"} · ${fmtT(m.addT)}</div>`}
-function sentRows(){return Object.values(ROWS).filter(d=>d.kind==="rv-sent"&&!d.del).sort((a,b)=>b.t-a.t)}
-function markSent(){needMe(()=>{const id="rv:sent:"+ME.uid,cur=ROWS[id];if(cur&&!cur.del&&!confirm("Отметка уже стоит ("+fmtT(cur.u||cur.t)+"). Обновить время — вы дописали ещё?"))return;
-  put(id,{kind:"rv-sent",uid:ME.uid,name:ME.name,t:Date.now()});toast("Отмечено: комментарии оставлены")})}
+  const ms=mySent(m.n),st=ms?ms[1].t:0,after=st&&m.addT>st;return`<div class="nwb ${after?"hot":""}">${after?"Новый — добавлен после вашей отметки":"Добавлен позже"} · ${fmtT(m.addT)}</div>`}
+function sentRows(n){return Object.values(ROWS).filter(d=>d.kind==="rv-sent"&&!d.del&&numOf(d)===n).sort((a,b)=>b.t-a.t)}
+function markSent(){needMe(()=>{const n=CUR,r=mySent(n),id=r?r[0]:"rv:sent:it"+n+":"+ME.uid,cur=r&&r[1];if(cur&&!confirm("Отметка уже стоит ("+fmtT(cur.u||cur.t)+"). Обновить время — вы дописали ещё?"))return;
+  put(id,{kind:"rv-sent",n,uid:ME.uid,name:ME.name,t:Date.now()});toast("Отмечено: комментарии к итерации "+n+" оставлены")})}
 let MNI=0;
 function myMentions(){return Object.entries(ROWS).filter(([id,d])=>(d.kind==="rv-note"||d.kind==="rv-reply")&&mentionsMe(d)).map(([id,d])=>({id,...d})).sort((a,b)=>b.t-a.t)}
-function nextMention(){const a=myMentions();if(!a.length)return;const d=a[MNI++%a.length];const c=$("#c-"+CSS.escape(d.img));if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1600)}}
+function nextMention(){const a=myMentions();if(!a.length)return;const d=a[MNI++%a.length];if(FILTER!=="all")FILTER="all";if(d.img)reveal(numOf(d));const c=document.getElementById("c-"+d.img);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1600)}}
 function paintSocial(){
-  const sr=sentRows(),mine=ME&&ROWS["rv:sent:"+ME.uid];
-  const lastAdd=Math.max(0,...IMGS.map(m=>m.addT||0));
-  const box=$("#sentinfo");if(box)box.innerHTML=`<span class="mut">Оставили комментарии:</span> ${sr.length?sr.map(d=>`<span class="sent ${lastAdd>d.t?"old":""}" title="${lastAdd>d.t?"После отметки в итерацию добавили кадры":""}">${lastAdd>d.t?"↻":"✓"} ${esc(canon(d.name))} <span class="mut">${fmtT(d.t)}${lastAdd>d.t?" · есть новые кадры":""}</span></span>`).join(""):`<span class="mut">пока никто</span>`}`;
-  const fresh=mine&&!mine.del?IMGS.filter(m=>m.addT>mine.t).length:0;
-  const bar=$("#sentbar");if(bar)bar.innerHTML=fresh?`<button class="sbtn" data-sent>В итерацию добавили ${fresh} кадр${fresh===1?"":fresh<5?"а":"ов"} — я посмотрел<small>Отметьте, когда оставите комментарии к новым</small></button>`:mine&&!mine.del?`<button class="sbtn done" data-sent>✓ Комментарии оставлены · ${fmtT(mine.t)}<small>Дописали ещё — нажмите снова</small></button>`:`<button class="sbtn" data-sent>${AG?"Комментарии отправлены":"Я оставил комментарии"}<small>Нажмите, когда закончите с этой итерацией</small></button>`;
+  const x=ITB[CUR];if(!x)return;const r=mySent(CUR),mine=r&&r[1],fresh=mine?x.items.filter(m=>m.addT>mine.t).length:0;
+  const bar=$("#sentbar"),h=fresh?`<button class="sbtn" data-sent>Итерация ${CUR}: добавили ${kadr(fresh)} — я посмотрел<small>Отметьте, когда оставите комментарии к новым</small></button>`:mine?`<button class="sbtn done" data-sent>✓ Итерация ${CUR}: комментарии оставлены · ${fmtT(mine.t)}<small>Дописали ещё — нажмите снова</small></button>`:`<button class="sbtn" data-sent>${AG?"Комментарии отправлены":"Я оставил комментарии"} · итерация ${CUR}<small>Нажмите, когда закончите с этой итерацией</small></button>`;
+  if(bar&&bar.dataset.h!==h){bar.dataset.h=h;bar.innerHTML=h}
   const mb=$("#mnb");if(mb){const n=myMentions().length;mb.hidden=!n;mb.textContent="@ "+n;mb.title="Вас отметили: "+n}
 }
 function bindReview(){
   document.addEventListener("click",e=>{const b=e.target.closest("[data-pickf]");if(b)pickAny(b.dataset.pickf)});
   addEventListener("beforeunload",e=>{if(Object.keys(STAGE).some(stageBusy)){e.preventDefault();e.returnValue=""}});
   document.addEventListener("click",e=>{
+    const vb=e.target.closest("[data-vid]");if(vb){openVid(vb.dataset.vid);return}
+    const vg=e.target.closest("[data-vgo]");if(vg&&PAGE!=="summary"){if(VR.id===vg.dataset.img){const n=vnotes().find(n=>n.id===vg.dataset.vgo);if(n)vrShow(n)}else openVid(vg.dataset.img,vg.dataset.vgo);return}
+    const ve=e.target.closest("[data-vedit]");if(ve){if(VR.id!==ve.dataset.img)openVid(ve.dataset.img);ve.dataset.nid=ve.dataset.vedit;const v=vel(),go=()=>vrAct("edit",ve);v.readyState>0?go():v.addEventListener("loadedmetadata",()=>setTimeout(go,0),{once:true});return}
+    const ff=e.target.closest("[data-feed]");if(ff){feedAct(ff);return}
     const sv=e.target.closest("[data-sw] [data-ver]");if(sv){const id=sv.closest("[data-sw]").dataset.sw;if(e.target.closest("#ed")){ED.old=sv.dataset.ver==="old";paintEd();}else setVer(id,sv.dataset.ver);return}
-    const rb=e.target.closest("[data-rbox]");if(rb){const nid=rb.dataset.rbox;needMe(()=>{OPENR.add(nid);paint();const i=$(`#ed.on input[data-rin="${nid}"]`)||$(`input[data-rin="${nid}"]`);if(i){if(rb.dataset.at&&rb.dataset.at!==ME.name&&!i.value)i.value="@"+rb.dataset.at+" ";i.focus();i.setSelectionRange(i.value.length,i.value.length)}});return}
+    const rb=e.target.closest("[data-rbox]");if(rb){const nid=rb.dataset.rbox;needMe(()=>{OPENR.add(nid);paint();const i=rinEl(nid);if(i){if(rb.dataset.at&&rb.dataset.at!==ME.name&&!i.value)i.value="@"+rb.dataset.at+" ";i.focus();i.setSelectionRange(i.value.length,i.value.length)}});return}
     const rs=e.target.closest("[data-rsend]");if(rs){sendReply(rs.dataset.rsend);return}
     const mnb=e.target.closest("#mnb");if(mnb){nextMention();return}
     const sb=e.target.closest("[data-sent]");if(sb){markSent();return}
@@ -323,7 +368,7 @@ function bindReview(){
     if(e.target.closest("#zoom")){$("#zoom").classList.remove("on");return}
     const t=e.target.closest("[data-f],[data-v],[data-open],[data-send],[data-del],[data-rep],[data-pick],[data-unstage],[data-lb],#me");if(!t)return;
     if(t.id==="me"){if(AG)return;ME=ME||{uid:rid()};const n=prompt("Ваше имя (Дамир, Павел или своё)",ME.name||"");if(n&&n.trim()){ME.name=canon(n);ls.s(MEK,ME);paintMe();paint()}return}
-    if(t.dataset.f){FILTER=t.dataset.f;ls.s("rv.filter",FILTER);paint();window.scrollTo({top:0});return}
+    if(t.dataset.f){FILTER=t.dataset.f;paint();goIt(CUR);return}
     if(t.dataset.v){if(e.target.closest("#ed"))return;vote(t.dataset.img,t.dataset.v);return}
     if(t.dataset.open){openEd(t.dataset.open);return}
     if(t.dataset.send){const k="c:"+t.dataset.send,i=$(`input[data-free="${t.dataset.send}"]`);const v=i.value.trim(),p=stageUrls(k),fl=stageFiles(k);if(stageBusy(k))return toast("Ещё загружается, секунду");if(!v&&!p.length&&!fl.length)return i.focus();i.value="";clearStage(k);addNote(t.dataset.send,v,null,null,p,fl);return}
@@ -334,9 +379,9 @@ function bindReview(){
     if(t.dataset.rep){reply(t.dataset.rep);return}
   });
   document.addEventListener("paste",e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(!fs.length)return;
-    const t=e.target;let k=null;if(t.closest&&t.closest("#sheet"))k="sheet";else if(t.closest&&t.closest("#edside"))k="side";else if(t.dataset&&t.dataset.free)k="c:"+t.dataset.free;if(!k)return;e.preventDefault();addFiles(k,fs)});
-  document.addEventListener("dragover",e=>{if(e.target.closest&&e.target.closest("#sheet,.card .body,#edside"))e.preventDefault()});
-  document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest("#sheet,.card,#edside");if(!z)return;e.preventDefault();const k=z.id==="sheet"?"sheet":z.id==="edside"?"side":"c:"+z.dataset.img;addFiles(k,e.dataTransfer.files)});
+    const t=e.target;let k=null;if(t.closest&&t.closest("#sheet"))k="sheet";else if(t.closest&&t.closest("#edside"))k="side";else if(t.closest&&t.closest("#vr"))k="vr";else if(t.dataset&&t.dataset.free)k="c:"+t.dataset.free;if(!k)return;e.preventDefault();addFiles(k,fs)});
+  document.addEventListener("dragover",e=>{if(e.target.closest&&e.target.closest("#sheet,.card .body,#edside,#vr"))e.preventDefault()});
+  document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest("#sheet,.card,#edside,#vr");if(!z)return;e.preventDefault();const k=z.id==="sheet"?"sheet":z.id==="edside"?"side":z.id==="vr"?"vr":"c:"+z.dataset.img;addFiles(k,e.dataTransfer.files)});
   document.addEventListener("keydown",e=>{const i=e.target;if(i.dataset&&i.dataset.free&&e.key==="Enter"){e.preventDefault();$(`button[data-send="${i.dataset.free}"]`).click()}});
   bindEd();
 }
@@ -350,12 +395,12 @@ const ICON={pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="2"/></svg>',
  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5M10 5h9v9"/></svg>'};
 const TOOLN={pin:"Точка",draw:"Кисть",box:"Рамка",arrow:"Стрелка"};
-function openEd(img){ED.img=img;ED.old=false;const fr0=$("#ed .frame");if(fr0)fr0.classList.remove("old");$("#ed").classList.add("on");document.body.style.overflow="hidden";paintEd();history.replaceState(null,"","#"+img)}
-function closeEd(){const ta=$("#edtxt");if(ta&&(ta.value.trim()||stageAny("side"))&&!confirm("Общий комментарий не отправлен. Закрыть без него?"))return;if(ta)ta.value="";clearStage("side");$("#ed").classList.remove("on");document.body.style.overflow="";cancelDraft();history.replaceState(null,"",location.pathname+location.search);const c=$("#c-"+ED.img);ED.img=null;if(c)c.scrollIntoView({block:"center"})}
-function stepEd(d){const ta=$("#edtxt");if((ta.value.trim()||stageAny("side"))&&!confirm("Общий комментарий не отправлен. Перейти к другому кадру без него?"))return;ta.value="";clearStage("side");const i=BYID[ED.img].i,n=IMGS[(i+d+IMGS.length)%IMGS.length];cancelDraft();openEd(n.id)}
+function openEd(img){if(BYID[img].vid)return openVid(img);ED.img=img;ED.old=false;const fr0=$("#ed .frame");if(fr0)fr0.classList.remove("old");$("#ed").classList.add("on");document.body.style.overflow="hidden";paintEd();history.replaceState(null,"","#"+img)}
+function closeEd(){const ta=$("#edtxt");if(ta&&(ta.value.trim()||stageAny("side"))&&!confirm("Общий комментарий не отправлен. Закрыть без него?"))return;if(ta)ta.value="";clearStage("side");$("#ed").classList.remove("on");document.body.style.overflow="";cancelDraft();history.replaceState(null,"",location.pathname+location.search);const c=document.getElementById("c-"+ED.img);ED.img=null;if(c)c.scrollIntoView({block:"center"})}
+function stepEd(d){const ta=$("#edtxt");if((ta.value.trim()||stageAny("side"))&&!confirm("Общий комментарий не отправлен. Перейти к другому кадру без него?"))return;ta.value="";clearStage("side");const c=BYID[ED.img],L=ITB[c.n].items,n=L[(c.i+d+L.length)%L.length];cancelDraft();openEd(n.id)}
 function paintEd(){
   if(!ED.img)return;const m=BYID[ED.img],o=overall(m.id),my=myVote(m.id);
-  $("#ed .t").innerHTML=`${esc(m.g)} <span>· ${esc(m.var)} · ${m.i+1}/${IMGS.length}</span>`;
+  $("#ed .t").innerHTML=`${esc(m.g)} <span>· ${esc(m.var)} · итерация ${m.n} · ${m.i+1}/${ITB[m.n].items.length}</span>`;
   $("#tools").innerHTML=Object.keys(ICON).map(k=>`<button class="tool ${ED.tool===k?"on":""}" data-tool="${k}" title="${TOOLN[k]}">${ICON[k]}<span class="tn">${TOOLN[k]}</span></button>`).join("")+
    `<span class="sep"></span>`+Object.keys(V).map(k=>`<button class="tone ${ED.tone===k?"on":""}" data-tone="${k}" title="${T[k]}"><i style="background:${V[k].hex}"></i></button>`).join("")+`<span class="ntxt" style="color:${V[ED.tone].hex};font-size:13px;margin-left:4px">${T[ED.tone]}</span>`;
   const fr=$("#ed .frame"),img=$("img",fr);
@@ -445,6 +490,131 @@ function showPop(nid,e){const x=numbered(ED.img).find(n=>n.id===nid);if(!x)retur
   p.style.display="block";const l=Math.min(e.clientX-st.left+12,st.width-290);p.style.left=Math.max(6,l)+"px";p.style.top=Math.min(e.clientY-st.top+12,st.height-120)+"px";
   const r=p.getBoundingClientRect();if(r.bottom>st.bottom-4)p.style.top=Math.max(6,st.height-r.height-6)+"px"}
 
+/* ---------- video review: masks with keyframes ----------
+   note.vm = {type:lasso|box|oval|pin, q:[[dx,dy]…] offsets from the mask centre, k:[{t,x,y,sx,sy}…], a:in, b:out}
+   all coordinates are fractions of the frame, times are seconds; between keys the mask moves linearly */
+const VR={id:null,d:null,tool:ls.g("rvf.vtool","lasso"),tone:"fix",edit:null,drag:null,rate:1,sel:null,raf:0};
+const VTOOL={lasso:["Обвести",'<path d="M7 17c-3-1-4-4-3-7 2-5 12-6 15-2 3 5-3 9-9 9-2 0-3 1-2 3"/>'],box:["Рамка",'<rect x="4" y="6" width="16" height="12" rx="2"/>'],oval:["Овал",'<ellipse cx="12" cy="12" rx="9" ry="6.5"/>'],pin:["Точка",'<circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 4"/>']};
+const vsvg=p=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const vm=()=>BYID[VR.id],vfps=()=>(vm()&&vm().fps)||25,vel=()=>$("#vr video"),vdur=()=>{const v=vel();return v&&isFinite(v.duration)&&v.duration||(vm()&&vm().dur)||1};
+const vlast=()=>Math.max(0,vdur()-1/vfps());                                   // time of the last frame
+const vsnap=t=>clamp(Math.round(t*vfps()),0,Math.round(vlast()*vfps()))/vfps(); // to a whole frame
+const vnow=()=>{const v=vel();return v?clamp(Math.floor(v.currentTime*vfps()+.01)/vfps(),0,vlast()):0};
+const vfmt=t=>t.toFixed(2).replace(".",",")+" с";
+const vspan=(x,D)=>D&&x.a<=.001&&x.b>=D-1/25-.021?"всё видео":Math.abs(x.b-x.a)<.021?vfmt(x.a):`${x.a.toFixed(2).replace(".",",")}–${vfmt(x.b)}`;
+function vat(x,t){const k=x.k;if(t<=k[0].t)return k[0];const l=k[k.length-1];if(t>=l.t)return l;let i=1;while(k[i].t<t)i++;const A=k[i-1],B=k[i],f=(t-A.t)/(B.t-A.t||1),m=n=>A[n]+(B[n]-A[n])*f;return{t,x:m("x"),y:m("y"),sx:m("sx"),sy:m("sy")}}
+function vsize(x){if(x.type==="pin")return[.03,.03];const X=x.q.map(p=>Math.abs(p[0])),Y=x.q.map(p=>Math.abs(p[1]));return[Math.max(...X),Math.max(...Y)]}
+function vshape(x,t,W,H,col,o={}){const s=vat(x,t),P=(p)=>[(s.x+p[0]*s.sx)*W,(s.y+p[1]*s.sy)*H],sw=o.sw||3,at=`fill="${col}" fill-opacity="${o.f==null?.16:o.f}" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" vector-effect="non-scaling-stroke"${o.dash?' stroke-dasharray="7 6"':""}`;
+  if(x.type==="pin")return`<circle cx="${s.x*W}" cy="${s.y*H}" r="${W*.022}" ${at}/><circle cx="${s.x*W}" cy="${s.y*H}" r="${W*.004}" fill="${col}"/>`;
+  if(x.type==="lasso")return`<path d="M${x.q.map(p=>P(p).map(v=>v.toFixed(1)).join(" ")).join(" L")} Z" ${at}/>`;
+  const[a,b]=[P(x.q[0]),P(x.q[1])],x0=Math.min(a[0],b[0]),y0=Math.min(a[1],b[1]),w=Math.abs(a[0]-b[0]),h=Math.abs(a[1]-b[1]);
+  return x.type==="oval"?`<ellipse cx="${x0+w/2}" cy="${y0+h/2}" rx="${w/2}" ry="${h/2}" ${at}/>`:`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="5" ${at}/>`}
+function vbox(x,t){const s=vat(x,t),[w,h]=vsize(x);return{x0:s.x-w*s.sx,x1:s.x+w*s.sx,y0:s.y-h*s.sy,y1:s.y+h*s.sy}}
+function vnotes(){return numbered(VR.id).filter(x=>x.vm&&x.id!==VR.edit)}
+function vkey(t){return VR.d&&VR.d.k.find(k=>Math.abs(k.t-t)<.5/vfps())}
+function vput(t,o){const d=VR.d,k=vkey(t);if(k)Object.assign(k,o);else{d.k.push({...vat(d,t),...o,t});d.k.sort((a,b)=>a.t-b.t)}if(t<d.a)d.a=t;if(t>d.b)d.b=t}
+function vrBox(){let b=$("#vr");if(b)return b;b=document.createElement("div");b.id="vr";
+  b.innerHTML=`<div class="bar"><button class="tool" data-vr="close" title="Закрыть (Esc)" aria-label="Закрыть">✕</button><span class="t"></span></div>
+  <div class="vbody"><div class="vmain"><div class="vst"><div class="vfr"><video playsinline muted loop preload="auto" crossorigin="anonymous"></video><svg preserveAspectRatio="none"></svg></div></div>
+   <div class="vct"><button class="tool" data-vr="back" title="Кадр назад (←)" aria-label="Кадр назад">‹</button><button class="tool pl" data-vr="play" title="Играть / пауза (пробел)" aria-label="Играть или пауза"></button><button class="tool" data-vr="fwd" title="Кадр вперёд (→)" aria-label="Кадр вперёд">›</button><button class="tool" data-vr="rate" title="Скорость">1×</button><button class="tool" data-vr="mute" title="Звук" hidden>Звук</button><span class="vtc"></span></div>
+   <div class="vtl"><div class="vtr"></div></div></div>
+  <aside class="vside2"><div class="vform"></div><div class="sh">Оценка</div><div class="vb vvb"></div><div class="vck"></div><div class="sh vn"></div><div class="vlist"></div></aside></div>`;
+  document.body.appendChild(b);const v=$("video",b),st=$(".vst",b),fr=$(".vfr",b),tl=$(".vtl",b);
+  v.addEventListener("loadedmetadata",()=>{vrFit();vrDraw(1);vrForm();vrTl()});["play","pause"].forEach(n=>v.addEventListener(n,()=>{vrCt();vrLoop()}));v.addEventListener("seeked",()=>vrDraw(1));
+  b.addEventListener("click",e=>{const x=e.target.closest("[data-vr]");if(x){vrAct(x.dataset.vr,x);return}
+    const vt=e.target.closest("[data-vv]");if(vt){vote(VR.id,vt.dataset.vv);return}
+    const li=e.target.closest(".vlist .note");if(li&&!e.target.closest("button,a,input")){const n=vnotes().find(n=>n.id===li.dataset.id);if(n)vrShow(n)}});
+  const pt=e=>{const r=fr.getBoundingClientRect();return[clamp((e.clientX-r.left)/r.width,0,1),clamp((e.clientY-r.top)/r.height,0,1)]};
+  fr.addEventListener("pointerdown",e=>{if(e.button)return;const p=pt(e),r=fr.getBoundingClientRect();
+    if(!VR.d){const hit=e.target.closest("[data-vn]");if(hit){const n=vnotes().find(n=>n.id===hit.dataset.vn);if(n){vrShow(n);return}}}
+    e.preventDefault();fr.setPointerCapture(e.pointerId);const wasPlaying=!v.paused;v.pause();const t=vnow();if(wasPlaying)v.currentTime=t+.001;
+    if(VR.d){const B=vbox(VR.d,t),tx=26/r.width,ty=26/r.height;let h=null;
+      if(VR.d.type!=="pin")[["x0","y0"],["x1","y0"],["x0","y1"],["x1","y1"]].forEach(([a,c])=>{if(!h&&Math.abs(p[0]-B[a])<tx&&Math.abs(p[1]-B[c])<ty)h=[a,c]});
+      const s=vat(VR.d,t);if(h)VR.drag={m:"scale",h,t,B,p};else if(p[0]>B.x0-tx/2&&p[0]<B.x1+tx/2&&p[1]>B.y0-ty/2&&p[1]<B.y1+ty/2)VR.drag={m:"move",t,o:[p[0]-s.x,p[1]-s.y]};else VR.drag=null;return}
+    VR.sel=null;VR.drag={m:"draw",t,pts:[p]};vrDraw(1)});
+  fr.addEventListener("pointermove",e=>{const g=VR.drag;if(!g)return;const p=pt(e);
+    if(g.m==="draw"){const l=g.pts[g.pts.length-1];if(VR.tool==="lasso"){if(Math.hypot(p[0]-l[0],p[1]-l[1])>.004)g.pts.push(p)}else if(VR.tool==="pin")g.pts=[p];else g.pts[1]=p}
+    else if(g.m==="move")vput(g.t,{x:clamp(p[0]-g.o[0],0,1),y:clamp(p[1]-g.o[1],0,1)});
+    else{const B={...g.B};B[g.h[0]]=p[0];B[g.h[1]]=p[1];const[w,h]=vsize(VR.d),hw=Math.max(.008,Math.abs(B.x1-B.x0)/2),hh=Math.max(.008,Math.abs(B.y1-B.y0)/2);vput(g.t,{x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2,sx:hw/w,sy:hh/h})}
+    vrDraw(1);if(g.m!=="draw")vrTl()});
+  const up=()=>{const g=VR.drag;if(!g)return;VR.drag=null;
+    if(g.m==="draw"){let P=g.pts,ty=VR.tool;const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
+      if(ty!=="pin"&&(P.length<2||Math.max(x1-x0,y1-y0)<.015)){if(ty==="lasso"&&P.length>3)ty="lasso";else ty="pin"}
+      const c=ty==="pin"?P[0]:[(x0+x1)/2,(y0+y1)/2],f=n=>+n.toFixed(4);
+      VR.d={type:ty,q:ty==="pin"?[[0,0]]:(ty==="lasso"?P:[[x0,y0],[x1,y1]]).map(p=>[f(p[0]-c[0]),f(p[1]-c[1])]),k:[{t:g.t,x:c[0],y:c[1],sx:1,sy:1}],a:g.t,b:vlast()};
+      if(ty==="pin")VR.d.b=clamp(g.t+.4,g.t,vlast())}
+    vrDraw(1);vrForm();vrTl()};
+  fr.addEventListener("pointerup",up);fr.addEventListener("pointercancel",up);
+  const tt=e=>{const r=$(".vtr",b).getBoundingClientRect();return vsnap(clamp((e.clientX-r.left)/r.width,0,1)*vdur())};
+  tl.addEventListener("pointerdown",e=>{e.preventDefault();tl.setPointerCapture(e.pointerId);const h=e.target.closest("[data-h]");VR.tg=h&&VR.d?h.dataset.h:"seek";VR.wp=!v.paused;v.pause();const kk=e.target.closest("[data-k]");if(kk&&VR.d){VR.tg=null;vrSeek(VR.d.k[+kk.dataset.k].t);return}const nb=e.target.closest("[data-nb]");if(nb&&!VR.d)VR.sel=nb.dataset.nb;move(e)});
+  const move=e=>{if(!VR.tg)return;const t=tt(e),d=VR.d;if(VR.tg==="a")d.a=Math.min(t,d.b);if(VR.tg==="b")d.b=Math.max(t,d.a);vrSeek(t);vrTl()};
+  tl.addEventListener("pointermove",move);["pointerup","pointercancel"].forEach(n=>tl.addEventListener(n,()=>{if(VR.tg==="a"||VR.tg==="b"){const d=VR.d,l=d.k.filter(k=>k.t>=d.a-.001&&k.t<=d.b+.001);if(l.length)d.k=l;else d.k=[{...vat(d,d.a),t:d.a}]}VR.tg=null;if(VR.d)vrForm();vrTl()}));
+  addEventListener("resize",()=>{if(VR.id){vrFit();vrTl()}});return b}
+function vrSeek(t){const v=vel();v.currentTime=vsnap(t)+.001;vrDraw(1,vsnap(t));vrCt(vsnap(t));vrMark(vsnap(t))}
+function vrFit(){const st=$("#vr .vst"),fr=$("#vr .vfr"),m=vm();if(!m)return;const mob=innerWidth<=900,ar=m.w/m.h,aw=st.clientWidth,ah=mob?innerHeight*.46:st.clientHeight;let w=aw,h=w/ar;if(h>ah){h=ah;w=h*ar}fr.style.width=w+"px";fr.style.height=h+"px"}
+function vrDraw(f,t0){const m=vm();if(!m)return;const t=t0==null?vnow():t0,W=1000,H=1000*m.h/m.w,svg=$("#vr .vfr svg");svg.setAttribute("viewBox",`0 0 ${W} ${H.toFixed(1)}`);let s="";const e=.5/vfps();
+  if(!VR.d)vnotes().forEach(n=>{const x=n.vm;if(t<x.a-e||t>x.b+e)return;const col=V[n.tone]?V[n.tone].hex:"#f2c230",B=vbox(x,t),r=17,on=VR.sel===n.id;
+    s+=`<g data-vn="${esc(n.id)}" style="cursor:pointer">${vshape(x,t,W,H,col,{f:on?.26:.12,sw:on?4:2.5})}<circle cx="${clamp(B.x0*W,r,W-r)}" cy="${clamp(B.y0*H,r,H-r)}" r="${r}" fill="${col}"/><text x="${clamp(B.x0*W,r,W-r)}" y="${clamp(B.y0*H,r,H-r)}" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="600" fill="#111">${n.no}</text></g>`});
+  else{const x=VR.d,col=V[VR.tone].hex,on=t>=x.a-e&&t<=x.b+e,B=vbox(x,t);s+=`<g opacity="${on?1:.4}">${vshape(x,t,W,H,col,{f:.18,dash:!on})}</g>`;
+    if(v0())  s+=x.type==="pin"?"":[["x0","y0"],["x1","y0"],["x0","y1"],["x1","y1"]].map(([a,c])=>`<rect x="${B[a]*W-9}" y="${B[c]*H-9}" width="18" height="18" rx="4" fill="#fff" stroke="#111" stroke-width="1.5" style="cursor:nwse-resize"/>`).join("")}
+  const g=VR.drag;if(g&&g.m==="draw"){const P=g.pts,col=V[VR.tone].hex;if(VR.tool==="lasso"||P.length<2)s+=P.length<2?`<circle cx="${P[0][0]*W}" cy="${P[0][1]*H}" r="8" fill="${col}"/>`:`<path d="M${P.map(p=>(p[0]*W).toFixed(1)+" "+(p[1]*H).toFixed(1)).join(" L")}" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="3"/>`;else{const x={type:VR.tool,q:[P[0],P[1]],k:[{t:0,x:0,y:0,sx:1,sy:1}]};s+=vshape(x,0,W,H,col)}}
+  svg.innerHTML=s}
+const v0=()=>{const v=vel();return v&&v.paused};
+function vrLoop(){cancelAnimationFrame(VR.raf);const f=()=>{if(!VR.id)return;const t=vnow();vrDraw(0,t);vrCt(t);vrMark(t);if(!vel().paused)VR.raf=requestAnimationFrame(f)};f()}
+function vrCt(t){const m=vm();if(!m)return;t=t==null?vnow():t;const n=Math.round(t*vfps())+1,N=Math.round(vdur()*vfps()),p=vel().paused;const pb=$("#vr .pl");if(pb.dataset.p!==String(p)){pb.dataset.p=p;pb.innerHTML=p?'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>'}
+  $("#vr .vtc").textContent=`${vfmt(t)} · кадр ${n} из ${N}`}
+function vrMark(t){const m=$("#vr .vph");if(m)m.style.left=100*t/vdur()+"%";if(VR.d){const k=!!vkey(t),b=$("#vr [data-vr=delkey]");if(b)b.disabled=!k||VR.d.k.length<2}}
+function vrTl(){const D=vdur(),pc=t=>100*t/D+"%",w=(a,b)=>100*Math.max(1/vfps(),b-a+1/vfps())/D+"%",d=VR.d;let h="";
+  if(d){h+=`<div class="vrow dr"><div class="vbar dft" style="left:${pc(d.a)};width:${w(d.a,d.b)};--c:${V[VR.tone].hex}"><i class="vh a" data-h="a"></i><i class="vh b" data-h="b"></i></div>${d.k.map((k,i)=>`<i class="vk" data-k="${i}" style="left:${pc(k.t)}" title="Ключ ${vfmt(k.t)}"></i>`).join("")}</div>`}
+  else{const rows=[];vnotes().forEach(n=>{let r=rows.find(r=>r.every(o=>n.vm.a>o.vm.b||n.vm.b<o.vm.a));if(!r)rows.push(r=[]);r.push(n)});h+=(rows.length?rows:[[]]).map(r=>`<div class="vrow">${r.map(n=>`<div class="vbar ${VR.sel===n.id?"on":""}" data-nb="${esc(n.id)}" style="left:${pc(n.vm.a)};width:${w(n.vm.a,n.vm.b)};--c:${V[n.tone]?V[n.tone].hex:"#f2c230"}">${n.no}</div>`).join("")}</div>`).join("")}
+  $("#vr .vtr").innerHTML=h+`<i class="vph"></i>`;vrMark(vnow())}
+function vrForm(){const f=$("#vr .vform"),old=$("textarea",f),txt=old?old.value:"",foc=old&&document.activeElement===old,d=VR.d,D=vdur();
+  const pr=d?(d.a<=.001&&d.b>=vlast()-.001?"all":d.b-d.a<.021?"one":d.b>=vlast()-.001?"end":""):"";
+  f.innerHTML=`<div class="sh">${VR.edit?"Правка маски":d?"Маска":"Выделите прямо на видео"}</div>`+
+  (d?`<div class="vseg">${[["one","Этот кадр"],["end","Отсюда до конца"],["all","Всё видео"]].map(([k,n])=>`<button data-vr="r-${k}" class="${pr===k?"on":""}">${n}</button>`).join("")}</div>
+   <div class="vtip">Перемотайте и подвиньте маску или потяните за угол: она сама поедет от точки к точке. Концы полоски под видео задают начало и конец. Сейчас: ${vspan(d,D)}, ключей: ${d.k.length}.</div>
+   <div class="row"><button class="btn sm" data-vr="delkey">Убрать ключ</button><button class="btn sm" data-vr="redraw">${VR.edit?"Отменить правку":"Стереть маску"}</button></div>`
+   :`<div class="vtools">${Object.entries(VTOOL).map(([k,[n,p]])=>`<button class="tool ${VR.tool===k?"on":""}" data-vr="t-${k}">${vsvg(p)}${n}</button>`).join("")}</div><div class="vtip">Остановите ролик на нужном месте и рисуйте. Без маски комментарий будет ко всему видео.</div>`)+
+  `<div class="fts" style="margin-top:10px">${Object.keys(V).map(k=>`<button class="ft ${VR.tone===k?"on":""}" data-vr="c-${k}" style="--c:${V[k].hex}">${T[k]}</button>`).join("")}</div>
+  <textarea placeholder="${d?"Что здесь не так":"Комментарий ко всему видео"}"></textarea><div class="pstage" data-stage="vr"></div>
+  <div class="row" style="margin-top:6px"><button class="btn pk" data-pick="vr" aria-label="Добавить картинку">${PICO}</button><button class="btn pk" data-pickf="vr" aria-label="Прикрепить файл">${CLIP}</button><span class="sp"></span><button class="btn pri" data-vr="send">${VR.edit?"Сохранить":"Отправить"}</button></div>`;
+  const ta=$("textarea",f);ta.value=txt;if(foc){ta.focus();ta.setSelectionRange(txt.length,txt.length)}ta.onkeydown=e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();vrAct("send")}};paintStage("vr");vrMark(vnow())}
+function paintVr(){if(!VR.id)return;const m=vm(),o=overall(m.id),my=myVote(m.id);$("#vr .bar .t").innerHTML=`${esc(m.g)} <span>· ${esc(m.var)} · итерация ${m.n}</span>`;
+  $("#vr .vvb").innerHTML=["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-vv="${k}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("");$("#vr .vck").innerHTML=chkHtml(m,false);
+  const ns=numbered(m.id);$("#vr .vn").textContent=ns.length?"Комментарии · "+ns.length:"Комментариев пока нет";const l=$("#vr .vlist");if(!l.contains(document.activeElement)||!/INPUT/.test(document.activeElement.tagName)||l.dataset.o!==[...OPENR].join()){l.innerHTML=noteList(m.id);l.dataset.o=[...OPENR].join()}
+  if(!VR.drag&&!VR.tg){vrTl();vrDraw()}}
+function openVid(id,nid){const m=BYID[id];if(!m||!m.vid)return;const b=vrBox(),v=$("video",b);cancelAnimationFrame(VR.raf);Object.assign(VR,{id,d:null,edit:null,sel:null,drag:null,tg:null});v.poster=IS(m);$("[data-vr=mute]",b).hidden=!m.aud;
+  if(v.dataset.src!==m.vid){v.dataset.src=m.vid;v.src=m.vid}b.classList.add("on");document.body.style.overflow="hidden";vrFit();vrForm();paintVr();vrCt();history.replaceState(null,"","#"+id);
+  const n=nid&&vnotes().find(n=>n.id===nid);if(n)vrShow(n);else{const go=()=>{v.currentTime=.001;v.play().catch(()=>{})};v.readyState>0?go():v.addEventListener("loadedmetadata",go,{once:true})}}
+function vrShow(n){if(VR.d)return;VR.sel=n.id;const v=vel(),go=()=>{v.pause();vrSeek(n.vm.a);vrTl();const li=$(`#vr .vlist [data-id="${CSS.escape(n.id)}"]`);$$("#vr .note.hl").forEach(e=>e.classList.remove("hl"));if(li){li.classList.add("hl");if(innerWidth>900)li.scrollIntoView({block:"nearest"})}};v.readyState>0?go():v.addEventListener("loadedmetadata",go,{once:true})}
+function closeVid(){const ta=$("#vr textarea");if((VR.d||(ta&&ta.value.trim())||stageAny("vr"))&&!confirm("Комментарий к видео не отправлен. Закрыть без него?"))return;const id=VR.id;if(ta)ta.value="";clearStage("vr");vel().pause();cancelAnimationFrame(VR.raf);$("#vr").classList.remove("on");document.body.style.overflow="";VR.id=null;VR.d=null;VR.edit=null;history.replaceState(null,"",location.pathname+location.search);const c=document.getElementById("c-"+id);if(c)c.scrollIntoView({block:"center"})}
+/* still with the mask burnt in: preview in lists, summary and PDF */
+async function vrStill(){const m=vm(),d=VR.d,v=vel(),col=V[VR.tone].hex,t=vkey(vnow())&&vnow()>=d.a&&vnow()<=d.b?vnow():d.k[0].t;
+  try{if(Math.abs(vnow()-t)>.01)await new Promise(r=>{const f=()=>{v.removeEventListener("seeked",f);r()};v.addEventListener("seeked",f);v.currentTime=t+.001;setTimeout(f,1500)});
+    const W=Math.min(1280,v.videoWidth),H=Math.round(W*v.videoHeight/v.videoWidth),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.drawImage(v,0,0,W,H);
+    const im=new Image(),svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${vshape(d,t,W,H,col,{sw:4})}</svg>`;await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});g.drawImage(im,0,0);
+    const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85)),path="mg-ai-review/v-"+Date.now().toString(36)+"-"+rid()+".jpg";
+    const r=await fetch(ST+"media/"+path,{method:"POST",headers:{apikey:SB.k,Authorization:"Bearer "+SB.k,"Content-Type":"image/jpeg","cache-control":"max-age=31536000"},body:b});return r.ok?ST+"public/media/"+path:""}catch(e){return""}}
+function vrAct(k,el){const v=vel(),d=VR.d;
+  if(k==="close")return closeVid();if(k==="play"){v.paused?v.play().catch(()=>{}):v.pause();return}
+  if(k==="back"||k==="fwd"){v.pause();vrSeek(vnow()+(k==="fwd"?1:-1)/vfps());return}
+  if(k==="rate"){VR.rate=VR.rate===1?.5:VR.rate===.5?.25:1;v.playbackRate=VR.rate;el.textContent=String(VR.rate).replace(".",",")+"×";return}
+  if(k==="mute"){v.muted=!v.muted;el.classList.toggle("on",!v.muted);return}
+  if(k.startsWith("t-")){VR.tool=k.slice(2);ls.s("rvf.vtool",VR.tool);vrForm();return}
+  if(k.startsWith("c-")){VR.tone=k.slice(2);vrForm();vrTl();vrDraw();return}
+  if(k==="redraw"){VR.d=null;VR.edit=null;if($("#vr textarea")&&el.textContent==="Отменить правку")$("#vr textarea").value="";vrForm();vrTl();vrDraw();return}
+  if(k==="delkey"&&d){const x=vkey(vnow());if(x&&d.k.length>1){d.k=d.k.filter(q=>q!==x);vrForm();vrTl();vrDraw()}return}
+  if(k.startsWith("r-")&&d){const t=vnow();if(k==="r-all"){d.a=0;d.b=vlast()}if(k==="r-end"){const s={...vat(d,t),t};d.a=t;d.b=vlast();d.k=[s].concat(d.k.filter(q=>q.t>t+.5/vfps()))}if(k==="r-one"){const s={...vat(d,t),t};d.k=[s];d.a=d.b=t}vrForm();vrTl();vrDraw();return}
+  if(k==="edit"){const n=ROWS[el.dataset.nid];if(!n||!n.vm)return;if(d&&!confirm("Начатая маска не отправлена. Заменить её?"))return;VR.edit=el.dataset.nid;VR.d=JSON.parse(JSON.stringify(n.vm));VR.tone=n.tone||"fix";v.pause();vrForm();$("#vr textarea").value=n.text||"";vrSeek(VR.d.a);vrTl();$("#vr .vside2").scrollTop=0;return}
+  if(k==="send"){const ta=$("#vr textarea"),tx=ta.value.trim(),p=stageUrls("vr"),fl=stageFiles("vr");if(stageBusy("vr"))return toast("Ещё загружается, секунду");if(!tx&&!p.length&&!fl.length){ta.focus();return toast(d?"Напишите, что не так в этом месте":"Напишите комментарий")}if(VR.busy)return;
+    needMe(async()=>{VR.busy=true;const b=$("#vr [data-vr=send]");if(b)b.disabled=true;const id=VR.id,ed=VR.edit;let o={kind:"rv-note",img:id,uid:ME.uid,name:ME.name,text:tx,shape:null,tone:VR.tone};if(ed)o={...ROWS[ed],text:tx,tone:VR.tone};if(p.length)o.pics=(ed&&ROWS[ed].pics||[]).concat(p);if(fl.length)o.files=(ed&&ROWS[ed].files||[]).concat(fl);
+      if(d){const r=n=>+n.toFixed(4);o.vm={type:d.type,q:d.q,a:r(d.a),b:r(d.b),k:d.k.map(q=>({t:r(q.t),x:r(q.x),y:r(q.y),sx:r(q.sx),sy:r(q.sy)}))};const s=await vrStill();if(s)o.vs=s}
+      VR.busy=false;VR.d=null;VR.edit=null;const ta2=$("#vr textarea");if(ta2)ta2.value="";clearStage("vr");put(ed||"rv:n:"+rid(),o);if(VR.id){vrForm();vrTl();vrDraw()}toast(ed?"Маска обновлена":"Комментарий сохранён")})}}
+function vmHtml(x){if(!x.vm)return"";const m=BYID[x.img];return`<div class="vchip"><button data-vgo="${esc(x.id)}" data-img="${esc(x.img)}">${x.vs?`<img src="${esc(x.vs)}" loading="lazy" alt="">`:""}<span>▶ ${vspan(x.vm,m&&m.dur)}${x.vm.k.length>1?" · маска движется":""}</span></button></div>`}
+document.addEventListener("keydown",e=>{if(!VR.id||!$("#vr.on"))return;const ty=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);if(e.key==="Escape"){if(MNL.on||$("#lb.on"))return;e.preventDefault();e.stopImmediatePropagation();closeVid();return}if(ty)return;
+  if(e.key===" "){e.preventDefault();vrAct("play")}else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();e.stopImmediatePropagation();vrAct(e.key==="ArrowLeft"?"back":"fwd")}else if((e.key==="Delete"||e.key==="Backspace")&&VR.d){e.preventDefault();vrAct("delkey")}},true);
+
 /* ================= SUMMARY PAGE ================= */
 function paintSummary(){
   const main=$("#sum");if(!main)return;
@@ -461,10 +631,10 @@ function paintSummary(){
       <div><h3>${esc(m.g)} <span>· ${esc(m.var)}</span></h3>
       <div class="tags">${["ok","fix","no"].filter(v=>o.c[v]).map(v=>`<span class="tg" style="color:${V[v].hex};border-color:${V[v].hex}">${V[v].ru} ${o.c[v]}</span>`).join("")}</div>
       ${whoLine(m.id)}${noteList(m.id,true)||`<div class="who">Комментариев нет</div>`}
-      <div class="who" style="margin-top:8px;font-size:12px">${esc(m.id)}</div></div></div>`}).join("")}</div>`).join("");
+      <div class="who" style="margin-top:8px;font-size:12px">${esc(m.raw)}</div></div></div>`}).join("")}</div>`).join("");
 }
 
-function paint(){paintMe();if(PAGE==="summary")paintSummary();else{paintReview();paintEd()}}
+function paint(){paintMe();if(PAGE==="summary")paintSummary();else{paintReview();paintEd();paintVr()}}
 
 /* ---------- boot ---------- */
 paintMe();
@@ -472,10 +642,10 @@ if(PAGE==="summary"){
   document.addEventListener("click",e=>{if(e.target.closest("#pdf")){
     const imgs=$$("#sum img");Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>window.print())}});
 }else bindReview();
-if(AG)$$('a[href^="summary"]').forEach(a=>{const h=a.getAttribute("href");if(!h.includes("agency"))a.setAttribute("href",h+(h.includes("?")?"&":"?")+"agency")});
 loadPrevNotes();
-load().then(()=>{if(PAGE!=="summary"&&location.hash.length>1&&BYID[location.hash.slice(1)])openEd(location.hash.slice(1))});
-setInterval(()=>{if(!document.hidden&&!ED.drawing&&!$("#sheet.on"))load()},8000);
+load().then(()=>{if(PAGE==="summary")return;const h=decodeURIComponent(location.hash.slice(1)),id=BYID[h]?h:BYID[key(START,h)]?key(START,h):"";if(id){reveal(BYID[id].n);openEd(id)}});
+if(PAGE!=="summary"){addEventListener("scroll",onFeedScroll,{passive:true});document.addEventListener("change",e=>{if(e.target.id==="jump")goIt(+e.target.value)})}
+setInterval(()=>{if(!document.hidden&&!ED.drawing&&!$("#sheet.on")&&!VR.drag&&!VR.tg)load()},8000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();flush()}});
 addEventListener("online",flush);flush();
 })();

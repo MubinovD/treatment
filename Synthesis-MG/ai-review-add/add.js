@@ -141,7 +141,7 @@ $("#go").onclick=async()=>{if(BUSY||!FILES.length)return;
   }catch(e){toast("Не сохранилась запись итерации — нажмите «Загрузить» ещё раз")}
   BUSY=false;await loadDyn();paint();
   const ok=FILES.filter(f=>f.st==="готово").length;
-  if(ok){const base=location.href.replace(/ai-review-add\/.*$/,""),url=N<=(S.lastStatic||7)?`${base}ai-review-r${N}/`:`${base}ai-review-n/?n=${N}`,ag=url+(url.includes("?")?"&":"?")+"agency";
+  if(ok){const base=location.href.replace(/ai-review-add\/.*$/,""),url=`${base}ai-review-n/?n=${N}`,ag=url+(url.includes("?")?"&":"?")+"agency";
     $("#res").classList.add("on");$("#res").innerHTML=`<b>${isNew?"Итерация №"+N+" создана":"Добавлено в итерацию №"+N}: ${ok} кадр${ok===1?"":ok<5?"а":"ов"}</b>${!isNew?`<p class="note">У тех, кто уже отметил «оставил комментарии», новые кадры будут помечены красным.</p>`:""}
     <div class="row"><a class="pill acc" href="${url}" target="_blank">Открыть</a><button class="pill" data-copy="${url}">Ссылка для нас</button><button class="pill" data-copy="${ag}">Ссылка для агентства</button></div><p class="note">${esc(url)}<br>${esc(ag)}</p>`;
     if(ok===FILES.length){FILES=[];paint()}}

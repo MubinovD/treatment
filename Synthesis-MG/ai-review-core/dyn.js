@@ -1,30 +1,30 @@
-/* Loader for review pages: merges iterations added through ai-review-add (Supabase project mg-ai-iters)
-   into the page, then starts the shared engine rv.js. Works for static pages (window.RV_IMGS already set)
-   and for the generic page ai-review-n/?n=N. */
+/* Feed loader: builds window.RV_FEED (all iterations, newest first) from the static catalog of iterations 1–7
+   (iters-static.js) and the iterations stored in Supabase (project mg-ai-iters), then starts rv.js.
+   ?n=N opens the feed at iteration N; ?agency hides iterations that were never sent to the agency. */
 (async()=>{
-const SB="https://ntlgjajvqegubmexstpk.supabase.co/rest/v1/shots",K="sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3";
+const SB="https://ntlgjajvqegubmexstpk.supabase.co/rest/v1/shots",K="sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3",AG_FROM=6;
 const me=document.currentScript,core=me.src.replace(/dyn\.js.*$/,"");
-const q=new URLSearchParams(location.search),N=+(window.RV_N||q.get("n")||0);
-const S=window.RV_STATIC||{prev:[],pv:[]};
-let rows=[];
-try{const r=await fetch(SB+"?project_id=eq.mg-ai-iters&select=id,data",{headers:{apikey:K,Authorization:"Bearer "+K},cache:"no-store"});if(r.ok)rows=(await r.json()).map(x=>x.data).filter(d=>d&&!d.del)}catch(e){}
-const metas=rows.filter(d=>d.kind==="it-meta"),imgs=rows.filter(d=>d.kind==="it-img");
-const meta=metas.find(d=>d.n===N);
-const mine=imgs.filter(d=>d.n===N).sort((a,b)=>(a.addT||0)-(b.addT||0)||(a.ord||0)-(b.ord||0));
+const q=new URLSearchParams(location.search),AG=q.has("agency"),SUM=document.body.dataset.page==="summary";
+let N=parseInt(q.get("n"),10)||0;
+const S=window.RV_STATIC||{prev:[],pv:[]},IT={};
+(window.RV_ITERS||[]).forEach(x=>{IT[x.n]={n:x.n,pid:x.pid,date:x.date,title:x.title,intro:"",items:x.items.map(m=>({...m,u:core+"../"+x.src+"/img/"+m.id+".jpg",ut:core+"../"+x.src+"/t/"+m.id+".jpg"}))}});
+let rows=[],fail=false;
+const get=async()=>{const r=await fetch(SB+"?project_id=eq.mg-ai-iters&select=id,data&limit=5000",{headers:{apikey:K,Authorization:"Bearer "+K},cache:"no-store"});if(!r.ok)throw 0;return(await r.json()).map(x=>x.data).filter(d=>d&&!d.del)};
+try{rows=await get()}catch(e){try{rows=await get()}catch(e){fail=true}}
+const imgs=rows.filter(d=>d.kind==="it-img");
+rows.filter(d=>d.kind==="it-meta").forEach(d=>{const x=IT[d.n]||(IT[d.n]={n:d.n,pid:"mg-ai-review-r"+d.n,items:[]});if(d.title)x.title=d.title;x.date=x.date||d.date;x.intro=d.intro||""});
 const item=d=>{const o={id:d.id,g:d.g,var:d.var,w:d.w,h:d.h,u:d.u,ut:d.ut,code:d.code};
-  ["prev","prevName","prevRef","pv","check","addT"].forEach(k=>{if(d[k]!=null&&d[k]!=="")o[k]=d[k]});return o};
-window.RV_IMGS=(window.RV_IMGS||[]).concat(mine.map(item));
-const dynPrev=imgs.filter(d=>d.n<N||!N).sort((a,b)=>b.n-a.n).map(d=>({id:d.id,g:d.g,var:d.var,w:d.w,h:d.h,u:d.u,ut:d.ut,src:"dyn-"+d.n,it:d.n,code:d.code}));
-window.RV_PREV=window.RV_PREV?dynPrev.concat(window.RV_PREV):dynPrev.concat(S.prev);
-window.RV_PV=window.RV_PV||S.pv;
-if(N){window.RV_PID=window.RV_PID||"mg-ai-review-r"+N;window.RV_KEY=window.RV_KEY||"rv"+N}
-const ttl=meta&&meta.title?" · "+meta.title:"";
-if(N){const sm=document.querySelector("h1 small");if(sm)sm.textContent="итерация "+N+ttl;document.title="MG — AI-кадры, итерация "+N+ttl}
-if(!window.RV_STATIC_PAGE){
-  const it=document.querySelector("p.intro");
-  if(it){if(!meta&&!mine.length)it.innerHTML="Итерации "+N+" нет. Проверьте ссылку.";
-    else it.textContent=(meta&&meta.intro)||("Итерация "+N+(meta&&meta.date?" ("+meta.date+")":"")+": "+mine.length+" кадров. Под каждым — «Композит» с превизом, 3D-фоном и прошлой версией, ниже комментарии к прошлой версии.")}
-  document.querySelectorAll('a[href^="summary"]').forEach(a=>a.href="summary/?n="+N+(q.has("agency")?"&agency":""));
-}
+  ["prev","prevName","prevRef","pv","check","addT","vid","dur","fps","aud"].forEach(k=>{if(d[k]!=null&&d[k]!=="")o[k]=d[k]});return o};
+imgs.sort((a,b)=>(a.ord||0)-(b.ord||0)).forEach(d=>{const x=IT[d.n]||(IT[d.n]={n:d.n,pid:"mg-ai-review-r"+d.n,title:"",date:"",items:[]});x.items.push(item(d))});
+let F=Object.values(IT).filter(x=>x.items.length&&(!AG||x.n>=AG_FROM)).sort((a,b)=>b.n-a.n);
+F.forEach(x=>{x.items=x.items.filter(m=>m.addT).sort((a,b)=>b.addT-a.addT).concat(x.items.filter(m=>!m.addT))});
+const top=F.length?F[0].n:0;window.RV_START=N||top;window.RV_MISS=N&&!F.some(x=>x.n===N)?N:0;if(window.RV_MISS)window.RV_START=top;
+if(SUM)F=F.filter(x=>x.n===window.RV_START);
+window.RV_FEED=F;window.RV_FAIL=fail;
+window.RV_PREV=imgs.filter(d=>!AG||d.n>=AG_FROM).sort((a,b)=>b.n-a.n).map(d=>({id:d.id,g:d.g,var:d.var,w:d.w,h:d.h,u:d.u,ut:d.ut,src:"dyn-"+d.n,it:d.n,code:d.code})).concat(S.prev.filter(c=>!AG||c.it>=AG_FROM));
+window.RV_PV=S.pv;
+if(SUM){const x=F[0];if(x){const t="итерация "+x.n+(x.title?" · "+x.title:"");const sm=document.querySelector("h1 small");if(sm)sm.textContent=t;document.title="MG — сводка, "+t;
+  const h=document.querySelector(".sum-head h1");if(h)h.textContent="MG Uzbekistan — AI-кадры, "+t+": итог отбора";
+  document.querySelectorAll('header a[href^="../"]').forEach(a=>a.href="../?n="+x.n+(AG?"&agency":""))}}
 const s=document.createElement("script");s.src=core+"rv.js?v="+(window.RV_V||Date.now());document.body.appendChild(s);
 })();

@@ -38,7 +38,7 @@ async function loadDynIters(){try{const r=await fetch(SB.u+"?project_id=eq.mg-ai
     shots.forEach(c=>{if(!it.shots.includes(c))it.shots.push(c)});if(m.lastAdd)it.lastAdd=m.lastAdd;if(m.title)it.title=m.title});
   ITS.sort((a,b)=>a.n-b.n);
   // newest AI frame per shot
-  DEF.forEach(x=>{const l=DYNI.filter(d=>d.code===x.c).sort((a,b)=>b.n-a.n||(b.t||0)-(a.t||0))[0];if(l){x.ai=l.ut;x.aipg=(ITS.find(i=>i.n===l.n)||{url:"ai-review-n/?n="+l.n}).url+"#"+l.id}});
+  DEF.forEach(x=>{const l=DYNI.filter(d=>d.code===x.c).sort((a,b)=>b.n-a.n||(b.t||0)-(a.t||0))[0];if(l){x.ai=l.ut;x.aipg="ai-review-n/?n="+l.n+"#"+l.id}});
   paint();loadRV()}catch(e){}}
 async function loadRV(){if(!ITS.length)return;try{const r=await fetch(SB.u+"?project_id=in.("+ITS.map(i=>i.pid).join(",")+")&select=id,project_id,data",{headers:H,cache:"no-store"});if(!r.ok)return;
   const j=await r.json(),n={};j.forEach(x=>{(n[x.project_id]=n[x.project_id]||[]).push({id:x.id,...x.data})});const ch=JSON.stringify(n)!==JSON.stringify(RV);RV=n;if(ch)paint()}catch(e){}}
@@ -53,10 +53,10 @@ function roundsHtml(){if(!ITS.length)return"";const cur=ITS[ITS.length-1],first=
   const base=location.href.replace(/ai-progress\/.*$/,"");
   return`<section class="rounds"><h2>Круги правок</h2>
   <div class="rcur"><div class="row"><b>Сейчас: итерация ${cur.n}${cur.title?" · «"+esc(cur.title)+"»":""}</b><button class="pill ren" data-ren="${cur.n}" title="Подписать итерацию">✎</button><span class="mut">${cur.date} · ${cur.frames} кадров · ${cur.shots.length} шотов</span><span class="sp"></span>
-  <a class="pill" href="${BASE}../${cur.url}">Открыть</a><button class="pill" data-copy="${base+cur.url}">Ссылка для нас</button><button class="pill" data-copy="${base+cur.url+(cur.url.includes("?")?"&":"?")}agency">Ссылка для агентства</button></div>
+  <a class="pill" href="${BASE}../ai-review-n/?n=${cur.n}">Открыть</a><button class="pill" data-copy="${base}ai-review-n/?n=${cur.n}">Ссылка для нас</button><button class="pill" data-copy="${base}ai-review-n/?n=${cur.n}&agency">Ссылка для агентства</button></div>
   <div class="resp">${resp(cur)}</div>
   ${neu.length?`<div class="sh"><span class="mut">Новые шоты:</span> ${neu.map(nm).join(", ")}</div>`:""}${old.length?`<div class="sh"><span class="mut">Хвост с прошлых кругов:</span> ${old.map(c=>nm(c)+` <span class="mut">с ${first(c)}-й</span>`).join(", ")}</div>`:""}</div>
-  <details><summary>Прошлые итерации</summary>${ITS.slice(0,-1).reverse().map(it=>`<div class="rold"><a href="${BASE}../${it.url}">Итерация ${it.n}${it.title?" · «"+esc(it.title)+"»":""}</a> <button class="pill ren" data-ren="${it.n}" title="Подписать итерацию">✎</button> <span class="mut">${it.date} · ${it.frames} кадров</span><div class="resp">${resp(it)}</div></div>`).join("")}</details></section>`}
+  <details><summary>Прошлые итерации</summary>${ITS.slice(0,-1).reverse().map(it=>`<div class="rold"><a href="${BASE}../ai-review-n/?n=${it.n}">Итерация ${it.n}${it.title?" · «"+esc(it.title)+"»":""}</a> <button class="pill ren" data-ren="${it.n}" title="Подписать итерацию">✎</button> <span class="mut">${it.date} · ${it.frames} кадров</span><div class="resp">${resp(it)}</div></div>`).join("")}</details></section>`}
 async function load(){
   try{const r=await fetch(SB.u+"?project_id=eq."+PID+"&select=id,data",{headers:H,cache:"no-store"});if(!r.ok)throw 0;
     const j=await r.json(),n={};j.forEach(x=>{if(x.data&&x.data.kind==="pg")n[x.id]=x.data});Object.assign(n,PEND);
