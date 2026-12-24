@@ -406,7 +406,25 @@ function bindReview(){
 }
 
 /* ---------- editor ---------- */
-const ED={img:null,tool:ls.g("rv.tool","pin"),tone:ls.g(RVK+"tone","fix"),draft:null,drawing:false};
+/* ---- moving between frames and videos inside the viewer: same order as the cards on the page ---- */
+const COARSE=matchMedia("(pointer:coarse)").matches;
+const seqIds=()=>$$("#secs .card").map(e=>e.dataset.img);
+function posOf(id){const c=document.getElementById("c-"+id),L=c&&c.closest(".itsec")?$$(".card",c.closest(".itsec")).map(e=>e.dataset.img):ITB[BYID[id].n].items.map(m=>m.id);return`${L.indexOf(id)+1} из ${L.length}`}
+function nav(d){const cur=VR.id||ED.img;if(!cur)return;let L=seqIds();if(!L.includes(cur))L=ITB[BYID[cur].n].items.map(m=>m.id);let n=L[L.indexOf(cur)+d];
+  if(!n&&d>0&&openMore()){L=seqIds();n=L[L.indexOf(cur)+1]}
+  if(!n)return toast(d>0?"Это последний кадр":"Это первый кадр");
+  if(!(VR.id?vrLeave("Перейти к другому кадру"):edLeave("Перейти к другому кадру")))return;
+  if(BYID[n].vid){$("#ed").classList.remove("on");ED.img=null;openVid(n)}else{if(VR.id||$("#vr.on")){$("#vr").classList.remove("on");VR.id=null}openEd(n)}
+  const f=$(BYID[n].vid?"#vr .vfr":"#ed .frame");f.style.transform="";f.classList.remove("inl","inr");void f.offsetWidth;f.classList.add(d>0?"inr":"inl")}
+const navRow=k=>`<div class="nrow"><button data-${k}="prev"><b>‹</b> Назад</button><button class="mk" data-${k}="mark"></button><button data-${k}="next">Дальше <b>›</b></button></div>`;
+/* swipe left or right = next or previous; works only while nothing is being marked, so a swipe never draws */
+function swipe(st,fr,busy,tap){let g=null;
+  st.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||!e.isPrimary||busy()||e.target.closest("button,.pop"))return;g={x:e.clientX,y:e.clientY,id:e.pointerId,e};fr.classList.remove("inl","inr")});
+  st.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const x=e.clientX-g.x,y=e.clientY-g.y;if(!g.on&&Math.abs(x)>8&&Math.abs(x)>Math.abs(y))g.on=1;if(g.on)fr.style.transform=`translateX(${x}px)`});
+  st.addEventListener("pointerup",e=>{if(!g||e.pointerId!==g.id)return;const x=e.clientX-g.x,y=e.clientY-g.y;g=null;fr.style.transform="";if(Math.abs(x)>45&&Math.abs(x)>1.2*Math.abs(y))nav(x<0?1:-1);else if(Math.hypot(x,y)<9)tap(e)});
+  st.addEventListener("pointercancel",()=>{g=null;fr.style.transform=""});
+  let acc=0,lock=0,tm=0;st.addEventListener("wheel",e=>{if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();clearTimeout(tm);tm=setTimeout(()=>{acc=0;lock=0},180);if(lock||busy())return;acc+=e.deltaX;if(Math.abs(acc)>90){lock=1;nav(acc>0?1:-1)}},{passive:false})}
+const ED={mark:false,img:null,tool:ls.g("rv.tool","pin"),tone:ls.g(RVK+"tone","fix"),draft:null,drawing:false};
 const PICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5L6 20"/></svg>';
 const CLIP='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9.2-9.2a3.7 3.7 0 015.2 5.2l-9.2 9.2a1.8 1.8 0 01-2.6-2.6l8.5-8.5"/></svg>';
 const ICON={pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="4"/><path d="M12 14v7"/></svg>',
@@ -414,13 +432,15 @@ const ICON={pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="2"/></svg>',
  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5M10 5h9v9"/></svg>'};
 const TOOLN={pin:"Точка",draw:"Кисть",box:"Рамка",arrow:"Стрелка"};
-function openEd(img){if(BYID[img].vid)return openVid(img);ED.img=img;ED.old=false;const fr0=$("#ed .frame");if(fr0)fr0.classList.remove("old");$("#ed").classList.add("on");document.body.style.overflow="hidden";paintEd();history.replaceState(null,"","#"+img)}
-function closeEd(){const ta=$("#edtxt");if(ta&&(ta.value.trim()||stageAny("side"))&&!confirm("Общий комментарий не отправлен. Закрыть без него?"))return;if(ta)ta.value="";clearStage("side");$("#ed").classList.remove("on");document.body.style.overflow="";cancelDraft();history.replaceState(null,"",location.pathname+location.search);const c=document.getElementById("c-"+ED.img);ED.img=null;if(c)c.scrollIntoView({block:"center"})}
-function stepEd(d){const ta=$("#edtxt");if((ta.value.trim()||stageAny("side"))&&!confirm("Общий комментарий не отправлен. Перейти к другому кадру без него?"))return;ta.value="";clearStage("side");const c=BYID[ED.img],L=ITB[c.n].items,n=L[(c.i+d+L.length)%L.length];cancelDraft();openEd(n.id)}
+function openEd(img){if(BYID[img].vid)return openVid(img);ED.img=img;ED.old=false;ED.mark=false;const fr0=$("#ed .frame");if(fr0)fr0.classList.remove("old");$("#ed").classList.add("on");document.body.style.overflow="hidden";paintEd();history.replaceState(null,"","#"+img)}
+function edLeave(w){const ta=$("#edtxt");if(ta&&(ta.value.trim()||stageAny("side"))&&!confirm("Общий комментарий не отправлен. "+w+" без него?"))return false;if(ta)ta.value="";clearStage("side");ED.mark=false;cancelDraft();return true}
+function closeEd(){if(!edLeave("Закрыть"))return;$("#ed").classList.remove("on");document.body.style.overflow="";cancelDraft();history.replaceState(null,"",location.pathname+location.search);const c=document.getElementById("c-"+ED.img);ED.img=null;if(c)c.scrollIntoView({block:"center"})}
+const stepEd=nav;
 function paintEd(){
   if(!ED.img)return;const m=BYID[ED.img],o=overall(m.id),my=myVote(m.id);
-  $("#ed .t").innerHTML=`${esc(m.g)} <span>· ${esc(m.var)} · итерация ${m.n} · ${m.i+1}/${ITB[m.n].items.length}</span>`;
-  $("#tools").innerHTML=Object.keys(ICON).map(k=>`<button class="tool ${ED.tool===k?"on":""}" data-tool="${k}" title="${TOOLN[k]}">${ICON[k]}<span class="tn">${TOOLN[k]}</span></button>`).join("")+
+  $("#ed .t").innerHTML=`${esc(m.g)} <span>· ${esc(m.var)} · итерация ${m.n} · ${posOf(m.id)}</span>`;
+  $("#ed .frame").classList.toggle("mk",ED.mark);const mb=$("#ed .nrow .mk");if(mb){mb.textContent=ED.mark?"Не отмечать":"Отметить место";mb.classList.toggle("on",ED.mark)}
+  $("#tools").innerHTML=Object.keys(ICON).map(k=>`<button class="tool ${ED.tool===k&&(!COARSE||ED.mark)?"on":""}" data-tool="${k}" title="${TOOLN[k]}">${ICON[k]}<span class="tn">${TOOLN[k]}</span></button>`).join("")+
    `<span class="sep"></span>`+Object.keys(V).map(k=>`<button class="tone ${ED.tone===k?"on":""}" data-tone="${k}" title="${T[k]}"><i style="background:${V[k].hex}"></i></button>`).join("")+`<span class="ntxt" style="color:${V[ED.tone].hex};font-size:13px;margin-left:4px">${T[ED.tone]}</span>`;
   const fr=$("#ed .frame"),img=$("img",fr);
   const want=ED.old&&m.prev?prevSrc(m):IS(m);
@@ -441,7 +461,7 @@ function paintEd(){
   ED.ftone=ED.ftone||ls.g("rv.ftone","fix");
   $("#edtone").innerHTML=Object.keys(V).map(k=>`<button class="ft ${ED.ftone===k?"on":""}" data-ftone="${k}" style="--c:${V[k].hex}">${T[k]}</button>`).join("");
   const ns=numbered(m.id);$("#edn").textContent=ns.length?`Комментарии · ${ns.length}`:"Комментариев пока нет";
-  if(!$("#edlist").contains(document.activeElement))$("#edlist").innerHTML=noteList(m.id)||`<div class="who" style="margin-top:6px">Точку, кисть, рамку или стрелку ставьте прямо на картинке.</div>`;
+  if(!$("#edlist").contains(document.activeElement))$("#edlist").innerHTML=noteList(m.id)||`<div class="who" style="margin-top:6px">Точку, кисть, рамку или стрелку ставьте прямо на картинке.${COARSE?" Сначала нажмите «Отметить место».":""}</div>`;
   fitEd();
 }
 function fitEd(){const st=$("#ed .stage"),fr=$("#ed .frame"),img=$("img",fr),m=BYID[ED.img];if(!m)return;
@@ -458,7 +478,9 @@ function cancelDraft(){ED.draft=null;ED.whole=false;ED.replyTo=null;ED.drawing=f
 function bindEd(){
   const fr=$("#ed .frame");
   const pt=e=>{const r=fr.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
-  fr.addEventListener("pointerdown",e=>{
+  $("#ed .stage").insertAdjacentHTML("afterend",navRow("x"));
+  swipe($("#ed .stage"),fr,()=>ED.mark||ED.drawing||$("#sheet").classList.contains("on"),e=>{const hit=e.target.closest("g[data-n]");if(hit&&hit.dataset.n!=="draft")showPop(hit.dataset.n,e);else $("#pop").style.display="none"});
+  fr.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"&&!ED.mark)return;
     const hit=e.target.closest("g[data-n]");
     if(hit&&hit.dataset.n!=="draft"){showPop(hit.dataset.n,e);return}
     if($("#pop").style.display==="block"){$("#pop").style.display="none";return}
@@ -470,7 +492,7 @@ function bindEd(){
   fr.addEventListener("pointermove",e=>{if(!ED.drawing)return;const p=pt(e),d=ED.draft;
     if(d.type==="draw"){const l=d.pts[d.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>.004)d.pts.push(p)}
     else if(d.type!=="pin")d.pts[1]=p;paintEd()});
-  const up=()=>{if(!ED.drawing)return;ED.drawing=false;const d=ED.draft;
+  const up=()=>{if(!ED.drawing)return;ED.drawing=false;ED.mark=false;const d=ED.draft;
     if((d.type==="box"||d.type==="arrow")&&Math.hypot(d.pts[1][0]-d.pts[0][0],d.pts[1][1]-d.pts[0][1])<.01){d.type="pin";d.pts=[d.pts[0]]}
     if(d.type==="draw"&&d.pts.length<3){d.type="pin";d.pts=[d.pts[0]]}
     d.pts=d.pts.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);paintEd();
@@ -481,7 +503,8 @@ function bindEd(){
     const ft=e.target.closest("[data-ftone]");if(ft){ED.ftone=ft.dataset.ftone;ls.s("rv.ftone",ED.ftone);paintEd();return}
     const sd=e.target.closest("[data-side]");if(sd){if(sd.dataset.side==="pick")return pickFiles("side");sendSide();return}
     const t=e.target.closest("[data-tool],[data-tone],[data-ev],[data-x]");if(!t)return;
-    if(t.dataset.tool){ED.tool=t.dataset.tool;ls.s("rv.tool",ED.tool);paintEd()}
+    if(t.dataset.x==="mark"){ED.mark=!ED.mark;paintEd();if(ED.mark)toast(({pin:"Коснитесь нужного места",draw:"Обведите место пальцем",box:"Растяните рамку",arrow:"Проведите стрелку"})[ED.tool]);return}
+    if(t.dataset.tool){ED.tool=t.dataset.tool;if(COARSE)ED.mark=true;ls.s("rv.tool",ED.tool);paintEd()}
     if(t.dataset.tone){ED.tone=t.dataset.tone;ls.s(RVK+"tone",ED.tone);paintEd()}
     if(t.dataset.ev)vote(ED.img,t.dataset.ev);
     if(t.dataset.x==="close")closeEd();if(t.dataset.x==="prev")stepEd(-1);if(t.dataset.x==="next")stepEd(1);
@@ -512,7 +535,7 @@ function showPop(nid,e){const x=numbered(ED.img).find(n=>n.id===nid);if(!x)retur
 /* ---------- video review: masks with keyframes ----------
    note.vm = {type:lasso|box|oval|pin, q:[[dx,dy]…] offsets from the mask centre, k:[{t,x,y,sx,sy}…], a:in, b:out}
    all coordinates are fractions of the frame, times are seconds; between keys the mask moves linearly */
-const VR={id:null,d:null,tool:ls.g("rvf.vtool","lasso"),tone:"fix",edit:null,drag:null,rate:1,sel:null,raf:0};
+const VR={mark:false,id:null,d:null,tool:ls.g("rvf.vtool","lasso"),tone:"fix",edit:null,drag:null,rate:1,sel:null,raf:0};
 const VTOOL={lasso:["Обвести",'<path d="M7 17c-3-1-4-4-3-7 2-5 12-6 15-2 3 5-3 9-9 9-2 0-3 1-2 3"/>'],box:["Рамка",'<rect x="4" y="6" width="16" height="12" rx="2"/>'],oval:["Овал",'<ellipse cx="12" cy="12" rx="9" ry="6.5"/>'],pin:["Точка",'<circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 4"/>']};
 const vsvg=p=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -534,10 +557,10 @@ function vnotes(){return numbered(VR.id).filter(x=>x.vm&&x.id!==VR.edit)}
 function vkey(t){return VR.d&&VR.d.k.find(k=>Math.abs(k.t-t)<.5/vfps())}
 function vput(t,o){const d=VR.d,k=vkey(t);if(k)Object.assign(k,o);else{d.k.push({...vat(d,t),...o,t});d.k.sort((a,b)=>a.t-b.t)}if(t<d.a)d.a=t;if(t>d.b)d.b=t}
 function vrBox(){let b=$("#vr");if(b)return b;b=document.createElement("div");b.id="vr";
-  b.innerHTML=`<div class="bar"><button class="tool" data-vr="close" title="Закрыть (Esc)" aria-label="Закрыть">✕</button><span class="t"></span></div>
-  <div class="vbody"><div class="vmain"><div class="vst"><div class="vfr"><video playsinline muted loop preload="auto" crossorigin="anonymous"></video><svg preserveAspectRatio="none"></svg></div></div>
-   <div class="vct"><button class="tool" data-vr="back" title="Кадр назад (←)" aria-label="Кадр назад">‹</button><button class="tool pl" data-vr="play" title="Играть / пауза (пробел)" aria-label="Играть или пауза"></button><button class="tool" data-vr="fwd" title="Кадр вперёд (→)" aria-label="Кадр вперёд">›</button><button class="tool" data-vr="rate" title="Скорость">1×</button><button class="tool" data-vr="mute" title="Звук" hidden>Звук</button><span class="vtc"></span></div>
-   <div class="vtl"><div class="vtr"></div></div></div>
+  b.innerHTML=`<div class="bar"><button class="tool" data-vr="close" title="Закрыть (Esc)" aria-label="Закрыть">✕</button><span class="t"></span><span class="sp"></span><span class="npos"></span></div>
+  <div class="vbody"><div class="vmain"><div class="vst"><div class="vfr"><video playsinline muted loop preload="auto" crossorigin="anonymous"></video><svg preserveAspectRatio="none"></svg><div class="vhint"></div></div></div>
+   <div class="vct"><button class="tool" data-vr="back" title="На один кадр назад (←)" aria-label="На один кадр назад">−1</button><button class="tool pl" data-vr="play" title="Играть / пауза (пробел)" aria-label="Играть или пауза"></button><button class="tool" data-vr="fwd" title="На один кадр вперёд (→)" aria-label="На один кадр вперёд">+1</button><button class="tool" data-vr="rate" title="Скорость">1×</button><button class="tool" data-vr="mute" title="Звук" hidden>Звук</button><span class="vtc"></span></div>
+   <div class="vtl"><div class="vtr"></div></div>${navRow("vr")}</div>
   <aside class="vside2"><div class="vform"></div><div class="sh">Оценка</div><div class="vb vvb"></div><div class="vck"></div><div class="sh vn"></div><div class="vlist"></div></aside></div>`;
   document.body.appendChild(b);const v=$("video",b),st=$(".vst",b),fr=$(".vfr",b),tl=$(".vtl",b);
   v.addEventListener("loadedmetadata",()=>{vrFit();vrDraw(1);vrForm();vrTl()});["play","pause"].forEach(n=>v.addEventListener(n,()=>{vrCt();vrLoop()}));v.addEventListener("seeked",()=>vrDraw(1));
@@ -545,8 +568,9 @@ function vrBox(){let b=$("#vr");if(b)return b;b=document.createElement("div");b.
     const vt=e.target.closest("[data-vv]");if(vt){vote(VR.id,vt.dataset.vv);return}
     const li=e.target.closest(".vlist .note");if(li&&!e.target.closest("button,a,input")){const n=vnotes().find(n=>n.id===li.dataset.id);if(n)vrShow(n)}});
   const pt=e=>{const r=fr.getBoundingClientRect();return[clamp((e.clientX-r.left)/r.width,0,1),clamp((e.clientY-r.top)/r.height,0,1)]};
-  fr.addEventListener("pointerdown",e=>{if(e.button)return;const p=pt(e),r=fr.getBoundingClientRect();
-    if(!VR.d){const hit=e.target.closest("[data-vn]");if(hit){const n=vnotes().find(n=>n.id===hit.dataset.vn);if(n){vrShow(n);return}}}
+  swipe(st,fr,()=>VR.mark||!!VR.d,e=>{const hit=e.target.closest("[data-vn]"),n=hit&&vnotes().find(n=>n.id===hit.dataset.vn);if(n)vrShow(n);else vrAct("play")});
+  fr.addEventListener("pointerdown",e=>{if(e.button||!e.isPrimary)return;if(e.pointerType!=="mouse"&&!VR.mark&&!VR.d)return;const p=pt(e),r=fr.getBoundingClientRect();
+    if(!VR.d&&!VR.mark){const hit=e.target.closest("[data-vn]");if(hit){const n=vnotes().find(n=>n.id===hit.dataset.vn);if(n){vrShow(n);return}}}
     e.preventDefault();fr.setPointerCapture(e.pointerId);const wasPlaying=!v.paused;v.pause();const t=vnow();if(wasPlaying)v.currentTime=t+.001;
     if(VR.d){const B=vbox(VR.d,t),tx=26/r.width,ty=26/r.height;let h=null;
       if(VR.d.type!=="pin")[["x0","y0"],["x1","y0"],["x0","y1"],["x1","y1"]].forEach(([a,c])=>{if(!h&&Math.abs(p[0]-B[a])<tx&&Math.abs(p[1]-B[c])<ty)h=[a,c]});
@@ -562,7 +586,7 @@ function vrBox(){let b=$("#vr");if(b)return b;b=document.createElement("div");b.
       if(ty!=="pin"&&(P.length<2||Math.max(x1-x0,y1-y0)<.015)){if(ty==="lasso"&&P.length>3)ty="lasso";else ty="pin"}
       const c=ty==="pin"?P[0]:[(x0+x1)/2,(y0+y1)/2],f=n=>+n.toFixed(4);
       VR.d={type:ty,q:ty==="pin"?[[0,0]]:(ty==="lasso"?P:[[x0,y0],[x1,y1]]).map(p=>[f(p[0]-c[0]),f(p[1]-c[1])]),k:[{t:g.t,x:c[0],y:c[1],sx:1,sy:1}],a:g.t,b:vlast()};
-      if(ty==="pin")VR.d.b=clamp(g.t+.4,g.t,vlast())}
+      if(ty==="pin")VR.d.b=clamp(g.t+.4,g.t,vlast());VR.mark=false}
     vrDraw(1);vrForm();vrTl()};
   fr.addEventListener("pointerup",up);fr.addEventListener("pointercancel",up);
   const tt=e=>{const r=$(".vtr",b).getBoundingClientRect();return vsnap(clamp((e.clientX-r.left)/r.width,0,1)*vdur())};
@@ -588,26 +612,28 @@ function vrTl(){const D=vdur(),pc=t=>100*t/D+"%",w=(a,b)=>100*Math.max(1/vfps(),
   if(d){h+=`<div class="vrow dr"><div class="vbar dft" style="left:${pc(d.a)};width:${w(d.a,d.b)};--c:${V[VR.tone].hex}"><i class="vh a" data-h="a"></i><i class="vh b" data-h="b"></i></div>${d.k.map((k,i)=>`<i class="vk" data-k="${i}" style="left:${pc(k.t)}" title="Ключ ${vfmt(k.t)}"></i>`).join("")}</div>`}
   else{const rows=[];vnotes().forEach(n=>{let r=rows.find(r=>r.every(o=>n.vm.a>o.vm.b||n.vm.b<o.vm.a));if(!r)rows.push(r=[]);r.push(n)});h+=(rows.length?rows:[[]]).map(r=>`<div class="vrow">${r.map(n=>`<div class="vbar ${VR.sel===n.id?"on":""}" data-nb="${esc(n.id)}" style="left:${pc(n.vm.a)};width:${w(n.vm.a,n.vm.b)};--c:${V[n.tone]?V[n.tone].hex:"#f2c230"}">${n.no}</div>`).join("")}</div>`).join("")}
   $("#vr .vtr").innerHTML=h+`<i class="vph"></i>`;vrMark(vnow())}
-function vrForm(){const f=$("#vr .vform"),old=$("textarea",f),txt=old?old.value:"",foc=old&&document.activeElement===old,d=VR.d,D=vdur();
+function vrMk(){const fr=$("#vr .vfr"),b=$("#vr .nrow .mk");fr.classList.toggle("mk",VR.mark||!!VR.d);b.textContent=VR.d?(VR.edit?"Отменить правку":"Стереть маску"):VR.mark?"Не отмечать":"Отметить место";b.classList.toggle("on",VR.mark);$("#vr .vhint").textContent=VR.mark?({lasso:"Обведите место",box:"Растяните рамку",oval:"Растяните овал",pin:"Коснитесь места"})[VR.tool]:""}
+function vrForm(){vrMk();const f=$("#vr .vform"),old=$("textarea",f),txt=old?old.value:"",foc=old&&document.activeElement===old,d=VR.d,D=vdur();
   const pr=d?(d.a<=.001&&d.b>=vlast()-.001?"all":d.b-d.a<.021?"one":d.b>=vlast()-.001?"end":""):"";
-  f.innerHTML=`<div class="sh">${VR.edit?"Правка маски":d?"Маска":"Выделите прямо на видео"}</div>`+
+  f.innerHTML=`<div class="sh">${VR.edit?"Правка маски":d?"Маска":"Отметить место на видео"}</div>`+
   (d?`<div class="vseg">${[["one","Этот кадр"],["end","Отсюда до конца"],["all","Всё видео"]].map(([k,n])=>`<button data-vr="r-${k}" class="${pr===k?"on":""}">${n}</button>`).join("")}</div>
    <div class="vtip">Перемотайте и подвиньте маску или потяните за угол: она сама поедет от точки к точке. Концы полоски под видео задают начало и конец. Сейчас: ${vspan(d,D)}, ключей: ${d.k.length}.</div>
    <div class="row"><button class="btn sm" data-vr="delkey">Убрать ключ</button><button class="btn sm" data-vr="redraw">${VR.edit?"Отменить правку":"Стереть маску"}</button></div>`
-   :`<div class="vtools">${Object.entries(VTOOL).map(([k,[n,p]])=>`<button class="tool ${VR.tool===k?"on":""}" data-vr="t-${k}">${vsvg(p)}${n}</button>`).join("")}</div><div class="vtip">Остановите ролик на нужном месте и рисуйте. Без маски комментарий будет ко всему видео.</div>`)+
+   :`<div class="vtools">${Object.entries(VTOOL).map(([k,[n,p]])=>`<button class="tool ${VR.tool===k&&(VR.mark||!COARSE)?"on":""}" data-vr="t-${k}">${vsvg(p)}${n}</button>`).join("")}</div><div class="vtip">${COARSE?"Остановите ролик, выберите инструмент и рисуйте на видео.":"Остановите ролик на нужном месте и рисуйте."} Без маски комментарий будет ко всему видео.</div>`)+
   `<div class="fts" style="margin-top:10px">${Object.keys(V).map(k=>`<button class="ft ${VR.tone===k?"on":""}" data-vr="c-${k}" style="--c:${V[k].hex}">${T[k]}</button>`).join("")}</div>
   <textarea placeholder="${d?"Что здесь не так":"Комментарий ко всему видео"}"></textarea><div class="pstage" data-stage="vr"></div>
   <div class="row" style="margin-top:6px"><button class="btn pk" data-pick="vr" aria-label="Добавить картинку">${PICO}</button><button class="btn pk" data-pickf="vr" aria-label="Прикрепить файл">${CLIP}</button><span class="sp"></span><button class="btn pri" data-vr="send">${VR.edit?"Сохранить":"Отправить"}</button></div>`;
   const ta=$("textarea",f);ta.value=txt;if(foc){ta.focus();ta.setSelectionRange(txt.length,txt.length)}ta.onkeydown=e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();vrAct("send")}};paintStage("vr");vrMark(vnow())}
-function paintVr(){if(!VR.id)return;const m=vm(),o=overall(m.id),my=myVote(m.id);$("#vr .bar .t").innerHTML=`${esc(m.g)} <span>· ${esc(m.var)} · итерация ${m.n}</span>`;
+function paintVr(){if(!VR.id)return;const m=vm(),o=overall(m.id),my=myVote(m.id);$("#vr .bar .t").innerHTML=`${esc(m.g)} <span>· ${esc(m.var)} · итерация ${m.n}</span>`;$("#vr .npos").textContent=posOf(m.id);
   $("#vr .vvb").innerHTML=["ok","fix","no"].map(k=>`<button class="${k} ${my===k?"me":""}" data-vv="${k}">${V[k].ru}<span class="c">${o.c[k]||""}</span></button>`).join("");$("#vr .vck").innerHTML=chkHtml(m,false);
   const ns=numbered(m.id);$("#vr .vn").textContent=ns.length?"Комментарии · "+ns.length:"Комментариев пока нет";const l=$("#vr .vlist");if(!l.contains(document.activeElement)||!/INPUT/.test(document.activeElement.tagName)||l.dataset.o!==[...OPENR].join()){l.innerHTML=noteList(m.id);l.dataset.o=[...OPENR].join()}
   if(!VR.drag&&!VR.tg){vrTl();vrDraw()}}
-function openVid(id,nid){const m=BYID[id];if(!m||!m.vid)return;const b=vrBox(),v=$("video",b);cancelAnimationFrame(VR.raf);Object.assign(VR,{id,d:null,edit:null,sel:null,drag:null,tg:null});v.poster=IS(m);$("[data-vr=mute]",b).hidden=!m.aud;
+function openVid(id,nid){const m=BYID[id];if(!m||!m.vid)return;const b=vrBox(),v=$("video",b);cancelAnimationFrame(VR.raf);Object.assign(VR,{id,mark:false,d:null,edit:null,sel:null,drag:null,tg:null});v.poster=IS(m);$("[data-vr=mute]",b).hidden=!m.aud;
   if(v.dataset.src!==m.vid){v.dataset.src=m.vid;v.src=m.vid}b.classList.add("on");document.body.style.overflow="hidden";vrFit();vrForm();paintVr();vrCt();history.replaceState(null,"","#"+id);
   const n=nid&&vnotes().find(n=>n.id===nid);if(n)vrShow(n);else{const go=()=>{v.currentTime=.001;v.play().catch(()=>{})};v.readyState>0?go():v.addEventListener("loadedmetadata",go,{once:true})}}
 function vrShow(n){if(VR.d)return;VR.sel=n.id;const v=vel(),go=()=>{v.pause();vrSeek(n.vm.a);vrTl();const li=$(`#vr .vlist [data-id="${CSS.escape(n.id)}"]`);$$("#vr .note.hl").forEach(e=>e.classList.remove("hl"));if(li){li.classList.add("hl");if(innerWidth>900)li.scrollIntoView({block:"nearest"})}};v.readyState>0?go():v.addEventListener("loadedmetadata",go,{once:true})}
-function closeVid(){const ta=$("#vr textarea");if((VR.d||(ta&&ta.value.trim())||stageAny("vr"))&&!confirm("Комментарий к видео не отправлен. Закрыть без него?"))return;const id=VR.id;if(ta)ta.value="";clearStage("vr");vel().pause();cancelAnimationFrame(VR.raf);$("#vr").classList.remove("on");document.body.style.overflow="";VR.id=null;VR.d=null;VR.edit=null;history.replaceState(null,"",location.pathname+location.search);const c=document.getElementById("c-"+id);if(c)c.scrollIntoView({block:"center"})}
+function vrLeave(w){const ta=$("#vr textarea");if((VR.d||(ta&&ta.value.trim())||stageAny("vr"))&&!confirm("Комментарий к видео не отправлен. "+w+" без него?"))return false;if(ta)ta.value="";clearStage("vr");vel().pause();cancelAnimationFrame(VR.raf);VR.d=null;VR.edit=null;VR.mark=false;return true}
+function closeVid(){const id=VR.id;if(!vrLeave("Закрыть"))return;$("#vr").classList.remove("on");document.body.style.overflow="";VR.id=null;VR.d=null;VR.edit=null;history.replaceState(null,"",location.pathname+location.search);const c=document.getElementById("c-"+id);if(c)c.scrollIntoView({block:"center"})}
 /* still with the mask burnt in: preview in lists, summary and PDF */
 async function vrStill(){const m=vm(),d=VR.d,v=vel(),col=V[VR.tone].hex,t=vkey(vnow())&&vnow()>=d.a&&vnow()<=d.b?vnow():d.k[0].t;
   try{if(Math.abs(vnow()-t)>.01)await new Promise(r=>{const f=()=>{v.removeEventListener("seeked",f);r()};v.addEventListener("seeked",f);v.currentTime=t+.001;setTimeout(f,1500)});
@@ -616,13 +642,15 @@ async function vrStill(){const m=vm(),d=VR.d,v=vel(),col=V[VR.tone].hex,t=vkey(v
     const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85)),path="mg-ai-review/v-"+Date.now().toString(36)+"-"+rid()+".jpg";
     const r=await fetch(ST+"media/"+path,{method:"POST",headers:{apikey:SB.k,Authorization:"Bearer "+SB.k,"Content-Type":"image/jpeg","cache-control":"max-age=31536000"},body:b});return r.ok?ST+"public/media/"+path:""}catch(e){return""}}
 function vrAct(k,el){const v=vel(),d=VR.d;
-  if(k==="close")return closeVid();if(k==="play"){v.paused?v.play().catch(()=>{}):v.pause();return}
+  if(k==="close")return closeVid();if(k==="prev"||k==="next")return nav(k==="next"?1:-1);
+  if(k==="mark"){if(d){if(VR.edit)$("#vr textarea").value="";VR.d=null;VR.edit=null;VR.mark=false}else{VR.mark=!VR.mark;if(VR.mark)v.pause()}vrForm();vrTl();vrDraw();return}
+  if(k==="play"){v.paused?v.play().catch(()=>{}):v.pause();return}
   if(k==="back"||k==="fwd"){v.pause();vrSeek(vnow()+(k==="fwd"?1:-1)/vfps());return}
   if(k==="rate"){VR.rate=VR.rate===1?.5:VR.rate===.5?.25:1;v.playbackRate=VR.rate;el.textContent=String(VR.rate).replace(".",",")+"×";return}
   if(k==="mute"){v.muted=!v.muted;el.classList.toggle("on",!v.muted);return}
-  if(k.startsWith("t-")){VR.tool=k.slice(2);ls.s("rvf.vtool",VR.tool);vrForm();return}
+  if(k.startsWith("t-")){VR.tool=k.slice(2);ls.s("rvf.vtool",VR.tool);if(COARSE){VR.mark=true;v.pause();$("#vr .vbody").scrollTo({top:0,behavior:"smooth"})}vrForm();return}
   if(k.startsWith("c-")){VR.tone=k.slice(2);vrForm();vrTl();vrDraw();return}
-  if(k==="redraw"){VR.d=null;VR.edit=null;if($("#vr textarea")&&el.textContent==="Отменить правку")$("#vr textarea").value="";vrForm();vrTl();vrDraw();return}
+  if(k==="redraw"){VR.mark=false;VR.d=null;VR.edit=null;if($("#vr textarea")&&el.textContent==="Отменить правку")$("#vr textarea").value="";vrForm();vrTl();vrDraw();return}
   if(k==="delkey"&&d){const x=vkey(vnow());if(x&&d.k.length>1){d.k=d.k.filter(q=>q!==x);vrForm();vrTl();vrDraw()}return}
   if(k.startsWith("r-")&&d){const t=vnow();if(k==="r-all"){d.a=0;d.b=vlast()}if(k==="r-end"){const s={...vat(d,t),t};d.a=t;d.b=vlast();d.k=[s].concat(d.k.filter(q=>q.t>t+.5/vfps()))}if(k==="r-one"){const s={...vat(d,t),t};d.k=[s];d.a=d.b=t}vrForm();vrTl();vrDraw();return}
   if(k==="edit"){const n=ROWS[el.dataset.nid];if(!n||!n.vm)return;if(d&&!confirm("Начатая маска не отправлена. Заменить её?"))return;VR.edit=el.dataset.nid;VR.d=JSON.parse(JSON.stringify(n.vm));VR.tone=n.tone||"fix";v.pause();vrForm();$("#vr textarea").value=n.text||"";vrSeek(VR.d.a);vrTl();$("#vr .vside2").scrollTop=0;return}
@@ -632,7 +660,7 @@ function vrAct(k,el){const v=vel(),d=VR.d;
       VR.busy=false;VR.d=null;VR.edit=null;const ta2=$("#vr textarea");if(ta2)ta2.value="";clearStage("vr");put(ed||"rv:n:"+rid(),o);if(VR.id){vrForm();vrTl();vrDraw()}toast(ed?"Маска обновлена":"Комментарий сохранён")})}}
 function vmHtml(x){if(!x.vm)return"";const m=BYID[x.img];return`<div class="vchip"><button data-vgo="${esc(x.id)}" data-img="${esc(x.img)}">${x.vs?`<img src="${esc(x.vs)}" loading="lazy" alt="">`:""}<span>▶ ${vspan(x.vm,m&&m.dur)}${x.vm.k.length>1?" · маска движется":""}</span></button></div>`}
 document.addEventListener("keydown",e=>{if(!VR.id||!$("#vr.on"))return;const ty=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);if(e.key==="Escape"){if(MNL.on||$("#lb.on"))return;e.preventDefault();e.stopImmediatePropagation();closeVid();return}if(ty)return;
-  if(e.key===" "){e.preventDefault();vrAct("play")}else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();e.stopImmediatePropagation();vrAct(e.key==="ArrowLeft"?"back":"fwd")}else if((e.key==="Delete"||e.key==="Backspace")&&VR.d){e.preventDefault();vrAct("delkey")}},true);
+  if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();e.stopImmediatePropagation();nav(e.key==="ArrowDown"?1:-1)}else if(e.key===" "){e.preventDefault();vrAct("play")}else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();e.stopImmediatePropagation();vrAct(e.key==="ArrowLeft"?"back":"fwd")}else if((e.key==="Delete"||e.key==="Backspace")&&VR.d){e.preventDefault();vrAct("delkey")}},true);
 
 /* ================= SUMMARY PAGE ================= */
 function paintSummary(){
