@@ -326,3 +326,5 @@ body:has(#vr.on) #sentbar{display:none}
 @keyframes inr{from{transform:translateX(60px);opacity:.3}}@keyframes inl{from{transform:translateX(-60px);opacity:.3}}.inr{animation:inr .18s ease-out}.inl{animation:inl .18s ease-out}
 @media(prefers-reduced-motion:reduce){.inr,.inl{animation:none}}
 @media(max-width:820px){#ed .nav{display:none}#ed .nrow{display:grid;padding:4px 8px 10px}}
+:root{--rvv:"1798112000"}
+.tone{background:none}.nrow button,.tool,.ft{-webkit-appearance:none;appearance:none}

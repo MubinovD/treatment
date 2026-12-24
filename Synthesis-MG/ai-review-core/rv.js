@@ -406,6 +406,9 @@ function bindReview(){
 }
 
 /* ---------- editor ---------- */
+/* the stylesheet can come from a cache one release behind this script (buttons then turn white): load it again */
+const CSSV="1798112000";function cssOk(){return getComputedStyle(document.documentElement).getPropertyValue("--rvv").includes(CSSV)}
+(function fresh(n){if(cssOk()||n>5)return;const o=document.querySelector('link[href*="rv.css"]');if(!o)return;const l=document.createElement("link");l.rel="stylesheet";l.href=o.href.split("?")[0]+"?v="+CSSV+"&t="+Date.now();l.onload=()=>{if(!cssOk())setTimeout(()=>fresh(n+1),15000);if(ED.img)fitEd();if(VR.id)vrFit()};document.head.appendChild(l)})(0);
 /* ---- moving between frames and videos inside the viewer: same order as the cards on the page ---- */
 const COARSE=matchMedia("(pointer:coarse)").matches;
 const seqIds=()=>$$("#secs .card").map(e=>e.dataset.img);
