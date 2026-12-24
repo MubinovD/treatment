@@ -419,6 +419,8 @@ function nav(d){const cur=VR.id||ED.img;if(!cur)return;let L=seqIds();if(!L.incl
 const navRow=k=>`<div class="nrow"><button data-${k}="prev"><b>‹</b> Назад</button><button class="mk" data-${k}="mark"></button><button data-${k}="next">Дальше <b>›</b></button></div>`;
 /* swipe left or right = next or previous; works only while nothing is being marked, so a swipe never draws */
 function swipe(st,fr,busy,tap){let g=null;
+  /* while marking, the browser must not treat a quick stroke as a scroll: it would swallow the next tap */
+  ["touchstart","touchmove"].forEach(n=>fr.addEventListener(n,e=>{if(fr.classList.contains("mk")&&e.cancelable)e.preventDefault()},{passive:false}));
   st.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||!e.isPrimary||busy()||e.target.closest("button,.pop"))return;g={x:e.clientX,y:e.clientY,id:e.pointerId,e};fr.classList.remove("inl","inr")});
   st.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const x=e.clientX-g.x,y=e.clientY-g.y;if(!g.on&&Math.abs(x)>8&&Math.abs(x)>Math.abs(y))g.on=1;if(g.on)fr.style.transform=`translateX(${x}px)`});
   st.addEventListener("pointerup",e=>{if(!g||e.pointerId!==g.id)return;const x=e.clientX-g.x,y=e.clientY-g.y;g=null;fr.style.transform="";if(Math.abs(x)>45&&Math.abs(x)>1.2*Math.abs(y))nav(x<0?1:-1);else if(Math.hypot(x,y)<9)tap(e)});
