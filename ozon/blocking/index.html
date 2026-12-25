@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <body>
 <header>
   <h1>Blocking · OZON Навруз / Наурыз</h1><button id="helpBtn" style="padding:3px 9px">Shortcuts ?</button><button id="pipBtn" style="padding:3px 9px">Preview (P)</button><button id="infoBtn" style="padding:3px 9px">Info (I)</button><button id="undoBtn" style="padding:3px 9px" title="Undo (⌘/Ctrl+Z)">↶ Undo</button><button id="redoBtn" style="padding:3px 9px" title="Redo (⌘/Ctrl+Shift+Z)">↷ Redo</button><button id="histBtn" style="padding:3px 9px">History (Y)</button>
-  <p class="hint">UZ / KZ переключают наборы сцен. Маркер на таймлайне = ключевой кадр. Press ? for shortcuts.</p><p class="hint" style="margin-left:auto" title="Build time, Tashkent. If it is older than expected, hard-reload: Cmd+Shift+R">build 26.12 01:44</p>
+  <p class="hint">UZ / KZ переключают наборы сцен. Маркер на таймлайне = ключевой кадр. Press ? for shortcuts.</p><p class="hint" style="margin-left:auto" title="Build time, Tashkent. If it is older than expected, hard-reload: Cmd+Shift+R">build 26.12 01:51</p>
 </header>
 <div class="wrap">
   <div class="panel" style="position:relative">
@@ -258,7 +258,7 @@ const OZ={
   skate:{en:'Skateboard',ru:'Скейт',dot:'#8db8ff',layer:3,base:[20,80,12],ride:11,front:1},
   treadmill:{en:'Treadmill',ru:'Беговая дорожка',dot:'#c9ced4',layer:1,base:[70,160,136],ride:15,front:1},
   ologo:{en:'Ozon logo, O door',ru:'Логотип Ozon (O — дверь)',dot:'#005BFF',layer:1,base:[1020,64,240],z:14,col:0,states:['Закрыта','Приоткрыта','Открыта']},
-  tunnel:{en:'Tunnel',ru:'Туннель',dot:'#005BFF',layer:0,base:[270,600,265],col:0,states:['Пустой','С коробками']},
+  tunnel:{en:'Tunnel',ru:'Туннель',dot:'#005BFF',layer:0,base:[260,600,262],col:0,states:['Сквозной','Конец закрыт','Закрыт + коробки']},
   arch:{en:'Arch',ru:'Арка',dot:'#F91155',layer:1,base:[230,40,335],col:1},
   stairs:{en:'Stairs',ru:'Лестница',dot:'#8db8ff',layer:0,base:[200,150,90],col:3},
   podium:{en:'Podium',ru:'Подиум',dot:'#005BFF',layer:0,base:[160,160,30],ride:30,col:0,round:1},
@@ -276,7 +276,7 @@ function ozCol(o){const d=OZ[o.type];return d.col!=null?OZC[(o.c==null?d.col:o.c
 function ozDraw(o,g){const d=OZ[o.type],b=d.base,w=b[0],dp=b[1],col=ozCol(o),st={fill:col,'fill-opacity':d.op||.85,stroke:'rgba(20,30,60,.55)','stroke-width':1.5};
   if(Math.max(w,dp)<30)el('rect',{x:-17,y:-17,width:34,height:34,fill:'transparent'},g);
   if(o.type==='ologo'){el('rect',Object.assign({x:-640,y:-22,width:1020,height:44,rx:6},st,{'fill-opacity':.35}),g);for(const x of [-520,-260,0,260])el('rect',Object.assign({x:x-120,y:-14,width:240,height:28,rx:4},st),g);el('rect',{x:-120,y:-18,width:240,height:36,rx:4,fill:'none',stroke:'#F91155','stroke-width':4},g);el('path',{d:'M-58 18 A58 58 0 0 1 -20 70',fill:'none',stroke:'#F91155','stroke-width':2,'stroke-dasharray':'6 5'},g)}
-  else if(o.type==='tunnel'){el('rect',{x:-135,y:-300,width:270,height:600,fill:col,'fill-opacity':.12,stroke:'none'},g);for(const x of [-135,135])el('line',{x1:x,y1:-300,x2:x,y2:300,stroke:col,'stroke-width':6},g);for(let y=-300;y<=300;y+=100)el('line',{x1:-135,y1:y,x2:135,y2:y,stroke:col,'stroke-width':1.5,'stroke-dasharray':'6 6'},g)}
+  else if(o.type==='tunnel'){el('rect',{x:-130,y:-300,width:260,height:600,fill:col,'fill-opacity':.45,stroke:'none'},g);for(const x of [-130,130])el('line',{x1:x,y1:-300,x2:x,y2:300,stroke:col,'stroke-width':8},g)}
   else if(o.type==='stairs'){el('rect',Object.assign({x:-100,y:-75,width:200,height:150},st,{'fill-opacity':.5}),g);for(let i=1;i<5;i++)el('line',{x1:-100,y1:75-i*30,x2:100,y2:75-i*30,stroke:'rgba(20,30,60,.55)','stroke-width':1.2},g);el('path',{d:'M0 60 V-55 M-10 -40 L0 -58 L10 -40',fill:'none',stroke:'rgba(20,30,60,.7)','stroke-width':2},g)}
   else if(o.type==='arch'){el('rect',{x:-115,y:-20,width:230,height:40,fill:'transparent'},g);el('line',{x1:-100,y1:0,x2:100,y2:0,stroke:col,'stroke-width':5,'stroke-dasharray':'10 7'},g);for(const x of [-100,100])el('circle',{cx:x,r:15,fill:col,stroke:'rgba(20,30,60,.55)','stroke-width':1.5},g)}
   else if(o.type==='cat'){el('ellipse',Object.assign({rx:8,ry:17,cy:3},st),g);el('circle',Object.assign({cy:-17,r:7},st),g);el('path',{d:'M0 20 Q10 28 4 36',fill:'none',stroke:col,'stroke-width':3,'stroke-linecap':'round'},g)}
@@ -325,14 +325,15 @@ const OZB={
     box(40,240,44,m,175,120,0,p);box(40,240,44,m,345,120,0,p);const nd=box(40,262,43,m,260,120,0,p);nd.rotation.z=0.616;
     const piv=new THREE.Group();piv.position.set(-58,120,0);p.add(piv);const d=cyl(58,58,6,mat('#dfe9ff',0.35),piv,48);d.rotation.x=Math.PI/2;d.position.x=58;const kn=sph(5,mat('#F91155',0.3),piv);kn.position.set(104,0,5);
     g.userData.vis=s=>{piv.rotation.y=-1.95*fillSmooth(s,t,0.5)/2}},
-  tunnel(o,p,g){const col=ozCol(o),m=mat(col,0.5),m2=mat('#8db8ff',0.5),sy=o.sy||1,L=600*sy,sub=new THREE.Group();sub.scale.z=1/sy;p.add(sub);g.userData.sy=sy;
-    let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const long=L>1500,g1=new THREE.TorusGeometry(130,5,8,48),g2=new THREE.TorusGeometry(130,10,8,48);let i=0;
-    for(let z=-L/2;z<=L/2+1;z+=long?110+rnd()*150:100,i++){const ac=long&&rnd()<0.28,r=new THREE.Mesh(ac?g2:g1,ac?m2:m);r.position.set(0,128,z);r.castShadow=!long;sub.add(r)}
-    box(170,1,600,mat(col,0.6),0,0.5,0,p);
-    const fl=new THREE.Group();sub.add(fl);const k=mat('#c49a6c',0.9),pk=mat('#F91155',0.6),bl=mat('#005BFF',0.6),gd=mat('#ffc4d4',0.6),n=Math.max(4,Math.round(L/200));
-    for(let j=0;j<n;j++){const a=rnd()*Math.PI*2,R=78+rnd()*30,q=new THREE.Group(),sc=0.5+rnd()*0.6;q.position.set(Math.cos(a)*R,128+Math.sin(a)*R,-L/2+L*(j+0.5)/n+(rnd()-0.5)*90);q.rotation.set(rnd()*3,rnd()*3,rnd()*3);fl.add(q);
-      if(j%4<3){box(40*sc,30*sc,30*sc,k,0,0,0,q);box(6*sc,30.6*sc,30.6*sc,j%2?pk:bl,0,0,0,q)}else box(22*sc,28*sc,22*sc,gd,0,0,0,q)}
-    g.userData.vis=s=>{fl.visible=fillAt(s,t)>0}},
+  tunnel(o,p,g){const sy=o.sy||1,L=600*sy,sub=new THREE.Group();sub.scale.z=1/sy;p.add(sub);g.userData.sy=sy;if(g.userData.tex)g.userData.tex.dispose();
+    const tx=new THREE.CanvasTexture(tunCanvas(ozCol(o)));tx.encoding=THREE.sRGBEncoding;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(1,Math.max(0.25,L/1600));if(V3.renderer)tx.anisotropy=V3.renderer.capabilities.getMaxAnisotropy();g.userData.tex=tx;
+    const tube=new THREE.Mesh(new THREE.CylinderGeometry(130,130,L,64,1,true),new THREE.MeshStandardMaterial({map:tx,roughness:0.55,metalness:0,side:THREE.DoubleSide}));tube.rotation.x=Math.PI/2;tube.position.y=131;sub.add(tube);
+    const cap=new THREE.Mesh(new THREE.CircleGeometry(130,48),new THREE.MeshBasicMaterial({color:new THREE.Color(ozCol(o)).multiplyScalar(0.45).convertSRGBToLinear(),side:THREE.DoubleSide}));cap.position.set(0,131,-L/2);sub.add(cap);
+    let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    const fl=new THREE.Group();sub.add(fl);const k=mat('#c49a6c',0.9),pk=mat('#F91155',0.6),wh=mat('#f7f7f5',0.6),gd=mat('#ffc4d4',0.6),n=Math.max(4,Math.round(L/200));
+    for(let j=0;j<n;j++){const a=rnd()*Math.PI*2,R=72+rnd()*26,q=new THREE.Group(),sc=0.5+rnd()*0.6;q.position.set(Math.cos(a)*R,131+Math.sin(a)*R,-L/2+L*(j+0.5)/n+(rnd()-0.5)*90);q.rotation.set(rnd()*3,rnd()*3,rnd()*3);fl.add(q);
+      if(j%4<3){box(40*sc,30*sc,30*sc,k,0,0,0,q);box(6*sc,30.6*sc,30.6*sc,j%2?pk:wh,0,0,0,q)}else box(22*sc,28*sc,22*sc,gd,0,0,0,q)}
+    g.userData.vis=s=>{const v=fillAt(s,t);cap.visible=v>0;fl.visible=v>1}},
   arch(o,p){const m=mat(ozCol(o),0.5);for(const s of [-1,1])cyl(15,15,220,m,p,20).position.set(s*100,110,0);const a=new THREE.Mesh(new THREE.TorusGeometry(100,15,12,32,Math.PI),m);a.position.y=220;a.castShadow=true;p.add(a)},
   stairs(o,p){const m=mat(ozCol(o),0.6);for(let i=0;i<5;i++)box(200,18*(i+1),30,m,0,9*(i+1),60-i*30,p)},
   podium(o,p){cyl(80,80,30,mat(ozCol(o),0.5),p,48).position.y=15},
@@ -345,6 +346,13 @@ const OZB={
     g.userData.vis=s=>{const v=fillAt(s,t);a.visible=v<2;b.visible=v===1;a.scale.setScalar(v===1?0.9:1);c.visible=v===2}},
   sign(o,p){box(160,50,3,mat('#f7f7f5',0.5),0,25,0,p);const n=new THREE.MeshBasicMaterial({color:new THREE.Color('#F91155').convertSRGBToLinear()});for(const [w,h,x,y] of [[150,3,0,46],[150,3,0,4],[3,45,-75,25],[3,45,75,25]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,2),n);b.position.set(x,y,-2.5);p.add(b)}box(90,14,1,mat('#005BFF',0.4),0,25,-2,p)}
 };
+const TUNC={};function tunCanvas(col){if(TUNC[col])return TUNC[col];const c=document.createElement('canvas');c.width=512;c.height=2048;const g=c.getContext('2d'),b=new THREE.Color(col),hs={};b.getHSL(hs);
+  const tone=(dl,ds)=>'#'+new THREE.Color().setHSL(hs.h,Math.min(1,Math.max(0,hs.s+(ds||0))),Math.min(0.9,Math.max(0.08,hs.l+dl))).getHexString();g.fillStyle=col;g.fillRect(0,0,512,2048);
+  let sd=5;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  // big tonal panels, same hue: reads as one dense blue wall, but the speed is visible
+  for(let y=0;y<2048;){const h=140+Math.floor(rnd()*300),cols=[2,3,4][Math.floor(rnd()*3)],off=Math.floor(rnd()*512);for(let i=0;i<cols;i++){const w=512/cols;g.fillStyle=tone((rnd()-0.5)*0.2,(rnd()-0.5)*0.1);for(const dx of [0,-512])g.fillRect(off+i*w+dx,y,w+1,h)}y+=h}
+  for(let i=0;i<4;i++){const y=Math.floor(rnd()*1750),h=170+Math.floor(rnd()*130);g.fillStyle=tone(i%2?0.11:-0.12,0);g.globalAlpha=0.7;g.fillRect(0,y,512,h);g.globalAlpha=1}
+  TUNC[col]=c;return c}
 let BTNT=null;function btnTex(){if(BTNT)return BTNT;const c=document.createElement('canvas');c.width=448;c.height=160;const g=c.getContext('2d');g.fillStyle='#005BFF';g.fillRect(0,0,448,160);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 78px Inter, Arial, sans-serif';g.fillText('Заказать',224,84);BTNT=new THREE.CanvasTexture(c);BTNT.encoding=THREE.sRGBEncoding;return BTNT}
 function ozBuild(o,inner,g){OZB[o.type](o,inner,g)}
 function ozRender(o,g,inr){if(o.type==='tunnel'&&g.userData.sy!==(o.sy||1)){while(inr.children.length)inr.remove(inr.children[0]);OZB.tunnel(o,inr,g)}inr.position.y=o.z||0;inr.scale.set(o.sx||1,o.sz||1,o.sy||1);if(g.userData.vis)g.userData.vis(o)}
@@ -389,11 +397,11 @@ function defaultScenes(){const out=[];
     // 1. logo + tunnel
     ozN=0;add('logo','Логотип, дверь O, влёт в туннель',[
       ozO('ologo',450,200,0,{id:'logo',fillKeys:[{t:0.7,v:1},{t:1.1,v:2}]}),
-      ozO('tunnel',450,-5830,0,{id:'tun',sx:0.85,sz:0.85,sy:20,locked:true,label:'Туннель (120 м, конца не видно)'}),
+      ozO('tunnel',450,-19830,0,{id:'tun',sx:0.85,sz:0.85,sy:+(40000/600).toFixed(3),fill:1,locked:true,label:'Туннель (400 м, плотный синий)'}),
       mv(H('girl',450,150,160,{vin:0.6,actKeys:[{t:1.2,a:'up'},{t:1.8,a:'idle'}]}),[[1.9,{x:450,y:150,r:160}],[2.5,{x:392,y:140,r:120}]]),
-      mv(ozCam({x:320,y:1260,lens:35,ch:150}),[[1.3,{y:1180}],[2.0,{x:470,y:700}],[5.2,{x:450,y:-8000,ch:112,roll:-360,lens:20}]])],
-      [{t:0,note:'Логотип Ozon на весь кадр, закрыт, висит в воздухе'},{t:1.2,note:'O открылась как дверь. Девушка боком, по пояс, рука на ободке: «Так выгодно мы ещё не праздновали '+fest+'!»'},{t:2.5,note:'После реплики камера залетает мимо неё в букву, горизонт заваливается'},{t:3.8,note:'Туннель Ozon: большая скорость, камера крутится, конца не видно'}],
-      'Сценарий: большой логотип Ozon на весь кадр, вторая O открывается как дверь, девушка зазывающе кричит реплику.\nТвои заметки: логотип закрытый на белом, левитирует; девушка вылезает боком, видна по пояс; камера залетает мимо неё с роллом; за ней брендированный однотонный туннель, внутри всё быстро пролетает, конца не видно. На весь первый кадр около 6 секунд.\nДлина туннеля меняется в поле Depth. У туннеля есть состояние «С коробками».',W);
+      mv(ozCam({x:320,y:1260,lens:35,ch:150}),[[1.3,{y:1180}],[2.0,{x:470,y:700}],[7.0,{x:450,y:-30000,ch:112,roll:-720,lens:20}]])],
+      [{t:0,note:'Логотип Ozon на весь кадр, закрыт, висит в воздухе'},{t:1.2,note:'O открылась как дверь. Девушка боком, по пояс, рука на ободке: «Так выгодно мы ещё не праздновали '+fest+'!»'},{t:2.5,note:'После реплики камера залетает мимо неё в букву, горизонт заваливается'},{t:3.8,note:'Туннель Ozon, плотный синий: большая скорость, камера крутится, конца не видно'}],
+      'Сценарий: большой логотип Ozon на весь кадр, вторая O открывается как дверь, девушка зазывающе кричит реплику.\nТвои заметки: логотип закрытый на белом, левитирует; девушка вылезает боком, видна по пояс; камера залетает мимо неё с роллом; за ней брендированный однотонный туннель, внутри всё быстро пролетает, конца не видно. На весь первый кадр около 6 секунд.\nДлина туннеля меняется в поле Depth. Состояния туннеля: сквозной, конец закрыт, закрыт с летящими коробками.',W);
     // 2. corridor of Order buttons
     ozN=0;{const o2=[],cy0=900,cy1=-1900,T=2.2;
       for(let i=0;i<7;i++)for(const sgn of [-1,1]){const y=520-i*280-(sgn>0?140:0),f=(cy0-(y+520))/(cy0-cy1),u=f<=0?0:f<0.5?Math.sqrt(f/2):1-Math.sqrt((1-f)/2),t0=+(u*T).toFixed(2);
@@ -700,7 +708,7 @@ function initV3(){
   host.insertBefore(V3.renderer.domElement,host.firstChild);
   V3.renderer.domElement.style.cssText='display:block;width:100%;height:100%;touch-action:none';orbViewInput(V3.renderer.domElement);
   V3.scene=new THREE.Scene();V3.scene.background=new THREE.Color('#d8d2c6').convertSRGBToLinear();
-  V3.cam=new THREE.PerspectiveCamera(40,16/9,4,40000);
+  V3.cam=new THREE.PerspectiveCamera(40,16/9,4,120000);
   V3.scene.add(new THREE.HemisphereLight(new THREE.Color('#fff6e8'),new THREE.Color('#9c8a70'),0.9));
   const sun=new THREE.DirectionalLight('#fff1dc',0.7);sun.position.set(50,900,900);sun.target.position.set(450,0,240);
   sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);const sc=sun.shadow.camera;sc.left=-1300;sc.right=1300;sc.top=1300;sc.bottom=-1300;sc.near=10;sc.far=4000;sun.shadow.bias=-0.0004;sun.shadow.normalBias=1.2;
@@ -780,7 +788,7 @@ function poseActor(g,sit,carry,act){const u=g.userData;act=act||{raise:0,prop:nu
   u.hip.rotation.x=0}
 
 function buildEnv(){if(V3.env)V3.scene.remove(V3.env);const e=new THREE.Group();V3.env=e;V3.scene.add(e);const v=(scenes[active]||{}).env||{};
-  const out=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000),mat(v.ground||'#8f8a80',1));out.rotation.x=-Math.PI/2;out.position.set(450,-0.5,240);out.receiveShadow=true;e.add(out);
+  const out=new THREE.Mesh(new THREE.PlaneGeometry(200000,200000),mat(v.ground||'#8f8a80',1));out.rotation.x=-Math.PI/2;out.position.set(450,-0.5,240);out.receiveShadow=true;e.add(out);
   if(v.floor){const f=v.floor,fl=new THREE.Mesh(new THREE.PlaneGeometry(f[2],f[3]),mat(f[4]||'#bfa786',0.9));fl.rotation.x=-Math.PI/2;fl.position.set(f[0]+f[2]/2,0,f[1]+f[3]/2);fl.receiveShadow=true;e.add(fl)}
   V3.scene.background=v.sky2?skyTex(v.sky||'#d8d2c6',v.sky2):new THREE.Color(v.sky||'#d8d2c6').convertSRGBToLinear()}
 const MTEX={};function monTex(k){if(MTEX[k])return MTEX[k];const c=document.createElement('canvas');c.width=256;c.height=144;const g=c.getContext('2d');g.fillStyle=k===1?'#06121f':'#06140d';g.fillRect(0,0,256,144);g.strokeStyle='rgba(255,255,255,.08)';for(let x=0;x<256;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,144);g.stroke()}for(let y=0;y<144;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(256,y);g.stroke()}
