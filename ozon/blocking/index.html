@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <body>
 <header>
   <h1>Blocking · OZON Навруз / Наурыз</h1><button id="helpBtn" style="padding:3px 9px">Shortcuts ?</button><button id="pipBtn" style="padding:3px 9px">Preview (P)</button><button id="infoBtn" style="padding:3px 9px">Info (I)</button><button id="undoBtn" style="padding:3px 9px" title="Undo (⌘/Ctrl+Z)">↶ Undo</button><button id="redoBtn" style="padding:3px 9px" title="Redo (⌘/Ctrl+Shift+Z)">↷ Redo</button><button id="histBtn" style="padding:3px 9px">History (Y)</button>
-  <p class="hint">UZ / KZ переключают наборы сцен. Маркер на таймлайне = ключевой кадр. Press ? for shortcuts.</p><p class="hint" style="margin-left:auto" title="Build time, Tashkent. If it is older than expected, hard-reload: Cmd+Shift+R">build 26.12 00:59</p>
+  <p class="hint">UZ / KZ переключают наборы сцен. Маркер на таймлайне = ключевой кадр. Press ? for shortcuts.</p><p class="hint" style="margin-left:auto" title="Build time, Tashkent. If it is older than expected, hard-reload: Cmd+Shift+R">build 26.12 01:44</p>
 </header>
 <div class="wrap">
   <div class="panel" style="position:relative">
@@ -165,7 +165,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="btns" style="margin-top:6px"><button id="addMark">Add marker</button><button id="delMark">Delete marker</button></div>
       <h2 style="margin-top:12px">Scene notes</h2>
       <textarea id="sceneNote" placeholder="Notes" style="min-height:120px"></textarea>
-      <h2 style="margin-top:12px">Space · цвет пространства</h2><div class="row"><label for="envG">Пол <input type="color" id="envG"></label><label for="envS">Фон <input type="color" id="envS"></label></div><div class="btns" id="envP" style="margin-top:6px"></div>
+      <h2 style="margin-top:12px">Space · цвет пространства</h2><div class="row"><label for="envG">Пол <input type="color" id="envG"></label><label for="envS">Фон <input type="color" id="envS"></label><label for="envS2">Фон низ <input type="color" id="envS2"></label><button id="envFlat" title="Убрать градиент" style="padding:3px 8px">Без градиента</button></div><div class="btns" id="envP" style="margin-top:6px"></div>
     </div>
     <div class="panel">
       <h2>Versions</h2>
@@ -258,12 +258,13 @@ const OZ={
   skate:{en:'Skateboard',ru:'Скейт',dot:'#8db8ff',layer:3,base:[20,80,12],ride:11,front:1},
   treadmill:{en:'Treadmill',ru:'Беговая дорожка',dot:'#c9ced4',layer:1,base:[70,160,136],ride:15,front:1},
   ologo:{en:'Ozon logo, O door',ru:'Логотип Ozon (O — дверь)',dot:'#005BFF',layer:1,base:[1020,64,240],z:14,col:0,states:['Закрыта','Приоткрыта','Открыта']},
-  tunnel:{en:'Tunnel',ru:'Туннель',dot:'#005BFF',layer:0,base:[270,600,265],col:0},
+  tunnel:{en:'Tunnel',ru:'Туннель',dot:'#005BFF',layer:0,base:[270,600,265],col:0,states:['Пустой','С коробками']},
   arch:{en:'Arch',ru:'Арка',dot:'#F91155',layer:1,base:[230,40,335],col:1},
   stairs:{en:'Stairs',ru:'Лестница',dot:'#8db8ff',layer:0,base:[200,150,90],col:3},
   podium:{en:'Podium',ru:'Подиум',dot:'#005BFF',layer:0,base:[160,160,30],ride:30,col:0,round:1},
   plinth:{en:'Plinth',ru:'Тумба',dot:'#005BFF',layer:1,base:[50,50,80],ride:80,col:0},
   cube:{en:'Block',ru:'Блок / плоскость',dot:'#ffb0c6',layer:0,base:[100,100,100],ride:100,col:4},
+  btn:{en:'Order button',ru:'Кнопка «Заказать»',dot:'#005BFF',layer:5,base:[60,4,24],z:120,carry:1,states:['Кнопка','Нажата','Коробка'],front:1},
   sign:{en:'Neon sign',ru:'Вывеска Ozon (неон)',dot:'#F91155',layer:2,base:[160,6,50],z:220,front:1}
 };
 for(const k in OZ){TYPES[k]=OZ[k].en;TYPES_RU[k]=OZ[k].ru;DOT[k]=OZ[k].dot;LAYER[k]=OZ[k].layer}
@@ -324,16 +325,29 @@ const OZB={
     box(40,240,44,m,175,120,0,p);box(40,240,44,m,345,120,0,p);const nd=box(40,262,43,m,260,120,0,p);nd.rotation.z=0.616;
     const piv=new THREE.Group();piv.position.set(-58,120,0);p.add(piv);const d=cyl(58,58,6,mat('#dfe9ff',0.35),piv,48);d.rotation.x=Math.PI/2;d.position.x=58;const kn=sph(5,mat('#F91155',0.3),piv);kn.position.set(104,0,5);
     g.userData.vis=s=>{piv.rotation.y=-1.95*fillSmooth(s,t,0.5)/2}},
-  tunnel(o,p){const m=mat(ozCol(o),0.5);for(let z=-300;z<=300;z+=100){const r=new THREE.Mesh(new THREE.TorusGeometry(130,5,8,48),m);r.position.set(0,128,z);r.castShadow=true;p.add(r)}box(170,1,600,mat(ozCol(o),0.6),0,0.5,0,p)},
+  tunnel(o,p,g){const col=ozCol(o),m=mat(col,0.5),m2=mat('#8db8ff',0.5),sy=o.sy||1,L=600*sy,sub=new THREE.Group();sub.scale.z=1/sy;p.add(sub);g.userData.sy=sy;
+    let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const long=L>1500,g1=new THREE.TorusGeometry(130,5,8,48),g2=new THREE.TorusGeometry(130,10,8,48);let i=0;
+    for(let z=-L/2;z<=L/2+1;z+=long?110+rnd()*150:100,i++){const ac=long&&rnd()<0.28,r=new THREE.Mesh(ac?g2:g1,ac?m2:m);r.position.set(0,128,z);r.castShadow=!long;sub.add(r)}
+    box(170,1,600,mat(col,0.6),0,0.5,0,p);
+    const fl=new THREE.Group();sub.add(fl);const k=mat('#c49a6c',0.9),pk=mat('#F91155',0.6),bl=mat('#005BFF',0.6),gd=mat('#ffc4d4',0.6),n=Math.max(4,Math.round(L/200));
+    for(let j=0;j<n;j++){const a=rnd()*Math.PI*2,R=78+rnd()*30,q=new THREE.Group(),sc=0.5+rnd()*0.6;q.position.set(Math.cos(a)*R,128+Math.sin(a)*R,-L/2+L*(j+0.5)/n+(rnd()-0.5)*90);q.rotation.set(rnd()*3,rnd()*3,rnd()*3);fl.add(q);
+      if(j%4<3){box(40*sc,30*sc,30*sc,k,0,0,0,q);box(6*sc,30.6*sc,30.6*sc,j%2?pk:bl,0,0,0,q)}else box(22*sc,28*sc,22*sc,gd,0,0,0,q)}
+    g.userData.vis=s=>{fl.visible=fillAt(s,t)>0}},
   arch(o,p){const m=mat(ozCol(o),0.5);for(const s of [-1,1])cyl(15,15,220,m,p,20).position.set(s*100,110,0);const a=new THREE.Mesh(new THREE.TorusGeometry(100,15,12,32,Math.PI),m);a.position.y=220;a.castShadow=true;p.add(a)},
   stairs(o,p){const m=mat(ozCol(o),0.6);for(let i=0;i<5;i++)box(200,18*(i+1),30,m,0,9*(i+1),60-i*30,p)},
   podium(o,p){cyl(80,80,30,mat(ozCol(o),0.5),p,48).position.y=15},
   plinth(o,p){box(50,80,50,mat(ozCol(o),0.5),0,40,0,p)},
   cube(o,p){box(100,100,100,mat(ozCol(o),0.6),0,50,0,p)},
+  btn(o,p,g){const a=new THREE.Group(),b=new THREE.Group(),c=new THREE.Group();p.add(a,c);a.add(b);a.position.y=12;
+    box(60,24,3,mat('#005BFF',0.4),0,0,0,a);const f=new THREE.Mesh(new THREE.PlaneGeometry(56,20),new THREE.MeshBasicMaterial({map:btnTex()}));f.position.z=-1.6;f.rotation.y=Math.PI;a.add(f);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(9,1.2,8,28),new THREE.MeshBasicMaterial({color:new THREE.Color('#F91155').convertSRGBToLinear()}));ring.position.z=-2.6;b.add(ring);const dot=sph(3,mat('#F91155',0.3),b);dot.position.z=-2.6;
+    ozKraft(c,40,30,30,0,-3,0);
+    g.userData.vis=s=>{const v=fillAt(s,t);a.visible=v<2;b.visible=v===1;a.scale.setScalar(v===1?0.9:1);c.visible=v===2}},
   sign(o,p){box(160,50,3,mat('#f7f7f5',0.5),0,25,0,p);const n=new THREE.MeshBasicMaterial({color:new THREE.Color('#F91155').convertSRGBToLinear()});for(const [w,h,x,y] of [[150,3,0,46],[150,3,0,4],[3,45,-75,25],[3,45,75,25]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,2),n);b.position.set(x,y,-2.5);p.add(b)}box(90,14,1,mat('#005BFF',0.4),0,25,-2,p)}
 };
+let BTNT=null;function btnTex(){if(BTNT)return BTNT;const c=document.createElement('canvas');c.width=448;c.height=160;const g=c.getContext('2d');g.fillStyle='#005BFF';g.fillRect(0,0,448,160);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 78px Inter, Arial, sans-serif';g.fillText('Заказать',224,84);BTNT=new THREE.CanvasTexture(c);BTNT.encoding=THREE.sRGBEncoding;return BTNT}
 function ozBuild(o,inner,g){OZB[o.type](o,inner,g)}
-function ozRender(o,g,inr){inr.position.y=o.z||0;inr.scale.set(o.sx||1,o.sz||1,o.sy||1);if(g.userData.vis)g.userData.vis(o)}
+function ozRender(o,g,inr){if(o.type==='tunnel'&&g.userData.sy!==(o.sy||1)){while(inr.children.length)inr.remove(inr.children[0]);OZB.tunnel(o,inr,g)}inr.position.y=o.z||0;inr.scale.set(o.sx||1,o.sz||1,o.sy||1);if(g.userData.vis)g.userData.vis(o)}
 function worldPose(c,time,depth){const p=poseAt(c,time);if(c.carrier&&(depth||0)<3){const cp=carriedPose(c,time,(depth||0)+1);if(cp)Object.assign(p,cp)}return p}
 function ozCarried(o,c,time,depth){const sz=c.sz||1,p=worldPose(c,time,depth),od=OZ[o.type]||{};
   if(c.type!=='person'){const d=OZ[c.type]||{};return{x:p.x,y:p.y,r:p.r,z:(p.z||0)+(d.ride||0)*(p.sz||c.sz||1),held:false}}
@@ -344,9 +358,12 @@ function ozCarried(o,c,time,depth){const sz=c.sz||1,p=worldPose(c,time,depth),od
 let grpF='UZ';
 function grpOk(sc){return grpF==='ALL'||!sc.grp||sc.grp===grpF}
 // ---------- space colours ----------
-const ENVP=[['Белый','#eef0f4','#f4f5f8'],['Голубой','#cfe0ff','#dbe8ff'],['Розовый','#ffd3de','#ffe0e8'],['Золото','#efe6cf','#f5eedc'],['Синий','#2f6fe0','#3b7bea'],['Маджента','#f04a7c','#f4628d']];
+const ENVP=[['Белый','#eef0f4','#f4f5f8'],['Голубой','#cfe0ff','#dbe8ff'],['Розовый','#ffd3de','#ffe0e8'],['Золото','#efe6cf','#f5eedc'],['Синий','#2f6fe0','#3b7bea'],['Маджента','#f04a7c','#f4628d'],['Градиент голубой','#eef4ff','#8fbaff','#f6f9ff'],['Градиент розовый','#fff0f4','#ff9fbb','#fff6f8'],['Градиент золото','#f8f3e6','#e6d5ac','#fbf8ef']];
 function envSet(k,v){const sc=scenes[active];sc.env=sc.env||{};sc.env[k]=v;if(V3.ok&&V3.scene)buildEnv();render()}
-function envSync(){const v=(scenes[active]||{}).env||{},a=document.getElementById('envG'),b=document.getElementById('envS');if(a)a.value=v.ground||'#8f8a80';if(b)b.value=v.sky||'#d8d2c6'}
+function envSync(){const v=(scenes[active]||{}).env||{},a=document.getElementById('envG'),b=document.getElementById('envS'),c=document.getElementById('envS2');if(a)a.value=v.ground||'#8f8a80';if(b)b.value=v.sky||'#d8d2c6';if(c)c.value=v.sky2||v.sky||'#d8d2c6'}
+let SKYT=null;function skyTex(a,b){if(SKYT)SKYT.dispose();const c=document.createElement('canvas');c.width=8;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,a);gr.addColorStop(0.62,b);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,8,256);SKYT=new THREE.CanvasTexture(c);SKYT.encoding=THREE.sRGBEncoding;return SKYT}
+function ozShift(objects,marks,dt){for(const o of objects){for(const k of o.keys||[])k.t=+(k.t+dt).toFixed(2);for(const f of ['fillKeys','actKeys','sitKeys','lookKeys','textKeys'])for(const k of o[f]||[])k.t=+(k.t+dt).toFixed(2);if(o.vin)o.vin=+(o.vin+dt).toFixed(2);if(o.vout!=null)o.vout=+(o.vout+dt).toFixed(2)}for(const m of marks)m.t=+(m.t+dt).toFixed(2)}
+function faceTo(x,y,tx,ty){return Math.round(Math.atan2(tx-x,-(ty-y))*180/Math.PI)}
 // ---------- default OZON scenes ----------
 let ozN=0;
 function ozO(type,x,y,r,extra){const d=OZ[type];const e=Object.assign({z:d.z||0},d.states?{fill:0,fillKeys:[]}:{},d.col!=null?{c:d.col}:{},extra||{});const id=e.id||(type+'_'+(++ozN));delete e.id;if(!e.label)e.label=d.ru;return O(id,type,e.label,x,y,r||0,e)}
@@ -356,49 +373,53 @@ const CAST={girl:['Девушка',4,{hair:'long'}],man:['Мужчина',3,{sz:
 function H(k,x,y,r,extra){const c=CAST[k];return P(k,c[0],x,y,r,c[1],Object.assign({z:0},c[2],extra||{}))}
 function drop(o,t0){o.vin=t0;return mv(o,[[0,{z:280}],[t0,{z:280}],[t0+0.35,{z:o.z||0}]])}
 function defaultScenes(){const out=[];
-  const W={ground:'#eef0f4',sky:'#f4f5f8',wall:'#f4f5f8'},B={ground:'#cfe0ff',sky:'#dbe8ff',wall:'#f4f5f8'},PK={ground:'#ffd3de',sky:'#ffe0e8',wall:'#f4f5f8'},G={ground:'#efe6cf',sky:'#f5eedc',wall:'#f4f5f8'};
+  const GB={ground:'#eef4ff',sky:'#8fbaff',sky2:'#f6f9ff',wall:'#f4f5f8'},W={ground:'#eef0f4',sky:'#f4f5f8',wall:'#f4f5f8'},B={ground:'#cfe0ff',sky:'#dbe8ff',wall:'#f4f5f8'},PK={ground:'#ffd3de',sky:'#ffe0e8',wall:'#f4f5f8'},G={ground:'#efe6cf',sky:'#f5eedc',wall:'#f4f5f8'};
   for(const cn of ['UZ','KZ']){const uz=cn==='UZ',fest=uz?'Навруз':'Наурыз',hook=uz?'«Ozon – Арзон!»':'«Ozon – Арзан!»',pre=cn.toLowerCase()+'-';let n=0;
-    const add=(id,name,objects,marks,note,env,real)=>{out.push({id:pre+id,grp:cn,name:cn+' '+(++n)+' · '+name,duration:3,objects,marks,sceneNote:note+'\n\nВ ролике на сцену примерно '+real+' с (моя черновая разбивка 19 с, не из брифа). Вкладка длится 3 с. Расстановка стартовая, двигай.',env:Object.assign({},env)})};
-    // 1. logo
-    ozN=0;add('logo','Логотип, дверь O',[
+    const add=(id,name,objects,marks,note,env)=>{ozShift(objects,marks,3);out.push({id:pre+id,grp:cn,name:cn+' '+(++n)+' · '+name,duration:15,objects,marks,sceneNote:note+'\n\nВкладка 15 с: первые 3 секунды запас, действие начинается с 3-й, после него тоже запас. Расстановка стартовая, двигай.',env:Object.assign({},env)})};
+    // hero set: semicircle behind empty cylinders, an Order button in front of each
+    const heroSet=(cx,cy,fx,fy,staged,vin)=>{const rx=-fy,ry=fx,o=[],cast=uz?['girl','man','woman','granny','grandpa']:['girl','man','woman','granny','grandpa'],
+      slots=[[0,40,90],[-190,-10,70],[190,-10,110],[-110,-210,100],[110,-210,120]];
+      slots.forEach(([a,b,h],i)=>{const x=cx+rx*a+fx*b,y=cy+ry*a+fy*b,r=faceTo(0,0,fx,fy),bx=x+fx*70,by=y+fy*70,t0=0.5+i*0.28,hero=H(cast[i],Math.round(x),Math.round(y),r,i===0?{act:'phone'}:{});
+        o.push(ozO('podium',Math.round(bx),Math.round(by),0,{c:2,sx:0.3,sy:0.3,sz:h/30,label:'Цилиндр '+(i+1)}));
+        const bt=ozO('btn',Math.round(bx),Math.round(by),r,{z:h+40,label:'Кнопка «Заказать» '+(i+1)});
+        if(staged){hero.actKeys=[{t:t0,a:'give'},{t:t0+0.45,a:'give2'}];bt.fillKeys=[{t:t0+0.12,v:1},{t:t0+0.4,v:2}];mv(bt,[[0,{x:bt.x,y:bt.y,z:h+40}],[t0+0.4,{x:bt.x,y:bt.y,z:h+40}],[t0+0.8,{x:Math.round(x+fx*40),y:Math.round(y+fy*40),z:Math.round(112*(hero.sz||1))}]])}
+        o.push(bt,hero)});
+      o.push(ozO('ostack',Math.round(cx+rx*-330+fx*-120),Math.round(cy+ry*-330+fy*-120),20),ozO('ostack',Math.round(cx+rx*320+fx*-150),Math.round(cy+ry*320+fy*-150),-15),
+        ozO('sign',Math.round(cx-fx*420),Math.round(cy-fy*420),faceTo(0,0,fx,fy),{z:250,sx:2,sz:2,label:'Неоновый логотип Ozon'}));if(vin)for(const q of o)q.vin=vin;return o};
+    // 1. logo + tunnel
+    ozN=0;add('logo','Логотип, дверь O, влёт в туннель',[
       ozO('ologo',450,200,0,{id:'logo',fillKeys:[{t:0.7,v:1},{t:1.1,v:2}]}),
-      ozO('tunnel',450,-150,0,{sx:0.85,sz:0.85,label:'Туннель за буквой'}),
-      mv(H('girl',450,150,180,{vin:0.6,actKeys:[{t:1.2,a:'up'},{t:2.1,a:'idle'}]}),[[2.0,{x:450,y:150,r:180}],[2.8,{x:398,y:140,r:140}]]),
-      mv(ozCam({x:320,y:1260,lens:35,ch:150}),[[1.3,{y:1180}],[3,{x:472,y:150,ch:150,roll:22}]])],
-      [{t:0,note:'Логотип Ozon на весь кадр, закрыт, висит в воздухе'},{t:1.2,note:'O открылась как дверь. Девушка по пояс, рука на ободке: «Так выгодно мы ещё не праздновали '+fest+'!»'},{t:2.5,note:'Девушка разворачивается, камера летит мимо неё в букву, горизонт заваливается'}],
-      'Сценарий: большой логотип Ozon на весь кадр, вторая O открывается как дверь, девушка зазывающе кричит реплику.\nТвои заметки: логотип закрытый на белом, левитирует; девушка стоит, видна по пояс; камера залетает мимо неё с поворотом по роллу.',W,2.5);
-    // 2. fly-in
-    ozN=0;add('fly','Влёт в букву, туннель',[
-      ozO('tunnel',450,330,0,{id:'tun',sy:1.2,locked:true}),ozO('arch',450,-420,0,{sx:1.5,sz:1.2}),ozO('stairs',450,-820,0,{sx:2.4}),
-      ozO('podium',230,-560,0,{id:'pA'}),ozO('podium',690,-600,0,{id:'pB',c:1}),ozO('cube',60,-760,20,{sz:2.2}),ozO('cube',860,-800,-15,{c:3,sz:1.6}),
-      H(uz?'man':'woman',230,-560,180,{carrier:'pA',act:'dance'}),H('granny',690,-600,180,{carrier:'pB',act:'up'}),
-      ozO('ostack',360,-640,0),ozO('obox',560,-520,20),ozO('obox',610,-700,-30,{sx:1.6,sy:1.6,sz:1.6}),
-      mv(H('girl',450,640,0),[[2.3,{y:-330}],[3,{y:-380,r:180}]]),
-      mv(ozCam({x:450,y:800,lens:24,ch:150,roll:22}),[[2.4,{y:-60,roll:0}],[3,{y:-120}]])],
-      [{t:0,note:'Вход в букву, горизонт ещё завален'},{t:1.2,note:'Туннель: брендированный, однотонный. Летим за девушкой'},{t:2.6,note:'Вылет в мир Ozon: уровни, арка, лестница, люди с коробками'}],
-      'Сценарий: камера летит в букву за девушкой, оказываемся в абстрактном движовом пространстве Ozon.\nBBDO: пространство однотонное, не плоское: лестницы, арки, тумбы, несколько плоскостей.\nТвои заметки: две версии, сразу в мир и через туннель. Для версии без туннеля сними галочку In scene у туннеля (он есть и в сцене 1, за буквой).',W,1.5);
-    // 3. order
-    ozN=0;{const mid=uz?'girl':'man',o3=[ozO('podium',660,250,0,{id:'pod',c:1}),ozO('arch',450,20,0,{c:3,sx:1.4}),
-      H(mid,450,320,180,{act:'phone',actKeys:[{t:1.9,a:'show'}]}),ozO('phone',450,320,0,{on:false,label:'Телефон (отдельный, если нужен крупно)'}),
-      H(uz?'woman':'girl',660,250,200,{carrier:'pod',act:'phone',actKeys:[{t:1.4,a:'up'}]}),H(uz?'man':'woman',250,270,160,{act:'phone',actKeys:[{t:1.6,a:'dance'}]})];
-      [[330,400,15,0.8,1],[570,390,-20,1.0,1.5],[170,340,30,1.2,0.7],[760,360,10,1.4,1.2],[420,160,0,1.6,1.8]].forEach(([x,y,r,t0,s])=>o3.push(drop(ozO('obox',x,y,r,{sx:s,sy:s,sz:s}),t0)));
-      o3.push(mv(ozCam({x:450,y:840,lens:32,ch:140}),[[3,{x:520,y:720,ch:128}]]));
-      add('order','Заказ в приложении',o3,[{t:0.6,note:'Нажимают «Заказать» в приложении. Звук тапа: тык-тык-тык'},{t:1.3,note:'Вокруг появляются коробки и товары'},{t:2.1,note:(uz?'Девушка':'Мужчина')+' показывает экран в камеру. '+hook}],
-      'Сценарий: люди нажимают «Заказать» в приложении Ozon, вокруг них появляются товары. Девушка из начала напевает '+hook+'\n'+(uz?'На скетче девушка сначала заказывает, потом показывает экран в камеру.':'На скетче телефон держит мужчина в синем костюме, в тексте сценария его нет.'),B,uz?2.5:2)}
+      ozO('tunnel',450,-5830,0,{id:'tun',sx:0.85,sz:0.85,sy:20,locked:true,label:'Туннель (120 м, конца не видно)'}),
+      mv(H('girl',450,150,160,{vin:0.6,actKeys:[{t:1.2,a:'up'},{t:1.8,a:'idle'}]}),[[1.9,{x:450,y:150,r:160}],[2.5,{x:392,y:140,r:120}]]),
+      mv(ozCam({x:320,y:1260,lens:35,ch:150}),[[1.3,{y:1180}],[2.0,{x:470,y:700}],[5.2,{x:450,y:-8000,ch:112,roll:-360,lens:20}]])],
+      [{t:0,note:'Логотип Ozon на весь кадр, закрыт, висит в воздухе'},{t:1.2,note:'O открылась как дверь. Девушка боком, по пояс, рука на ободке: «Так выгодно мы ещё не праздновали '+fest+'!»'},{t:2.5,note:'После реплики камера залетает мимо неё в букву, горизонт заваливается'},{t:3.8,note:'Туннель Ozon: большая скорость, камера крутится, конца не видно'}],
+      'Сценарий: большой логотип Ozon на весь кадр, вторая O открывается как дверь, девушка зазывающе кричит реплику.\nТвои заметки: логотип закрытый на белом, левитирует; девушка вылезает боком, видна по пояс; камера залетает мимо неё с роллом; за ней брендированный однотонный туннель, внутри всё быстро пролетает, конца не видно. На весь первый кадр около 6 секунд.\nДлина туннеля меняется в поле Depth. У туннеля есть состояние «С коробками».',W);
+    // 2. corridor of Order buttons
+    ozN=0;{const o2=[],cy0=900,cy1=-1900,T=2.2;
+      for(let i=0;i<7;i++)for(const sgn of [-1,1]){const y=520-i*280-(sgn>0?140:0),f=(cy0-(y+520))/(cy0-cy1),u=f<=0?0:f<0.5?Math.sqrt(f/2):1-Math.sqrt((1-f)/2),t0=+(u*T).toFixed(2);
+        o2.push(ozO('btn',450+sgn*165,y,180+sgn*28,{sx:1.8,sy:1.8,sz:1.8,z:70+((i*37+(sgn>0?20:0))%70),fillKeys:[{t:t0,v:1},{t:+(t0+0.22).toFixed(2),v:2}]}))}
+      o2.push(...heroSet(1420,-1900,-1,0,false,T-0.3));
+      o2.push(mv(ozCam({x:450,y:cy0,lens:20,ch:140}),[[T,{y:cy1}],[3.1,{x:540,r:0,lens:28}]]));
+      add('corridor','Коридор кнопок «Заказать»',o2,[{t:0.2,note:'Магазин Ozon: летим по коридору кнопок «Заказать», слева и справа'},{t:1.2,note:'Кнопки сами нажимаются по ходу: клик, след от тапа, превращаются в коробки. На полу коробок нет'},{t:3.0,note:'Панорама вправо заявляет героев: полукруг за пустыми цилиндрами, за ними неоновый логотип Ozon'}],
+      'Твои заметки 26.12: за буквой магазин Ozon, коридор из кнопок «Заказать»; кнопки спокойные диджитальные экраны, нажимаются сами и становятся коробками; героев сначала не видно, в конце камера панорамой уходит вправо и заявляет их; пространство бесконечное, фон градиентный, коробок немного.\nГерои включаются (In) в конце пролёта, когда они ещё за кадром справа: так камера не видит их издалека.\nСценарий: оказываемся в абстрактном движовом пространстве Ozon.',GB)}
+    // 3. order at the cylinders
+    ozN=0;{const o3=heroSet(450,300,0,1,true);o3.push(mv(ozCam({x:450,y:1080,lens:28,ch:140}),[[1.5,{y:860}],[3.2,{x:760,y:760,r:-112,ch:125}]]));
+      add('order','Заказ: кнопка становится коробкой',o3,[{t:0.4,note:'Герои полукругом за пустыми цилиндрами: трое спереди, двое сзади. У героини в центре телефон'},{t:1.2,note:'Тап по «Заказать»: кнопка превращается в коробку, герой ловит. Тык-тык-тык'},{t:2.6,note:'Камера приближается и облетает. '+hook}],
+      'Сценарий: люди нажимают «Заказать» в приложении Ozon, вокруг них появляются товары. Девушка из начала напевает '+hook+'\nТвои заметки 26.12: перед каждым героем висит кнопка «Заказать», в момент нажатия она становится коробкой, герой ловит; задние стоят за цилиндрами, не на них; пять цилиндров выложить интереснее.'+(uz?'':'\nНа скетче KZ телефон держит мужчина в синем костюме. Здесь телефон у героини в центре, как в твоих заметках.'),GB)}
     if(uz){
       ozN=0;add('samovar','Самовар и пиала',[
         ozO('arch',450,60,0,{c:1}),ozO('plinth',530,320,0,{id:'pl'}),ozO('samovar',530,320,0),H('man',430,300,180,{act:'idle'}),ozO('piala',0,0,0,{carrier:'man'}),
         ozO('obox',290,390,25,{fill:1}),ozO('ostack',660,170,0),ozO('pbox',300,340,-10,{z:0,label:'Коробка товара: пиалы'}),
         mv(ozCam({x:470,y:880,lens:40,ch:130,roll:-8}),[[3,{y:730,roll:0}]])],
         [{t:0.3,note:'Мужчина наливает чай из современного электросамовара в новенькую пиалу'},{t:2.2,note:'Товар читается крупно. '+hook}],
-        'Сценарий: мужчина наливает чай из современного электросамовара в новенькую пиалу.\nBBDO: самовар можно менять, если есть знание, что покупают к Наврузу.',G,2.5);
+        'Сценарий: мужчина наливает чай из современного электросамовара в новенькую пиалу.\nBBDO: самовар можно менять, если есть знание, что покупают к Наврузу.',G);
     }else{
       ozN=0;add('vacuum','Танец с пылесосом',[
         ozO('arch',450,40,0,{c:3,sx:1.3}),ozO('podium',720,200,0,{id:'pod',c:1}),ozO('ostack',720,200,0,{carrier:'pod'}),ozO('obox',210,380,20,{fill:1,sx:1.5,sy:1.5,sz:1.8}),
         mv(H('woman',330,330,150,{act:'dance'}),[[1.5,{x:470,y:280,r:200}],[3,{x:610,y:330,r:160}]]),ozO('vacuum',0,0,0,{carrier:'woman'}),
         mv(ozCam({x:380,y:800,lens:35,ch:120}),[[3,{x:540,y:760}]])],
         [{t:0.3,note:'Женщина танцует с новым моющим пылесосом'},{t:2.3,note:hook}],
-        'Сценарий: женщина танцует с новым моющим пылесосом.',B,2);
+        'Сценарий: женщина танцует с новым моющим пылесосом.',B);
     }
     // fryer
     ozN=0;add('fryer','Бабушка и аэрогриль',[
@@ -406,7 +427,7 @@ function defaultScenes(){const out=[];
       H('granny',410,300,180),ozO('dish',0,0,0,{carrier:'granny',vin:1.3,label:uz?'Самса':'Баурсаки'}),ozO('obox',280,380,-20,{fill:1,sx:1.3,sy:1.3,sz:1.3}),ozO('pbox',620,360,15,{z:0,label:'Коробка товара: аэрогриль'}),
       mv(ozCam({x:560,y:700,r:-100,lens:28,ch:70,tilt:6}),[[3,{x:525,y:620}]])],
       [{t:0.9,note:'Бабушка открывает новенький аэрогриль'},{t:1.5,note:'Достаёт '+(uz?'самсу':'блюдо к празднику (BBDO думали про баурсаки)')+'. Аэрогриль на геометрической тумбе в цветах Ozon'},{t:2.4,note:hook}],
-      'Сценарий: бабушка достаёт из новенького аэрогриля '+(uz?'самсу':'блюдо к празднику')+'. Аэрогриль стоит на лаконичной геометрической тумбе в цветах Ozon.'+(uz?'':'\nТвой вопрос от 26.12: баурсаки обычно жарятся, готовятся ли они в аэрогриле.'),PK,uz?2.5:2);
+      'Сценарий: бабушка достаёт из новенького аэрогриля '+(uz?'самсу':'блюдо к празднику')+'. Аэрогриль стоит на лаконичной геометрической тумбе в цветах Ozon.'+(uz?'':'\nТвой вопрос от 26.12: баурсаки обычно жарятся, готовятся ли они в аэрогриле.'),PK);
     if(uz){
       ozN=0;add('cloth','Скатерть',[
         ozO('cube',450,330,0,{c:3,sx:1.7,sy:1,sz:0.74,label:'Стол (блок)'}),ozO('cloth',450,330,0,{sx:0.98,sy:0.95,fillKeys:[{t:0.6,v:1},{t:1.4,v:2}]}),
@@ -414,14 +435,14 @@ function defaultScenes(){const out=[];
         ozO('piala',400,330,0,{z:76,vin:1.7}),ozO('piala',450,345,0,{z:76,vin:1.8}),ozO('piala',505,325,0,{z:76,vin:1.9}),
         mv(ozCam({x:760,y:640,r:-135,lens:40,ch:160,tilt:-10}),[[3,{x:710,y:590}]])],
         [{t:0.6,note:'Женщина одним лёгким движением расстилает новую скатерть'},{t:1.5,note:'Скатерть легла'},{t:2.3,note:hook}],
-        'Сценарий: женщина одним лёгким движением расстилает новую скатерть.',W,2.5);
+        'Сценарий: женщина одним лёгким движением расстилает новую скатерть.',W);
     }else{
       ozN=0;add('grandpa','Дедушка в наушниках',[
         ozO('arch',450,120,0,{c:1}),H('grandpa',450,300,180),ozO('headph',0,0,0,{carrier:'grandpa'}),
         ozO('plinth',560,330,0),ozO('pbox',560,330,180,{z:80,label:'Коробка товара: наушники'}),ozO('obox',320,390,20,{fill:1}),
         mv(ozCam({x:450,y:720,lens:50,ch:150}),[[3,{y:500,lens:85,ch:158}]])],
         [{t:0.4,note:'Дедушка в новых наушниках'},{t:2.4,note:'Крупно: улыбается золотым зубом. '+hook}],
-        'Сценарий: дедушка улыбается золотым зубом в новых наушниках.',G,2);
+        'Сценарий: дедушка улыбается золотым зубом в новых наушниках.',G);
       ozN=0;{const path=[[0,{x:150,y:330}],[1.6,{x:445,y:330}],[3,{x:700,y:330}]];add('teen','Подросток и коробка',[
         ozO('stairs',450,40,0,{sx:2}),ozO('podium',760,180,0,{c:1}),
         mv(ozO('scooter',150,330,90,{id:'ride1',vin:1.6,label:'Самокат (под вопросом, нужна замена)'}),path),mv(ozO('skate',150,330,90,{on:false,vin:1.6,label:'Скейт (вариант замены)'}),path),
@@ -429,7 +450,7 @@ function defaultScenes(){const out=[];
         H('teen',150,330,90,{carrier:'ride1'}),mv(ozO('obox',150,330,90,{sx:1.7,sy:1.9,sz:1.6,fill:1,fillKeys:[{t:1.6,v:2}],label:'Коробка Ozon (он в ней едет)'}),[[0,{x:150,y:330}],[1.6,{x:445,y:330}]]),
         mv(ozCam({x:260,y:780,lens:35,ch:110}),[[3,{x:620}]])],
         [{t:0.2,note:'Ребёнок едет в коробке Ozon'},{t:1.6,note:'Коробка со всех сторон расходится'},{t:2.2,note:'Оказывается, он едет на электросамокате. Самокат в KZ под вопросом, нужна замена. '+hook}],
-        'Сценарий: ребёнок едет в коробке Ozon, коробка расходится, оказывается, он едет на электросамокате.\nBBDO: приём с коробкой клиенту нравится, менять нужно только самокат. В сценарии он едет в коробке, на скетче на коробке.\nТвой вопрос: не это ли главный гэг. В сцене лежат выключенные «Скейт» и «Товар» с тем же путём: включи In scene.',B,2.5)}
+        'Сценарий: ребёнок едет в коробке Ozon, коробка расходится, оказывается, он едет на электросамокате.\nBBDO: приём с коробкой клиенту нравится, менять нужно только самокат. В сценарии он едет в коробке, на скетче на коробке.\nТвой вопрос: не это ли главный гэг. В сцене лежат выключенные «Скейт» и «Товар» с тем же путём: включи In scene.',B)}
     }
     // vignette
     ozN=0;add('vign','Финальная виньетка',[
@@ -437,7 +458,7 @@ function defaultScenes(){const out=[];
       ozO('goods',640,200,0,{label:'Товар (пока неясно какой)',on:false}),H(uz?'woman':'girl',620,190,200,{look:'cat'}),ozO('podium',300,150,0,{c:1}),ozO('ostack',300,150,0,{z:30}),
       mv(ozCam({x:230,y:580,lens:35,ch:30,tilt:3}),[[1.6,{x:480}],[3,{x:720}]])],
       [{t:0,note:'ВАРИАНТ, не утверждён. Твоя первая идея: кот катается на роботе-пылесосе'},{t:1.5,note:'Сначала товар, потом приколюха с товаром'},{t:2.6,note:uz?'«Ozon – Арзон!» под виньеткой отличается от остальных повторов':'Финальный гэг перед celebration shot'}],
-      'Сценарий: «здесь нужно придумать виньетку». BBDO: финальный гэг перед celebration shot, обязательно с товаром, смешной, никого не обижает; можно одну на две страны.\nУже отклонили: робот-пылесос с конфетти и видом снизу, кошку в коробке. Кот на пылесосе — твоя идея с брифинга, ответа клиента на неё нет.\nДля другого варианта включи «Товар» и замени реквизит из палитры.',PK,uz?3:2.5);
+      'Сценарий: «здесь нужно придумать виньетку». BBDO: финальный гэг перед celebration shot, обязательно с товаром, смешной, никого не обижает; можно одну на две страны.\nУже отклонили: робот-пылесос с конфетти и видом снизу, кошку в коробке. Кот на пылесосе — твоя идея с брифинга, ответа клиента на неё нет.\nДля другого варианта включи «Товар» и замени реквизит из палитры.',PK);
     // celebration
     ozN=0;{const c=[ozO('stairs',450,80,0,{sx:3.2,c:3,locked:true}),ozO('arch',450,-40,0,{sx:2.2,sz:1.25,c:1}),ozO('sign',450,-30,180,{z:290,sx:1.4,sz:1.4}),
       ozO('podium',450,300,0,{id:'pC',sz:1.5}),ozO('podium',230,340,0,{id:'pL',c:1}),ozO('podium',670,340,0,{id:'pR',c:4}),
@@ -448,7 +469,7 @@ function defaultScenes(){const out=[];
         H('grandpa',580,200,185,{z:54,act:'dance'}),ozO('headph',0,0,0,{carrier:'grandpa'}),H('man',330,150,175,{z:72,act:'phone'}),ozO('scooter',800,330,-20,{id:'sc1',label:'Самокат (под вопросом)'}),H('teen',800,330,160,{carrier:'sc1',act:'up'}),ozO('fryer',120,330,180,{z:0}));
       c.push(mv(ozO('robot',300,470,90,{id:'robot'}),[[3,{x:600}]]),ozO('cat',0,0,0,{carrier:'robot'}),mv(ozCam({x:450,y:940,lens:24,ch:140}),[[3,{y:860,ch:185,tilt:-4}]]));
       add('celebration','Celebration shot',c,[{t:0.5,note:'Celebration shot: общий план, все герои со своими товарами'},{t:2.2,note:'ГЗК диктора: '+(uz?'«Ozon – всё к Наврузу, и всё арзон!» / «Готовьтесь к Наврузу выгодно на Ozon!»':'«Готовьтесь к Наурызу выгодно на Ozon!» / «Ozon – всё к Наурызу, и всё арзан!»')}],
-      'Брифинг: после виньетки обязательно celebration shot, общий план, все люди со своими товарами, под ним ГЗК диктора.\nВ тексте сценария вместо него «крупные планы улыбок». Вопрос к BBDO открыт: нужны оба или только общий. Хаммеры после 19 секунд на клиенте.'+(uz?'\nДедушка есть в касте UZ, в сценарии его нет: стоит здесь, можно выключить.':'\nМужчина есть в касте KZ, в сценарии его нет: стоит здесь с телефоном.'),W,2)}
+      'Брифинг: после виньетки обязательно celebration shot, общий план, все люди со своими товарами, под ним ГЗК диктора.\nВ тексте сценария вместо него «крупные планы улыбок». Вопрос к BBDO открыт: нужны оба или только общий. Хаммеры после 19 секунд на клиенте.'+(uz?'\nДедушка есть в касте UZ, в сценарии его нет: стоит здесь, можно выключить.':'\nМужчина есть в касте KZ, в сценарии его нет: стоит здесь с телефоном.'),W)}
   }
   return out}
 // ---------- storyboard PDF: A4, 9 frames per sheet ----------
@@ -601,8 +622,9 @@ let nodes={};
 function build(){
   V3.built=false;
   stage.innerHTML='';nodes={g:{},lbl:{}};
-  for(let x=-1500;x<=2400;x+=50)el('line',{x1:x,y1:-1400,x2:x,y2:1800,stroke:'#ece8db','stroke-width':1},stage);
-  for(let y=-1400;y<=1800;y+=50)el('line',{x1:-1500,y1:y,x2:2400,y2:y,stroke:'#ece8db','stroke-width':1},stage);
+  let gy0=-1400,gy1=1800,gx0=-1500,gx1=2400;for(const o of objs){const hd=((BASE[o.type]||[0,0])[1]||0)*(o.sy||1)/2+300,ys=[o.y,...(o.keys||[]).map(k=>k.p.y).filter(v=>v!=null)],xs=[o.x,...(o.keys||[]).map(k=>k.p.x).filter(v=>v!=null)];gy0=Math.min(gy0,Math.min(...ys)-hd);gy1=Math.max(gy1,Math.max(...ys)+hd);gx0=Math.min(gx0,Math.min(...xs)-600);gx1=Math.max(gx1,Math.max(...xs)+600)}gy0=Math.floor(gy0/500)*500;gy1=Math.ceil(gy1/500)*500;gx0=Math.floor(gx0/500)*500;gx1=Math.ceil(gx1/500)*500;const gst=(gy1-gy0)>6000?500:50;
+  for(let x=gx0;x<=gx1;x+=gst)el('line',{x1:x,y1:gy0,x2:x,y2:gy1,stroke:'#ece8db','stroke-width':gst>50?6:1},stage);
+  for(let y=gy0;y<=gy1;y+=gst)el('line',{x1:gx0,y1:y,x2:gx1,y2:y,stroke:'#ece8db','stroke-width':gst>50?6:1},stage);
   {const f_=((scenes[active]||{}).env||{}).floor;if(f_)el('rect',{x:f_[0],y:f_[1],width:f_[2],height:f_[3],rx:4,fill:'none',stroke:'#9aa391','stroke-width':2},stage)}
   
   txt((scenes[active]?scenes[active].name:'')+' · grid 50 cm',30,600,stage,{size:12,fill:'#5d6757',w:400,a:{'text-anchor':'start'}});
@@ -678,7 +700,7 @@ function initV3(){
   host.insertBefore(V3.renderer.domElement,host.firstChild);
   V3.renderer.domElement.style.cssText='display:block;width:100%;height:100%;touch-action:none';orbViewInput(V3.renderer.domElement);
   V3.scene=new THREE.Scene();V3.scene.background=new THREE.Color('#d8d2c6').convertSRGBToLinear();
-  V3.cam=new THREE.PerspectiveCamera(40,16/9,2,9000);
+  V3.cam=new THREE.PerspectiveCamera(40,16/9,4,40000);
   V3.scene.add(new THREE.HemisphereLight(new THREE.Color('#fff6e8'),new THREE.Color('#9c8a70'),0.9));
   const sun=new THREE.DirectionalLight('#fff1dc',0.7);sun.position.set(50,900,900);sun.target.position.set(450,0,240);
   sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);const sc=sun.shadow.camera;sc.left=-1300;sc.right=1300;sc.top=1300;sc.bottom=-1300;sc.near=10;sc.far=4000;sun.shadow.bias=-0.0004;sun.shadow.normalBias=1.2;
@@ -758,9 +780,9 @@ function poseActor(g,sit,carry,act){const u=g.userData;act=act||{raise:0,prop:nu
   u.hip.rotation.x=0}
 
 function buildEnv(){if(V3.env)V3.scene.remove(V3.env);const e=new THREE.Group();V3.env=e;V3.scene.add(e);const v=(scenes[active]||{}).env||{};
-  const out=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),mat(v.ground||'#8f8a80',1));out.rotation.x=-Math.PI/2;out.position.set(450,-0.5,240);out.receiveShadow=true;e.add(out);
+  const out=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000),mat(v.ground||'#8f8a80',1));out.rotation.x=-Math.PI/2;out.position.set(450,-0.5,240);out.receiveShadow=true;e.add(out);
   if(v.floor){const f=v.floor,fl=new THREE.Mesh(new THREE.PlaneGeometry(f[2],f[3]),mat(f[4]||'#bfa786',0.9));fl.rotation.x=-Math.PI/2;fl.position.set(f[0]+f[2]/2,0,f[1]+f[3]/2);fl.receiveShadow=true;e.add(fl)}
-  V3.scene.background=new THREE.Color(v.sky||'#d8d2c6').convertSRGBToLinear()}
+  V3.scene.background=v.sky2?skyTex(v.sky||'#d8d2c6',v.sky2):new THREE.Color(v.sky||'#d8d2c6').convertSRGBToLinear()}
 const MTEX={};function monTex(k){if(MTEX[k])return MTEX[k];const c=document.createElement('canvas');c.width=256;c.height=144;const g=c.getContext('2d');g.fillStyle=k===1?'#06121f':'#06140d';g.fillRect(0,0,256,144);g.strokeStyle='rgba(255,255,255,.08)';for(let x=0;x<256;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,144);g.stroke()}for(let y=0;y<144;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(256,y);g.stroke()}
   let y=k===2?40:110;if(k===1){for(let i=0;i<20;i++){const h=20+((i*37)%50)+i*2.5;g.fillStyle=i%3?'#19c36b':'#e0453a';g.fillRect(8+i*12,130-h,7,h*0.45)}}else{g.strokeStyle=k===2?'#e0453a':'#19e07a';g.lineWidth=3;g.beginPath();g.moveTo(0,y);for(let i=1;i<=16;i++){y+=(k===2?1:-1)*(3+((i*29)%9))+(((i*53)%13)-6);g.lineTo(i*16,Math.max(8,Math.min(136,y)))}g.stroke()}
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;MTEX[k]=t;return t}
@@ -1222,7 +1244,7 @@ function addObj(type,from,preset){
 function delObj(id){objs=objs.filter(o=>o.id!==id);for(const o of objs)if(o.mount===id)o.mount=null;sel=null;build();const i=document.getElementById('selLabel');i.value='';i.disabled=true;render()}
 document.getElementById('dup').onclick=()=>{if(sel)addObj(byId(sel).type,byId(sel))};
 document.getElementById('del').onclick=()=>{if(sel)delObj(sel)};
-(function(){const p=document.getElementById('palette');p.style.display='block';const G=[['Люди',[['person','Герой'],['person','Ребёнок',{sz:0.8}],['cat']]],['Коробки Ozon',[['obox','Коробка S',{sx:0.6,sy:0.6,sz:0.6}],['obox','Коробка M'],['obox','Коробка L',{sx:1.6,sy:1.6,sz:1.6}],['ostack'],['pbox'],['goods']]],['Товары и реквизит',[['phone'],['samovar'],['piala'],['fryer'],['dish'],['cloth'],['vacuum'],['robot'],['headph'],['scooter'],['skate'],['treadmill']]],['Пространство',[['ologo'],['tunnel'],['arch'],['stairs'],['podium'],['plinth'],['cube'],['sign'],['wall'],['table'],['chair'],['sofa'],['door'],['rug']]],['Съёмка',[['cam'],['tripod'],['rails'],['board'],['note']]]];
+(function(){const p=document.getElementById('palette');p.style.display='block';const G=[['Люди',[['person','Герой'],['person','Ребёнок',{sz:0.8}],['cat']]],['Коробки Ozon',[['obox','Коробка S',{sx:0.6,sy:0.6,sz:0.6}],['obox','Коробка M'],['obox','Коробка L',{sx:1.6,sy:1.6,sz:1.6}],['ostack'],['pbox'],['goods'],['btn']]],['Товары и реквизит',[['phone'],['samovar'],['piala'],['fryer'],['dish'],['cloth'],['vacuum'],['robot'],['headph'],['scooter'],['skate'],['treadmill']]],['Пространство',[['ologo'],['tunnel'],['arch'],['stairs'],['podium'],['plinth'],['cube'],['sign'],['wall'],['table'],['chair'],['sofa'],['door'],['rug']]],['Съёмка',[['cam'],['tripod'],['rails'],['board'],['note']]]];
 for(const [title,items] of G){const h=document.createElement('div');h.textContent=title;h.style.cssText='font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:8px 0 5px';p.appendChild(h);const row=document.createElement('div');row.className='btns';p.appendChild(row);for(const [k,lab,pre] of items){const b=document.createElement('button');b.textContent='+ '+(lab||TYPES_RU[k]);b.onclick=()=>addObj(k,null,lab&&lab!==TYPES_RU[k]?Object.assign({label:lab},pre||{}):null);row.appendChild(b)}}})();
 function keyObj(o){const i=keyIdx(o,t),p=snapPose(o);if(i>=0)o.keys[i].p=p;else{o.keys.push({t:+t.toFixed(2),p});o.keys.sort((a,b)=>a.t-b.t)}}
 document.getElementById('addKey').onclick=()=>{if(!sel){status('Select an object');return}keyObj(byId(sel));status('Keyed: '+byId(sel).label+', '+t.toFixed(2)+' s');render()};
@@ -1275,7 +1297,9 @@ document.getElementById('load').onchange=e=>{const d=window._docs.find(x=>x.id==
 document.getElementById('colSel').onchange=e=>{const o=sel&&byId(sel);if(!o)return;o.c=+e.target.value;build();select(o.id);render()};
 document.getElementById('envG').oninput=e=>envSet('ground',e.target.value);
 document.getElementById('envS').oninput=e=>envSet('sky',e.target.value);
-(function(){const p=document.getElementById('envP');for(const [n,g_,s_] of ENVP){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{envSet('ground',g_);envSet('sky',s_);envSync();status('Пространство: '+n)};p.appendChild(b)}})();
+document.getElementById('envS2').oninput=e=>envSet('sky2',e.target.value);
+document.getElementById('envFlat').onclick=()=>{envSet('sky2',undefined);envSync();status('Фон без градиента')};
+(function(){const p=document.getElementById('envP');for(const [n,g_,s_,s2] of ENVP){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{const sc=scenes[active];sc.env=Object.assign({},sc.env,{ground:g_,sky:s_,sky2:s2});envSet('ground',g_);envSync();status('Пространство: '+n)};p.appendChild(b)}})();
 document.getElementById('sbPdf').onclick=storyboardPdf;
 document.getElementById('shootKeys').onclick=shootKeys;
 
