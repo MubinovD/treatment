@@ -33,7 +33,13 @@ h1{font-weight:300;font-size:clamp(40px,6vw,88px);line-height:1.02;letter-spacin
 .row{padding:clamp(26px,2.6vw,40px) 0;border-bottom:1px solid var(--line)}
 .row h2{font-weight:400;font-size:clamp(20px,1.7vw,26px);line-height:1.2;color:var(--sky);text-wrap:balance}
 .row .n{display:block;font-size:14px;color:var(--soft);margin-bottom:6px;font-variant-numeric:tabular-nums}
-.t p{max-width:58ch;text-wrap:pretty}.t p+p{margin-top:.8em}
+.t>p,.t ol{font-size:clamp(20px,1.55vw,23px);line-height:1.45;font-weight:500;color:#12202e}
+.t p{max-width:52ch;text-wrap:pretty}
+.t>p.none{font-weight:400;font-size:17px;color:#8a9aab}
+.tag{display:block;font-size:13px;color:var(--soft);margin-bottom:8px;font-weight:400}
+.med{margin-top:22px;padding:14px 18px;border:1.5px dashed #a9d6ff;border-radius:12px;background:var(--pale);max-width:60ch}
+.med li{font-size:16px;line-height:1.45;text-wrap:pretty}.med li+li{margin-top:.5em}
+.c li{color:var(--soft)}.t p+p{margin-top:.8em}
 .t ol{counter-reset:i}.t ol li{counter-increment:i;padding:5px 0 5px 34px;position:relative}
 .t ol li::before{content:counter(i);position:absolute;left:0;color:var(--sky);font-variant-numeric:tabular-nums}
 .none{color:#8a9aab}
@@ -67,11 +73,11 @@ footer{padding:44px 0 80px;font-size:15px;color:var(--soft)}
 <body>
 <header class="w">
   <h1>Ozon. Структура тритмента</h1>
-  <p class="lead">Текст по слайдам и комменты к ним. Заметки из текста вынесены в комменты.</p>
+  <p class="lead">Крупный текст идёт на слайд. В рамке написано, какое медиа нужно. Справа комменты, они на слайд не идут.</p>
   <nav class="toc" id="toc" aria-label="Слайды"></nav>
 </header>
 <main class="w">
-  <div class="head"><span>Слайд</span><span>Текст</span><span>Суть и комменты</span></div>
+  <div class="head"><span>Слайд</span><span>Текст и медиа</span><span>Суть и комменты</span></div>
   <div id="rows"></div>
 </main>
 <section class="w links"><h2>Полезные ссылки</h2><ul>
@@ -92,11 +98,12 @@ ROWS.forEach(function(r,i){
   var row=el("section","row");row.id=r.id;
   var c1=el("div");c1.appendChild(el("span","n",String(i+1).padStart(2,"0")));c1.appendChild(el("h2",null,r.s));row.appendChild(c1);
 
-  var c2=el("div","t");c2.appendChild(el("span","lab","Текст"));
+  var c2=el("div","t");if(r.list||(r.t&&r.t.length))c2.appendChild(el("span","tag","Текст на слайд"));
   if(r.list){var ol=el("ol");r.list.forEach(function(x){ol.appendChild(el("li",null,x))});c2.appendChild(ol)}
   else if(r.t&&r.t.length)r.t.forEach(function(p){c2.appendChild(el("p",null,p))});
   else c2.appendChild(el("p","none",r.empty||"Текста пока нет"));
   if(r.src){var d=el("details");d.appendChild(el("summary",null,"Исходник"));d.appendChild(el("pre",null,r.src));c2.appendChild(d)}
+  if(r.med&&r.med.length){var mb=el("div","med");mb.appendChild(el("span","tag","Медиа: что нужно на слайде"));var mu=el("ul");r.med.forEach(function(x){mu.appendChild(el("li",null,x))});mb.appendChild(mu);c2.insertBefore(mb,c2.querySelector("details"))}
   row.appendChild(c2);
 
   var c3=el("div");c3.appendChild(el("span","lab","Суть и комменты"));

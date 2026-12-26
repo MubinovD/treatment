@@ -145,6 +145,7 @@ ROWS.forEach(function(r,i){
 
   var as=el("aside");as.appendChild(el("h3",null,"Комменты"));
   (r.c||[]).forEach(function(x){as.appendChild(el("p",null,x))});
+  if(r.med&&r.med.length){var mh=el("h3",null,"Медиа");mh.style.color="var(--sky)";as.appendChild(mh);r.med.forEach(function(x){var q=el("p",null,x);q.style.borderColor="#a9d6ff";as.appendChild(q)})}
   var ta=el("textarea");ta.placeholder="Заметка к слайду";ta.value=S.n[r.id]||"";ta.setAttribute("aria-label","Заметка к слайду «"+r.s+"»");
   ta.oninput=function(){S.n[r.id]=ta.value;save()};as.appendChild(ta);
   s.appendChild(as);deck.appendChild(s);
