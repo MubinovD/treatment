@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OZON: выбранные рефы</title>
 <meta name="robots" content="noindex,nofollow"><meta property="og:title" content="OZON: выбранные рефы">
-<meta name="description" content="22 рефа, отобранные для тритмента Ozon к Наврузу и Наурызу: ориентир по стилю, однотонные комнаты, переходы, товары и танец, реализм ИИ. Ролики пролистываются мышкой.">
+<meta name="description" content="21 реф, отобранный для тритмента Ozon к Наврузу и Наурызу: однотонные комнаты, переходы, товары и танец, реализм ИИ. Ролики пролистываются мышкой.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f1a);--ink:light-dark(#10131c,#eef1f8);--mut:light-dark(#5b6373,#9aa4b8);--line:light-dark(#e3e7ef,#252c3d);--soft:light-dark(#f4f6fa,#141a29);--link:light-dark(#0050e0,#7fabff);--no:light-dark(#c4003c,#ff7d9e);--pink:#f91155;--blue:#005bff}
@@ -42,7 +42,7 @@ const med=c.img?`<a class="mv" style="display:block" href="${c.img}" target="_bl
 return `<article class="c${key?' key':''}" data-id="${c.id}" id="c-${c.id}"><div>${med}${c.v?`<div class="tabs">${c.v.map((v,i)=>`<button data-v="${v[0]}" aria-pressed="${!i}">${E(v[1])}</button>`).join('')}</div>`:''}</div><div><h3>${E(c.t)}</h3>${c.m?`<p class="meta">${E(c.m)}</p>`:''}${c.a?`<p class="t"><b>В брифе.</b> ${E(c.a)}</p>`:''}${c.b?`<p class="t"><b>На брифинге.</b> ${E(c.b)}</p>`:''}<p class="t"><b>Что смотреть.</b> ${E(c.w)}</p><p class="t"><b>Куда в ролик.</b> ${E(c.k)}</p>${c.c?`<p class="no">${E(c.c)}</p>`:''}<p class="ln">${L.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${E(l[0])}</a>`).join('')}</p><div class="ms"></div><div class="n${c.img||c.vm?'':' fg'}"${c.img?' style="grid-template-columns:minmax(0,1fr)"':''}>${c.img?'':`<button data-add>+ Таймкод</button>${c.vm?'':tr.btn}<input class="ti" placeholder="0:00" aria-label="Таймкод вручную" autocomplete="off">`}<textarea placeholder="Заметка к рефу" aria-label="Заметка: ${E(c.t)}"></textarea></div></div></article>`};
 const secs=g=>g.map(g=>`<section><h2>${E(g[0])}</h2><p class="lead">${E(g[1])}</p><div class="grid">${g[2].map(i=>card(C[i])).join('')}</div></section>`).join('');
 $('#bf').innerHTML=secs(GB);
-$('#m').innerHTML=`<section style="padding-top:0"><h2>Ориентир по стилю и цвету</h2><p class="lead">Местный ролик, на нём проще всего объяснить визуал. Держим для себя и в тритмент не ставим.</p>${card(C.click,1)}</section>`+secs(G);
+$('#m').innerHTML=secs(G);$('#m section').style.paddingTop=0;
 const tab=()=>{const b=location.hash==='#brief';$('#m').hidden=b;$('#bf').hidden=!b;$$('nav a[data-t]').forEach(a=>a.dataset.t===(b?'bf':'m')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$$('video').forEach(v=>v.pause())};addEventListener('hashchange',tab);tab();
 const marks=id=>(S[id]||{}).marks||[];
 const bg=(i,f)=>{const n=NF[i]||24,k=Math.min(n-1,Math.floor(f*n)),r=Math.ceil(n/6);return `background-image:url(s/${i}.jpg);background-size:600% ${r*100}%;background-position:${k%6*20}% ${r>1?Math.floor(k/6)/(r-1)*100:0}%`};
@@ -69,7 +69,7 @@ document.addEventListener('play',e=>$$('video').forEach(v=>v!==e.target&&v.pause
 Object.keys(S).forEach(paint);
 const md=()=>{const L=c=>c.y?'https://youtu.be/'+[].concat(c.y)[0]:c.vi?vi(c):(c.l||[])[0]?.[1]||(c.f?'https://framethrower.ai/commercials?spot=AD-'+c.f:''),o=[];let n=0;
 const one=i=>{const r=S[i],c=C[i];if(!c||!r||!((r.note||'').trim()||(r.marks||[]).length))return'';n++;return`### ${c.t}\n${L(c)?L(c)+'\n':''}${(r.note||'').trim()?'\n'+r.note.trim()+'\n':''}${(r.marks||[]).length?'\n'+r.marks.map(m=>`- ${m.e?'Фрагмент '+tr.label(m):mm(m.t)}${c.v?` (${(c.v.find(v=>v[0]===m.v)||[,''])[1]})`:''}${m.n?': '+m.n:''}`).join('\n')+'\n':''}`};
-[['Выбранные',[['Ориентир по стилю и цвету','',['click']],...G]],['Из брифа',GB]].forEach(([t,g])=>{const b=g.map(x=>{const y=x[2].map(one).filter(Boolean).join('\n');return y&&`## ${t}: ${x[0]}\n\n${y}`}).filter(Boolean).join('\n');if(b)o.push(b)});return[n,'# OZON: заметки к рефам\n\nСекунды считаются по ролику на странице.\n\n'+o.join('\n')]};
+[['Выбранные',G],['Из брифа',GB]].forEach(([t,g])=>{const b=g.map(x=>{const y=x[2].map(one).filter(Boolean).join('\n');return y&&`## ${t}: ${x[0]}\n\n${y}`}).filter(Boolean).join('\n');if(b)o.push(b)});return[n,'# OZON: заметки к рефам\n\nСекунды считаются по ролику на странице.\n\n'+o.join('\n')]};
 const copy=async x=>{try{await navigator.clipboard.writeText(x);return true}catch(e){const t=document.createElement('textarea');t.value=x;document.body.append(t);t.select();const k=document.execCommand('copy');t.remove();return k}};
 const none='На этой странице заметок в этом браузере нет';
 $('#cp').onclick=async()=>{const[n,x]=md();if(!n)return st(none);st(await copy(x)?'Заметки скопированы, рефов: '+n:'Не скопировалось, попробуйте «Скачать .md»')};
