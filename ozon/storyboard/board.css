@@ -34,7 +34,7 @@
 .ozb .one .tx>*+*{margin-top:26px}
 .ozb .c{font-size:16px;color:var(--soft)}
 .ozb h2{font-weight:300;font-size:clamp(30px,3.4vw,50px);line-height:1.08;letter-spacing:-.02em;color:var(--sky);margin:4px 0 14px}
-.ozb .d{font-size:clamp(18px,1.4vw,21px);max-width:54ch;text-wrap:pretty}
+.ozb .d{white-space:pre-line;font-size:clamp(18px,1.4vw,21px);max-width:54ch;text-wrap:pretty}
 .ozb .q{margin:0 0 20px;max-width:34ch}
 .ozb .qk{font-size:15px;line-height:1.4;color:var(--soft);margin-bottom:4px}
 .ozb .qr{font-size:clamp(22px,1.9vw,28px);line-height:1.25;font-weight:500;text-wrap:balance}
