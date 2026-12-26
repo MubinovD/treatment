@@ -28,7 +28,7 @@ h1{font-weight:300;font-size:clamp(40px,6vw,88px);line-height:1.02;letter-spacin
 .go a.main{background:var(--sky);border-color:var(--sky);color:#fff}.go a.main:hover{background:#0a4fe0}
 .toc{display:flex;flex-wrap:wrap;gap:6px 18px;padding:18px 0 6px;font-size:15px}
 .toc a{color:var(--soft);text-decoration:none}.toc a:hover{color:var(--sky)}
-.head,.row{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,2.1fr) minmax(0,1.5fr) minmax(0,1.5fr);gap:0 clamp(20px,2.6vw,44px)}
+.head,.row{display:grid;grid-template-columns:minmax(150px,.6fr) minmax(0,2.2fr) minmax(0,1.4fr);gap:0 clamp(20px,2.6vw,44px)}
 .head{position:sticky;top:0;z-index:2;background:#fffffff2;backdrop-filter:blur(10px);padding:14px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
 .row{padding:clamp(26px,2.6vw,40px) 0;border-bottom:1px solid var(--line)}
 .row h2{font-weight:400;font-size:clamp(20px,1.7vw,26px);line-height:1.2;color:var(--sky);text-wrap:balance}
@@ -53,6 +53,7 @@ details{margin-top:16px;font-size:14px;color:var(--soft)}
 summary{cursor:pointer;width:max-content;color:var(--sky)}
 details pre{margin:10px 0 0;padding:14px 16px;background:var(--pale);border-radius:10px;font:400 14px/1.5 Onest,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);max-width:58ch}
 details p{margin-top:8px;max-width:58ch}
+.links{padding-top:clamp(48px,6vw,88px)}.links h2{font-weight:300;font-size:clamp(28px,3vw,44px);color:var(--sky);margin-bottom:18px}.links li{padding:10px 0;font-size:19px}
 .lab{display:none}
 footer{padding:44px 0 80px;font-size:15px;color:var(--soft)}
 @media (max-width:980px){
@@ -66,20 +67,21 @@ footer{padding:44px 0 80px;font-size:15px;color:var(--soft)}
 <body>
 <header class="w">
   <h1>Ozon. Структура тритмента</h1>
-  <p class="lead">Слайды идут в том же порядке, что в таблице в Notion. Текст отредактирован: короче и чище, смысл и порядок те же. Заметки из текста вынесены в комменты. Рядом с каждым слайдом материалы: файлы можно скачать, остальное по ссылкам.</p>
-  <div class="go">
-    <a class="main" href="../preview/">Тестовый просмотр</a>
-    <a id="nl" href="#">Таблица в Notion</a>
-    <a href="../elements/">Элементы лендинга</a>
-    <a href="../style/">Стиль</a>
-  </div>
+  <p class="lead">Текст по слайдам и комменты к ним. Заметки из текста вынесены в комменты.</p>
   <nav class="toc" id="toc" aria-label="Слайды"></nav>
 </header>
 <main class="w">
-  <div class="head"><span>Слайд</span><span>Текст</span><span>Суть и комменты</span><span>Материалы</span></div>
+  <div class="head"><span>Слайд</span><span>Текст</span><span>Суть и комменты</span></div>
   <div id="rows"></div>
 </main>
-<footer class="w">Снимок таблицы: 26.12.2026, 08:11. Сториборд и аниматик пока пустые.</footer>
+<section class="w links"><h2>Полезные ссылки</h2><ul>
+<li><a href="../style/">Стиль тритмента: что нравится, что нет</a></li>
+<li><a href="../../ozon-refs/">Выбранные рефы</a></li>
+<li><a href="../elements/">Анимашки между блоками</a></li>
+<li><a href="../blocking/">Блокинг</a></li>
+<li><a href="../preview/">Тестовый просмотр по слайдам</a></li>
+</ul></section>
+<footer class="w">Сториборд и аниматик пока пустые.</footer>
 <script src="data.js"></script>
 <script>
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
@@ -94,29 +96,13 @@ ROWS.forEach(function(r,i){
   if(r.list){var ol=el("ol");r.list.forEach(function(x){ol.appendChild(el("li",null,x))});c2.appendChild(ol)}
   else if(r.t&&r.t.length)r.t.forEach(function(p){c2.appendChild(el("p",null,p))});
   else c2.appendChild(el("p","none",r.empty||"Текста пока нет"));
-  if(r.src){var d=el("details");d.appendChild(el("summary",null,"Исходник"));d.appendChild(el("pre",null,r.src));if(r.fix)d.appendChild(el("p",null,r.fix));c2.appendChild(d)}
+  if(r.src){var d=el("details");d.appendChild(el("summary",null,"Исходник"));d.appendChild(el("pre",null,r.src));c2.appendChild(d)}
   row.appendChild(c2);
 
   var c3=el("div");c3.appendChild(el("span","lab","Суть и комменты"));
   if(r.c&&r.c.length){var ul=el("ul","c");r.c.forEach(function(x){ul.appendChild(el("li",null,x))});c3.appendChild(ul)}else c3.appendChild(el("p","none","—"));
   row.appendChild(c3);
 
-  var c4=el("div");c4.appendChild(el("span","lab","Материалы"));
-  var m=el("ul","m");
-  (r.mat||[]).forEach(function(x){var li=el("li");
-    if(x.u){var l=el("a",null,x.l);l.href=x.u;l.target="_blank";l.rel="noopener";li.appendChild(l)}else li.appendChild(document.createTextNode(x.l));
-    if(x.p)li.appendChild(el("code",null,x.p));
-    if(x.n)li.appendChild(el("small",null,x.n));
-    m.appendChild(li)});
-  c4.appendChild(m);
-  var fl=el("ul","fl"),k=0;
-  function add(f,l,thumb){var li=el("li"),a=el("a");a.href=f;a.download=f.split("/").pop();a.title="Скачать";
-    if(thumb){var im=new Image();im.loading="lazy";im.alt="";im.src=thumb;a.appendChild(im)}else a.appendChild(el("i",null,"♪"));
-    a.appendChild(el("span",null,l));li.appendChild(a);fl.appendChild(li);k++}
-  (r.opt||[]).forEach(function(o){add(o.f,o.l,r.kind==="aud"?null:(r.kind==="vid"&&!o.img?o.f.replace(".mp4",".jpg"):o.f))});
-  (r.show||[]).forEach(function(g){g.f.forEach(function(f,j){add(M+f+".jpg",g.h+", "+({girl:"девушка",woman:"мама",man:"мужчина",grandma:"бабушка",grandpa:"дедушка",boy:"мальчик"})[f.split("_")[2]],M+f+".jpg")})});
-  if(k){c4.appendChild(el("p","dl","Скачать файлы"));c4.appendChild(fl);var s=el("p","dl");var l2=el("a",null,"Выбрать в просмотре");l2.href="../preview/#"+r.id;s.appendChild(l2);c4.appendChild(s)}
-  row.appendChild(c4);
   box.appendChild(row);
 });
 </script>
