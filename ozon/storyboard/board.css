@@ -24,11 +24,11 @@
 .ozb .cell img,.ozb .cell video{width:100%;height:100%;object-fit:cover}
 .ozb .cell video{position:absolute;inset:0;display:block;opacity:0;pointer-events:none}
 .ozb .cell.on video{opacity:1}
-.ozb .cell .pl{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:9px;height:46px;padding:0 20px 0 16px;border-radius:99px;background:var(--sky);color:#fff;font-size:16px;line-height:1}
-.ozb .cell .pl:hover{background:#0a4fe0}
+.ozb .cell .pl{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:9px;height:46px;padding:0 20px 0 16px;border-radius:99px;background:#fff;color:var(--sky);font-size:16px;font-weight:500;line-height:1}
+.ozb .cell .pl:hover{background:#eef6ff}
 .ozb .cell .pl::before{content:"";width:14px;height:16px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 .ozb .cell .pl[aria-pressed=true]::before{height:14px;clip-path:none;border-radius:2px}
-.ozb .cell.wait .pl::before{width:14px;height:14px;background:none;clip-path:none;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:ozb 1s linear infinite}
+.ozb .cell.wait .pl::before{width:14px;height:14px;background:none;clip-path:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ozb 1s linear infinite}
 @keyframes ozb{to{transform:rotate(1turn)}}
 .ozb .two .tx{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,2.6vw,44px)}
 .ozb .one .tx>*+*{margin-top:26px}
