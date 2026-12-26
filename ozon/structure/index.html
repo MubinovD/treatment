@@ -85,10 +85,12 @@ footer{padding:44px 0 80px;font-size:15px;color:var(--soft)}
 <li><a href="../../ozon-refs/">Выбранные рефы</a></li>
 <li><a href="../elements/">Анимашки между блоками</a></li>
 <li><a href="../blocking/">Блокинг</a></li>
+<li><a href="../research/">Рисёрч: что покупают к Наврузу</a></li>
+<li><a href="../storyboard/">Сториборд</a></li>
 <li><a href="../preview/">Тестовый просмотр по слайдам</a></li>
 </ul></section>
-<footer class="w">Сториборд и аниматик пока пустые.</footer>
-<script src="data.js"></script>
+<footer class="w">Аниматик пока пустой.</footer>
+<script src="data.js?2"></script>
 <script>
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
 
@@ -103,7 +105,7 @@ ROWS.forEach(function(r,i){
   else if(r.t&&r.t.length)r.t.forEach(function(p){c2.appendChild(el("p",null,p))});
   else c2.appendChild(el("p","none",r.empty||"Текста пока нет"));
   if(r.src){var d=el("details");d.appendChild(el("summary",null,"Исходник"));d.appendChild(el("pre",null,r.src));c2.appendChild(d)}
-  if(r.med&&r.med.length){var mb=el("div","med");mb.appendChild(el("span","tag","Медиа: что нужно на слайде"));var mu=el("ul");r.med.forEach(function(x){mu.appendChild(el("li",null,x))});mb.appendChild(mu);c2.insertBefore(mb,c2.querySelector("details"))}
+  if(r.med&&r.med.length){var mb=el("div","med");mb.appendChild(el("span","tag","Медиа: что нужно на слайде"));var mu=el("ul");r.med.forEach(function(x){var li=el("li",null,x.u?null:x);if(x.u){var k=el("a",null,x.l);k.href=x.u;li.appendChild(k)}mu.appendChild(li)});mb.appendChild(mu);c2.insertBefore(mb,c2.querySelector("details"))}
   row.appendChild(c2);
 
   var c3=el("div");c3.appendChild(el("span","lab","Суть и комменты"));

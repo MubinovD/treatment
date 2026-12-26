@@ -1,0 +1,54 @@
+/* Блок сториборда: слайдер вариантов и Play. Цвета и поля берёт из --sky, --ink, --soft, --g страницы */
+.ozb{--sky:#005bff;--ink:#33475a;--soft:#5c6e80;color:var(--ink)}
+.ozb *,.ozb-lb *{box-sizing:border-box;min-width:0}
+.ozb p,.ozb h2,.ozb figure{margin:0}
+.ozb button,.ozb-lb{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.ozb img{display:block;width:100%}
+.ozb :focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:10px}
+.ozb .shot{padding:clamp(28px,4.5vw,72px) 0}
+.ozb .vb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 var(--g,20px) 18px}
+.ozb .vb button{min-height:44px;border-radius:99px;font-size:16px;color:var(--soft)}
+.ozb .vb .chip{padding:0 18px;background:#eef6ff}
+.ozb .vb .chip[aria-pressed=true]{background:#d90f4b;color:#fff}
+.ozb .vb .ar{width:44px;background:#eef6ff;color:var(--sky);font-size:20px}
+.ozb .vb .n{font-size:15px;color:var(--soft);margin-left:6px;font-variant-numeric:tabular-nums}
+.ozb .tr{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;transition:height .3s}
+.ozb .tr::-webkit-scrollbar{display:none}
+.ozb .v{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:0 var(--g,20px);display:grid;gap:clamp(20px,2.6vw,44px)}
+.ozb .v.one{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}
+.ozb .fr{display:grid;gap:clamp(10px,1.4vw,22px)}
+.ozb .two .fr{grid-template-columns:1fr 1fr}
+.ozb .cell{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#eef6ff}
+.ozb .cell .z{display:block;width:100%;height:100%;cursor:zoom-in}
+.ozb .cell .z:focus-visible{outline-offset:-3px}
+.ozb .cell img,.ozb .cell video{width:100%;height:100%;object-fit:cover}
+.ozb .cell video{position:absolute;inset:0;display:block;opacity:0;pointer-events:none}
+.ozb .cell.on video{opacity:1}
+.ozb .cell .pl{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:9px;height:46px;padding:0 20px 0 16px;border-radius:99px;background:var(--sky);color:#fff;font-size:16px;line-height:1}
+.ozb .cell .pl:hover{background:#0a4fe0}
+.ozb .cell .pl::before{content:"";width:14px;height:16px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.ozb .cell .pl[aria-pressed=true]::before{height:14px;clip-path:none;border-radius:2px}
+.ozb .cell.wait .pl::before{width:14px;height:14px;background:none;clip-path:none;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:ozb 1s linear infinite}
+@keyframes ozb{to{transform:rotate(1turn)}}
+.ozb .two .tx{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,2.6vw,44px)}
+.ozb .one .tx>*+*{margin-top:26px}
+.ozb .c{font-size:16px;color:var(--soft)}
+.ozb h2{font-weight:300;font-size:clamp(30px,3.4vw,50px);line-height:1.08;letter-spacing:-.02em;color:var(--sky);margin:4px 0 14px}
+.ozb .d{font-size:clamp(18px,1.4vw,21px);max-width:54ch;text-wrap:pretty}
+.ozb .w{max-width:58ch;text-wrap:pretty;color:var(--soft);font-size:17px}
+.ozb .st{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.ozb .st span{background:#ffe98a;color:#3a2e00;padding:7px 13px;font-size:16px;line-height:1.3;transform:rotate(-1.2deg)}
+.ozb .st span:nth-child(even){transform:rotate(1deg)}
+.ozb .pic{margin-top:18px;max-width:230px}
+.ozb .pic img{border-radius:12px;aspect-ratio:4/3;object-fit:cover;object-position:50% 62%;cursor:zoom-in}
+.ozb .pic figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.ozb-lb{position:fixed;inset:0;z-index:9;background:#fffffff7;display:grid;place-items:center;padding:16px;cursor:zoom-out;width:100%}
+.ozb-lb[hidden]{display:none}
+.ozb-lb img{display:block;width:auto;max-width:100%;max-height:92vh;border-radius:12px}
+@media(max-width:760px){
+.ozb .v.one,.ozb .two .fr,.ozb .two .tx{grid-template-columns:minmax(0,1fr)}
+.ozb .vb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.ozb .vb::-webkit-scrollbar{display:none}
+.ozb .vb>*{flex:none}
+.ozb .vb .n,.ozb .vb .ar{display:none}}
+@media(prefers-reduced-motion:reduce){.ozb *{transition:none!important}}

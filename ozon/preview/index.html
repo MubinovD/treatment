@@ -105,7 +105,7 @@ body.nc aside{visibility:hidden}
   <div><span class="num">Итог</span><h2>Что выбрано</h2><ul id="suml"></ul>
   <button class="btn" id="cp">Скопировать выбор и заметки</button></div>
 </section>
-<script src="../structure/data.js"></script>
+<script src="../structure/data.js?2"></script>
 <script>
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
 var KEY="ozon-preview-v1",S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -121,8 +121,7 @@ ROWS.forEach(function(r,i){
   else if(!r.ph&&!r.opt)tx.appendChild(el("p","none",r.empty||"Текста пока нет"));
   a.appendChild(tx);
 
-  if(r.empty&&/Сториборд/.test(r.s)){var m0=el("div","media"),g=el("div","empty");for(var k=0;k<6;k++)g.appendChild(el("i"));m0.appendChild(g);a.appendChild(m0)}
-  if(r.show){var mc=el("div","media"),c=el("div","cast");r.show.forEach(function(gr){c.appendChild(el("p",null,gr.h));var d=el("div");gr.f.forEach(function(f){var im=new Image();im.loading="lazy";im.alt=gr.h;im.src=M+f+".jpg";d.appendChild(im)});c.appendChild(d)});mc.appendChild(c);a.appendChild(mc)}
+    if(r.show){var mc=el("div","media"),c=el("div","cast");r.show.forEach(function(gr){c.appendChild(el("p",null,gr.h));var d=el("div");gr.f.forEach(function(f){var im=new Image();im.loading="lazy";im.alt=gr.h;im.src=M+f+".jpg";d.appendChild(im)});c.appendChild(d)});mc.appendChild(c);a.appendChild(mc)}
   if(r.opt){
     var m=el("div","media");m.appendChild(el("h3",null,r.pick+(r.multi?": можно несколько":": один вариант")));
     var box=el("div",r.kind==="aud"?"aud":"opts"+(r.opt.length<4?" big":""));
@@ -145,7 +144,7 @@ ROWS.forEach(function(r,i){
 
   var as=el("aside");as.appendChild(el("h3",null,"Комменты"));
   (r.c||[]).forEach(function(x){as.appendChild(el("p",null,x))});
-  if(r.med&&r.med.length){var mh=el("h3",null,"Медиа");mh.style.color="var(--sky)";as.appendChild(mh);r.med.forEach(function(x){var q=el("p",null,x);q.style.borderColor="#a9d6ff";as.appendChild(q)})}
+  if(r.med&&r.med.length){var mh=el("h3",null,"Медиа");mh.style.color="var(--sky)";as.appendChild(mh);r.med.forEach(function(x){var q=el("p",null,x.u?null:x);if(x.u){var k=el("a",null,x.l);k.href=x.u;q.appendChild(k)}q.style.borderColor="#a9d6ff";as.appendChild(q)})}
   var ta=el("textarea");ta.placeholder="Заметка к слайду";ta.value=S.n[r.id]||"";ta.setAttribute("aria-label","Заметка к слайду «"+r.s+"»");
   ta.oninput=function(){S.n[r.id]=ta.value;save()};as.appendChild(ta);
   s.appendChild(as);deck.appendChild(s);
