@@ -36,7 +36,7 @@ video{display:block;max-width:100%}
 </style>
 <header class="wrap top">
   <h1><span class="o">Ozon.</span> Элементы лендинга</h1>
-  <p class="meta">26.12. Парень и дедушка в финале 1080p. Полосы переходят в 1080p по одной, под каждой подписано, финал это или драфт.</p>
+  <p class="meta">26.12. Сверху новые драфты: кот бежит, змей, сумаляк. Парень и дедушка в финале 1080p. У полос под каждой подписано, финал это или драфт.</p>
 </header>
 
 <style>
@@ -46,9 +46,27 @@ video{display:block;max-width:100%}
 .strip video{width:100%;height:auto}
 .strip.blue{background:var(--blue)}
 /* H.264 даёт белый чуть темнее 255, добираем до чистого белого страницы */
-.strip:not(.blue) video,.corner video{filter:brightness(1.03)}
+.strip:not(.blue) video,.corner video,.bg.white video{filter:brightness(1.03)}
 .gap{height:26px}
 </style>
+<section class="sec">
+  <div class="wrap" style="display:grid;gap:10px">
+    <h2>Новое: кот бежит, змей, сумаляк</h2>
+    <p>Драфты 480p на Happy Wan. Кот перебегает полосу без пылесоса, только в очках. Змей летает сам и носит посылку. Сумаляк мешают в казане, вид сверху.</p>
+  </div>
+  <div class="strip"><video src="strip_catrun_white.mp4" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>strip_catrun_white.mp4</b> · кот бежит слева направо, полоса 16:3</div>
+  <div class="gap"></div>
+  <div class="strip blue"><video src="strip_catrun_blue.mp4" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>strip_catrun_blue.mp4</b> · кот бежит справа налево</div>
+  <div class="bg"><video src="new_kite_box_blue.mp4" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>new_kite_box_blue.mp4</b> · змей несёт посылку, кадр 16:9</div>
+  <div class="bg"><video src="new_sumalak_blue.mp4" autoplay muted loop playsinline></video><div class="over"><h2>Здесь встаёт заголовок раздела</h2></div></div>
+  <div class="file"><b>new_sumalak_blue.mp4</b> · сумаляк, вид сверху, слева место под текст</div>
+  <div class="bg white"><video src="new_kite_white.mp4" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>new_kite_white.mp4</b> · змей на белом, фон вычищен; на стене осталась серая тень, в финале уберу</div>
+</section>
+
 <section class="sec">
   <div class="wrap" style="display:grid;gap:10px">
     <h2>Тест 1080p: один кадр на двух моделях</h2>
@@ -82,7 +100,7 @@ video{display:block;max-width:100%}
   <div class="file"><b>strip_cat_solo_white</b> → <b>strip_cat_gifts_white</b> · <span id="st-cw">кот один: финал 1080p; с подарками: драфт 480p</span></div>
   <div class="gap"></div>
   <div class="strip blue seq" data-seq="strip_cat_solo_blue.mp4,strip_cat_gifts_blue.mp4"><video autoplay muted playsinline src="strip_cat_solo_blue.mp4"></video></div>
-  <div class="file"><b>strip_cat_solo_blue</b> → <b>strip_cat_gifts_blue</b> · <span id="st-cb">оба пока драфты 480p</span> · на синем плащ белый, синий на этом фоне пропадает</div>
+  <div class="file"><b>strip_cat_solo_blue</b> → <b>strip_cat_gifts_blue</b> · <span id="st-cb">кот один: финал 1080p; с подарками: драфт 480p</span> · на синем плащ белый, синий на этом фоне пропадает</div>
 </section>
 
 <style>
