@@ -30,6 +30,7 @@ h2{font-weight:300;font-size:clamp(36px,5vw,68px);line-height:1.08;letter-spacin
 .hero .in{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 var(--g)}
 h1{font-weight:300;font-size:clamp(50px,9.4vw,150px);line-height:1;letter-spacing:-.035em}
 .hero .in{text-shadow:0 0 34px #005bff66}.hero .in>p{text-wrap:balance;margin-top:26px;font-size:clamp(18px,1.7vw,24px)}
+.hero .in>button{margin-top:36px;border:1px solid #ffffffb0;border-radius:99px;padding:12px 28px;font-size:18px;transition:background .25s}.hero .in>button:hover{background:#ffffff2e}
 .cap{position:absolute;left:var(--g);right:var(--g);bottom:clamp(26px,4vw,48px);display:flex;justify-content:space-between;gap:20px;color:var(--deep);font-size:16px}
 .cap a{color:inherit;text-decoration:none}
 
@@ -38,7 +39,7 @@ nav{position:sticky;top:0;z-index:5;background:#ffffffe8;backdrop-filter:blur(14
 nav .w{display:flex;gap:clamp(18px,2.6vw,38px);overflow-x:auto;scrollbar-width:none;height:64px;align-items:center;white-space:nowrap;font-size:16px}
 nav .w>*{flex:none}
 nav a{color:var(--soft);text-decoration:none;padding:8px 0}nav a:hover,nav a.on{color:var(--sky)}
-nav button{margin-left:auto;color:var(--deep);padding:8px 0}
+nav button{color:var(--deep);padding:8px 0}nav .sh{margin-left:auto}
 
 /* коротко */
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,8vw,130px);margin-top:clamp(44px,5vw,76px)}
@@ -108,8 +109,14 @@ dialog[open]{display:grid;grid-template-columns:1fr minmax(300px,390px)}
 .sd{padding:28px clamp(22px,2.4vw,38px);display:flex;flex-direction:column;overflow:auto}
 .sd .tp{display:flex;justify-content:flex-end}.sd h3{font-weight:300;font-size:30px;line-height:1.2;color:var(--sky);margin-top:26px}
 .sd .bt{margin-top:auto;padding-top:28px;display:flex;gap:12px;align-items:center;color:var(--soft);font-size:16px}
-.sd .rb{width:48px;height:48px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center}.sd .rb:hover{border-color:#8cc8ff}
+.sd .rb{width:48px;height:48px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center}.sd .rb:hover{border-color:#8cc8ff}.sd .rb:focus-visible{outline:0;border-color:var(--sky)}
 .sd .rb svg{width:20px;height:20px;fill:none;stroke:var(--deep);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+dialog.show[open]{grid-template-columns:1fr minmax(320px,31vw)}
+.show .big{background:#fff;cursor:pointer}.show .big .fig{cursor:pointer}
+.show .nt{gap:26px;margin-top:26px}.show .nt li{font-weight:300;font-size:clamp(20px,1.75vw,27px);line-height:1.4;padding-left:34px;opacity:.3;transition:opacity .35s}.show .nt li.on{opacity:1}
+.show .nt li::before{line-height:1.25;font-size:1.1em}
+.show .big g{transition:opacity .35s}.show [data-n=y] .fn,.show [data-n=n] .fy,.show [data-n=q] g{opacity:0}
+#br{position:absolute;left:0;top:0;height:3px;background:var(--sky);width:0;transition:width .35s;z-index:2}
 #ts{position:fixed;left:50%;bottom:32px;translate:-50% 20px;background:var(--deep);color:#fff;border-radius:99px;padding:11px 24px;font-size:16px;opacity:0;transition:.25s;pointer-events:none;z-index:9}#ts.on{opacity:1;translate:-50% 0}
 
 @media(max-width:860px){
@@ -118,17 +125,17 @@ dialog[open]{display:grid;grid-template-columns:1fr minmax(300px,390px)}
  .c7,.c5,.c4,.c6{grid-column:span 12}.c12 .nt{grid-template-columns:1fr}
  .fl .fr{margin-left:0}.sub,.tn{flex-wrap:wrap}.sub button{flex:1 1 40%}.main button,.sub button{padding:16px}.tn i{flex:1 1 28%;height:56px}
  .cap{font-size:15px}.cap span:nth-child(2){display:none}
- dialog[open]{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.sd{padding:14px 20px 18px}.sd h3{margin-top:4px;font-size:25px}.big{padding:12px}
+ dialog[open],dialog.show[open]{grid-template-columns:1fr;grid-template-rows:minmax(0,.8fr) minmax(0,1fr)}.sd{position:relative}.sd .tp{position:absolute;right:16px;top:12px}.sd h3{padding-right:60px}.sd .bt{position:sticky;bottom:-18px;background:#fff;padding:12px 0 18px}.sd{padding:14px 20px 18px}.sd h3{margin-top:4px;font-size:25px}.big{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="hero"><canvas data-sky="0"></canvas>
- <div class="in"><h1>Стиль тритмента</h1><p>Что мне нравится в рефах, а что не берём</p></div>
+ <div class="in"><h1>Стиль тритмента</h1><p>Что мне нравится в рефах, а что не берём</p><button data-show>Слайд-шоу</button></div>
  <div class="cap"><span>OZON</span><span>Дамир Мубинов</span><span>26.12.2026</span></div>
 </header>
-<nav><div class="w"><a href="#short">Коротко</a><a href="#air">Воздух</a><a href="#color">Цвет</a><a href="#ex">Примеры</a><a href="#no">Не берём</a><button id="cp">Скопировать текстом</button></div></nav>
+<nav><div class="w"><a href="#short">Коротко</a><a href="#air">Воздух</a><a href="#color">Цвет</a><a href="#ex">Примеры</a><a href="#no">Не берём</a><button class="sh" data-show>Слайд-шоу</button><button id="cp">Скопировать текстом</button></div></nav>
 
 <main>
 <section id="short"><div class="w">
@@ -169,7 +176,7 @@ dialog[open]{display:grid;grid-template-columns:1fr minmax(300px,390px)}
 </main>
 <footer><div class="w"><a href="#short">Наверх</a></div></footer>
 
-<dialog id="dl" aria-label="Слайд крупно"><div class="big" id="bg"></div><div class="sd"><div class="tp"><button class="rb" id="cl" aria-label="Закрыть"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div><div id="tx"></div><div class="bt"><button class="rb" id="pv" aria-label="Предыдущий"><svg viewBox="0 0 20 20"><path d="M12.500 4 6.500 10l6 6"/></svg></button><button class="rb" id="nx" aria-label="Следующий"><svg viewBox="0 0 20 20"><path d="M7.500 4l6 6-6 6"/></svg></button><span id="ct"></span></div></div></dialog>
+<dialog id="dl" aria-label="Слайд крупно"><div id="br"></div><div class="big" id="bg"></div><div class="sd"><div class="tp"><button class="rb" id="cl" aria-label="Закрыть"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div><div id="tx"></div><div class="bt"><button class="rb" id="pv" aria-label="Предыдущий"><svg viewBox="0 0 20 20"><path d="M12.500 4 6.500 10l6 6"/></svg></button><button class="rb" id="nx" aria-label="Следующий"><svg viewBox="0 0 20 20"><path d="M7.500 4l6 6-6 6"/></svg></button><span id="ct"></span></div></div></dialog>
 <div id="ts" role="status"></div>
 
 <script>
@@ -210,10 +217,10 @@ const PAL=[['005BFF','Ozon blue'],['F1117E','Ozon magenta'],['00A2FF','Morning b
 
 const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const HEART='<span class="hr" title="Понравился слайд целиком"><svg viewBox="0 0 20 20"><path fill="#f1117e" d="M10 17S2.500 12.600 2.500 7.300A3.900 3.900 0 0 1 10 5.600a3.900 3.900 0 0 1 7.500 1.700C17.500 12.600 10 17 10 17Z"/></svg></span>';
-const frames=(s,big)=>{const H=1000/s.a,k=big?1:1.5;return s.m.length?`<svg viewBox="0 0 1000 ${H.toFixed(1)}" preserveAspectRatio="none">`+s.m.map(m=>{const c=m[0]=='y'?'#005bff':'#f1117e',q=m[3]==null?`<circle cx="${m[1]*1000}" cy="${m[2]*H}" r="${26*k}"`:`<rect x="${Math.max(6,m[1]*1000)}" y="${Math.max(6,m[2]*H)}" width="${Math.min(988,m[3]*1000,994-m[1]*1000)}" height="${Math.min(H-12,m[4]*H,H-6-m[2]*H)}" rx="14"`;return `${q} fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5.500" vector-effect="non-scaling-stroke"/>${q} fill="none" stroke="${c}" stroke-width="2.500" vector-effect="non-scaling-stroke"/>`}).join('')+'</svg>':''};
+const frames=(s,big)=>{const H=1000/s.a,k=big?1:1.5;return s.m.length?`<svg viewBox="0 0 1000 ${H.toFixed(1)}" preserveAspectRatio="none">`+s.m.map(m=>{const c=m[0]=='y'?'#005bff':'#f1117e',q=m[3]==null?`<circle cx="${m[1]*1000}" cy="${m[2]*H}" r="${26*k}"`:`<rect x="${Math.max(6,m[1]*1000)}" y="${Math.max(6,m[2]*H)}" width="${Math.min(988,m[3]*1000,994-m[1]*1000)}" height="${Math.min(H-12,m[4]*H,H-6-m[2]*H)}" rx="14"`;return `<g class="f${m[0]}">${q} fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5.500" vector-effect="non-scaling-stroke"/>${q} fill="none" stroke="${c}" stroke-width="2.500" vector-effect="non-scaling-stroke"/></g>`}).join('')+'</svg>':''};
 const media=(k,s,big)=>s.v?`<video muted loop playsinline preload="none" poster="m/${k}.jpg" src="m/${k}.mp4" aria-label="${s.t}"${big?' autoplay':''}></video>`:`<img src="m/${k}.jpg" alt="${s.t}"${big?'':' loading="lazy"'}>`;
 const fig=k=>{const s=S[k];return `<button class="fig${s.b?' bd':''}" data-o="${k}" style="aspect-ratio:${s.g||s.a}" aria-label="${s.t}, открыть крупно"><span class="inn${s.k?' mid':''}" style="aspect-ratio:${s.a}">${media(k,s)}${s.b?'<svg style="box-shadow:inset 0 0 0 1px #d6e8f9;border-radius:18px"></svg>':''}${frames(s)}</span>${s.h?HEART:''}</button>`};
-const notes=s=>`<ul class="nt">${s.n.map(n=>`<li class="${n[0]}">${n[1]}</li>`).join('')}</ul>`;
+const notes=(s,on)=>`<ul class="nt">${s.n.map((n,i)=>`<li class="${n[0]}${i===on?' on':''}">${n[1]}</li>`).join('')}</ul>`;
 const cred=s=>{const p=P[s.p];return `<p class="cr"><a href="${B+p[2]}" target="_blank" rel="noopener">${p[0]}</a>, ${p[1]}</p>`};
 
 const li=([t,k])=>`<li>${k[0]=='#'?`<button data-g="${k}">`:`<button data-o="${k}">`}<span>${t}</span>${k[0]=='#'?'':`<img src="m/${k}.jpg" alt="" loading="lazy">`}</button></li>`;
@@ -239,13 +246,19 @@ $('#fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='f
  $$('#gr figure').forEach((f,i)=>{const ok=!v||f.dataset.s.includes(v);f.classList.toggle('hide',!ok);f.className=(v?'c6':GRID[i][1])+(ok?'':' hide');$$('.nt li',f).forEach(l=>l.classList.toggle('hide',!!v&&!l.classList.contains(v)))})};
 
 // крупно
-const ORD=[...new Set(['p12_04','p12_06','p11_04','p11_03',...GRID.map(g=>g[0]),'p3_06','p3_09','p3_05'])];let cur=0;
-const fit=()=>{const f=$('#bg .fig');if(!f)return;const b=$('#bg'),c=getComputedStyle(b),w=b.clientWidth-parseFloat(c.paddingLeft)*2,h=b.clientHeight-parseFloat(c.paddingTop)*2,a=S[ORD[cur]].a;f.style.width=Math.min(w,h*a)+'px'};
-const show=i=>{cur=(i+ORD.length)%ORD.length;const k=ORD[cur],s=S[k];$('#bg').innerHTML=`<div class="fig${s.b?' bd':''}" style="aspect-ratio:${s.a}">${media(k,s,1)}${frames(s,1)}</div>`;$('#tx').innerHTML=`<h3>${s.t}</h3>${s.i?`<p style="margin-top:18px">${s.n[0][1]}</p>`:notes(s)}${cred(s)}`;$('#ct').textContent=`${cur+1} из ${ORD.length}`;fit()};
-const open_=k=>{$('#dl').showModal();show(ORD.indexOf(k));document.documentElement.style.overflow='hidden'};
-$('#dl').onclose=()=>{$('#bg').innerHTML='';document.documentElement.style.overflow=''};
+const NOT=['p3_06','p3_09','p3_05'],ORD=[...new Set(['p12_04','p12_06','p11_04','p11_03',...GRID.map(g=>g[0]),...NOT])];let cur=0,sm=false,last='';
+// слайд-шоу: шаг на каждый комментарий, слайды без комментария пропускаем
+const STEPS=[...GRID.map(g=>g[0]),...NOT].flatMap(k=>S[k].n.map((_,i)=>[k,i])),list=()=>sm?STEPS:ORD.map(k=>[k,-1]);
+const fit=()=>{const f=$('#bg .fig');if(!f)return;const b=$('#bg'),c=getComputedStyle(b),w=b.clientWidth-parseFloat(c.paddingLeft)*2,h=b.clientHeight-parseFloat(c.paddingTop)*2;f.style.width=Math.min(w,h*S[last].a)+'px'};
+const show=i=>{const L=list();cur=(i+L.length)%L.length;const [k,ni]=L[cur],s=S[k];
+ if(k!=last){last=k;$('#bg').innerHTML=`<div class="fig" style="aspect-ratio:${s.a}">${media(k,s,1)}${frames(s,1)}</div>`;$('#tx').innerHTML=`<h3>${s.t}</h3>${s.i?`<p style="margin-top:18px">${s.n[0][1]}</p>`:notes(s)}${cred(s)}`;fit()}
+ $('#bg').dataset.n=sm?s.n[ni][0]:'';$$('#tx .nt li').forEach((l,x)=>l.classList.toggle('on',x==ni));
+ $('#ct').textContent=`${cur+1} из ${L.length}`;$('#br').style.width=sm?(cur+1)/L.length*100+'%':0;new Image().src=`m/${L[(cur+1)%L.length][0]}.jpg`;$('#nx').focus({preventScroll:true})};
+const open_=(k,slides)=>{sm=!!slides;last='';$('#dl').classList.toggle('show',sm);$('#dl').showModal();document.documentElement.style.overflow='hidden';show(sm?0:ORD.indexOf(k))};
+$$('[data-show]').forEach(b=>b.onclick=()=>open_('',1));$('#bg').onclick=()=>sm&&show(cur+1);if(location.hash=='#show')open_('',1);
+$('#dl').onclose=()=>{$('#bg').innerHTML='';document.documentElement.style.overflow='';if(location.hash=='#show')history.replaceState(null,'',location.pathname)};
 $('#cl').onclick=()=>$('#dl').close();$('#pv').onclick=()=>show(cur-1);$('#nx').onclick=()=>show(cur+1);addEventListener('resize',fit);
-$('#dl').onkeydown=e=>{if(e.key=='ArrowRight')show(cur+1);if(e.key=='ArrowLeft')show(cur-1)};
+$('#dl').onkeydown=e=>{if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();show(cur+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}};
 let sx;$('#bg').ontouchstart=e=>sx=e.touches[0].clientX;$('#bg').ontouchend=e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)show(cur+(d<0?1:-1))};
 $('main').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)open_(b.dataset.o);const g=e.target.closest('[data-g]');if(g)$(g.dataset.g).scrollIntoView()});
 
