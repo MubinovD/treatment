@@ -10,13 +10,13 @@
 <style>
 @font-face{font-family:Onest;src:url(f/onest-cyrillic-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Onest;src:url(f/onest-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
-:root{color-scheme:light;--bg:#fff;--pale:#f3f9fd;--line:#d8e8f4;--ink:#48647f;--soft:#5d7993;--sky:#3f86c5;--deep:#2f6596;--no:#d64a77;--ask:#6b8296;--r:18px;--g:clamp(20px,4.4vw,72px)}
+:root{color-scheme:light;--bg:#fff;--pale:#f2f8ff;--line:#d6e8f9;--ink:#475a6d;--soft:#5c6e80;--sky:#005bff;--deep:#005bff;--no:#f1117e;--no2:#d00f6c;--ask:#5c6e80;--r:18px;--g:clamp(20px,4.4vw,72px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,figure{margin:0;padding:0}ul{list-style:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
-a{color:var(--deep);text-decoration-color:#a9cbe6;text-underline-offset:4px}
+a{color:var(--deep);text-decoration-color:#a6d2ff;text-underline-offset:4px}
 :focus-visible{outline:2px solid var(--sky);outline-offset:4px;border-radius:8px}
 img,video,canvas{display:block}
 .w{max-width:1360px;margin:0 auto;padding:0 var(--g)}
@@ -25,11 +25,11 @@ h2{font-weight:300;font-size:clamp(36px,5vw,68px);line-height:1.08;letter-spacin
 .lead{max-width:44ch;margin-top:22px;font-size:clamp(18px,1.5vw,21px);text-wrap:pretty}
 
 /* обложка */
-.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(#4a8dca,#86bfe8 55%,#fff);color:#fff}
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(#1a7eff,#4db5ff 60%,#fff);color:#fff}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .hero .in{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 var(--g)}
 h1{font-weight:300;font-size:clamp(50px,9.4vw,150px);line-height:1;letter-spacing:-.035em}
-.hero .in{text-shadow:0 0 34px #2a68a859}.hero .in>p{margin-top:26px;font-size:clamp(18px,1.7vw,24px)}
+.hero .in{text-shadow:0 0 34px #005bff66}.hero .in>p{text-wrap:balance;margin-top:26px;font-size:clamp(18px,1.7vw,24px)}
 .cap{position:absolute;left:var(--g);right:var(--g);bottom:clamp(26px,4vw,48px);display:flex;justify-content:space-between;gap:20px;color:var(--deep);font-size:16px}
 .cap a{color:inherit;text-decoration:none}
 
@@ -42,57 +42,34 @@ nav button{margin-left:auto;color:var(--deep);padding:8px 0}
 
 /* коротко */
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,8vw,130px);margin-top:clamp(44px,5vw,76px)}
-.sum h3{font-weight:400;font-size:18px;color:var(--sky);padding-bottom:16px}.sum .n h3{color:var(--no)}
+.sum h3{font-weight:400;font-size:18px;color:var(--sky);padding-bottom:16px}.sum .n h3{color:var(--no2)}
 .sum li{border-top:1px solid var(--line)}
 .sum li>*{display:flex;align-items:center;gap:20px;width:100%;padding:17px 0;font-size:clamp(18px,1.55vw,22px);line-height:1.35}
 .sum li span{flex:1;text-wrap:pretty}
 .sum img{width:84px;height:52px;object-fit:cover;border-radius:8px;opacity:.92;transition:transform .35s}
 .sum button:hover img{transform:scale(1.1)}.sum button:hover span{color:var(--deep)}
 
-/* проба */
-.try{position:relative;margin-top:clamp(36px,4vw,60px);aspect-ratio:16/8.4;border-radius:26px;overflow:hidden;container-type:inline-size;background:linear-gradient(#9fcdee,#f2f9fe)}
-.try canvas{position:absolute;inset:0;width:100%;height:100%}
-.try .t{position:absolute;left:7%;top:50%;translate:0 -50%;width:40%;color:var(--deep);transition:color .3s}
-.try .t b{display:block;font-weight:300;font-size:max(46px,10cqw);line-height:1;letter-spacing:-.03em}
-.try .t i{display:block;font-style:normal;font-size:max(19px,2.5cqw);margin-top:2.2cqw;line-height:1.25}
-.try .t p{font-size:max(15px,1.45cqw);margin-top:1.6cqw;line-height:1.55;max-width:34ch}
-.box{position:absolute;right:12%;top:50%;width:29%;translate:0 -50%;animation:fl 7s ease-in-out infinite}
-@keyframes fl{50%{transform:translateY(-5%) rotate(2.5deg)}}
-.junk,.tex{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;pointer-events:none}
-.junk>*{position:absolute}
-.junk img{object-fit:cover;border:.5cqw solid #fff;box-shadow:0 1cqw 2.4cqw #0004}
-.junk p{color:#333;font-size:max(11px,1.15cqw);line-height:1.35}
-.junk em{font-style:normal;font-weight:800;font-size:max(13px,2cqw);background:#ffd60a;color:#222;padding:.4cqw 1.2cqw}
-.tex{mix-blend-mode:multiply;background:radial-gradient(#0006 24%,#0000 26%) 0 0/9px 9px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='5' seed='4'/%3E%3CfeDiffuseLighting lighting-color='%23e9dcc3' surfaceScale='9'%3E%3CfeDistantLight azimuth='50' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='600' height='400' filter='url(%23a)'/%3E%3C/svg%3E") 0 0/cover}
-.try.j .junk,.try.x .tex{opacity:1;visibility:visible}
-.try.c .t b{color:#f91155}.try.c .t i,.try.c .t p{color:#000}.try.c .t i{background:#ffd60a;display:table;padding:.2em .4em}
-.try.b .t{font-weight:900}.try.b .t b{font-weight:900;letter-spacing:-.05em}.try.b .t i{text-transform:uppercase}.try.b .t p{font-weight:800}
-.sw{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
-.sw button,.fl button{border:1px solid var(--line);border-radius:99px;padding:11px 22px;font-size:16px;line-height:1.3;color:var(--deep);transition:background .2s,border-color .2s}
-.sw button:hover,.fl button:hover{border-color:#9cc6e6}
-.sw button[aria-pressed=true]{background:#fdeef3;border-color:#f3bfd0;color:#b93763}
-.fl button[aria-pressed=true]{background:#e6f2fb;border-color:#b5d7ef}
-.sw .rs{border-color:transparent;color:var(--soft)}
-#say{margin-top:18px;min-height:3.2em;max-width:60ch}
-
 /* цвет */
 .near{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,5vw,84px);margin-top:clamp(44px,5vw,76px)}
 .near h3{font-weight:300;font-size:clamp(24px,2.4vw,34px);color:var(--sky);line-height:1.2}
 .near>div>p{margin:10px 0 26px;max-width:42ch}
 .near .fig+.fig{margin-top:clamp(20px,2vw,32px)}
-.pal{display:flex;flex-wrap:wrap;gap:clamp(16px,2vw,28px);margin-top:clamp(56px,6vw,90px)}
-.pal button{flex:1 1 104px;max-width:170px;font-size:15px;color:var(--soft)}
-.pal i{display:block;height:104px;border-radius:var(--r);margin-bottom:12px;transition:transform .3s}
-.pal button:hover i{transform:translateY(-4px)}
-.pal small{display:block;font-size:14px;color:var(--soft)}
-.pal .ac{margin-left:auto}
+.main,.sub,.tn{display:flex;gap:clamp(12px,1.4vw,22px)}
+.main{margin-top:clamp(44px,5vw,72px)}.sub,.tn{margin-top:clamp(12px,1.4vw,22px)}
+.main button,.sub button{border-radius:var(--r);color:#fff;padding:22px 24px;display:flex;flex-direction:column;justify-content:flex-end;font-size:17px;line-height:1.4;transition:transform .3s}
+.main button{height:clamp(170px,19vw,280px);flex:3}.main button+button{flex:2}.main b{font-weight:300;font-size:clamp(24px,2.6vw,38px);line-height:1.15}
+.sub button{flex:1;height:clamp(120px,11vw,160px)}.sub b{font-weight:400;font-size:19px}.sub .dk{color:#001a34}
+.main button:hover,.sub button:hover{transform:translateY(-4px)}
+.tn i{flex:1;height:84px;border-radius:var(--r)}
+.cap2{margin-top:18px;max-width:62ch}
+.fl button{border:1px solid var(--line);border-radius:99px;padding:11px 22px;font-size:16px;line-height:1.3;color:var(--deep);transition:background .2s,border-color .2s}.fl button:hover{border-color:#8cc8ff}.fl button[aria-pressed=true]{background:#e6f3ff;border-color:#a9d6ff}
 
 /* примеры */
 .fl{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px;align-items:center}
 .fl .fr{margin-left:auto}
 .key{margin-top:18px;font-size:16px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px 28px}
 .key span::before{content:"";display:inline-block;width:26px;height:15px;border:2px solid var(--sky);border-radius:4px;margin-right:10px;vertical-align:-2px}
-.key .k2::before{border-color:var(--no)}.key .k3::before{border-style:dashed;border-color:var(--no)}
+.key .k2::before{border-color:var(--no)}
 .ex{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(56px,5.6vw,84px) clamp(28px,3.4vw,56px);margin-top:clamp(44px,4.4vw,64px);align-items:start}
 .c12{grid-column:span 12}.c7{grid-column:span 7}.c5{grid-column:span 5}.c4{grid-column:span 4}.c6{grid-column:span 6}
 .ex h3{font-weight:300;font-size:clamp(23px,2.1vw,30px);line-height:1.2;color:var(--sky);margin-bottom:16px}
@@ -107,10 +84,10 @@ nav button{margin-left:auto;color:var(--deep);padding:8px 0}
 .nt{margin-top:20px;display:grid;gap:14px}
 .nt li{position:relative;padding-left:30px;max-width:54ch;text-wrap:pretty}
 .nt li::before{position:absolute;left:0;top:0;content:"+";color:var(--sky);font-size:22px;line-height:1.3}
-.nt .n::before{content:"−";color:var(--no)}.nt .q::before{content:"?";color:var(--ask);font-size:19px;line-height:1.5}
+.nt .n::before{content:"−";color:var(--no2)}.nt .q::before{content:"?";color:var(--ask);font-size:19px;line-height:1.5}
 .c12 .nt{grid-template-columns:1fr 1fr;gap:14px clamp(28px,3.4vw,56px)}
 .cr{margin-top:14px;font-size:15px;color:var(--soft)}.cr a{color:inherit}
-.nt small{font-size:15px;color:var(--soft);white-space:nowrap}
+
 .hide{display:none!important}
 
 .stop{background:var(--pale);margin-top:clamp(84px,9.4vw,138px);padding:clamp(76px,8vw,118px) 0}
@@ -118,8 +95,7 @@ nav button{margin-left:auto;color:var(--deep);padding:8px 0}
 .st{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,3vw,48px);margin-top:clamp(40px,4.6vw,70px)}
 .st h3{font-weight:400;font-size:19px;color:var(--ink);margin-top:16px}
 .mo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:34px clamp(28px,3.4vw,56px);margin-top:clamp(52px,5vw,80px)}
-.mo h3{font-weight:400;font-size:19px;color:var(--no);margin-bottom:6px}.mo p{font-size:17px;max-width:34ch}
-.st.i h3{color:var(--sky);font-weight:300;font-size:24px}.st.i p{margin-top:6px;font-size:17px;max-width:40ch}
+.mo h3{font-weight:400;font-size:19px;color:var(--no2);margin-bottom:6px}.mo p{font-size:17px;max-width:34ch}
 
 footer{padding:clamp(96px,10vw,150px) 0 72px;color:var(--soft);font-size:16px}
 footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
@@ -132,7 +108,7 @@ dialog[open]{display:grid;grid-template-columns:1fr minmax(300px,390px)}
 .sd{padding:28px clamp(22px,2.4vw,38px);display:flex;flex-direction:column;overflow:auto}
 .sd .tp{display:flex;justify-content:flex-end}.sd h3{font-weight:300;font-size:30px;line-height:1.2;color:var(--sky);margin-top:26px}
 .sd .bt{margin-top:auto;padding-top:28px;display:flex;gap:12px;align-items:center;color:var(--soft);font-size:16px}
-.sd .rb{width:48px;height:48px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center}.sd .rb:hover{border-color:#9cc6e6}
+.sd .rb{width:48px;height:48px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center}.sd .rb:hover{border-color:#8cc8ff}
 .sd .rb svg{width:20px;height:20px;fill:none;stroke:var(--deep);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #ts{position:fixed;left:50%;bottom:32px;translate:-50% 20px;background:var(--deep);color:#fff;border-radius:99px;padding:11px 24px;font-size:16px;opacity:0;transition:.25s;pointer-events:none;z-index:9}#ts.on{opacity:1;translate:-50% 0}
 
@@ -140,12 +116,11 @@ dialog[open]{display:grid;grid-template-columns:1fr minmax(300px,390px)}
  body{font-size:17px}
  .sum,.near{grid-template-columns:1fr}.st{grid-template-columns:1fr}
  .c7,.c5,.c4,.c6{grid-column:span 12}.c12 .nt{grid-template-columns:1fr}
- .try{aspect-ratio:4/5}.try .t{top:7%;translate:none;width:84%}.box{top:auto;bottom:4%;right:18%;width:60%;translate:none}
- .fl .fr{margin-left:0}.pal i{height:72px}.pal button{flex:1 1 84px}.pal .ac{margin-left:0}
+ .fl .fr{margin-left:0}.sub,.tn{flex-wrap:wrap}.sub button{flex:1 1 40%}.main button,.sub button{padding:16px}.tn i{flex:1 1 28%;height:56px}
  .cap{font-size:15px}.cap span:nth-child(2){display:none}
  dialog[open]{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.sd{padding:14px 20px 18px}.sd h3{margin-top:4px;font-size:25px}.big{padding:12px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.box{animation:none}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -153,7 +128,7 @@ dialog[open]{display:grid;grid-template-columns:1fr minmax(300px,390px)}
  <div class="in"><h1>Стиль тритмента</h1><p>Что мне нравится в рефах, а что не берём</p></div>
  <div class="cap"><span>OZON</span><span>Дамир Мубинов</span><span>26.12.2026</span></div>
 </header>
-<nav><div class="w"><a href="#short">Коротко</a><a href="#try">Проба</a><a href="#color">Цвет</a><a href="#ex">Примеры</a><a href="#no">Не берём</a><a href="#more">Ещё идеи</a><button id="cp">Скопировать текстом</button></div></nav>
+<nav><div class="w"><a href="#short">Коротко</a><a href="#air">Воздух</a><a href="#color">Цвет</a><a href="#ex">Примеры</a><a href="#no">Не берём</a><button id="cp">Скопировать текстом</button></div></nav>
 
 <main>
 <section id="short"><div class="w">
@@ -162,34 +137,25 @@ dialog[open]{display:grid;grid-template-columns:1fr minmax(300px,390px)}
  <div class="sum"><div class="y"><h3>Нравится</h3><ul id="yes"></ul></div><div class="n"><h3>Не нравится</h3><ul id="nos"></ul></div></div>
 </div></section>
 
-<section id="try"><div class="w">
- <h2>Проба</h2>
- <p class="lead">Один и тот же слайд. Нажимайте кнопки и смотрите, что с ним происходит.</p>
- <div class="try" id="sl"><canvas data-sky="1"></canvas>
-  <svg class="box" viewBox="0 0 300 300" aria-hidden="true"><defs><pattern id="z" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="26" height="26" fill="#fff"/><rect width="9" height="26" fill="#3f8cf5"/><rect x="13" width="9" height="26" fill="#f7628f"/></pattern><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#efd3ae"/><stop offset="1" stop-color="#dfbb8f"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d6ae80"/><stop offset="1" stop-color="#c2966a"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c0946a"/><stop offset="1" stop-color="#a97e55"/></linearGradient></defs>
-   <g stroke-linejoin="round"><path d="M150 40 262 92 150 146 38 92Z" fill="url(#a)"/><path d="M38 92 150 146 150 272 38 214Z" fill="url(#b)"/><path d="M262 92 150 146 150 272 262 214Z" fill="url(#c)"/>
-   <path d="M83 71 105 61 217 113.700 195 124.300Z" fill="url(#z)" opacity=".95"/><path d="M195 124.300 217 113.700 217 150 195 160.600Z" fill="url(#z)" opacity=".82"/></g></svg>
-  <div class="t"><b>0:06</b><i>Товар, персонаж</i><p>Здесь описание гэга. Две-три строки, которые спокойно читаются с экрана и с телефона.</p></div>
-  <div class="tex"></div>
-  <div class="junk" aria-hidden="true"><img src="m/p3_07.jpg" alt="" style="left:39%;top:5%;width:25%;height:34%;rotate:-7deg"><img src="m/p3_09.jpg" alt="" style="right:2%;top:4%;width:22%;height:33%;rotate:6deg"><img src="m/p3_05.jpg" alt="" style="left:44%;bottom:4%;width:23%;height:32%;rotate:5deg"><img src="m/p3_02.jpg" alt="" style="right:3%;bottom:6%;width:21%;height:28%;rotate:-5deg"><p style="left:30%;top:37%;width:23%">Ещё один абзац рядом с первым. В нём то же самое, но другими словами, и ещё чуть-чуть, и ещё пара мыслей, которые не влезли на прошлый слайд.</p><p style="right:22%;top:39%;width:20%">И третий абзац, потому что место ещё было. Его никто не прочитает, но он стоит поверх картинки.</p><em style="left:3%;top:6%;rotate:-6deg">Идея!</em><em style="left:35%;bottom:12%;rotate:8deg">Смотри сюда</em><em style="right:24%;top:10%;rotate:-9deg">Вау</em></div>
- </div>
- <div class="sw" id="sw"><button data-k="j" aria-pressed="false">Навалить элементов</button><button data-k="x" aria-pressed="false">Добавить текстур</button><button data-k="c" aria-pressed="false">Контрастный цвет текста</button><button data-k="b" aria-pressed="false">Жирный текст</button><button class="rs" id="rs">Вернуть как было</button></div>
- <p id="say" aria-live="polite"></p>
+<section id="air"><div class="w">
+ <h2>Воздух</h2>
+ <p class="lead">Nike Winter и ELSEWHERE подходят лучше всего: по воздуху, по настроению, где-то по вёрстке. Цвета у нас свои, из брендбука Ozon.</p>
+ <div class="near"><div><h3>Nike Winter’24</h3><p>Половина листа пустая, текст тонкий и спокойный.</p><div data-f="p12_04"></div><div data-f="p12_06"></div></div>
+ <div><h3>ELSEWHERE</h3><p>Небо вместо фона, подписи маленькие и стоят по углам.</p><div data-f="p11_04"></div><div data-f="p11_03"></div></div></div>
 </div></section>
 
 <section id="color"><div class="w">
  <h2>Цвет</h2>
- <p class="lead">По цветам ближе всего Nike Winter и ELSEWHERE, они подходят лучше всего.</p>
- <div class="near"><div><h3>Nike Winter’24</h3><p>Белый и голубой. Половина листа пустая, текст того же голубого цвета и тонкий.</p><div data-f="p12_04"></div><div data-f="p12_06"></div></div>
- <div><h3>ELSEWHERE</h3><p>Небо вместо фона и один синий. Подписи маленькие, стоят по углам.</p><div data-f="p11_04"></div><div data-f="p11_03"></div></div></div>
- <div class="pal" id="pal"></div>
+ <p class="lead">Берём цвета из <a href="https://brandlab.ozon.ru/guide/color_guide" target="_blank" rel="noopener">брендбука Ozon</a> и соединяем их с воздухом из рефов.</p>
+ <div id="pal"><div class="main"></div><div class="sub"></div><div class="tn"></div></div>
+ <p class="cap2">Воздух дают светлые тона Morning blue. Ozon blue с белым уходит в сиреневый, поэтому его держим чистым. Синего больше, чем розового: в брендбуке 60 к 40.</p>
+ <p class="cap2">В брифе розовый чуть другой, #F91155. Пока берём из брендбука.</p>
 </div></section>
 
 <section id="ex"><div class="w">
  <h2>Примеры</h2>
- <p class="lead">Мои отметки на слайдах и комментарии к ним. Слайд открывается крупно по нажатию.</p>
  <div class="fl" id="fl"><button data-v="" aria-pressed="true">Все</button><button data-v="y" aria-pressed="false">Что нравится</button><button data-v="n" aria-pressed="false">Что поправить</button><button class="fr" id="fr" aria-pressed="true">Рамки</button></div>
- <div class="key"><span>нравится</span><span class="k2">не нравится</span><span class="k3">дополнено по голосовому</span></div>
+ <div class="key"><span>нравится</span><span class="k2">не нравится</span></div>
  <div class="ex" id="gr"></div>
 </div></section>
 
@@ -200,13 +166,8 @@ dialog[open]{display:grid;grid-template-columns:1fr minmax(300px,390px)}
  <div class="mo" id="mo"></div>
 </div></section>
 
-<section id="more"><div class="w">
- <h2>Ещё идеи</h2>
- <p class="lead">Подсказки Claude из той же подборки. Эти слайды я отдельно не отмечал.</p>
- <div class="st i" id="id"></div>
-</div></section>
 </main>
-<footer><div class="w"><span>Рефы с Behance, авторы подписаны под слайдами</span><a href="#short">Наверх</a></div></footer>
+<footer><div class="w"><a href="#short">Наверх</a></div></footer>
 
 <dialog id="dl" aria-label="Слайд крупно"><div class="big" id="bg"></div><div class="sd"><div class="tp"><button class="rb" id="cl" aria-label="Закрыть"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div><div id="tx"></div><div class="bt"><button class="rb" id="pv" aria-label="Предыдущий"><svg viewBox="0 0 20 20"><path d="M12.500 4 6.500 10l6 6"/></svg></button><button class="rb" id="nx" aria-label="Следующий"><svg viewBox="0 0 20 20"><path d="M7.500 4l6 6-6 6"/></svg></button><span id="ct"></span></div></div></dialog>
 <div id="ts" role="status"></div>
@@ -215,46 +176,44 @@ dialog[open]{display:grid;grid-template-columns:1fr minmax(300px,390px)}
 const B='https://www.behance.net/gallery/',P={
  reese:['Reese’s Puffs','Trick or Treatment','253366063/directors-treatment'],calgon:['Calgon','Trick or Treatment','253177751/directors-treatment'],beauty:['Beauty Brand','Trick or Treatment','248585169/commercial-treatment-beauty-brand'],
  win:['Winline Basket','Sonya Sepman','260103715/WINLINE-BASKET'],else_:['ELSEWHERE','Yogis Dio, Pixel Picasso Studio','258253867/ELSEWHERE-Dreamy-Coffee-Shop-Branding'],nike:['Nike Winter’24','Pavel Emelyanov, Comence Studio','193454465/Nike-Winter24'],
- hua:['Huawei','Santi ai.','127951883/Huawei-Director-Treatment'],upw:['Upway','Marina LE GUAY','166677831/UPWAY-directors-treatment'],mir:['Mirvy','Mayara Sousa','260245421/Mirvy-Brand-Identity-and-Website'],air:['Airelle','Muhammmad Ahmad','259959765/Airelle-Interactive-3D-Beauty-Website'],ost:['Островок','Mikhail Rudaev, Yours Buro','188628675/interactive-directors-treatment-Ostrovok']};
+ hua:['Huawei','Santi ai.','127951883/Huawei-Director-Treatment'],upw:['Upway','Marina LE GUAY','166677831/UPWAY-directors-treatment'],mir:['Mirvy','Mayara Sousa','260245421/Mirvy-Brand-Identity-and-Website'],air:['Airelle','Muhammmad Ahmad','259959765/Airelle-Interactive-3D-Beauty-Website']};
 // a пропорция, v видео, h сердце, m рамки [знак, x, y, ширина, высота, пунктир], n заметки [знак, текст]
 const S={
- p22_01:{t:'Обложка',p:'upw',a:1.7778,v:1,h:1,m:[['y',.0264,.0311,.9539,.9466]],n:[['y','Шикарная обложка. Обрати внимание, как расположены элементы поверх обложки.']]},
- p4_07:{t:'Видео на обложке',p:'calgon',a:1.7751,v:1,m:[['y',.7394,.4383,.2284,.2959]],n:[['y','Видеообложка топ.'],['n','Шрифт у нас тоньше и спокойнее.',1]]},
- p2_03:{t:'Заголовки разделов',p:'beauty',a:1.7751,v:1,m:[['y',.7322,.3165]],n:[['y','Нравится живое видео на заголовках, именно этот слайд.'],['n','Шрифт у нас тоньше и спокойнее.',1]]},
+ p22_01:{t:'Обложка',p:'upw',a:1.7778,v:1,h:1,m:[],n:[['y','Шикарная обложка. Обрати внимание, как расположены элементы поверх обложки.']]},
+ p4_07:{t:'Видео на обложке',p:'calgon',a:1.7751,v:1,m:[['y',.7394,.4383,.2284,.2959]],n:[['y','Видеообложка топ.'],['n','Шрифт у нас тоньше и спокойнее.']]},
+ p2_03:{t:'Заголовки разделов',p:'beauty',a:1.7751,v:1,m:[['y',.7322,.3165]],n:[['y','Нравится живое видео на заголовках, именно этот слайд.'],['n','Шрифт у нас тоньше и спокойнее.']]},
  p11_06:{t:'Фон в движении',p:'else_',a:.775,g:1.17,v:1,h:1,m:[['y',.0429,.0406,.9207,.6057]],n:[['y','Фоны в динамике на повторе — кайф. Клиенту нравились динамичные неоновые фоны, можем загенерить хороший реф.']]},
- p20_03:{t:'Герой и есть фон',p:'hua',a:2.3511,h:1,m:[['y',.0125,.0259,.9875,.9741]],n:[['y','Персонаж не в рамке, а по сути является фоном. Вокруг него много пустого пространства, куда и располагаются текстовые элементы.'],['n','Пропорции слайда: очень узкие. У нас это может быть очень высокий фон.']]},
+ p20_03:{t:'Изображения без рамок',p:'hua',a:2.3511,h:1,m:[],n:[['y','Меньше рамок у изображений, чтобы у них было пространство. Тут вокруг персонажа много пустого места, куда и располагаются текстовые элементы.'],['n','Пропорции слайда: очень узкие. У нас это может быть очень высокий фон.']]},
  p3_02:{t:'Сториборд по кусочкам',p:'reese',a:1.7647,v:1,m:[['y',.3689,.1657,.2896,.1229],['n',.7137,.0812,.2723,.3849]],n:[['y','Нравится структура с последовательным рассказом сториборда, то, что его разделили на кусочки.'],['n','Во freaky creepy, к сожалению, не сможем пойти.']]},
  p3_04:{t:'Подпись к сцене',p:'reese',a:1.7751,v:1,m:[['y',.0103,.1457,.511,.4549]],n:[['y','В нашем случае это может быть «Таймкод, товар, персонаж» в заголовках и сублайнах, а в тексте описание гэга.']]},
- p4_11:{t:'Один слайд, один кадр',p:'calgon',a:1.7751,v:1,m:[['y',.0125,.0217,.9829,.896]],n:[['y','Нравится вёрстка сториборда: один слайд, один кадр.'],['q','Это хорошо с абстрактным видео, как тут: оно и фон, и сюжет. Не знаю, как у нас.']]},
+ p4_11:{t:'Один слайд, один кадр',p:'calgon',a:1.7751,v:1,m:[],n:[['y','Нравится вёрстка сториборда: один слайд, один кадр.'],['q','Это хорошо с абстрактным видео, как тут: оно и фон, и сюжет. Не знаю, как у нас.']]},
  p3_03:{t:'Заметки на полях',p:'reese',a:1.7857,m:[['y',.2135,.0601,.3002,.4372]],n:[['y','Нравятся заметки на полях в целом как элемент. Можно вписать прикольные комменты, которых нет в кирпичах текста.'],['n','В нашем случае нужно не так рукописно, потому что фон воздушный.']]},
- p3_07:{t:'Цветастость',p:'reese',a:1.7815,m:[['y',.0106,.008,.9866,.9699]],n:[['y','Нравится цветастость рефов.'],['n','Не нравится детскость.']]},
- p8_04:{t:'Гиф-рефы',p:'win',a:1.7647,v:1,m:[['y',.0197,.0178,.9803,.9822]],n:[['y','Лайк, такое для гиф-рефов отлично.']]},
+ p3_07:{t:'Цветастость',p:'reese',a:1.7815,m:[],n:[['y','Нравится цветастость рефов.'],['n','Не нравится детскость.']]},
+ p8_04:{t:'Гиф-рефы',p:'win',a:1.7647,v:1,m:[],n:[['y','Лайк, такое для гиф-рефов отлично.']]},
  p4_08:{t:'Визуал и рефы',p:'calgon',a:1.7751,v:1,m:[['y',.0792,.0673,.7886,.9271]],n:[['y','Нравится вёрстка. Такое можно где-то в строках про визуал или рефы сверстать.']]},
- p8_02:{t:'Вёрстка концепции',p:'win',a:1.7647,v:1,h:1,m:[['y',.0178,.0161,.9805,.9839]],n:[['y','Вёрстка крутая. Выглядит, конечно, вкусно.'],['q','Всегда сомневаюсь, что такое удобно читать.'],['n','Тут низкий ключ.']]},
- p12_04:{t:'Белый и голубой',p:'nike',a:1.4493,h:1,b:1,m:[],n:[['y','Понравился слайд целиком. По цветам Nike Winter’24 и ELSEWHERE подходят лучше всего.']]},
- p12_06:{t:'Пустое место',p:'nike',a:1.2116,h:1,b:1,m:[],n:[['y','Понравился слайд целиком. По цветам Nike Winter’24 и ELSEWHERE подходят лучше всего.']]},
- p11_03:{t:'Текст в цвет неба',p:'else_',a:1.2107,b:1,m:[],i:1,n:[['','Из того же проекта: текст тонкий, в цвет неба, вокруг пусто.']]},
- p11_04:{t:'Небо',p:'else_',a:1.7493,v:1,h:1,m:[],n:[['y','Понравился слайд целиком. По цветам Nike Winter’24 и ELSEWHERE подходят лучше всего.']]},
- p3_06:{t:'Типографика',p:'reese',a:1.7794,m:[['n',.012,.575,.976,.26,1],['n',.19,.42,.27,.14,1]],n:[['n','Типографика там не нравится вообще.']]},
- p3_09:{t:'Перегруз',p:'reese',a:1.7751,v:1,m:[['n',.482,.03,.51,.94,1]],n:[['n','Всё навалено друг на друга, смотреть некуда.']]},
- p3_05:{t:'Текстуры',p:'reese',a:1.7773,m:[['n',.012,.02,.44,.96,1]],n:[['n','Не хочется, чтобы всё было перегружено текстурами. Меньше текстур.']]},
- p13_01:{t:'Коробки в небе',p:'mir',a:1.2965,m:[],i:1,n:[['q','Коробки и вещи летают по небу вокруг заголовка, для Ozon почти готовый ход. Чёрный жирный шрифт и жёлтый не берём.']]},
- p14_05:{t:'Полёт сквозь облака',p:'air',a:1.3699,g:1.2965,v:1,m:[],i:1,n:[['q','При прокрутке предмет летит сквозь облака. У нас так может лететь коробка. Облака лучше белые: розовый на голубом уходит в сиреневый.']]},
- p18_04:{t:'Летающие O',p:'ost',a:1.7751,g:1.2965,v:1,m:[],i:1,n:[['q','Овалы летают по слайдам тритмента. У нас так могут летать буквы O. Шрифт нужен тоньше.']]}
+ p8_02:{t:'Вёрстка концепции',p:'win',a:1.7647,v:1,h:1,m:[],n:[['y','Вёрстка крутая. Выглядит, конечно, вкусно.'],['q','Всегда сомневаюсь, что такое удобно читать.'],['n','Тут низкий ключ.']]},
+ p12_04:{t:'Воздух',p:'nike',a:1.4493,h:1,m:[],n:[['y','Понравился слайд целиком. Берём по воздуху и настроению.']]},
+ p12_06:{t:'Пустое место',p:'nike',a:1.2116,h:1,m:[],n:[['y','Понравился слайд целиком. Берём по воздуху и настроению.']]},
+ p11_03:{t:'Тонкий текст',p:'else_',a:1.2701,m:[],i:1,n:[['','Текст тонкий, вокруг пусто.']]},
+ p11_04:{t:'Небо',p:'else_',a:1.7493,v:1,h:1,m:[],n:[['y','Понравился слайд целиком. Берём по воздуху и настроению.']]},
+ p3_06:{t:'Типографика',p:'reese',a:1.7794,m:[['n',.012,.575,.976,.26],['n',.19,.42,.27,.14]],n:[['n','Типографика там не нравится вообще.']]},
+ p3_09:{t:'Перегруз',p:'reese',a:1.7751,v:1,m:[['n',.482,.03,.51,.94]],n:[['n','Всё навалено друг на друга, смотреть некуда.']]},
+ p3_05:{t:'Текстуры',p:'reese',a:1.7773,m:[['n',.012,.02,.44,.96]],n:[['n','Не хочется, чтобы всё было перегружено текстурами. Меньше текстур.']]},
+ p13_01:{t:'Коробки в небе',p:'mir',a:1.2965,m:[['y',.8,.05,.2,.3],['y',.73,.8,.27,.2]],n:[['y','Нравятся коробки в небе, именно коробки.'],['n','Сам дизайн не нравится вообще.']]},
+ p14_05:{t:'Полёт сквозь облака',p:'air',a:1.3699,v:1,g:1.2965,k:1,m:[],n:[['y','Полёт сквозь облака берём как фишку.'],['n','Облака нужны белые: розовые на голубом уходят в сиреневый.']]}
 };
-const YES=[['Много пространства, есть куда смотреть','p11_04'],['Голубой и белый','p12_04'],['Текст читаемый, но не скучный и не грузящий','p12_06'],['Живое видео на обложке и заголовках','p2_03'],['Фон в движении, на повторе','p11_06'],['Герой без рамки, он сам и есть фон','p20_03'],['Сториборд по кусочкам','p3_02'],['Заметки на полях','p3_03']];
-const NO=[['Всё навалено друг на друга','p3_09'],['Много текстур','p3_05'],['Текст контрастный по цвету и по жирности','#try'],['Типографика Reese’s Puffs','p3_06'],['Детскость','p3_07'],['Freaky creepy','p3_02'],['Низкий ключ','p8_02'],['Очень узкие слайды','p20_03'],['Фиолетовый','#no']];
-const GRID=[['p22_01','c7'],['p4_07','c5'],['p20_03','c12'],['p2_03','c7'],['p11_06','c5'],['p3_02','c4'],['p3_04','c4'],['p4_11','c4'],['p3_03','c7'],['p3_07','c5'],['p8_04','c4'],['p4_08','c4'],['p8_02','c4']];
-const MORE=[['Плотные слайды','Они тоже имеют место быть. Но не хочется, чтобы всё было перегружено.'],['Фиолетовый','Не берём совсем. Следим за местами, где синий встречается с розовым.'],['Скучный текст','Хочется очень читаемый, но не скучный и не грузящий.']];
-const PAL=[['3475B4','Nike'],['5486BA','ELSEWHERE'],['55ACEF','Nike'],['6CA8D8','ELSEWHERE'],['9BD1F6','Nike'],['CAE4F1','Nike'],['FFFFFF','обе']],ACC=[['005BFF','синий Ozon'],['F91155','розовый Ozon']];
-const SAY={j:'Когда всё навалено друг на друга, смотреть некуда.',x:'Не хочется, чтобы всё было перегружено текстурами. Меньше текстур.',c:'Не хочется, чтобы текст был контрастным по цвету.',b:'Не хочется, чтобы текст был контрастным по жирности.'};
+const YES=[['Много пространства, есть куда смотреть','p11_04'],['Воздух и настроение Nike Winter и ELSEWHERE','p12_04'],['Текст читаемый, но не скучный и не грузящий','p12_06'],['Меньше рамок, у изображений есть пространство','p20_03'],['Живое видео на обложке и заголовках','p2_03'],['Фон в движении, на повторе','p11_06'],['Сториборд по кусочкам','p3_02'],['Заметки на полях','p3_03'],['Коробки в небе','p13_01'],['Полёт сквозь облака','p14_05'],['Цвета из брендбука Ozon','#color']];
+const NO=[['Всё навалено друг на друга','p3_09'],['Много текстур','p3_05'],['Текст контрастный по цвету и по жирности','#no'],['Типографика Reese’s Puffs','p3_06'],['Детскость','p3_07'],['Freaky creepy','p3_02'],['Низкий ключ','p8_02'],['Очень узкие слайды','p20_03'],['Фиолетовый','#no']];
+const GRID=[['p22_01','c7'],['p4_07','c5'],['p20_03','c12'],['p2_03','c7'],['p11_06','c5'],['p3_02','c4'],['p3_04','c4'],['p4_11','c4'],['p3_03','c7'],['p3_07','c5'],['p8_04','c4'],['p4_08','c4'],['p8_02','c4'],['p13_01','c6'],['p14_05','c6']];
+const MORE=[['Плотные слайды','Они тоже имеют место быть. Но не хочется, чтобы всё было перегружено.'],['Фиолетовый','Не берём совсем. Следим за местами, где синий встречается с розовым.'],['Текст','Хочется очень читаемый, но не скучный и не грузящий. Без контраста по цвету и по жирности.']];
+const PAL=[['005BFF','Ozon blue'],['F1117E','Ozon magenta'],['00A2FF','Morning blue'],['001A34','Dark space'],['00BE6C','Green grass'],['FFA800','Orange star']];
 
 const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const HEART='<span class="hr" title="Понравился слайд целиком"><svg viewBox="0 0 20 20"><path fill="#f0527f" d="M10 17S2.500 12.600 2.500 7.300A3.900 3.900 0 0 1 10 5.600a3.900 3.900 0 0 1 7.500 1.700C17.500 12.600 10 17 10 17Z"/></svg></span>';
-const frames=(s,big)=>{const H=1000/s.a,k=big?1:1.5;return s.m.length?`<svg viewBox="0 0 1000 ${H.toFixed(1)}" preserveAspectRatio="none">`+s.m.map(m=>{const c=m[0]=='y'?'#2f8fe8':'#e34d7d',q=m[3]==null?`<circle cx="${m[1]*1000}" cy="${m[2]*H}" r="${26*k}"`:`<rect x="${Math.max(6,m[1]*1000)}" y="${Math.max(6,m[2]*H)}" width="${Math.min(988,m[3]*1000,994-m[1]*1000)}" height="${Math.min(H-12,m[4]*H,H-6-m[2]*H)}" rx="14"`,d=m[5]?'stroke-dasharray="9 6"':'';return `${q} fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5.500" vector-effect="non-scaling-stroke"/>${q} fill="none" stroke="${c}" stroke-width="2.500" vector-effect="non-scaling-stroke" ${d}/>`}).join('')+'</svg>':''};
+const HEART='<span class="hr" title="Понравился слайд целиком"><svg viewBox="0 0 20 20"><path fill="#f1117e" d="M10 17S2.500 12.600 2.500 7.300A3.900 3.900 0 0 1 10 5.600a3.900 3.900 0 0 1 7.500 1.700C17.500 12.600 10 17 10 17Z"/></svg></span>';
+const frames=(s,big)=>{const H=1000/s.a,k=big?1:1.5;return s.m.length?`<svg viewBox="0 0 1000 ${H.toFixed(1)}" preserveAspectRatio="none">`+s.m.map(m=>{const c=m[0]=='y'?'#005bff':'#f1117e',q=m[3]==null?`<circle cx="${m[1]*1000}" cy="${m[2]*H}" r="${26*k}"`:`<rect x="${Math.max(6,m[1]*1000)}" y="${Math.max(6,m[2]*H)}" width="${Math.min(988,m[3]*1000,994-m[1]*1000)}" height="${Math.min(H-12,m[4]*H,H-6-m[2]*H)}" rx="14"`;return `${q} fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5.500" vector-effect="non-scaling-stroke"/>${q} fill="none" stroke="${c}" stroke-width="2.500" vector-effect="non-scaling-stroke"/>`}).join('')+'</svg>':''};
 const media=(k,s,big)=>s.v?`<video muted loop playsinline preload="none" poster="m/${k}.jpg" src="m/${k}.mp4" aria-label="${s.t}"${big?' autoplay':''}></video>`:`<img src="m/${k}.jpg" alt="${s.t}"${big?'':' loading="lazy"'}>`;
-const fig=k=>{const s=S[k];return `<button class="fig${s.b?' bd':''}" data-o="${k}" style="aspect-ratio:${s.g||s.a}" aria-label="${s.t}, открыть крупно"><span class="inn${s.i?' mid':''}" style="aspect-ratio:${s.a}">${media(k,s)}${s.b?'<svg style="box-shadow:inset 0 0 0 1px #d8e8f4;border-radius:18px"></svg>':''}${frames(s)}</span>${s.h?HEART:''}</button>`};
-const notes=s=>`<ul class="nt">${s.n.map(n=>`<li class="${n[0]}">${n[1]}${n[2]?' <small>по голосовому</small>':''}</li>`).join('')}</ul>`;
+const fig=k=>{const s=S[k];return `<button class="fig${s.b?' bd':''}" data-o="${k}" style="aspect-ratio:${s.g||s.a}" aria-label="${s.t}, открыть крупно"><span class="inn${s.k?' mid':''}" style="aspect-ratio:${s.a}">${media(k,s)}${s.b?'<svg style="box-shadow:inset 0 0 0 1px #d6e8f9;border-radius:18px"></svg>':''}${frames(s)}</span>${s.h?HEART:''}</button>`};
+const notes=s=>`<ul class="nt">${s.n.map(n=>`<li class="${n[0]}">${n[1]}</li>`).join('')}</ul>`;
 const cred=s=>{const p=P[s.p];return `<p class="cr"><a href="${B+p[2]}" target="_blank" rel="noopener">${p[0]}</a>, ${p[1]}</p>`};
 
 const li=([t,k])=>`<li>${k[0]=='#'?`<button data-g="${k}">`:`<button data-o="${k}">`}<span>${t}</span>${k[0]=='#'?'':`<img src="m/${k}.jpg" alt="" loading="lazy">`}</button></li>`;
@@ -263,19 +222,16 @@ $$('[data-f]').forEach(e=>{e.outerHTML=fig(e.dataset.f)});
 $('#gr').innerHTML=GRID.map(([k,c])=>{const s=S[k];return `<figure class="${c}" data-s="${s.n.map(n=>n[0]).join('')}"><h3>${s.t}</h3>${fig(k)}${notes(s)}${cred(s)}</figure>`}).join('');
 $('#st').innerHTML=['p3_06','p3_09','p3_05'].map(k=>`<figure>${fig(k)}<h3>${S[k].t}</h3></figure>`).join('');
 $('#mo').innerHTML=MORE.map(m=>`<div><h3>${m[0]}</h3><p>${m[1]}</p></div>`).join('');
-$('#id').innerHTML=['p13_01','p14_05','p18_04'].map(k=>`<figure>${fig(k)}<h3>${S[k].t}</h3><p>${S[k].n[0][1]}</p>${cred(S[k])}</figure>`).join('');
-const chip=(c,x)=>`<button class="${x||''}" data-c="#${c[0]}"><i style="background:#${c[0]}${c[0]=='FFFFFF'?';box-shadow:inset 0 0 0 1px #d8e8f4':''}"></i>#${c[0]}<small>${c[1]}</small></button>`;
-$('#pal').innerHTML=PAL.map(c=>chip(c)).join('')+ACC.map((c,i)=>chip(c,i?'':'ac')).join('');
+const chip=c=>`<button data-c="#${c[0]}" style="background:#${c[0]}"${c[0]=='FFA800'||c[0]=='00BE6C'||c[0]=='00A2FF'?' class="dk"':''}><b>${c[1]}</b>#${c[0]}</button>`;
+$('#pal .main').innerHTML=PAL.slice(0,2).map(chip).join('');$('#pal .sub').innerHTML=PAL.slice(2).map(chip).join('');
+const tint=(c,k)=>'#'+c.match(/../g).map(x=>Math.round(255-(255-parseInt(x,16))*k).toString(16).padStart(2,'0')).join('');
+$('#pal .tn').innerHTML=[.72,.54,.38,.25,.14,.07].map(k=>`<i style="background:${tint('00A2FF',k)}"></i>`).join('');
 
 // тост и копирование
 let tt;const toast=t=>{const e=$('#ts');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast(m)};
 $('#pal').onclick=e=>{const b=e.target.closest('[data-c]');if(b)copy(b.dataset.c,'Скопировано: '+b.dataset.c)};
-$('#cp').onclick=()=>copy(['Стиль тритмента OZON','','Нравится','— '+YES.map(x=>x[0]).join('\n— '),'','Не нравится','— '+NO.map(x=>x[0]).join('\n— '),'',...MORE.map(m=>m[0]+'. '+m[1]),'','Цвет: ближе всего Nike Winter’24 и ELSEWHERE. '+PAL.map(p=>'#'+p[0]).join(', ')+'. Акценты Ozon: #005BFF, #F91155.','','По слайдам',...GRID.map(([k])=>`${S[k].t} (${P[S[k].p][0]}). `+S[k].n.map(n=>({y:'+ ',n:'− ',q:'? '})[n[0]]+n[1]).join(' ')),'',location.href.split('#')[0]].join('\n'),'Текст скопирован');
-
-// проба
-const upd=()=>{const on=$$('#sw [aria-pressed=true]').map(b=>b.dataset.k);['j','x','c','b'].forEach(k=>$('#sl').classList.toggle(k,on.includes(k)));$('#say').textContent=on.length?on.map(k=>SAY[k]).join(' '):'Так нравится: один предмет, вокруг пусто, текст в цвет неба.'};
-$('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='rs')$$('#sw [data-k]').forEach(x=>x.setAttribute('aria-pressed',false));else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');upd()};upd();
+$('#cp').onclick=()=>copy(['Стиль тритмента OZON','','Нравится','— '+YES.map(x=>x[0]).join('\n— '),'','Не нравится','— '+NO.map(x=>x[0]).join('\n— '),'',...MORE.map(m=>m[0]+'. '+m[1]),'','Цвет: из брендбука Ozon, https://brandlab.ozon.ru/guide/color_guide. '+PAL.map(p=>p[1]+' #'+p[0]).join(', ')+'.','','По слайдам',...GRID.map(([k])=>`${S[k].t} (${P[S[k].p][0]}). `+S[k].n.map(n=>({y:'+ ',n:'− ',q:'? '})[n[0]]+n[1]).join(' ')),'',location.href.split('#')[0]].join('\n'),'Текст скопирован');
 
 // фильтр и рамки
 $('#fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='fr'){const v=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',v);document.body.classList.toggle('off',!v);return}
@@ -283,7 +239,7 @@ $('#fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='f
  $$('#gr figure').forEach((f,i)=>{const ok=!v||f.dataset.s.includes(v);f.classList.toggle('hide',!ok);f.className=(v?'c6':GRID[i][1])+(ok?'':' hide');$$('.nt li',f).forEach(l=>l.classList.toggle('hide',!!v&&!l.classList.contains(v)))})};
 
 // крупно
-const ORD=[...new Set(['p12_04','p12_06','p11_04','p11_03',...GRID.map(g=>g[0]),'p3_06','p3_09','p3_05','p13_01','p14_05','p18_04'])];let cur=0;
+const ORD=[...new Set(['p12_04','p12_06','p11_04','p11_03',...GRID.map(g=>g[0]),'p3_06','p3_09','p3_05'])];let cur=0;
 const fit=()=>{const f=$('#bg .fig');if(!f)return;const b=$('#bg'),c=getComputedStyle(b),w=b.clientWidth-parseFloat(c.paddingLeft)*2,h=b.clientHeight-parseFloat(c.paddingTop)*2,a=S[ORD[cur]].a;f.style.width=Math.min(w,h*a)+'px'};
 const show=i=>{cur=(i+ORD.length)%ORD.length;const k=ORD[cur],s=S[k];$('#bg').innerHTML=`<div class="fig${s.b?' bd':''}" style="aspect-ratio:${s.a}">${media(k,s,1)}${frames(s,1)}</div>`;$('#tx').innerHTML=`<h3>${s.t}</h3>${s.i?`<p style="margin-top:18px">${s.n[0][1]}</p>`:notes(s)}${cred(s)}`;$('#ct').textContent=`${cur+1} из ${ORD.length}`;fit()};
 const open_=k=>{$('#dl').showModal();show(ORD.indexOf(k));document.documentElement.style.overflow='hidden'};
@@ -299,21 +255,21 @@ const na=$$('nav a'),so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isInter
 
 // небо
 $$('[data-sky]').forEach(cv=>{const g=cv.getContext('webgl',{antialias:false,alpha:false});if(!g){cv.remove();return}
- const lt=cv.dataset.sky=='1',sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o},p=g.createProgram();
+ const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o},p=g.createProgram();
  g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
- g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision highp float;uniform vec2 r;uniform float t,l;
+ g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision highp float;uniform vec2 r;uniform float t;
  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  float f(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+vec2(17.,9.);a*=.5;}return s;}
  void main(){vec2 u=gl_FragCoord.xy/r;vec2 q=vec2(u.x*r.x/r.y,u.y);float y=u.y;
- vec3 top=mix(vec3(.255,.525,.775),vec3(.53,.75,.915),l),mid=mix(vec3(.36,.62,.855),vec3(.70,.855,.955),l),bot=mix(vec3(.80,.905,.97),vec3(.90,.955,.985),l);
- vec3 c=mix(mix(bot,mid,smoothstep(0.,mix(.4,.5,l),y)),top,smoothstep(.4,1.,y));
+ vec3 top=vec3(.06,.46,1.),mid=vec3(.22,.66,1.),bot=vec3(.80,.93,1.);
+ vec3 c=mix(mix(bot,mid,smoothstep(0.,.4,y)),top,smoothstep(.4,1.,y));
  vec2 w=q*vec2(1.25,2.5)+vec2(t*.035,0.);float d=f(w+.9*f(w*1.3+t*.02));
- float m=smoothstep(.52,.95,d+.16*(1.-y));c=mix(c,vec3(1.),m*mix(.5,.8,l>.5?1.-y:smoothstep(.55,.1,y)));
- c=mix(c,vec3(1.),(1.-l)*smoothstep(.2,0.,y));gl_FragColor=vec4(c,1.);}`));
+ float m=smoothstep(.52,.95,d+.16*(1.-y));c=mix(c,vec3(1.),m*mix(.5,.8,smoothstep(.55,.1,y)));
+ c=mix(c,vec3(1.),smoothstep(.2,0.,y));gl_FragColor=vec4(c,1.);}`));
  g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){cv.remove();return}g.useProgram(p);
  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(p,'p');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
- const U=k=>g.getUniformLocation(p,k),ur=U('r'),ut=U('t');g.uniform1f(U('l'),lt?1:0);let on=false,last=0;
+ const U=k=>g.getUniformLocation(p,k),ur=U('r'),ut=U('t');let on=false,last=0;
  const draw=t=>{const w=Math.min(960,cv.clientWidth*.6|0)||1,H=Math.max(1,w*cv.clientHeight/cv.clientWidth|0);if(cv.width!=w||cv.height!=H){cv.width=w;cv.height=H;g.viewport(0,0,w,H)}g.uniform2f(ur,w,H);g.uniform1f(ut,40+t/1000);g.drawArrays(g.TRIANGLES,0,3)};
  const loop=t=>{if(!on)return;if(t-last>30){last=t;draw(t)}requestAnimationFrame(loop)};
  draw(0);addEventListener('resize',()=>draw(last));if(!calm)new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!on){on=true;requestAnimationFrame(loop)}else if(!v)on=false}).observe(cv)});
