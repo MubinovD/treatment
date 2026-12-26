@@ -36,7 +36,7 @@ video{display:block;max-width:100%}
 </style>
 <header class="wrap top">
   <h1><span class="o">Ozon.</span> Элементы лендинга</h1>
-  <p class="meta">26.12. Сверху новое: кот без фона, буква «О», неоновые надписи разделов. Ниже кот бежит, змей, сумаляк и полосы. Под каждым файлом подписано, финал это или драфт.</p>
+  <p class="meta">26.12. Сверху новое: кот без фона, буква «О», неоновые надписи на ровном синем и на белом. Ниже кот бежит, змей, сумаляк и полосы. Под каждым файлом подписано, финал это или драфт.</p>
 </header>
 
 <style>
@@ -65,6 +65,20 @@ video{display:block;max-width:100%}
 .signs{align-items:start}
 .signs figure{margin:0;display:grid;gap:6px}
 .signs video,.signs img{display:block;width:100%;height:auto;border-radius:6px}
+.band{background:var(--blue);margin-top:22px;display:grid;justify-items:center}
+.band video{width:min(100%,1040px);height:auto}
+.onwhite{margin-top:22px;padding:0 clamp(16px,5vw,72px);display:grid;gap:4px;justify-items:start}
+.onwhite>video{width:min(100%,760px);height:auto;margin-left:calc(-1 * min(6vw,70px));filter:brightness(1.02)}
+.onwhite p{color:var(--ink)}
+.plaque{width:min(100%,560px);aspect-ratio:3/1;border-radius:26px;overflow:hidden;background:var(--blue);margin:18px 0 14px}
+.plaque video{width:100%;height:100%;object-fit:cover}
+.trio{display:grid;gap:22px;margin-top:30px}
+.trio figure{margin:0;display:grid;gap:6px}
+.trio figcaption{font-size:13px;color:var(--mute)}
+.trio figcaption b{color:var(--ink);font-weight:500}
+.t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.t3 video,.t3 img{display:block;width:100%;height:auto;border-radius:6px}
+.t3 img,.signs img{border:1px solid var(--line);filter:brightness(1.02)}
 </style>
 
 <section class="sec">
@@ -113,27 +127,36 @@ video{display:block;max-width:100%}
     <figure><div class="tile blue" style="aspect-ratio:1486/1404"><img src="o_pink.png" alt="Розовая буква О на синем"></div><figcaption>тот же файл на синем</figcaption></figure>
   </div>
   <div class="signs wrap">
-    <figure><video src="neon_o.mp4" poster="neon_o.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_o.jpg|кадр JPG"><b>neon_o.mp4</b> · неоновая «О», 16:9</figcaption></figure>
-    <figure><video src="neon_ozon.mp4" poster="neon_ozon.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_ozon.jpg|кадр JPG"><b>neon_ozon.mp4</b> · неоновый логотип</figcaption></figure>
+    <figure><video src="neon_o_blue.mp4" poster="neon_o_blue.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_o_white.mp4|на белом, синий;neon_o_pink.mp4|на белом, розовый;neon_o.mp4|со стеной"><b>neon_o_blue.mp4</b> · неоновая «О» на ровном синем, 16:9</figcaption></figure>
+    <figure><video src="neon_ozon_blue.mp4" poster="neon_ozon_blue.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_ozon_white.mp4|на белом, синий;neon_ozon_pink.mp4|на белом, розовый;neon_ozon.mp4|со стеной"><b>neon_ozon_blue.mp4</b> · неоновый логотип на ровном синем</figcaption></figure>
+    <figure><img src="neon_o_white.jpg" alt="Неоновая О, синие трубки на белом" loading="lazy"><figcaption>neon_o_white.mp4 · на белом</figcaption></figure>
+    <figure><img src="neon_ozon_pink.jpg" alt="Неоновый логотип, розовые трубки на белом" loading="lazy"><figcaption>neon_ozon_pink.mp4 · на белом розовым</figcaption></figure>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap" style="display:grid;gap:10px">
-    <h2>Неоновые надписи разделов</h2>
-    <p>Тот же неон, что в общем кадре с семьёй: белые трубки по контуру букв на синей стене. Буквы загораются по одной, один раз мигают и гаснут в конце петли. Каждая надпись 1920×814, 6 секунд.</p>
+    <h2>Неоновые надписи: без градиента и на белом</h2>
+    <p>У каждой надписи три версии: на ровном синем #005BFF, на белом с синими трубками и на белом с розовыми. Сверху три способа поставить надпись на страницу, ниже все слова.</p>
   </div>
-  <div class="signs wrap">
-    <figure><video src="neon_visual.mp4" poster="neon_visual.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_visual.jpg|кадр JPG"><b>neon_visual.mp4</b> · VISUAL</figcaption></figure>
-    <figure><video src="neon_style.mp4" poster="neon_style.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_style.jpg|кадр JPG"><b>neon_style.mp4</b> · STYLE</figcaption></figure>
-    <figure><video src="neon_casting.mp4" poster="neon_casting.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_casting.jpg|кадр JPG"><b>neon_casting.mp4</b> · CASTING</figcaption></figure>
-    <figure><video src="neon_storyboard.mp4" poster="neon_storyboard.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_storyboard.jpg|кадр JPG"><b>neon_storyboard.mp4</b> · STORYBOARD</figcaption></figure>
-    <figure><video src="neon_animatic.mp4" poster="neon_animatic.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_animatic.jpg|кадр JPG"><b>neon_animatic.mp4</b> · ANIMATIC</figcaption></figure>
-    <figure><video src="neon_story.mp4" poster="neon_story.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_story.jpg|кадр JPG"><b>neon_story.mp4</b> · STORY</figcaption></figure>
-    <figure><video src="neon_music.mp4" poster="neon_music.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_music.jpg|кадр JPG"><b>neon_music.mp4</b> · MUSIC</figcaption></figure>
-    <figure><video src="neon_vignettes.mp4" poster="neon_vignettes.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_vignettes.jpg|кадр JPG"><b>neon_vignettes.mp4</b> · VIGNETTES</figcaption></figure>
-    <figure><video src="neon_rahmat.mp4" poster="neon_rahmat.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_rahmat.jpg|кадр JPG"><b>neon_rahmat.mp4</b> · RAHMAT</figcaption></figure>
-<!--NEONMORE-->
+  <div class="band"><video src="neon_casting_blue.mp4" poster="neon_casting_blue.jpg" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>1. Синий блок.</b> Фон блока #005BFF, ролик по центру. Свечение гаснет до края кадра, шва нет</div>
+  <div class="onwhite"><video src="neon_storyboard_white.mp4" poster="neon_storyboard_white.jpg" autoplay muted loop playsinline></video><p>Здесь идёт текст раздела. Надпись стоит прямо на белой странице как заголовок.</p></div>
+  <div class="file"><b>2. Прямо на белом.</b> Трубки синие, свечение лёгкой дымкой вокруг букв, фон чисто белый</div>
+  <div class="onwhite"><video src="neon_music_pink.mp4" poster="neon_music_pink.jpg" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>3. На белом розовым.</b> Для акцентного раздела</div>
+  <div class="onwhite"><div class="plaque"><video src="neon_animatic_blue.mp4" poster="neon_animatic_blue.jpg" autoplay muted loop playsinline></video></div><p>Здесь идёт текст раздела. Синий ролик обрезан до плашки со скруглением.</p></div>
+  <div class="file"><b>4. Плашкой на белом.</b> Тот же файл, что в синем блоке, обрезка и скругление делаются в вёрстке</div>
+  <div class="trio wrap">
+    <figure><div class="t3"><video src="neon_visual_blue.mp4" poster="neon_visual_blue.jpg" autoplay muted loop playsinline></video><img src="neon_visual_white.jpg" alt="VISUAL, синие трубки на белом" loading="lazy"><img src="neon_visual_pink.jpg" alt="VISUAL, розовые трубки на белом" loading="lazy"></div><figcaption data-dl="neon_visual_white.mp4|на белом, синий;neon_visual_pink.mp4|на белом, розовый;neon_visual.mp4|со стеной"><b>VISUAL</b> · neon_visual_blue.mp4, neon_visual_white.mp4, neon_visual_pink.mp4</figcaption></figure>
+    <figure><div class="t3"><video src="neon_style_blue.mp4" poster="neon_style_blue.jpg" autoplay muted loop playsinline></video><img src="neon_style_white.jpg" alt="STYLE, синие трубки на белом" loading="lazy"><img src="neon_style_pink.jpg" alt="STYLE, розовые трубки на белом" loading="lazy"></div><figcaption data-dl="neon_style_white.mp4|на белом, синий;neon_style_pink.mp4|на белом, розовый;neon_style.mp4|со стеной"><b>STYLE</b> · neon_style_blue.mp4, neon_style_white.mp4, neon_style_pink.mp4</figcaption></figure>
+    <figure><div class="t3"><video src="neon_casting_blue.mp4" poster="neon_casting_blue.jpg" autoplay muted loop playsinline></video><img src="neon_casting_white.jpg" alt="CASTING, синие трубки на белом" loading="lazy"><img src="neon_casting_pink.jpg" alt="CASTING, розовые трубки на белом" loading="lazy"></div><figcaption data-dl="neon_casting_white.mp4|на белом, синий;neon_casting_pink.mp4|на белом, розовый;neon_casting.mp4|со стеной"><b>CASTING</b> · neon_casting_blue.mp4, neon_casting_white.mp4, neon_casting_pink.mp4</figcaption></figure>
+    <figure><div class="t3"><video src="neon_storyboard_blue.mp4" poster="neon_storyboard_blue.jpg" autoplay muted loop playsinline></video><img src="neon_storyboard_white.jpg" alt="STORYBOARD, синие трубки на белом" loading="lazy"><img src="neon_storyboard_pink.jpg" alt="STORYBOARD, розовые трубки на белом" loading="lazy"></div><figcaption data-dl="neon_storyboard_white.mp4|на белом, синий;neon_storyboard_pink.mp4|на белом, розовый;neon_storyboard.mp4|со стеной"><b>STORYBOARD</b> · neon_storyboard_blue.mp4, neon_storyboard_white.mp4, neon_storyboard_pink.mp4</figcaption></figure>
+    <figure><div class="t3"><video src="neon_animatic_blue.mp4" poster="neon_animatic_blue.jpg" autoplay muted loop playsinline></video><img src="neon_animatic_white.jpg" alt="ANIMATIC, синие трубки на белом" loading="lazy"><img src="neon_animatic_pink.jpg" alt="ANIMATIC, розовые трубки на белом" loading="lazy"></div><figcaption data-dl="neon_animatic_white.mp4|на белом, синий;neon_animatic_pink.mp4|на белом, розовый;neon_animatic.mp4|со стеной"><b>ANIMATIC</b> · neon_animatic_blue.mp4, neon_animatic_white.mp4, neon_animatic_pink.mp4</figcaption></figure>
+    <figure><div class="t3"><video src="neon_story_blue.mp4" poster="neon_story_blue.jpg" autoplay muted loop playsinline></video><img src="neon_story_white.jpg" alt="STORY, синие трубки на белом" loading="lazy"><img src="neon_story_pink.jpg" alt="STORY, розовые трубки на белом" loading="lazy"></div><figcaption data-dl="neon_story_white.mp4|на белом, синий;neon_story_pink.mp4|на белом, розовый;neon_story.mp4|со стеной"><b>STORY</b> · neon_story_blue.mp4, neon_story_white.mp4, neon_story_pink.mp4</figcaption></figure>
+    <figure><div class="t3"><video src="neon_music_blue.mp4" poster="neon_music_blue.jpg" autoplay muted loop playsinline></video><img src="neon_music_white.jpg" alt="MUSIC, синие трубки на белом" loading="lazy"><img src="neon_music_pink.jpg" alt="MUSIC, розовые трубки на белом" loading="lazy"></div><figcaption data-dl="neon_music_white.mp4|на белом, синий;neon_music_pink.mp4|на белом, розовый;neon_music.mp4|со стеной"><b>MUSIC</b> · neon_music_blue.mp4, neon_music_white.mp4, neon_music_pink.mp4</figcaption></figure>
+    <figure><div class="t3"><video src="neon_vignettes_blue.mp4" poster="neon_vignettes_blue.jpg" autoplay muted loop playsinline></video><img src="neon_vignettes_white.jpg" alt="VIGNETTES, синие трубки на белом" loading="lazy"><img src="neon_vignettes_pink.jpg" alt="VIGNETTES, розовые трубки на белом" loading="lazy"></div><figcaption data-dl="neon_vignettes_white.mp4|на белом, синий;neon_vignettes_pink.mp4|на белом, розовый;neon_vignettes.mp4|со стеной"><b>VIGNETTES</b> · neon_vignettes_blue.mp4, neon_vignettes_white.mp4, neon_vignettes_pink.mp4</figcaption></figure>
+    <figure><div class="t3"><video src="neon_rahmat_blue.mp4" poster="neon_rahmat_blue.jpg" autoplay muted loop playsinline></video><img src="neon_rahmat_white.jpg" alt="RAHMAT, синие трубки на белом" loading="lazy"><img src="neon_rahmat_pink.jpg" alt="RAHMAT, розовые трубки на белом" loading="lazy"></div><figcaption data-dl="neon_rahmat_white.mp4|на белом, синий;neon_rahmat_pink.mp4|на белом, розовый;neon_rahmat.mp4|со стеной"><b>RAHMAT</b> · neon_rahmat_blue.mp4, neon_rahmat_white.mp4, neon_rahmat_pink.mp4</figcaption></figure>
   </div>
 </section>
 
