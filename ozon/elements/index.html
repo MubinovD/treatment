@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ozon элементы лендинга</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* одна светлая тема: это макет белого лендинга с брендовыми вставками; текст колонкой слева, видео на всю ширину */
+:root{--ink:#0b1b33;--mute:#5b6b85;--paper:#ffffff;--blue:#005BFF;--pink:#F91155;--line:#e4e9f2;--body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+h1,h2{text-wrap:balance;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(34px,6vw,64px);font-weight:800;line-height:1}
+h2{font-size:clamp(24px,3.4vw,38px);font-weight:800;line-height:1.05}
+p{margin:0;max-width:60ch}
+video{display:block;max-width:100%}
+.wrap{padding:0 clamp(16px,5vw,72px)}
+.file{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;padding:8px clamp(16px,5vw,72px) 0}
+.file b{color:var(--ink);font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.dl{display:inline-block;margin-left:10px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--blue);text-decoration:none;font-weight:500;font-size:13px;white-space:nowrap}
+.dl:hover,.dl:focus-visible{background:var(--blue);color:#fff;border-color:var(--blue);outline:none}
+.grid figcaption .dl{margin-left:8px}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-top:44px;padding-bottom:28px;display:grid;gap:14px}
+.top .o{color:var(--blue)}
+.meta{color:var(--mute);font-size:15px}
+</style>
+<header class="wrap top">
+  <h1><span class="o">Ozon.</span> Элементы лендинга</h1>
+  <p class="meta">26.12. Парень и дедушка уже в финале 1080p. Полосы пока драфты 480p, сверху тест полосы в 1080p на двух моделях.</p>
+</header>
+
+<style>
+.sec{padding-top:56px;display:grid;gap:14px}
+.sec p{color:var(--mute)}
+.strip{width:100%;margin-top:22px}
+.strip video{width:100%;height:auto}
+.strip.blue{background:var(--blue)}
+/* H.264 даёт белый чуть темнее 255, добираем до чистого белого страницы */
+.strip:not(.blue) video,.corner video{filter:brightness(1.03)}
+.gap{height:26px}
+</style>
+<section class="sec">
+  <div class="wrap" style="display:grid;gap:10px">
+    <h2>Тест 1080p: один кадр на двух моделях</h2>
+    <p>Мама на синем, общий план, один и тот же промпт. Полоса 2206×414. Сверху Happy Wan, снизу Seedance 2.6.</p>
+  </div>
+  <div class="strip blue"><video src="test1080_mom_blue_happywan.mp4" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>Happy Wan, 20 кредитов</b> · резче, лицо держит, но герой вышел крупнее задания и к концу не успевает уехать из кадра</div>
+  <div class="gap"></div>
+  <div class="strip blue"><video src="test1080_mom_blue_seedance.mp4" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>Seedance 2.6, высокий битрейт, бесплатно по безлимиту</b> · размер и путь точно по заданию, пустое начало и конец, картинка всё равно мягче</div>
+</section>
+
+<section class="sec">
+  <div class="wrap" style="display:grid;gap:10px">
+    <h2>Полоса: мама и моющий пылесос</h2>
+    <p>Пропорция 16:3, это в три раза уже, чем 16:9. Пылесос едет через всю ширину, мама летит за ним. Кадр в начале и в конце пустой, поэтому петля бесшовная.</p>
+  </div>
+  <div class="strip blue"><video src="strip_mom_blue.mp4" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>strip_mom_blue.mp4</b> · фон приведён к ровному #005BFF</div>
+  <div class="gap"></div>
+  <div class="strip"><video src="strip_mom_white.mp4" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>strip_mom_white.mp4</b> · фон чисто белый, тень сохранена</div>
+</section>
+
+<section class="sec">
+  <div class="wrap" style="display:grid;gap:10px">
+    <h2>Полоса: кот на роботе-пылесосе</h2>
+    <p>Сначала кот проезжает один слева направо, потом возвращается справа налево и везёт подарки. Два файла играют по очереди.</p>
+  </div>
+  <div class="strip seq" data-seq="strip_cat_solo_white.mp4,strip_cat_gifts_white.mp4"><video autoplay muted playsinline src="strip_cat_solo_white.mp4"></video></div>
+  <div class="file"><b>strip_cat_solo_white.mp4</b> → <b>strip_cat_gifts_white.mp4</b></div>
+  <div class="gap"></div>
+  <div class="strip blue seq" data-seq="strip_cat_solo_blue.mp4,strip_cat_gifts_blue.mp4"><video autoplay muted playsinline src="strip_cat_solo_blue.mp4"></video></div>
+  <div class="file"><b>strip_cat_solo_blue.mp4</b> → <b>strip_cat_gifts_blue.mp4</b> · на синем плащ белый, синий на этом фоне пропадает</div>
+</section>
+
+<style>
+.corner{position:relative;margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:clamp(320px,46vw,560px);display:grid;align-content:start;padding-top:40px;padding-bottom:40px}
+.corner .txt{display:grid;gap:10px;max-width:46ch}
+.corner video{position:absolute;bottom:0;height:78%;width:auto}
+.corner.r video{right:clamp(16px,6vw,96px)}
+.corner.l video{left:clamp(16px,6vw,96px)}
+.corner.l .txt{justify-self:end;text-align:left}
+.corner h2{font-size:clamp(20px,2.6vw,30px)}
+</style>
+<section class="sec">
+  <div class="wrap" style="display:grid;gap:10px">
+    <h2>Фигуры в угол, белый фон, финал 1080p</h2>
+    <p>Фон вычищен в чистый белый, поэтому фигура встаёт на белую страницу без рамки и в любом размере. Первый и последний кадр совпадают, петля бесшовная.</p>
+  </div>
+  <div class="corner r wrap">
+    <div class="txt"><h2>Дедушка танцует в правом углу</h2><p>Наушники, золотой зуб, шесть секунд танца на месте.</p></div>
+    <video src="corner_grandpa_white_crop.mp4" autoplay muted loop playsinline></video>
+  </div>
+  <div class="file"><b>corner_grandpa_white_1080_crop.mp4</b> · 698×1030, полный кадр 1920×1080: corner_grandpa_white_1080.mp4</div>
+  <div class="corner l wrap">
+    <div class="txt"><h2>Парень висит на телефоне в левом углу</h2><p>Телефон тянет его вверх, как воздушный шар. Тень на полу отдельно от ног.</p></div>
+    <video src="corner_guy_white_crop.mp4" autoplay muted loop playsinline></video>
+  </div>
+  <div class="file"><b>corner_guy_white_1080_crop.mp4</b> · 482×1080, полный кадр 1920×1080: corner_guy_white_1080.mp4</div>
+</section>
+
+<style>
+.bg{position:relative;margin-top:22px}
+.bg video{width:100%;height:auto}
+.bg .over{position:absolute;inset:0;display:grid;align-content:center;color:#fff;padding:0 clamp(16px,6vw,96px)}
+.bg .over h2{max-width:14ch}
+.bg.right .over{justify-items:end;text-align:right}
+</style>
+<section class="sec">
+  <div class="wrap" style="display:grid;gap:10px">
+    <h2>Фигуры на брендовом фоне, финал 1080p</h2>
+    <p>Кадр 16:9 целиком как фон раздела: герой в углу, остальное место под текст. Фон здесь живой студийный, с мягким светом, в плоский цвет не приведён.</p>
+  </div>
+  <div class="bg"><video src="bg_grandpa_blue.mp4" autoplay muted loop playsinline></video><div class="over"><h2>Здесь встаёт заголовок раздела</h2></div></div>
+  <div class="file"><b>grandpa_blue_1080p.mp4</b> · общий план, дедушка в правом нижнем углу</div>
+  <div class="bg right"><video src="bg_guy_pink.mp4" autoplay muted loop playsinline></video><div class="over"><h2>Здесь встаёт заголовок раздела</h2></div></div>
+  <div class="file"><b>guy_pink_1080p.mp4</b></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin-top:22px}
+.grid figure{margin:0;display:grid;gap:6px}
+.grid video{width:100%;border-radius:6px}
+.grid figcaption{font-size:13px;color:var(--mute)}
+footer{padding:56px 0 64px}
+</style>
+<section class="sec">
+  <div class="wrap" style="display:grid;gap:10px">
+    <h2>Первый заход, крупнее</h2>
+    <p>Те же сцены в кадре 21:9, герой занимает почти всю высоту. В полосу 16:3 они не помещаются, годятся как широкие вставки.</p>
+  </div>
+  <div class="wrap">
+    <div class="grid" id="close"></div>
+  </div>
+</section>
+<footer></footer>
+
+<script>
+// полосы с двумя файлами: играют по очереди
+document.querySelectorAll('.seq').forEach(function(box){
+  var list=box.dataset.seq.split(','), i=0, v=box.querySelector('video');
+  v.addEventListener('ended',function(){ i=(i+1)%list.length; v.src=list[i]; v.play().catch(function(){}); });
+});
+// первые крупные дубли
+var close=[['close_mom_blue.mp4','мама, синий'],['close_mom_white.mp4','мама, белый'],['close_cat_solo_white.mp4','кот один, белый'],['close_cat_gifts_white.mp4','кот с подарками, белый'],['close_cat_solo_blue.mp4','кот один, синий'],['close_cat_gifts_blue.mp4','кот с подарками, синий'],['close_cat_solo_white_seedance720.mp4','кот один, Seedance 2.6, 720p']];
+var g=document.getElementById('close');
+close.forEach(function(c){
+  var f=document.createElement('figure'), v=document.createElement('video'), cap=document.createElement('figcaption');
+  v.src=c[0]; v.muted=true; v.loop=true; v.autoplay=true; v.playsInline=true; v.setAttribute('playsinline','');
+  cap.textContent=c[0]+' · '+c[1];
+  f.appendChild(v); f.appendChild(cap); g.appendChild(f);
+});
+</script>
+<script>
+// ссылки на скачивание под каждым роликом
+(function(){
+  var extra={
+    'corner_grandpa_white_crop.mp4':[['corner_grandpa_white.mp4','полный кадр','corner_grandpa_white_1080.mp4']],
+    'corner_guy_white_crop.mp4':[['corner_guy_white.mp4','полный кадр','corner_guy_white_1080.mp4']],
+    'bg_grandpa_blue.mp4':[['orig_grandpa_blue_1080p.mp4','оригинал','grandpa_blue_1080p.mp4']],
+    'bg_guy_pink.mp4':[['orig_guy_pink_1080p.mp4','оригинал','guy_pink_1080p.mp4']]
+  };
+  var names={
+    'corner_grandpa_white_crop.mp4':'corner_grandpa_white_1080_crop.mp4','corner_guy_white_crop.mp4':'corner_guy_white_1080_crop.mp4',
+    'bg_grandpa_blue.mp4':'grandpa_blue_1080p_web.mp4','bg_guy_pink.mp4':'guy_pink_1080p_web.mp4'
+  };
+  function link(href,label,name){
+    var a=document.createElement('a'); a.className='dl'; a.href=href; a.setAttribute('download',name||href);
+    a.textContent=label; return a;
+  }
+  document.querySelectorAll('video').forEach(function(v){
+    var box=v.closest('.strip,.corner,.bg'), cap=box?box.nextElementSibling:(v.parentNode.querySelector('figcaption'));
+    if(!cap) return;
+    var list=box&&box.dataset.seq?box.dataset.seq.split(','):[v.getAttribute('src')];
+    list.forEach(function(f,i){
+      cap.appendChild(link(f, list.length>1?('Скачать '+(i+1)):'Скачать', names[f]));
+      (extra[f]||[]).forEach(function(e){ cap.appendChild(link(e[0],'Скачать '+e[1],e[2])); });
+    });
+  });
+})();
+</script>
+</body>
+</html>
