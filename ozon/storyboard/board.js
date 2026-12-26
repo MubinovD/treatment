@@ -40,7 +40,10 @@ function slide(v,base){
     i.loading="lazy";i.alt=name;i.src=url;z.setAttribute("aria-label","Увеличить кадр "+name);z.append(i);z.onclick=()=>zoom(url,z);cell.append(z);
     if(src){const b=el("button","pl","Play");b.setAttribute("aria-pressed","false");b.setAttribute("aria-label","Видео: "+name);b.onclick=()=>play(cell,b,src);cell.append(b)}
     fr.append(cell)});
-  const l=el("div");l.append(el("p","c",[v.c,v.tc,v.p,v.h].filter(Boolean).join(", ")),el("h2",0,v.t),el("p","d",v.d));tx.append(l);
+  const l=el("div");l.append(el("p","c",[v.c,v.tc,v.p,v.h].filter(Boolean).join(", ")),el("h2",0,v.t));
+  (v.q||[]).forEach(q=>{const g=el("div","q");g.append(el("p","qk",q.k),el("p","qr",q.r));if(q.l)g.append(el("p","ql",q.l));l.append(g)});
+  if(v.u)l.append(el("p","u",v.u));
+  l.append(el("p","d",v.d));tx.append(l);
   if(v.w||v.s.length||v.i.length){const r=el("div");
     if(v.s.length){const s=el("div","st");v.s.forEach(x=>s.append(el("span",0,x)));r.append(s)}
     if(v.w)r.append(el("p","w",v.w));

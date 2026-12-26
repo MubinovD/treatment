@@ -15,6 +15,7 @@
 <script>OzonBoard.mount(document.getElementById("sb-uz"), "UZ", {base: "/ozon/storyboard/"})</script>
 ```
 
+- Реплики и слоганы стоят в `data.js`, поле `q`, пометки об изменениях сценария в поле `u`. Чтобы убрать пометку, удалите `u`. Казахским буквам нужен шрифт `../style/f/onest-cyrillic-ext-wght-normal.woff2`, подключение есть в `index.html`.
 - Один кадр на слайд: `{base: "...", only: ["uz-3a"]}`. Номера кадров лежат в `data.js`, поле `id`.
 - Боковые поля блок берёт из переменной `--g` страницы.
 - При смене слайда вызвать `OzonBoard.stop()`.
