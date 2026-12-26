@@ -36,7 +36,7 @@ video{display:block;max-width:100%}
 </style>
 <header class="wrap top">
   <h1><span class="o">Ozon.</span> Элементы лендинга</h1>
-  <p class="meta">26.12. Сверху новые драфты: кот бежит, змей, сумаляк. Парень и дедушка в финале 1080p. У полос под каждой подписано, финал это или драфт.</p>
+  <p class="meta">26.12. Сверху новое: кот без фона, буква «О», неоновые надписи разделов. Ниже кот бежит, змей, сумаляк и полосы. Под каждым файлом подписано, финал это или драфт.</p>
 </header>
 
 <style>
@@ -49,6 +49,91 @@ video{display:block;max-width:100%}
 .strip:not(.blue) video,.corner video,.bg.white video{filter:brightness(1.03)}
 .gap{height:26px}
 </style>
+<!--ADD:START-->
+<style>
+.cut{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin-top:22px}
+.cut figure{margin:0;display:grid;gap:6px;align-content:start}
+.cut figcaption,.signs figcaption{font-size:13px;color:var(--mute)}
+.cut figcaption b,.signs figcaption b{color:var(--ink);font-weight:500}
+.tile{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.tile.blue{background:var(--blue);border-color:var(--blue)}
+.tile.pink{background:var(--pink);border-color:var(--pink)}
+.tile.green{background:#0e9f45;border-color:#0e9f45}
+.tile video,.tile img{display:block;width:100%;height:100%;object-fit:contain}
+.tile:not(.blue):not(.pink) video{filter:brightness(1.03)}
+.signs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:22px}
+.signs{align-items:start}
+.signs figure{margin:0;display:grid;gap:6px}
+.signs video,.signs img{display:block;width:100%;height:auto;border-radius:6px}
+</style>
+
+<section class="sec">
+  <div class="wrap" style="display:grid;gap:10px">
+    <h2>Кот без фона: спереди и со спины</h2>
+    <p>Кадры и видео из чата с виньетками, сняты на зелёном. Фон убран, тень под пылесосом осталась. Файл с прозрачностью встаёт на любой цвет.</p>
+  </div>
+  <div class="cut wrap">
+    <figure><div class="tile" style="aspect-ratio:588/688"><video src="cat_front_white.mp4" autoplay muted loop playsinline></video></div><figcaption data-dl="cat_front_alpha.webm|прозрачный WebM;cat_front_green.mp4|оригинал на зелёном"><b>cat_front_white.mp4</b> · спереди, 5 с, подмигивает</figcaption></figure>
+    <figure><div class="tile blue" style="aspect-ratio:588/688"><video src="cat_front_blue.mp4" autoplay muted loop playsinline></video></div><figcaption><b>cat_front_blue.mp4</b> · на синем #005BFF</figcaption></figure>
+    <figure><div class="tile pink" style="aspect-ratio:588/688"><video src="cat_front_pink.mp4" autoplay muted loop playsinline></video></div><figcaption><b>cat_front_pink.mp4</b> · на розовом #F91155</figcaption></figure>
+<!--CATBACK-->
+  </div>
+  <div class="cut wrap">
+    <figure><div class="tile" style="aspect-ratio:832/1014"><img src="cat_front.png" alt="Кот спереди на роботе-пылесосе, вырезан" data-asset></div><figcaption><b>cat_front.png</b> · кадр спереди, прозрачный фон</figcaption></figure>
+    <figure><div class="tile pink" style="aspect-ratio:832/1014"><img src="cat_front.png" alt="Тот же кадр на розовом" ></div><figcaption>тот же файл на розовом</figcaption></figure>
+    <figure><div class="tile" style="aspect-ratio:860/1010"><img src="cat_back.png" alt="Кот со спины на роботе-пылесосе, вырезан" data-asset></div><figcaption><b>cat_back.png</b> · кадр со спины, прозрачный фон</figcaption></figure>
+    <figure><div class="tile blue" style="aspect-ratio:860/1010"><img src="cat_back.png" alt="Тот же кадр на синем"></div><figcaption>тот же файл на синем</figcaption></figure>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap" style="display:grid;gap:10px">
+    <h2>Буква «О»: объёмная и неоновая</h2>
+    <p>Глянцевая «О» в двух фирменных цветах: катится по полосе, крутится на месте и лежит вырезанным кадром с прозрачным фоном. Ниже неоновая «О» и неоновый логотип в стиле надписей.</p>
+  </div>
+  <div class="strip"><video src="strip_o_white.mp4" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>strip_o_white.mp4</b> · синяя «О» катится слева направо, полоса 16:3, драфт 480p</div>
+  <div class="gap"></div>
+  <div class="strip blue"><video src="strip_o_blue.mp4" autoplay muted loop playsinline></video></div>
+  <div class="file"><b>strip_o_blue.mp4</b> · розовая «О» катится справа налево, драфт 480p</div>
+  <div class="cut wrap">
+    <figure><div class="tile" style="aspect-ratio:330/314"><video src="o_spin_blue_white.mp4" autoplay muted loop playsinline></video></div><figcaption data-dl="o_spin_blue_alpha.webm|прозрачный WebM"><b>o_spin_blue_white.mp4</b> · крутится на месте, петля 5 с</figcaption></figure>
+    <figure><div class="tile pink" style="aspect-ratio:330/314"><video src="o_spin_blue_pink.mp4" autoplay muted loop playsinline></video></div><figcaption><b>o_spin_blue_pink.mp4</b> · на розовом</figcaption></figure>
+    <figure><div class="tile" style="aspect-ratio:330/314"><video src="o_spin_pink_white.mp4" autoplay muted loop playsinline></video></div><figcaption data-dl="o_spin_pink_alpha.webm|прозрачный WebM"><b>o_spin_pink_white.mp4</b> · розовая, петля 5 с</figcaption></figure>
+    <figure><div class="tile blue" style="aspect-ratio:330/314"><video src="o_spin_pink_blue.mp4" autoplay muted loop playsinline></video></div><figcaption><b>o_spin_pink_blue.mp4</b> · на синем</figcaption></figure>
+  </div>
+  <div class="cut wrap">
+    <figure><div class="tile" style="aspect-ratio:1486/1404"><img src="o_blue.png" alt="Синяя объёмная буква О, вырезана" data-asset></div><figcaption><b>o_blue.png</b> · синяя, прозрачный фон</figcaption></figure>
+    <figure><div class="tile pink" style="aspect-ratio:1486/1404"><img src="o_blue.png" alt="Синяя буква О на розовом"></div><figcaption>тот же файл на розовом</figcaption></figure>
+    <figure><div class="tile" style="aspect-ratio:1486/1404"><img src="o_pink.png" alt="Розовая объёмная буква О, вырезана" data-asset></div><figcaption><b>o_pink.png</b> · розовая, прозрачный фон</figcaption></figure>
+    <figure><div class="tile blue" style="aspect-ratio:1486/1404"><img src="o_pink.png" alt="Розовая буква О на синем"></div><figcaption>тот же файл на синем</figcaption></figure>
+  </div>
+  <div class="signs wrap">
+    <figure><video src="neon_o.mp4" poster="neon_o.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_o.jpg|кадр JPG"><b>neon_o.mp4</b> · неоновая «О», 16:9</figcaption></figure>
+    <figure><video src="neon_ozon.mp4" poster="neon_ozon.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_ozon.jpg|кадр JPG"><b>neon_ozon.mp4</b> · неоновый логотип</figcaption></figure>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap" style="display:grid;gap:10px">
+    <h2>Неоновые надписи разделов</h2>
+    <p>Тот же неон, что в общем кадре с семьёй: белые трубки по контуру букв на синей стене. Буквы загораются по одной, один раз мигают и гаснут в конце петли. Каждая надпись 1920×814, 6 секунд.</p>
+  </div>
+  <div class="signs wrap">
+    <figure><video src="neon_visual.mp4" poster="neon_visual.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_visual.jpg|кадр JPG"><b>neon_visual.mp4</b> · VISUAL</figcaption></figure>
+    <figure><video src="neon_style.mp4" poster="neon_style.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_style.jpg|кадр JPG"><b>neon_style.mp4</b> · STYLE</figcaption></figure>
+    <figure><video src="neon_casting.mp4" poster="neon_casting.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_casting.jpg|кадр JPG"><b>neon_casting.mp4</b> · CASTING</figcaption></figure>
+    <figure><video src="neon_storyboard.mp4" poster="neon_storyboard.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_storyboard.jpg|кадр JPG"><b>neon_storyboard.mp4</b> · STORYBOARD</figcaption></figure>
+    <figure><video src="neon_animatic.mp4" poster="neon_animatic.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_animatic.jpg|кадр JPG"><b>neon_animatic.mp4</b> · ANIMATIC</figcaption></figure>
+    <figure><video src="neon_story.mp4" poster="neon_story.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_story.jpg|кадр JPG"><b>neon_story.mp4</b> · STORY</figcaption></figure>
+    <figure><video src="neon_music.mp4" poster="neon_music.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_music.jpg|кадр JPG"><b>neon_music.mp4</b> · MUSIC</figcaption></figure>
+    <figure><video src="neon_vignettes.mp4" poster="neon_vignettes.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_vignettes.jpg|кадр JPG"><b>neon_vignettes.mp4</b> · VIGNETTES</figcaption></figure>
+    <figure><video src="neon_rahmat.mp4" poster="neon_rahmat.jpg" autoplay muted loop playsinline></video><figcaption data-dl="neon_rahmat.jpg|кадр JPG"><b>neon_rahmat.mp4</b> · RAHMAT</figcaption></figure>
+<!--NEONMORE-->
+  </div>
+</section>
+
+<!--ADD:END-->
 <section class="sec">
   <div class="wrap" style="display:grid;gap:10px">
     <h2>Новое: кот бежит, змей, сумаляк</h2>
@@ -198,14 +283,20 @@ close.forEach(function(c){
     var a=document.createElement('a'); a.className='dl'; a.href=href; a.setAttribute('download',name||href);
     a.textContent=label; return a;
   }
+  document.querySelectorAll('img[data-asset]').forEach(function(im){
+    var cap=im.closest('figure').querySelector('figcaption'); if(cap) cap.appendChild(link(im.getAttribute('src'),'Скачать PNG'));
+  });
   document.querySelectorAll('video').forEach(function(v){
-    var box=v.closest('.strip,.corner,.bg'), cap=box?box.nextElementSibling:(v.parentNode.querySelector('figcaption'));
+    var box=v.closest('.strip,.corner,.bg'), fig=v.closest('figure'), cap=box?box.nextElementSibling:(fig?fig.querySelector('figcaption'):null);
     if(!cap) return;
     var list=box&&box.dataset.seq?box.dataset.seq.split(','):[v.getAttribute('src')];
     list.forEach(function(f,i){
       cap.appendChild(link(f, list.length>1?('Скачать '+(i+1)):'Скачать', names[f]));
       (extra[f]||[]).forEach(function(e){ cap.appendChild(link(e[0],'Скачать '+e[1],e[2])); });
     });
+  });
+  document.querySelectorAll('[data-dl]').forEach(function(cap){
+    cap.dataset.dl.split(';').forEach(function(x){ var p=x.split('|'); cap.appendChild(link(p[0],'Скачать '+p[1],p[2])); });
   });
 })();
 </script>
