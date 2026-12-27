@@ -143,11 +143,13 @@ a{color:inherit}
 #approach{background:var(--blue);min-height:150vh;overflow:hidden}
 #approach .cols{display:grid;grid-template-columns:repeat(2,minmax(0,25em));gap:clamp(28px,5vw,90px);margin-top:clamp(20px,5vh,70px)}
 #approach .n{font:900 clamp(54px,6vw,110px)/1 Nun,sans-serif;display:block;margin-bottom:.12em;color:transparent;-webkit-text-stroke:2px #fff}
+#approach .all{font:700 clamp(20px,2.1vw,38px)/1.2 MA,sans-serif;max-width:19em;margin-top:clamp(30px,6vh,80px)}
 #approach .kite{position:absolute;right:26%;top:6%;width:clamp(150px,24vw,470px);will-change:transform}
 #approach .box{position:absolute;right:5%;top:62%;width:clamp(110px,15vw,290px);will-change:transform}
 #approach svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #approach .in{position:relative;z-index:2}
-@media(max-width:860px){#approach .cols{grid-template-columns:1fr}#approach .kite{right:2%;top:2%;opacity:.9}#approach .box{top:auto;bottom:3%}}
+@media(max-width:860px){#approach .cols{grid-template-columns:1fr}#approach .all{font:700 clamp(20px,2.1vw,38px)/1.2 MA,sans-serif;max-width:19em;margin-top:clamp(30px,6vh,80px)}
+#approach .kite{right:2%;top:2%;opacity:.9}#approach .box{top:auto;bottom:3%}}
 </style>
 <section class="sec" id="approach" data-scene="approach" data-nav="Подход">
   <svg aria-hidden="true"><line id="string" stroke="rgba(255,255,255,.75)" stroke-width="1.5"/></svg>
@@ -160,6 +162,7 @@ a{color:inherit}
       <div data-r><span class="n">1</span><p><b>Создать визуальный аттракцион, от которого сложно оторваться.</b> Для этого я продумал визуальные гэги для каждой из сцен, а не только для финальной виньетки.</p></div>
       <div data-r><span class="n">2</span><p><b>Не потерять акцент на продукте.</b> Здесь я опирался на свой локальный опыт.</p></div>
     </div>
+    <p class="all" data-r>Я продумал всё: гэги, реализацию и даже написал драфтовый джингл.</p>
   </div>
 </section>
 
@@ -199,39 +202,53 @@ a{color:inherit}
   <p data-r>Мы к этому ещё вернёмся, когда будем говорить про виньетки.</p>
 </section>
 
-<!-- СТРУКТУРА РОЛИКА -->
+<!-- СТРУКТУРА РОЛИКА: путь рисуется по скроллу -->
 <style>
-#structure{--len:7}
-#structure .pin{background:linear-gradient(180deg,var(--blue) 0%,#0b78f4 45%,var(--cyan) 100%);padding:clamp(60px,9vh,110px) var(--g) clamp(26px,5vh,60px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(12px,2.4vh,30px)}
-#structure .ttl{font-size:clamp(34px,5.2vw,96px);margin:0}
-#structure .mid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr);gap:clamp(20px,4vw,70px);align-items:center;min-height:0}
-#structure .num{font:900 clamp(70px,11vw,210px)/.9 Nun,sans-serif;color:transparent;-webkit-text-stroke:2px #fff}
-#structure .name{font:900 clamp(26px,3.1vw,58px)/1.02 Nun,sans-serif;text-transform:uppercase;margin:.15em 0 .3em}
-#structure .note{font-size:.9em;max-width:20em;margin:0;min-height:3em}
-#structure .view{position:relative;aspect-ratio:16/9;max-height:100%;justify-self:end;width:100%}
-#structure .view>*{position:absolute;inset:0;opacity:0;transition:opacity .35s}
-#structure .view>.on{opacity:1}
-#structure .tease{display:grid;place-items:center;text-align:center;border:2px dashed rgba(255,255,255,.8);border-radius:clamp(14px,1.6vw,28px);font:900 clamp(60px,9vw,160px)/1 Nun,sans-serif;background:rgba(0,40,160,.25)}
-#structure .line{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding-top:26px}
-#structure .line::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:rgba(255,255,255,.45)}
-#structure .line i{position:absolute;left:0;top:9px;height:2px;width:100%;background:#fff;transform-origin:0 50%;transform:scaleX(var(--sp,0))}
-#structure .st{position:relative;font:700 clamp(9px,.86vw,14px)/1.2 MA,sans-serif;text-transform:uppercase;letter-spacing:.04em;opacity:.55;transition:opacity .25s;background:none;border:0;text-align:left;padding:0}
-#structure .st::before{content:"";position:absolute;left:0;top:-23px;width:12px;height:12px;border-radius:50%;background:var(--blue);border:2px solid #fff;transition:.25s}
-#structure .st.on{opacity:1}
-#structure .st.on::before{background:#fff;transform:scale(1.5)}
-#structure .grp{position:absolute;top:calc(100% + 6px);left:25%;width:50%;height:14px;border:2px solid rgba(255,255,255,.8);border-top:0;border-radius:0 0 12px 12px}
-#structure .grp span{position:absolute;left:50%;top:100%;transform:translate(-50%,4px);font:700 clamp(9px,.8vw,13px)/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
-#structure .line{margin-bottom:34px}
-@media(max-width:860px){#structure .mid{grid-template-columns:1fr;align-content:center}#structure .num{font-size:64px}#structure .st span{display:none}#structure .note{min-height:0}}
+#structure{--len:4.2}
+#structure .pin{background:linear-gradient(180deg,var(--blue) 0%,#0b78f4 50%,var(--cyan) 100%);padding:clamp(56px,8vh,100px) var(--g) clamp(20px,4vh,50px);display:grid;grid-template-rows:auto minmax(0,1fr)}
+#structure .ttl{font-size:clamp(32px,5vw,92px);margin:0}
+#map{position:relative;min-height:0}
+#map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#map .base{fill:none;stroke:rgba(255,255,255,.28);stroke-width:2;stroke-dasharray:2 9;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#map .draw{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#map .head{position:absolute;left:0;top:0;width:0;height:0;border-left:16px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin:-9px 0 0 -8px;will-change:transform}
+.wp{position:absolute;left:0;top:0;width:0;height:0}
+.wp i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;transition:.3s}
+.wp.sm i{left:-5px;top:-5px;width:10px;height:10px}
+.wp.on i{background:#fff;transform:scale(1.25)}
+.wp div{position:absolute;left:-1px;width:clamp(150px,17vw,300px);opacity:.0;transform:translateY(10px);transition:.35s}
+.wp.on div{opacity:1;transform:none}
+.wp.up div{bottom:22px}.wp.dn div{top:22px}
+.wp.c div{left:auto;right:-1px;text-align:right}
+.wp b{display:block;font:900 clamp(15px,1.55vw,28px)/1.05 Nun,sans-serif;text-transform:uppercase}
+.wp p{margin:.35em 0 0;font-size:clamp(11.5px,.95vw,16px);line-height:1.35;max-width:none}
+.wp small{display:block;margin-top:.35em;font:700 clamp(10px,.72vw,12px)/1 MA,sans-serif;letter-spacing:.08em;opacity:.75}
+.wp.v b{font-size:clamp(12px,1.05vw,18px)}
+.wp.v div{width:clamp(90px,8vw,140px)}
+#vg{position:absolute;opacity:0;transform:translateY(10px);transition:.35s;width:clamp(220px,26vw,440px)}
+#vg.on{opacity:1;transform:none}
+#vg::before{content:"";display:block;height:14px;border:2px solid #fff;border-top:0;border-radius:0 0 14px 14px;margin-bottom:10px}
+#vg b{display:block;font:900 clamp(15px,1.55vw,28px)/1.05 Nun,sans-serif;text-transform:uppercase}
+#vg p{margin:.35em 0 0;font-size:clamp(11.5px,.95vw,16px);line-height:1.35;max-width:none}
+@media(max-width:760px){.wp div{width:56vw}.wp.v div{width:30vw}#vg::before{display:none}.wp p{font-size:11px}}
 </style>
 <section class="scene" id="structure" data-scene="structure" data-nav="Структура ролика">
   <div class="pin">
     <h2 class="ttl">СТРУКТУРА Р<i class="o pk"></i>ЛИКА</h2>
-    <div class="mid">
-      <div><div class="num" id="st-num">01</div><div class="name" id="st-name"></div><p class="note" id="st-note"></p></div>
-      <div class="view" id="st-view"></div>
+    <div id="map">
+      <svg preserveAspectRatio="none" aria-hidden="true"><path class="base"/><path class="draw"/></svg>
+      <div class="head" aria-hidden="true"></div>
+      <div class="wp" data-f=".03" data-side="dn"><i></i><div><b>Интро</b><p>В этой части мы находимся как бы снаружи мира Ozon и ещё не попали внутрь.</p><small>0–4 с</small></div></div>
+      <div class="wp sm" data-f=".17"><i></i><div><b>Переход</b></div></div>
+      <div class="wp" data-f=".30"><i></i><div><b>Мир покупок</b><p>Попадаем внутрь. Здесь сразу несколько людей и действий, в этом мире всё интересно и активно.</p><small>4–6 с</small></div></div>
+      <div class="wp v" data-f=".46"><i></i><div><b>Виньетка 1</b></div></div>
+      <div class="wp v" data-f=".54"><i></i><div><b>Виньетка 2</b></div></div>
+      <div class="wp v" data-f=".62"><i></i><div><b>Виньетка 3</b></div></div>
+      <div class="wp v" data-f=".70"><i></i><div><b>Виньетка 4, финальный гэг</b></div></div>
+      <div id="vg"><b>Виньетки</b><p>Каждая состоит из товара и персонажа. В каждую я добавил визуальный гэг.</p><small style="display:block;margin-top:.4em;font:700 clamp(10px,.72vw,12px)/1 MA,sans-serif;letter-spacing:.08em;opacity:.75">6–17 с</small></div>
+      <div class="wp" data-f=".85"><i></i><div><b>Селебрейшн-шот</b><p>Все герои и товары в одном кадре.</p><small>17–19 с</small></div></div>
+      <div class="wp c" data-f=".985"><i></i><div><b>Хаммеры, логошот</b><p>Товар, цена и логотип.</p><small>19–25 с</small></div></div>
     </div>
-    <div class="line" id="st-line"><i></i><div class="grp"><span>Виньетки</span></div></div>
   </div>
 </section>
 
@@ -580,36 +597,41 @@ for(const h of $$("[data-board]")) mountBoard(h,h.dataset.board);
 window.OZT={boards};
 if(/[?&]edit\b/.test(location.search)){const sc=document.createElement("script");sc.src="a/edit.js?1";document.body.append(sc)}
 
-/* ---------- структура ролика ---------- */
-const STAGES=[
- {n:"Интро",note:"0–4 с. С переходом внутрь буквы «О»",v:"a/st_1.mp4"},
- {n:"Мир покупок",note:"4–6 с",v:"a/st_2.mp4"},
- {n:"Виньетка 1",note:"6–8 с",v:"a/st_3.mp4"},
- {n:"Виньетка 2",note:"8–11 с",v:"a/st_4.mp4"},
- {n:"Виньетка 3",note:"11–14 с",v:"a/st_5.mp4"},
- {n:"Виньетка 4, финальный гэг",note:"14–17 с. Смотрите в аниматике ниже",tease:"?"},
- {n:"Селебрейшн-шот",note:"17–19 с. Смотрите в аниматике ниже",tease:"?"},
- {n:"Хаммеры, логошоты",note:"19–25 с",v:"a/st_6.mp4"}
-];
-const stView=$("#st-view"),stLine=$("#st-line");let stAt=-1;
-STAGES.forEach((s,i)=>{
-  let node;
-  if(s.tease){node=el("div","tease",s.tease)}
-  else{node=el("div","clip");const v=el("video");v.muted=true;v.loop=true;v.playsInline=true;v.preload="none";v.dataset.src=s.v;node.append(v)}
-  stView.append(node);s.node=node;
-  const b=el("button","st");b.append(el("span",null,s.n));b.setAttribute("aria-label",s.n);
-  b.onclick=()=>{const sc=$("#structure"),r=sc.getBoundingClientRect();scrollTo({top:scrollY+r.top+(r.height-innerHeight)*((i+.5)/STAGES.length),behavior:"smooth"})};
-  stLine.append(b);s.btn=b;
-});
-function setStage(i,active){
-  if(i!==stAt){
-    stAt=i;const s=STAGES[i];
-    $("#st-num").textContent=String(i+1).padStart(2,"0");$("#st-name").textContent=s.n;$("#st-note").textContent=s.note||"";
-    STAGES.forEach((o,k)=>{o.node.classList.toggle("on",k===i);o.btn.classList.toggle("on",k===i)});
+/* ---------- структура ролика: путь ---------- */
+const map=$("#map"),mBase=$("#map .base"),mDraw=$("#map .draw"),mHead=$("#map .head"),wps=$$("#map .wp"),vg=$("#vg");
+let mLen=0,mW=0,mH=0,mVert=false;
+function layoutMap(){
+  mW=map.clientWidth;mH=map.clientHeight;if(!mW||!mH) return;
+  mVert=innerWidth<=760;
+  const X=v=>(v*mW).toFixed(1),Y=v=>(v*mH).toFixed(1);
+  const d=mVert
+    ?`M${X(.12)} ${Y(.03)} C${X(.12)} ${Y(.14)},${X(.3)} ${Y(.12)},${X(.3)} ${Y(.24)} S${X(.08)} ${Y(.36)},${X(.12)} ${Y(.5)} S${X(.3)} ${Y(.64)},${X(.24)} ${Y(.76)} S${X(.08)} ${Y(.88)},${X(.12)} ${Y(.98)}`
+    :`M${X(.02)} ${Y(.42)} C${X(.1)} ${Y(.12)},${X(.2)} ${Y(.12)},${X(.28)} ${Y(.42)} S${X(.42)} ${Y(.8)},${X(.52)} ${Y(.6)} S${X(.68)} ${Y(.18)},${X(.8)} ${Y(.36)} S${X(.92)} ${Y(.72)},${X(.985)} ${Y(.6)}`;
+  mBase.setAttribute("d",d);mDraw.setAttribute("d",d);
+  mLen=mDraw.getTotalLength();mDraw.style.strokeDasharray=mLen;
+  let vx0=1e9,vx1=-1e9,vy1=-1e9;
+  for(const w of wps){
+    const f=+w.dataset.f,p=mDraw.getPointAtLength(mLen*f);w._f=f;
+    w.style.transform="translate("+p.x.toFixed(1)+"px,"+p.y.toFixed(1)+"px)";
+    const isV=w.classList.contains("v");
+    w.classList.remove("up","dn");
+    if(mVert){w.classList.add("dn");const dv=w.querySelector("div");dv.style.left="22px";dv.style.top="-10px"}
+    else w.classList.add(w.dataset.side||(isV?"up":(p.y<mH*.46?"up":"dn")));
+    if(isV){vx0=Math.min(vx0,p.x);vx1=Math.max(vx1,p.x);vy1=Math.max(vy1,p.y)}
   }
-  STAGES.forEach((o,k)=>{const v=$("video",o.node);if(!v) return;
-    if(k===i&&active){if(!v.src) v.src=v.dataset.src;if(v.paused) v.play().catch(()=>{})}else if(!v.paused) v.pause()});
+  if(mVert){vg.style.left="60%";vg.style.width="38%";vg.style.top=(mH*.44)+"px";vg._f=.58}
+  else{vg.style.left=(vx0-6)+"px";vg.style.width=(vx1-vx0+12)+"px";vg.style.top=(vy1+26)+"px";vg._f=.7}
 }
+function setMap(sp){
+  if(!mLen) layoutMap();if(!mLen) return;
+  const k=clamp((sp-.04)/.86),L=mLen*k;
+  mDraw.style.strokeDashoffset=(mLen-L).toFixed(1);
+  const p=mDraw.getPointAtLength(L),q=mDraw.getPointAtLength(Math.min(mLen,L+2)),ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+  mHead.style.transform="translate("+p.x.toFixed(1)+"px,"+p.y.toFixed(1)+"px) rotate("+ang.toFixed(1)+"deg)";
+  for(const w of wps) w.classList.toggle("on",k>=w._f-.005);
+  vg.classList.toggle("on",k>=vg._f);
+}
+addEventListener("resize",()=>{mLen=0});
 
 /* ---------- визуал: лента рефов ---------- */
 const REFS=[
@@ -679,7 +701,7 @@ function tick(){
   for(const sc of scenes){
     const r=sc.s.getBoundingClientRect(),sp=clamp(-r.top/Math.max(1,r.height-vh)),vis=r.bottom>0&&r.top<vh;
     sc.s.style.setProperty("--sp",sp.toFixed(4));
-    if(sc.name==="structure"){setStage(Math.min(STAGES.length-1,Math.floor(sp*STAGES.length)),vis)}
+    if(sc.name==="structure"){if(vis) setMap(sp)}
     else if(sc.name==="visual"&&vis){const w=track.scrollWidth-innerWidth;track.style.transform="translateX("+(-Math.max(0,w)*sp).toFixed(1)+"px)"}
     else if(sc.name==="camera"&&vis){
       if(scrub.duration){const t=clamp((sp-.08)/.84)*(scrub.duration-.05);if(Math.abs(t-scrubT)>.02){scrubT=t;scrub.currentTime=t}}
