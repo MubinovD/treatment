@@ -47,10 +47,10 @@ a{color:inherit}
 .pin{position:sticky;top:0;height:100vh;overflow:hidden}
 .ttl{margin:0 0 .45em;font:900 clamp(46px,9.4vw,178px)/.95 Nun,sans-serif;text-transform:uppercase;letter-spacing:-.005em;--p:1}
 .ttl .ch{display:inline-block;--q:clamp(0,calc(var(--p)*2.2 - var(--i)/var(--n,8)),1);opacity:var(--q);transform:translateY(calc((1 - var(--q))*.55em)) rotate(calc((1 - var(--q))*8deg))}
-.ttl .o{display:inline-block;width:.86em;height:.81em;margin:0 -.03em 0 -.05em;vertical-align:-.1em;background:url(a/o_blue.png) center/contain no-repeat;
+.ttl .o{display:inline-block;width:.86em;height:.81em;margin:0 -.03em 0 -.05em;vertical-align:-.1em;background:url(a/o_blue.png?2) center/contain no-repeat;
   --q:clamp(0,calc(var(--p)*1.7 - .25),1);transform:translateY(calc((1 - var(--q))*-1.4em)) rotate(calc((1 - var(--q))*-160deg));opacity:var(--q);filter:drop-shadow(0 .05em .06em rgba(0,20,90,.35))}
-.ttl .o.pk{background-image:url(a/o_pink.png)}
-.ttl .o.sk{background-image:url(a/o_sky.png)}
+.ttl .o.pk{background-image:url(a/o_pink.png?2)}
+.ttl .o.sk{background-image:url(a/o_sky.png?2)}
 .neon{color:transparent;-webkit-text-stroke:clamp(1.5px,.22vw,4px) #fff;filter:drop-shadow(0 0 10px rgba(255,255,255,.55)) drop-shadow(0 0 28px rgba(255,255,255,.25));letter-spacing:.02em}
 .lead{font-weight:700;text-transform:uppercase;letter-spacing:.02em}
 [data-r]{--p:1;opacity:var(--p);transform:translateY(calc((1 - var(--p))*56px))}
@@ -217,7 +217,7 @@ a{color:inherit}
 .wp i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;transition:.3s}
 .wp.sm i{left:-5px;top:-5px;width:10px;height:10px}
 .wp.on i{background:#fff;transform:scale(1.25)}
-.wp div{position:absolute;left:-1px;width:clamp(150px,17vw,300px);opacity:.0;transform:translateY(10px);transition:.35s}
+.wp div{position:absolute;left:-1px;width:clamp(150px,17vw,300px);opacity:.42;transition:.35s}
 .wp.on div{opacity:1;transform:none}
 .wp.up div{bottom:22px}.wp.dn div{top:22px}
 .wp.c div{left:auto;right:-1px;text-align:right}
@@ -226,7 +226,9 @@ a{color:inherit}
 .wp small{display:block;margin-top:.35em;font:700 clamp(10px,.72vw,12px)/1 MA,sans-serif;letter-spacing:.08em;opacity:.75}
 .wp.v b{font-size:clamp(12px,1.05vw,18px)}
 .wp.v div{width:clamp(90px,8vw,140px)}
-#vg{position:absolute;opacity:0;transform:translateY(10px);transition:.35s;width:clamp(220px,26vw,440px)}
+.wp.v p{font-size:clamp(11px,.85vw,14px)}
+.wp.v:has(p) div{width:clamp(120px,11vw,190px)}
+#vg{position:absolute;opacity:.42;transition:.35s;width:clamp(220px,26vw,440px)}
 #vg.on{opacity:1;transform:none}
 #vg::before{content:"";display:block;height:14px;border:2px solid #fff;border-top:0;border-radius:0 0 14px 14px;margin-bottom:10px}
 #vg b{display:block;font:900 clamp(15px,1.55vw,28px)/1.05 Nun,sans-serif;text-transform:uppercase}
@@ -245,9 +247,9 @@ a{color:inherit}
       <div class="wp v" data-f=".46"><i></i><div><b>Виньетка 1</b></div></div>
       <div class="wp v" data-f=".54"><i></i><div><b>Виньетка 2</b></div></div>
       <div class="wp v" data-f=".62"><i></i><div><b>Виньетка 3</b></div></div>
-      <div class="wp v" data-f=".70"><i></i><div><b>Виньетка 4, финальный гэг</b></div></div>
+      <div class="wp v" data-f=".70"><i></i><div><b>Виньетка 4</b><p>Финальный гэг: кадр с котом.</p></div></div>
       <div id="vg"><b>Виньетки</b><p>Каждая состоит из товара и персонажа. В каждую я добавил визуальный гэг.</p><small style="display:block;margin-top:.4em;font:700 clamp(10px,.72vw,12px)/1 MA,sans-serif;letter-spacing:.08em;opacity:.75">6–17 с</small></div>
-      <div class="wp" data-f=".85"><i></i><div><b>Селебрейшн-шот</b><p>Все герои и товары в одном кадре.</p><small>17–19 с</small></div></div>
+      <div class="wp" data-f=".85"><i></i><div><b>Селебрейшн-шот</b><p>Здесь все вместе.</p><small>17–19 с</small></div></div>
       <div class="wp c" data-f=".985"><i></i><div><b>Хаммеры, логошот</b><p>Товар, цена и логотип.</p><small>19–25 с</small></div></div>
     </div>
   </div>
@@ -272,7 +274,7 @@ a{color:inherit}
 .yt:hover{background:#fff;color:var(--blue)}
 </style>
 <section class="anim" id="anim-uz" data-nav="Аниматик UZ">
-  <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub" data-r>Узбекистан</div></div>
+  <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_uz.svg" alt=""><span>Узбекистан</span><img src="a/flag_uz.svg" alt=""></div></div>
   <div class="pwrap"><div class="player" data-grow>
     <video src="a/animatic_uz.mp4" poster="a/animatic_uz.jpg" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
@@ -282,6 +284,10 @@ a{color:inherit}
 <!-- СТОРИБОРД: общее -->
 <style>
 .sbwrap{background:#fff;color:var(--ink)}
+.title-screen .fl{display:flex;align-items:center;justify-content:center;gap:1em;margin-left:0}
+.title-screen .fl span{margin-right:-.42em}
+.title-screen .fl img{height:1.5em;border-radius:.18em;box-shadow:0 6px 16px rgba(0,20,90,.3);transform:rotate(-6deg)}
+.title-screen .fl img:last-child{transform:rotate(6deg)}
 .sbwrap .title-screen{background:#fff}
 .sbwrap .title-screen .tx{mix-blend-mode:multiply}
 .sbwrap .title-screen .ttl{color:var(--blue)}
@@ -338,7 +344,7 @@ a{color:inherit}
 <div class="run" data-run="1"><img src="elements/cat_front.png" alt=""></div>
 
 <section class="anim kz" id="anim-kz" data-nav="Аниматик KZ">
-  <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub" data-r>Казахстан</div></div>
+  <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_kz.svg" alt=""><span>Казахстан</span><img src="a/flag_kz.svg" alt=""></div></div>
   <div class="pwrap"><div class="player" data-grow>
     <video src="a/animatic_kz.mp4" poster="a/animatic_kz.jpg" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
