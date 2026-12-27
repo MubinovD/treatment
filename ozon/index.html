@@ -241,7 +241,7 @@ a{color:inherit}
 
 <!-- СТРУКТУРА РОЛИКА: путь рисуется по скроллу -->
 <style>
-#structure{--len:4.2}
+#structure{--len:6.5}
 #structure .pin{background:linear-gradient(180deg,var(--blue) 0%,#0b78f4 50%,var(--cyan) 100%);padding:clamp(56px,8vh,100px) var(--g) clamp(20px,4vh,50px);display:grid;grid-template-rows:auto minmax(0,1fr)}
 #structure .ttl{font-size:clamp(32px,5vw,92px);margin:0}
 #map{position:relative;min-height:0}
@@ -253,8 +253,15 @@ a{color:inherit}
 .wp i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;transition:.3s}
 .wp.sm i{left:-5px;top:-5px;width:10px;height:10px}
 .wp.on i{background:#fff;transform:scale(1.25)}
-.wp div{position:absolute;left:-1px;width:clamp(150px,17vw,300px);opacity:.42;transition:.35s}
-.wp.on div{opacity:1;transform:none}
+.wp div{position:absolute;left:-1px;width:clamp(150px,17vw,300px)}
+.wp b,.wp small,.wp p,.wp .th{opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+.wp.on b{opacity:1;transform:none}
+.wp.on small{opacity:.75!important;transform:none}
+.wp:not(.on) small{opacity:0!important}
+.wp.tx2 p{opacity:1;transform:none}
+.wp .th{display:block;width:clamp(96px,10.5vw,190px);aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:3px solid #fff;margin:0 0 .6em;box-shadow:0 10px 24px rgba(0,20,90,.35);transform:scale(.4) rotate(-8deg);transform-origin:0 100%}
+.wp.on .th{opacity:1;transform:rotate(-3deg)}
+.wp.c .th{margin-left:auto;transform-origin:100% 100%}
 .wp.up div{bottom:22px}.wp.dn div{top:22px}
 .wp.c div{left:auto;right:-1px;text-align:right}
 .wp b{display:block;font:900 clamp(15px,1.55vw,28px)/1.05 Nun,sans-serif;text-transform:uppercase}
@@ -264,29 +271,30 @@ a{color:inherit}
 .wp.v div{width:clamp(90px,8vw,140px)}
 .wp.v p{font-size:clamp(11px,.85vw,14px)}
 .wp.v:has(p) div{width:clamp(120px,11vw,190px)}
-#vg{position:absolute;opacity:.42;transition:.35s;width:clamp(220px,26vw,440px)}
+#vg{position:absolute;opacity:0;transform:translateY(10px);transition:.4s;width:clamp(200px,20vw,330px)}
 #vg.on{opacity:1;transform:none}
-#vg::before{content:"";display:block;height:14px;border:2px solid #fff;border-top:0;border-radius:0 0 14px 14px;margin-bottom:10px}
+#map .grp{fill:none;stroke:var(--pink);stroke-width:13;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .4s}
+#map .grp.on{opacity:.95}
 #vg b{display:block;font:900 clamp(15px,1.55vw,28px)/1.05 Nun,sans-serif;text-transform:uppercase}
 #vg p{margin:.35em 0 0;font-size:clamp(11.5px,.95vw,16px);line-height:1.35;max-width:none}
-@media(max-width:760px){.wp div{width:56vw}.wp.v div{width:30vw}#vg::before{display:none}.wp p{font-size:11px}}
+@media(max-width:760px){.wp div{width:56vw}.wp.v div{width:30vw}.wp p{font-size:11px}.wp .th{display:none}}
 </style>
 <section class="scene" id="structure" data-scene="structure" data-nav="Структура ролика">
   <div class="pin">
     <h2 class="ttl">СТРУКТУРА Р<i class="o pk"></i>ЛИКА</h2>
     <div id="map">
-      <svg preserveAspectRatio="none" aria-hidden="true"><path class="base"/><path class="draw"/></svg>
+      <svg preserveAspectRatio="none" aria-hidden="true"><path class="base"/><path class="grp"/><path class="draw"/></svg>
       <div class="head" aria-hidden="true"></div>
-      <div class="wp" data-f=".03" data-side="dn"><i></i><div><b>Интро</b><p>В этой части мы находимся как бы снаружи мира Ozon и ещё не попали внутрь.</p><small>0–4 с</small></div></div>
-      <div class="wp sm" data-f=".17"><i></i><div><b>Переход</b></div></div>
-      <div class="wp" data-f=".30"><i></i><div><b>Мир покупок</b><p>Попадаем внутрь. Здесь сразу несколько людей и действий, в этом мире всё интересно и активно.</p><small>4–6 с</small></div></div>
+      <div class="wp" data-f=".03" data-side="dn"><i></i><div><img class="th" src="a/th_intro.jpg" alt="" loading="lazy"><b>Интро</b><p>В этой части мы находимся как бы снаружи мира Ozon и ещё не попали внутрь.</p><small>0–4 с</small></div></div>
+      <div class="wp sm" data-f=".17"><i></i><div><img class="th" src="a/th_trans.jpg" alt="" loading="lazy"><b>Переход</b></div></div>
+      <div class="wp" data-f=".30"><i></i><div><img class="th" src="a/th_world.jpg" alt="" loading="lazy"><b>Мир Ozon</b><p>Пространство, в котором люди активно что-то покупают и чем-то пользуются.</p><small>4–6 с</small></div></div>
       <div class="wp v" data-f=".46"><i></i><div><b>Виньетка 1</b></div></div>
       <div class="wp v" data-f=".54"><i></i><div><b>Виньетка 2</b></div></div>
       <div class="wp v" data-f=".62"><i></i><div><b>Виньетка 3</b></div></div>
-      <div class="wp v" data-f=".70"><i></i><div><b>Виньетка 4</b><p>Финальный гэг: кадр с котом.</p></div></div>
+      <div class="wp v" data-f=".70"><i></i><div><b>Виньетка 4</b><p>Финальный гэг</p></div></div>
       <div id="vg"><b>Виньетки</b><p>Каждая состоит из товара и персонажа. В каждую я добавил визуальный гэг.</p><small style="display:block;margin-top:.4em;font:700 clamp(10px,.72vw,12px)/1 MA,sans-serif;letter-spacing:.08em;opacity:.75">6–17 с</small></div>
-      <div class="wp" data-f=".85"><i></i><div><b>Селебрейшн-шот</b><p>Здесь все вместе.</p><small>17–19 с</small></div></div>
-      <div class="wp c" data-f=".985"><i></i><div><b>Хаммеры, логошот</b><p>Товар, цена и логотип.</p><small>19–25 с</small></div></div>
+      <div class="wp" data-f=".85"><i></i><div><img class="th" src="a/th_celeb.jpg" alt="" loading="lazy"><b>Селебрейшн-шот</b><p>Здесь все вместе.</p><small>17–19 с</small></div></div>
+      <div class="wp c" data-f=".985"><i></i><div><img class="th" src="a/th_hammer.jpg" alt="" loading="lazy"><b>Хаммеры, логошот</b><p>Товар, цена и логотип.</p><small>19–25 с</small></div></div>
     </div>
   </div>
 </section>
@@ -298,7 +306,7 @@ a{color:inherit}
 .title-screen .ttl{font-size:clamp(50px,12.5vw,240px);margin:0}
 .title-screen .sub{font:700 clamp(16px,2.2vw,40px)/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.42em;margin:.9em 0 0 .42em}
 .anim{background:linear-gradient(180deg,var(--cyan) 0%,#0b78f4 38%,var(--blue) 100%)}
-.anim.kz{background:linear-gradient(180deg,#fff 0,#fff 2%,var(--blue) 30%,var(--blue))}
+.anim.kz{background:linear-gradient(180deg,#dfe7f5 0,#dfe7f5 2%,var(--blue) 30%,var(--blue))}
 .player{position:relative;margin:0 auto;width:min(100%,calc((100vh - 120px)*16/9));aspect-ratio:16/9;border-radius:clamp(14px,1.8vw,32px);overflow:hidden;background:#04205f;--p:1;transform:scale(calc(.78 + var(--p)*.22));box-shadow:0 30px 80px rgba(0,20,90,.35)}
 .player video{width:100%;height:100%;object-fit:cover}
 .player .play{position:absolute;inset:0;border:0;background:rgba(0,20,90,.18);display:grid;place-items:center}
@@ -311,32 +319,36 @@ a{color:inherit}
 </style>
 <section class="anim" id="anim-uz" data-nav="Аниматик UZ">
   <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_uz.svg" alt=""><span>Узбекистан</span><img src="a/flag_uz.svg" alt=""></div></div>
-  <div class="pwrap"><div class="player" data-grow>
-    <video src="a/animatic_uz.mp4?3" poster="a/animatic_uz.jpg?3" preload="none" playsinline></video>
+  <div class="pwrap"><p class="note" data-r>Я подготовил аниматик на нейросетях. Сейчас он очень драфтовый и показывает суть сцен, динамику и музыку. Переходы между сценами и всё остальное будет прорабатываться детальнее.</p><div class="player" data-grow>
+    <video src="a/animatic_uz.mp4?3" poster="a/animatic_uz.jpg?4" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
   </div><a class="yt" href="https://youtu.be/zUhYKXmYImQ" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
 </section>
 
 <!-- СТОРИБОРД: общее -->
 <style>
-.sbwrap{background:#fff;color:var(--ink)}
+.sbwrap{background:#dfe7f5;color:var(--ink)}
 .title-screen .fl{display:flex;align-items:center;justify-content:center;gap:1em;margin-left:0}
 .title-screen .fl span{margin-right:-.42em}
-.title-screen .fl img{height:1.5em;border-radius:.18em;box-shadow:0 6px 16px rgba(0,20,90,.3);transform:rotate(-6deg)}
+.title-screen .fl{isolation:isolate;z-index:3!important}
+.title-screen .fl img{height:1.7em;border-radius:.2em;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,20,90,.3);transform:rotate(-6deg)}
+.pwrap .note{max-width:34em;margin:0 auto clamp(22px,4vh,44px);text-align:center}
 .title-screen .fl img:last-child{transform:rotate(6deg)}
-.sbwrap .title-screen{background:#fff}
+.sbwrap .title-screen{background:#dfe7f5}
 .sbwrap .title-screen .tx{mix-blend-mode:multiply}
 .sbwrap .title-screen .ttl{color:var(--blue)}
 .sbwrap .title-screen .sub{color:var(--pink)}
 .shot{position:relative}
 .shot .pin,.shot .flow{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(22px,3.4vw,64px);align-items:center;padding:clamp(50px,8vh,90px) clamp(20px,4vw,72px)}
 .figbox{max-width:calc((100vh - 190px)*16/9);justify-self:end;width:100%}
+.figbox.hasn{max-width:calc((100vh - 330px)*16/9)}
 .shot .flow{min-height:100vh}
-.fig{position:relative;aspect-ratio:16/9;border-radius:clamp(14px,1.7vw,30px);overflow:hidden;background:#eef4ff;cursor:pointer;box-shadow:0 24px 60px rgba(0,60,200,.16)}
+.fig{position:relative;aspect-ratio:16/9;border-radius:clamp(14px,1.7vw,30px);overflow:hidden;background:#fff;cursor:pointer;box-shadow:0 0 0 clamp(5px,.5vw,9px) #fff,0 26px 60px rgba(0,40,140,.26)}
 .fig img,.fig video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fig img{opacity:0;transition:opacity .45s}
 .fig img.on{opacity:1}
-.fig .see{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:.6em;padding:.6em 1em .6em .7em;border-radius:99px;background:var(--blue);color:#fff;font:700 .7em/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.06em;pointer-events:none}
+.fig .see{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:.6em;padding:.6em 1em .6em .7em;border-radius:99px;background:var(--blue);color:#fff;font:700 .7em/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.06em;pointer-events:none;animation:blink 1.5s infinite}
+.fig.playing .see{animation:none}
 .fig .see::before{content:"";border-left:.8em solid #fff;border-top:.5em solid transparent;border-bottom:.5em solid transparent}
 .fig.playing .see::before{border:0;width:.8em;height:.8em;background:#fff;border-radius:2px}
 .fig .dots{position:absolute;right:14px;bottom:16px;display:flex;gap:6px}
@@ -348,17 +360,32 @@ a{color:inherit}
 .alt button.prev{background:var(--ink);animation:none;order:-1}
 .alt:not(.used) .prev{display:none}
 .alt.used button{animation:none}
-.alt em{font:700 13px/1.2 MA,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.05em;color:var(--pink);white-space:nowrap}
+.alt em{font:700 13px/1.2 MA,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.05em;color:var(--pink);white-space:nowrap;animation:emb 1.5s infinite}
+.alt.used em{animation:none}
+@keyframes emb{50%{opacity:.35}}
 @keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(241,17,126,.6)}50%{box-shadow:0 0 0 18px rgba(241,17,126,0);transform:scale(1.08)}}
-.txt .code{display:inline-flex;align-items:center;gap:.6em;font:900 clamp(30px,3.6vw,64px)/1 Nun,sans-serif;color:var(--blue)}
-.txt .code small{font:700 .26em/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:.6em .9em;border-radius:99px;background:var(--pink);color:#fff}
-.txt h3{font:900 clamp(22px,2.3vw,42px)/1.05 Nun,sans-serif;text-transform:uppercase;margin:.25em 0 .5em}
+.txt .code{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.5em;font:700 clamp(13px,1.05vw,18px)/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--blue)}
+.txt .code small{font:700 .8em/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:.6em .9em;border-radius:99px;background:var(--pink);color:#fff}
+.txt h3{font:900 clamp(26px,2.9vw,52px)/1.02 Nun,sans-serif;text-transform:uppercase;margin:.3em 0 .5em;color:var(--blue)}
 .txt p{font-size:.94em;max-width:27em}
 .txt .q{border-left:4px solid var(--pink);padding:.1em 0 .1em .9em;margin:0 0 1em;font-weight:700}
 .txt .q small{display:block;font-weight:500;color:var(--soft);font-size:.82em}
 .txt .q span{display:block;font:700 .62em/1.3 MA,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--pink);margin-bottom:.3em}
-.txt .stk{position:relative;background:#fff5b8;color:#3a2e00;padding:.8em 1em;border-radius:4px;font-size:.78em;line-height:1.4;max-width:24em;margin:0 0 .8em;transform:rotate(-1.2deg);box-shadow:0 8px 18px rgba(60,50,0,.14)}
-.txt .stk:nth-of-type(even){transform:rotate(1deg)}
+.notes{display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:clamp(18px,2.6vh,30px);padding-right:210px}
+.notes:empty{display:none}
+.notes .stk,.txt .stk{position:relative;background:#fff5b8;color:#3a2e00;padding:.8em 1em;border-radius:4px;font-size:.78em;line-height:1.4;max-width:24em;margin:0 0 .8em;transform:rotate(-1.2deg);box-shadow:0 8px 18px rgba(60,50,0,.14)}
+.txt .stk:nth-of-type(even),.notes .stk:nth-of-type(even){transform:rotate(1deg)}
+.notes .stk{margin:0;max-width:34em;font-size:.74em}
+.figbox{display:flex;flex-direction:column}.figbox .alt{order:2;position:absolute;right:0;top:calc(100% + 14px);margin:0}.figbox.hasn .alt{top:auto;bottom:0}
+.aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(22px,4vw,70px);align-items:center;margin:0 clamp(20px,4vw,72px) clamp(40px,8vh,90px);padding:clamp(26px,3.4vw,56px);border-radius:clamp(18px,2.2vw,38px);background:var(--blue);color:#fff}
+.aside.np{grid-template-columns:1fr;background:var(--pink)}
+.aside em{display:block;font:700 clamp(12px,.9vw,15px)/1 MA,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.16em;opacity:.8;margin-bottom:.8em}
+.aside h4{font:900 clamp(24px,2.8vw,50px)/1.02 Nun,sans-serif;text-transform:uppercase;margin:0 0 .45em}
+.aside p{margin:0;max-width:34em}
+.aside.np p{font-size:1.12em;max-width:40em}
+.aside figure{margin:0}.aside img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:clamp(12px,1.4vw,24px);display:block}
+.aside figcaption{font-size:.62em;opacity:.75;margin-top:.7em}
+@media(max-width:900px){.aside{grid-template-columns:1fr}.notes{padding-right:0}.figbox .alt{position:static;justify-content:flex-end;margin-top:12px}}
 .txt .pic{display:flex;gap:12px;align-items:center;font-size:.72em;color:var(--soft);margin:0 0 1em}
 .txt .pic img{width:120px;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
 .txt .meta{font:700 .66em/1.4 MA,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
@@ -381,8 +408,8 @@ a{color:inherit}
 
 <section class="anim kz" id="anim-kz" data-nav="Аниматик KZ">
   <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_kz.svg" alt=""><span>Казахстан</span><img src="a/flag_kz.svg" alt=""></div></div>
-  <div class="pwrap"><div class="player" data-grow>
-    <video src="a/animatic_kz.mp4?3" poster="a/animatic_kz.jpg?3" preload="none" playsinline></video>
+  <div class="pwrap"><p class="note" data-r>Это казахская версия. Здесь пока стоит узбекский джингл: казахский я просто не успел подготовить. В ролике он, конечно же, будет на казахском языке.</p><div class="player" data-grow>
+    <video src="a/animatic_kz.mp4?3" poster="a/animatic_kz.jpg?4" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
   </div><a class="yt" href="https://youtu.be/eQAW5KbpKDY" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
 </section>
@@ -599,7 +626,7 @@ a{color:inherit}
   </div>
 </section>
 
-<script src="a/sb.js?1"></script>
+<script src="a/sb.js?2"></script>
 <script>
 (function(){
 "use strict";
@@ -640,8 +667,10 @@ function mountBoard(host,ver){
     if(multi) sec.style.setProperty("--len",1+0.75*(maxF-1)+0.35);
     const inner=el("div",multi?"pin":"flow");
     const figbox=el("div","figbox"),fig=el("div","fig"),txt=el("div","txt");
-    figbox.append(fig);inner.append(figbox,txt);sec.append(inner);host.append(sec);
-    const st={sec,fig,txt,figbox,shot,vi:0,fi:0,multi,video:null};
+    const notes=el("div","notes");figbox.append(fig,notes);inner.append(figbox,txt);sec.append(inner);host.append(sec);
+    for(const a of shot.a||[]){const b=el("section","aside"+(a.f?"":" np")),t=el("div");t.append(el("em",null,"Отступление"),el("h4",null,a.h),el("p",null,a.text));b.append(t);
+      if(a.f){const fg=el("figure"),im=new Image();im.src=F+a.f+".jpg";im.alt=a.h;im.loading="lazy";fg.append(im,el("figcaption",null,a.cap||""));b.append(fg)}host.append(b)}
+    const st={sec,fig,txt,figbox,notes,shot,vi:0,fi:0,multi,video:null};
     if(shot.v.length>1){
       const alt=el("div","alt"),nx=el("button",null,"›"),pv=el("button","prev","‹"),lab=el("em");
       nx.setAttribute("aria-label","Следующий дубль");pv.setAttribute("aria-label","Предыдущий дубль");
@@ -655,12 +684,13 @@ function mountBoard(host,ver){
   }
 }
 function clipSrc(m){return m?(m[0]==="@"?"a/"+m.slice(1)+".mp4":V+m+".mp4"):""}
-function stopClip(st){if(st.video){st.video.pause();st.video.remove();st.video=null;st.fig.classList.remove("playing");const s=$(".see",st.fig);if(s)s.textContent="Смотреть дубль"}}
+function seeLabel(st){const v=st.shot.v[st.vi],m=(v.mm&&v.mm[Math.max(0,st.fi)])||v.m;return m&&m[0]==="@"?"Смотреть в аниматике":"Смотреть дубль"}
+function stopClip(st){if(st.video){st.video.pause();st.video.remove();st.video=null;st.fig.classList.remove("playing");const s=$(".see",st.fig);if(s)s.textContent=seeLabel(st)}}
 function toggleClip(st){
-  const v=st.shot.v[st.vi];if(!v.m) return;
+  const v=st.shot.v[st.vi];if(!v.m) return;const m=(v.mm&&v.mm[Math.max(0,st.fi)])||v.m;
   if(st.video){stopClip(st);return}
   for(const o of boards) if(o!==st) stopClip(o);
-  const vid=el("video");vid.src=clipSrc(v.m);vid.loop=true;vid.playsInline=true;vid.autoplay=true;vid.muted=v.m[0]!=="@";
+  const vid=el("video");vid.src=clipSrc(m);vid.loop=true;vid.playsInline=true;vid.autoplay=true;vid.muted=m[0]!=="@";
   st.fig.insertBefore(vid,$(".see",st.fig));st.video=vid;st.fig.classList.add("playing");
   $(".see",st.fig).textContent="К рисунку";
   vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})});
@@ -668,17 +698,18 @@ function toggleClip(st){
 function setVar(st,vi,first){
   stopClip(st);st.vi=vi;const v=st.shot.v[vi],n=st.shot.v.length;
   st.fig.replaceChildren();
-  v.f.forEach((f,i)=>{const im=new Image();im.src=F+f+".jpg";im.alt=v.c+" "+(v.t||"")+(v.f.length>1?", точка "+LET[i]:"");im.loading="lazy";if(i===0)im.className="on";st.fig.append(im)});
-  if(v.m){st.fig.append(el("span","see","Смотреть дубль"));st.fig.style.cursor="pointer"}else st.fig.style.cursor="default";
+  v.f.forEach((f,i)=>{const im=new Image();im.src=F+f+".jpg";im.alt="Сцена "+st.shot.n+" "+(v.t||"")+(v.f.length>1?", точка "+LET[i]:"");im.loading="lazy";if(i===0)im.className="on";st.fig.append(im)});
+  if(v.m){st.fig.append(el("span","see",seeLabel(st)));st.fig.style.cursor="pointer"}else st.fig.style.cursor="default";
   if(v.f.length>1){const d=el("div","dots");v.f.forEach((_,i)=>{const b=el("b",i?"":"on",LET[i]);d.append(b)});st.fig.append(d)}
   st.fi=-1;
   const t=st.txt;t.replaceChildren();
-  const code=el("div","code",v.c);if(vi>0)code.append(el("small",null,"Запасной дубль"));
+  const code=el("div","code","Сцена "+st.shot.n);if(vi>0)code.append(el("small",null,"Запасной дубль"));
   t.append(code);if(v.t)t.append(el("h3",null,v.t));
   para(t,v.d);
   for(const q of v.q||[]){const b=el("div","q");b.append(el("span",null,q.k),document.createTextNode("«"+q.r+"»"));if(q.l)b.append(el("small",null,q.l));t.append(b)}
   for(const p of v.i||[]){const b=el("div","pic");const im=new Image();im.src=F+p.f+".jpg";im.alt=p.cap||p.c||"";im.loading="lazy";b.append(im,el("span",null,p.cap||p.c||""));t.append(b)}
-  for(const s of v.s||[]){if(/^В трит/i.test(s)) continue;t.append(el("div","stk",s))}
+  st.notes.replaceChildren();for(const s of v.s||[]){if(/^В трит/i.test(s)) continue;st.notes.append(el("div","stk",s))}
+  st.figbox.classList.toggle("hasn",st.notes.childElementCount>0);
   const m=[v.p&&"Товар: "+v.p,v.h&&"Персонаж: "+v.h].filter(Boolean);if(m.length)t.append(el("div","meta",m.join(" · ")));
   if(st.lab) st.lab.textContent=vi===0?"Есть альтернативные дубли: "+(n-1):"Дубль "+(vi+1)+" из "+n;
   if(!first){st.fig.classList.remove("swap");t.classList.remove("swap");void st.fig.offsetWidth;st.fig.classList.add("swap");t.classList.add("swap")}
@@ -690,7 +721,7 @@ window.OZT={boards};
 if(/[?&]edit\b/.test(location.search)){const sc=document.createElement("script");sc.src="a/edit.js?1";document.body.append(sc)}
 
 /* ---------- структура ролика: путь ---------- */
-const map=$("#map"),mBase=$("#map .base"),mDraw=$("#map .draw"),mHead=$("#map .head"),wps=$$("#map .wp"),vg=$("#vg");
+const mGrp=$("#map .grp"),map=$("#map"),mBase=$("#map .base"),mDraw=$("#map .draw"),mHead=$("#map .head"),wps=$$("#map .wp"),vg=$("#vg");
 let mLen=0,mW=0,mH=0,mVert=false;
 function layoutMap(){
   mW=map.clientWidth;mH=map.clientHeight;if(!mW||!mH) return;
@@ -699,8 +730,8 @@ function layoutMap(){
   const d=mVert
     ?`M${X(.12)} ${Y(.03)} C${X(.12)} ${Y(.14)},${X(.3)} ${Y(.12)},${X(.3)} ${Y(.24)} S${X(.08)} ${Y(.36)},${X(.12)} ${Y(.5)} S${X(.3)} ${Y(.64)},${X(.24)} ${Y(.76)} S${X(.08)} ${Y(.88)},${X(.12)} ${Y(.98)}`
     :`M${X(.02)} ${Y(.42)} C${X(.1)} ${Y(.12)},${X(.2)} ${Y(.12)},${X(.28)} ${Y(.42)} S${X(.42)} ${Y(.8)},${X(.52)} ${Y(.6)} S${X(.68)} ${Y(.18)},${X(.8)} ${Y(.36)} S${X(.92)} ${Y(.72)},${X(.985)} ${Y(.6)}`;
-  mBase.setAttribute("d",d);mDraw.setAttribute("d",d);
-  mLen=mDraw.getTotalLength();mDraw.style.strokeDasharray=mLen;
+  mBase.setAttribute("d",d);mDraw.setAttribute("d",d);mGrp.setAttribute("d",d);
+  mLen=mDraw.getTotalLength();mDraw.style.strokeDasharray=mLen;mGrp.style.strokeDasharray="0 "+(mLen*.455).toFixed(1)+" "+(mLen*.25).toFixed(1)+" "+mLen;
   let vx0=1e9,vx1=-1e9,vy1=-1e9;
   for(const w of wps){
     const f=+w.dataset.f,p=mDraw.getPointAtLength(mLen*f);w._f=f;
@@ -711,17 +742,22 @@ function layoutMap(){
     else w.classList.add(w.dataset.side||(isV?"up":(p.y<mH*.46?"up":"dn")));
     if(isV){vx0=Math.min(vx0,p.x);vx1=Math.max(vx1,p.x);vy1=Math.max(vy1,p.y)}
   }
-  if(mVert){vg.style.left="60%";vg.style.width="38%";vg.style.top=(mH*.44)+"px";vg._f=.58}
-  else{vg.style.left=(vx0-6)+"px";vg.style.width=(vx1-vx0+12)+"px";vg.style.top=(vy1+26)+"px";vg._f=.7}
+  if(mVert){vg.style.left="60%";vg.style.width="38%";vg.style.top=(mH*.44)+"px"}
+  else{const pm=mDraw.getPointAtLength(mLen*.5);vg.style.left=(pm.x+46)+"px";vg.style.top=(pm.y+30)+"px"}
+  vg._f=.7;mStops=wps.map(w=>w._f).sort((a,b)=>a-b);
 }
+let mStops=[];
 function setMap(sp){
   if(!mLen) layoutMap();if(!mLen) return;
-  const k=clamp((sp-.04)/.86),L=mLen*k;
+  /* стрелка идёт от пункта к пункту и задерживается на каждом */
+  const N=mStops.length,u=clamp((sp-.02)/.94)*N,seg=Math.min(N-1,Math.floor(u)),fr=u-seg;
+  const f0=seg?mStops[seg-1]:0,f1=mStops[seg],e=clamp(fr/.5),ee=e*e*(3-2*e),k=u>=N?1:f0+(f1-f0)*ee,L=mLen*k;
   mDraw.style.strokeDashoffset=(mLen-L).toFixed(1);
   const p=mDraw.getPointAtLength(L),q=mDraw.getPointAtLength(Math.min(mLen,L+2)),ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
   mHead.style.transform="translate("+p.x.toFixed(1)+"px,"+p.y.toFixed(1)+"px) rotate("+ang.toFixed(1)+"deg)";
-  for(const w of wps) w.classList.toggle("on",k>=w._f-.005);
-  vg.classList.toggle("on",k>=vg._f);
+  for(const w of wps){const i=mStops.indexOf(w._f),on=k>=w._f-.004;w.classList.toggle("on",on);w.classList.toggle("tx2",on&&(seg>i||fr>.66||u>=N))}
+  const von=k>=vg._f-.004&&(seg>mStops.indexOf(.7)||fr>.66);
+  vg.classList.toggle("on",von);mGrp.classList.toggle("on",k>=.7-.004);
 }
 addEventListener("resize",()=>{mLen=0});
 
@@ -830,7 +866,7 @@ function tick(){
     const r=st.sec.getBoundingClientRect();if(r.bottom<0||r.top>vh) continue;
     const n=st.shot.v[st.vi].f.length;if(n<2) continue;
     const sp=clamp(-r.top/Math.max(1,r.height-vh)),fi=Math.min(n-1,Math.floor(sp*n*.999));
-    if(fi!==st.fi){st.fi=fi;$$("img",st.fig).forEach((im,i)=>im.classList.toggle("on",i===fi));$$(".dots b",st.fig).forEach((b,i)=>b.classList.toggle("on",i===fi))}
+    if(fi!==st.fi){if(st.video&&st.shot.v[st.vi].mm) stopClip(st);st.fi=fi;{const se=$(".see",st.fig);if(se&&!st.video) se.textContent=seeLabel(st)}$$("img",st.fig).forEach((im,i)=>im.classList.toggle("on",i===fi));$$(".dots b",st.fig).forEach((b,i)=>b.classList.toggle("on",i===fi))}
   }
   requestAnimationFrame(tick);
 }
