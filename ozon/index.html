@@ -394,11 +394,11 @@ a{color:inherit}
 .fig .dots b.on{background:var(--pink);transform:scale(1.15)}
 .figbox{position:relative}
 .alt{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px}
-.alt button{width:58px;height:58px;border-radius:50%;border:0;background:var(--pink);color:#fff;font:900 26px/1 Nun,sans-serif;display:grid;place-items:center;animation:blink 1.5s infinite}
+.alt button{width:64px;height:64px;border-radius:50%;border:0;background:var(--pink);color:#fff;font:900 34px/1 Nun,sans-serif;cursor:pointer;display:grid;place-items:center;animation:blink 1.5s infinite}
 .alt button.prev{background:var(--ink);animation:none;order:-1}
 .alt:not(.used) .prev{display:none}
 .alt.used button{animation:none}
-.alt em{font:700 13px/1.2 MA,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.05em;color:var(--pink);white-space:nowrap;animation:emb 1.5s infinite}
+.alt em{font:700 clamp(13px,1.15vw,17px)/1.2 MA,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.05em;color:var(--pink);white-space:nowrap;animation:emb 1.5s infinite}
 .alt.used em{animation:none}
 @keyframes emb{50%{opacity:.35}}
 @keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(241,17,126,.6)}50%{box-shadow:0 0 0 18px rgba(241,17,126,0);transform:scale(1.08)}}
@@ -620,11 +620,12 @@ a{color:inherit}
 #jp time{font:700 .7em/1 MA,sans-serif;padding-right:.8em;font-variant-numeric:tabular-nums}
 #music .sub{margin-top:clamp(16px,3vh,36px)}
 #music .jpl{margin-top:clamp(12px,2vh,24px)}
-#music .brk{margin-top:clamp(20px,4vh,44px);display:inline-flex;align-items:center;gap:.7em;border:2px solid #fff;border-radius:99px;background:none;color:#fff;padding:.7em 1.3em .7em .8em;font:900 clamp(17px,1.5vw,26px)/1 Nun,sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;opacity:var(--p,1);animation:emb 1.4s infinite}
-#music .brk:hover{animation:none;background:#fff;color:var(--blue)}
-#music .brk i{width:1.7em;aspect-ratio:1;border-radius:50%;background:#ffe600;display:grid;place-items:center}
-#music .brk i::after{content:"";border-left:.55em solid #0b1f44;border-top:.36em solid transparent;border-bottom:.36em solid transparent;margin-left:.12em}
-#music .brk small{font:700 .5em/1 MA,sans-serif;letter-spacing:.14em;opacity:.8}
+#music .brk{margin-top:clamp(20px,4vh,44px);display:inline-flex;align-items:center;gap:.7em;border:0;border-radius:99px;background:#ffe600;color:#0b1f44;padding:.75em 1.4em .75em .8em;font:900 clamp(18px,1.7vw,30px)/1 Nun,sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;opacity:var(--p,1);animation:brk 1.3s infinite}
+@keyframes brk{0%,100%{box-shadow:0 0 0 0 rgba(255,230,0,.75);transform:none}50%{box-shadow:0 0 0 20px rgba(255,230,0,0);transform:scale(1.06)}}
+#music .brk:hover{animation:none;background:#fff}
+#music .brk i{width:1.7em;aspect-ratio:1;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+#music .brk i::after{content:"";border-left:.55em solid #fff;border-top:.36em solid transparent;border-bottom:.36em solid transparent;margin-left:.12em}
+#music .brk small{font:700 .5em/1 MA,sans-serif;letter-spacing:.14em;opacity:.7}
 #pop{position:fixed;inset:0;z-index:999;background:rgba(0,16,70,.86);display:none;place-items:center;padding:4vw}
 #pop.on{display:grid}
 #pop .box{width:min(100%,calc((100vh - 8vw - 60px)*16/9));aspect-ratio:16/9;border-radius:clamp(12px,1.6vw,28px);overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.5)}
@@ -845,7 +846,7 @@ function mountBoard(host,ver){
       if(a.f){const fg=el("figure"),im=new Image();im.src=F+a.f+".jpg";im.alt=a.h;im.loading="lazy";fg.append(im,el("figcaption",null,a.cap||""));b.append(fg)}host.append(b)}
     const st={sec,fig,txt,figbox,notes,shot,vi:0,fi:0,multi,video:null};
     if(shot.v.length>1){
-      const alt=el("div","alt"),nx=el("button",null,"›"),pv=el("button","prev","‹"),lab=el("em");
+      const alt=el("div","alt"),nx=el("button",null,"→"),pv=el("button","prev","←"),lab=el("em");
       nx.setAttribute("aria-label","Следующая опция");pv.setAttribute("aria-label","Предыдущая опция");
       alt.append(pv,lab,nx);figbox.append(alt);st.alt=alt;st.lab=lab;
       nx.onclick=e=>{e.stopPropagation();alt.classList.add("used");setVar(st,(st.vi+1)%shot.v.length)};
