@@ -157,10 +157,12 @@ a{color:inherit}
 <!-- ПОДХОД -->
 <style>
 #approach{background:#0a66ee;overflow:hidden;padding-bottom:clamp(60px,9vh,120px)}
-#approach .bgk{position:absolute;right:-7%;top:4%;width:64%;height:auto;aspect-ratio:854/480;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%)}
+#approach .ttl{white-space:nowrap;font-size:clamp(40px,6.4vw,120px)}
+#approach .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,70px);align-items:center}
+#approach .bgk{width:100%;aspect-ratio:854/480;object-fit:cover;border-radius:clamp(14px,1.6vw,28px);display:block;--p:1;opacity:var(--p);transform:scale(calc(.86 + var(--p)*.14))}
 #approach .in{position:relative;z-index:2}
 #approach .lead{max-width:22em}
-#approach .cols{display:grid;grid-template-columns:repeat(2,minmax(0,19em));gap:clamp(24px,4vw,70px);margin-top:clamp(24px,6vh,80px)}
+#approach .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,70px);margin-top:clamp(24px,6vh,80px)}
 #approach .card{background:rgba(0,30,120,.34);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:clamp(18px,2vw,34px);padding:clamp(20px,2.2vw,38px)}
 #approach .card{container-type:inline-size}
 #approach .card h3{font:900 clamp(18px,11.2cqw,40px)/1 Nun,sans-serif;white-space:nowrap;text-transform:uppercase;margin:.5em 0 .35em}
@@ -176,14 +178,16 @@ a{color:inherit}
 #approach .all{text-align:center;font:700 clamp(20px,2.3vw,42px)/1.2 MA,sans-serif;max-width:20em;margin:clamp(60px,14vh,170px) auto 0}
 #approach .dn{display:block;margin:clamp(18px,3vh,36px) auto 0;width:clamp(30px,3vw,46px);height:clamp(30px,3vw,46px);fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:dnb 1.3s ease-in-out infinite}
 @keyframes dnb{0%,100%{transform:none;opacity:1}50%{transform:translateY(10px);opacity:.35}}
-@media(max-width:860px){#approach .cols{grid-template-columns:1fr}#approach .bgk{opacity:.5;right:-30%;width:120%;top:0}}
+@media(max-width:860px){#approach .cols{grid-template-columns:1fr}#approach .top{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#approach .ic *,#approach .dn{animation:none}}
 </style>
 <section class="sec" id="approach" data-nav="Подход">
-  <video class="bgk" data-auto src="elements/new_kite_box_blue.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
   <div class="in">
-    <h2 class="ttl">ПОДХ<i class="o pk"></i>Д</h2>
-    <p class="lead" data-r>В этой работе я хочу совместить две вещи</p>
+    <div class="top">
+      <div><h2 class="ttl">ПОДХ<i class="o pk"></i>Д</h2>
+      <p class="lead" data-r>В этой работе я хочу совместить две вещи</p></div>
+      <video class="bgk" data-auto data-r src="elements/new_kite_box_blue.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+    </div>
     <div class="cols">
       <div class="card" data-r>
         <svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 46 30 92M50 46 70 92M22 92H78"/><g class="spin"><circle cx="50" cy="46" r="32"/><path d="M50 14V78M18 46H82M27.4 23.4 72.6 68.6M72.6 23.4 27.4 68.6"/><circle class="cab" cx="50" cy="14" r="5.5"/><circle class="cab" cx="82" cy="46" r="5.5"/><circle class="cab" cx="50" cy="78" r="5.5"/><circle class="cab" cx="18" cy="46" r="5.5"/></g><circle cx="50" cy="46" r="4" fill="#fff"/></svg>
