@@ -602,7 +602,7 @@ a{color:inherit}
   <div>
     <h2 class="ttl neon" style="font-size:clamp(46px,7vw,130px)">CASTING</h2>
     <p data-r><b>Нейрокастинг позволит создать реалистичного персонажа и контролить его мимику. Можно скормить карту эмоций как базу персонажа.</b></p>
-    <p data-r>Я снимаю много гибридных проектов и вынес оттуда главное: чем больше человеческого мы внесём в ролик, тем лучше. Поэтому от людей на касте предлагаю брать типаж и эмоции. А движения брать от танцоров или других актёров там, где нужны танцевальные элементы.</p>
+    <p data-r>От людей на касте предлагаю брать типаж и эмоции. А движения брать от танцоров или других актёров там, где нужны танцевальные элементы.</p>
   </div>
   <div class="faces">
     <video data-auto data-r src="a/face_1.mp4" poster="a/face_1.jpg" muted loop playsinline preload="none"></video>
@@ -619,6 +619,13 @@ a{color:inherit}
 #shoot{background:linear-gradient(180deg,#f1117e,#ee4fb0 45%,#0468fa);display:grid;align-content:center}
 #shoot .big{font-size:1.25em;max-width:26em}
 #shoot p{max-width:34em}
+#shoot .cmp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,40px);margin-top:clamp(24px,4vh,48px);max-width:1280px}
+#shoot .cmp figure{margin:0;opacity:var(--p,1)}
+#shoot .cmp .player{width:100%;margin:0;transform:none;border-radius:clamp(12px,1.4vw,24px)}
+#shoot .cmp .play i{width:clamp(52px,4.6vw,80px)}
+#shoot .cmp figcaption{margin-top:.8em;font-size:.82em;line-height:1.35}
+#shoot .cmp figcaption b{display:block;font:900 1.35em/1.1 Nun,sans-serif;text-transform:uppercase;letter-spacing:.03em;margin-bottom:.25em}
+@media(max-width:700px){#shoot .cmp{grid-template-columns:1fr}}
 #dance{margin-top:clamp(50px,10vh,120px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(22px,4vw,70px);align-items:center;background:rgba(0,30,120,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:clamp(18px,2.2vw,38px);padding:clamp(24px,3vw,52px)}
 #dance em{display:block;font:700 clamp(12px,.9vw,15px)/1 MA,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.16em;opacity:.8;margin-bottom:.9em}
 #dance .hl{font:700 1.3em/1.25 MA,sans-serif;margin:0 0 .7em}
@@ -630,13 +637,19 @@ a{color:inherit}
 <section class="sec" id="shoot" data-nav="Съёмка">
   <h2 class="ttl">СЪЁМКА</h2>
   <p class="big" data-r><b>Всё будет сниматься с реальных людей.</b></p>
-  <p data-r>Движения мы снимаем по-настоящему, на репетициях, и переносим на героев. Как модель двигается сама и как выходит со снятым движением, покажу на сравнении.</p>
+  <p data-r>Я снимаю много гибридных проектов и вынес оттуда главное: чем больше человеческого мы внесём в ролик, тем лучше.</p>
+  <p data-r>Движения актёров и камеры желательно переносить с отснятого материала, а не писать с пустого промпта. Так мы расставим нужные акценты и получим нужный контроль. Вот два моих видео для примера.</p>
+  <div class="cmp">
+    <figure data-r><div class="player"><img src="a/cmp_prompt.jpg" alt="" loading="lazy"><button class="play" data-yt="umeziTxODP8" aria-label="Смотреть: танец по промпту"><i></i></button></div><figcaption><b>По промпту</b>Движение описано текстом</figcaption></figure>
+    <figure data-r><div class="player"><img src="a/cmp_actor.jpg" alt="" loading="lazy"><button class="play" data-yt="reIW88DbO5Y" aria-label="Смотреть: танец, снятый с актёра"><i></i></button></div><figcaption><b>С актёра</b>Движение снято на видео и перенесено на героя</figcaption></figure>
+  </div>
   <div id="dance">
     <div>
       <em>Отступление про танцы</em>
       <p class="hl" data-r>To be honest, для танцев в этом ролике очень мало времени.</p>
-      <p data-r>Мы всегда должны показывать виньетку с товаром и раскрывать её, а виньеток у нас немало: по четыре в каждом ролике, и ещё есть хаммеры. С таким хроном нужно выбирать: либо мы ставим мюзикл, где все просто поют, либо люди взаимодействуют с товарами.</p>
-      <p data-r><mark>Я за то, чтобы они взаимодействовали.</mark> От танцев я не отказываюсь, но в этом ролике это максимум простые танцевальные па.</p>
+      <p data-r>И дело тут ещё в акцентах: в этом ролике продукт, взаимодействие с ним и гэги важнее, чем просто танцы.</p>
+      <p data-r>Мы всегда должны показывать виньетку с товаром и раскрывать её, а виньеток у нас немало: по четыре в каждом ролике, и ещё есть хаммеры. С таким хроном лучше выбрать что-то одно: креативное взаимодействие с товарами либо мюзикл. Да и по брифу ролик больше про взаимодействие с товарами.</p>
+      <p data-r><mark>Я за то, чтобы они взаимодействовали.</mark> От танцев я не отказываюсь, но в этом ролике это максимум простые танцевальные па. При этом герои должны двигаться бодро.</p>
     </div>
     <div class="clip" data-r><video data-auto src="../ozon-refs/g/04_Xero_dance.mp4" poster="../ozon-refs/g/04_Xero_dance.jpg" muted loop playsinline preload="none"></video></div>
   </div>
