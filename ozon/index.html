@@ -533,9 +533,12 @@ function setVar(st,vi,first){
   const m=[v.p&&"Товар: "+v.p,v.h&&"Персонаж: "+v.h].filter(Boolean);if(m.length)t.append(el("div","meta",m.join(" · ")));
   if(st.lab) st.lab.textContent=vi===0?"Есть альтернативные дубли: "+(n-1):"Дубль "+(vi+1)+" из "+n;
   if(!first){st.fig.classList.remove("swap");t.classList.remove("swap");void st.fig.offsetWidth;st.fig.classList.add("swap");t.classList.add("swap")}
+  if(window.OZT&&OZT.onShot) OZT.onShot(st);
   need=true;
 }
 for(const h of $$("[data-board]")) mountBoard(h,h.dataset.board);
+window.OZT={boards};
+if(/[?&]edit\b/.test(location.search)){const sc=document.createElement("script");sc.src="a/edit.js?1";document.body.append(sc)}
 
 /* ---------- структура ролика ---------- */
 const STAGES=[
