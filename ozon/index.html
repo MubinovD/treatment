@@ -17,7 +17,9 @@
 <meta name="twitter:image" content="https://treatment.mubinov.uz/ozon/a/og.jpg">
 <link rel="preload" href="a/f/nunito-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Hand;src:url(a/f/great-vibes-cyrillic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Hand;src:url(a/f/comforter-brush-cyrillic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Hand3;src:url(a/f/amatic-sc-cyrillic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Hand7;src:url(a/f/marck-script-cyrillic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Nun;src:url(a/f/nunito-cyrillic-900-normal.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Nun;src:url(a/f/nunito-cyrillic-ext-900-normal.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F}
 @font-face{font-family:Nun;src:url(a/f/nunito-latin-900-normal.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
@@ -90,7 +92,9 @@ a{color:inherit}
 #cover{--e:clamp(16px,2vw,40px)}
 #cover .tl{left:var(--e);top:var(--e);font:900 clamp(22px,2.6vw,46px)/1 Nun,sans-serif;letter-spacing:.04em}
 #cover .bl{left:var(--e);bottom:var(--e);font-size:clamp(11px,.95vw,17px);letter-spacing:.2em}
-#cover .bl b{display:block;margin:.05em 0 0 -.04em;font:400 clamp(44px,5.8vw,108px)/1 Hand,cursive;text-transform:none;letter-spacing:0;text-shadow:0 4px 18px rgba(0,20,90,.45)}
+#cover .bl b{display:block;margin:.05em 0 0 -.04em;font:400 clamp(48px,6.4vw,120px)/1 Hand,cursive;text-transform:none;letter-spacing:0;text-shadow:0 4px 18px rgba(0,20,90,.45)}
+#cover.n3 .bl b{font:700 clamp(46px,6vw,112px)/1 Hand3,sans-serif;letter-spacing:.02em}
+#cover.n7 .bl b{font:400 clamp(40px,5.2vw,96px)/1.05 Hand7,cursive}
 #cover .br{right:var(--e);bottom:var(--e);line-height:0}
 #cover .br img{height:clamp(64px,8.6vw,150px);width:auto;filter:drop-shadow(0 4px 14px rgba(0,20,90,.45))}
 #cover .hint{position:absolute;left:50%;bottom:clamp(18px,4vh,44px);width:30px;height:48px;margin-left:-15px;border:2px solid #fff;border-radius:16px;opacity:calc(.9 - var(--sp,0)*4)}
@@ -867,6 +871,7 @@ function outroTrack(){
   if(rr.bottom>0&&rr.top<innerHeight) requestAnimationFrame(outroTrack); else oLoop=false;
 }
 let oLoop=false;
+{const m=/[?&]name=(3|7)\b/.exec(location.search);if(m) $("#cover").classList.add("n"+m[1])}
 function tick(){
   {const rr=oPin.getBoundingClientRect();if(!oLoop&&rr.bottom>0&&rr.top<innerHeight){oLoop=true;requestAnimationFrame(outroTrack)}}
   if(!need){requestAnimationFrame(tick);return}
