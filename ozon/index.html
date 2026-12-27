@@ -441,21 +441,24 @@ a{color:inherit}
 .bgv{position:relative;overflow:hidden;min-height:125vh;display:grid;align-content:center}
 .bgv>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bgv>.in{position:relative;z-index:2}
-#casting{background:#d01a48}
-#casting>video{object-position:22% 50%}
-#casting .in{margin-left:auto;width:min(100%,34em)}
-#casting .strip{display:flex;gap:12px;margin-top:clamp(20px,5vh,60px);will-change:transform;width:max-content}
-#casting .strip img{height:clamp(140px,22vh,250px);width:auto;border-radius:14px}
-#casting .rail{overflow:hidden;margin-right:calc(var(--g)*-1)}
-@media(max-width:860px){#casting>video{opacity:.45}}
+#casting{background:linear-gradient(180deg,#e0144f,#f1117e);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,90px);align-items:center;padding-top:clamp(70px,12vh,150px);padding-bottom:clamp(70px,12vh,150px)}
+#casting .faces{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1vw,16px)}
+#casting .faces video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:clamp(12px,1.4vw,24px);background:#fff;display:block;--p:1;transform:scale(calc(.8 + var(--p)*.2));opacity:var(--p)}
+@media(max-width:860px){#casting{grid-template-columns:1fr}}
 </style>
-<section class="sec bgv" id="casting" data-scene="casting" data-nav="Актёрка">
-  <video data-auto src="elements/bg_guy_pink.mp4" muted loop playsinline preload="none"></video>
-  <div class="in">
-    <h2 class="ttl neon" style="font-size:clamp(46px,8vw,150px)">CASTING</h2>
+<section class="sec" id="casting" data-nav="Актёрка">
+  <div>
+    <h2 class="ttl neon" style="font-size:clamp(46px,7vw,130px)">CASTING</h2>
     <p data-r><b>Нейрокастинг позволит создать реалистичного персонажа и контролить его мимику. Можно скормить карту эмоций как базу персонажа.</b></p>
     <p data-r>Я снимаю много гибридных проектов, и главная мысль, которую всегда можно оттуда извлечь: чем больше человеческого мы внесём в ролик, тем лучше. Поэтому я предлагаю от людей на касте брать только эмоции и внешность, а движения брать от танцоров, там, где нам нужны танцевальные элементы.</p>
-    <div class="rail"><div class="strip" id="cast-strip"></div></div>
+  </div>
+  <div class="faces">
+    <video data-auto data-r src="a/face_1.mp4" poster="a/face_1.jpg" muted loop playsinline preload="none"></video>
+    <video data-auto data-r src="a/face_2.mp4" poster="a/face_2.jpg" muted loop playsinline preload="none"></video>
+    <video data-auto data-r src="a/face_3.mp4" poster="a/face_3.jpg" muted loop playsinline preload="none"></video>
+    <video data-auto data-r src="a/face_4.mp4" poster="a/face_4.jpg" muted loop playsinline preload="none"></video>
+    <video data-auto data-r src="a/face_5.mp4" poster="a/face_5.jpg" muted loop playsinline preload="none"></video>
+    <video data-auto data-r src="a/face_6.mp4" poster="a/face_6.jpg" muted loop playsinline preload="none"></video>
   </div>
 </section>
 
@@ -468,9 +471,22 @@ a{color:inherit}
 <section class="sec" id="dance" data-nav="Танцы">
   <div>
     <h2 class="ttl">ТАНЦЫ</h2>
-    <p data-r>Ту би онест, у нас слишком короткий хрон, чтобы прям ставить мюзикл по движениям, поэтому речь идёт лишь о некоторых танцевальных элементах. В основном у нас герои заняты тем, что взаимодействуют с товарами.</p>
+    <p data-r>Ту би онест, для танцев в этом ролике очень мало времени. Мы всегда должны показывать виньетку с товаром и раскрывать её, а виньеток у нас немало: по четыре в каждом ролике, и ещё есть хаммеры.</p>
+    <p data-r>С таким хроном нужно выбирать: либо мы ставим мюзикл, где все просто поют, либо люди взаимодействуют с товарами. Я за то, чтобы они взаимодействовали. От танцев я не отказываюсь, но в этом ролике это максимум простые танцевальные па.</p>
   </div>
   <div class="clip" data-r><video data-auto src="../ozon-refs/g/04_Xero_dance.mp4" poster="../ozon-refs/g/04_Xero_dance.jpg" muted loop playsinline preload="none"></video></div>
+</section>
+
+<!-- СЪЁМКА -->
+<style>
+#shoot{background:linear-gradient(180deg,#ee4fb0,#0468fa);min-height:90vh;display:grid;align-content:center}
+#shoot .big{font-size:1.25em;max-width:26em}
+#shoot p{max-width:34em}
+</style>
+<section class="sec" id="shoot" data-nav="Съёмка">
+  <h2 class="ttl">СЪЁМКА</h2>
+  <p class="big" data-r><b>Всё будет сниматься с реальных людей.</b></p>
+  <p data-r>Движения мы снимаем по-настоящему, на репетициях, и переносим на героев. Как модель двигается сама и как выходит со снятым движением, покажу на сравнении.</p>
 </section>
 
 <!-- MUSIC -->
@@ -515,26 +531,28 @@ a{color:inherit}
 <style>
 #outro{--len:2.6}
 #outro .pin{background:#222}
-#outro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%;transform:scale(calc(1.3 - var(--sp,0)*.3))}
+#outro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%;transform:scale(calc(1.12 - var(--sp,0)*.12))}
 #outro .shade{position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,rgba(10,10,30,.55) 78%),linear-gradient(180deg,rgba(241,17,126,.35),transparent 30%)}
 #outro .words,#outro .belt,#outro .lbl,#outro .arr{z-index:2}
 #outro .words{position:absolute;right:var(--g);top:50%;transform:translateY(-50%);text-align:right;width:min(52vw,900px)}
-#outro .ttl{font-size:clamp(44px,8.6vw,168px);margin:0;--p:calc(var(--sp,0)*2.2)}
-#outro .ttl.neon{--p:calc(var(--sp,0)*2.2 - .5)}
-#outro .words p{margin:1.1em 0 0 auto;font-size:1.2em;font-weight:700;opacity:clamp(0,calc(var(--sp,0)*4 - 2.2),1)}
-#outro .lbl{left:calc(var(--g) + 4vw);top:16%;font-size:clamp(14px,1.35vw,24px);transform:rotate(-6deg) scale(clamp(0,calc(var(--sp,0)*5 - 1.6),1));transform-origin:20% 100%}
-#outro .arr{left:calc(var(--g) + 12vw);top:27%;width:15vw;height:19vh;--p:clamp(0,calc(var(--sp,0)*5 - 2),1)}
+#outro .ttl{font-size:clamp(44px,8.6vw,168px);margin:0;--p:calc(.3 + var(--sp,0)*6)}
+#outro .ttl.neon{--p:calc(.1 + var(--sp,0)*6)}
+#outro .words p{margin:1.1em 0 0 auto;font-size:1.2em;font-weight:700;opacity:clamp(0,calc(var(--sp,0)*8 - .3),1)}
+#otrack{position:absolute;left:0;top:0;width:0;height:0;z-index:2;opacity:0;transition:opacity .25s;will-change:transform}
+#otrack.on{opacity:1}
+#otrack .lbl{right:clamp(54px,7vw,140px);bottom:clamp(44px,7vh,90px);left:auto;top:auto;width:max-content;font-size:clamp(13px,1.25vw,22px);transform:rotate(-6deg)}
+#otrack .arr{right:6px;bottom:6px;width:clamp(54px,7vw,140px);height:clamp(54px,8.5vh,110px);--p:1}
 #outro .belt{position:absolute;left:-10%;width:120%;bottom:7%;transform:rotate(-4deg);padding:.5em 0;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #outro .belt div{white-space:nowrap;font:900 clamp(20px,2.4vw,44px)/1 Nun,sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 2px 0 rgba(0,20,90,.45);transform:translateX(calc(var(--sp,0)*-38%))}
-@media(max-width:860px){#outro .words{width:auto;left:var(--g);top:auto;bottom:26%;transform:none}#outro .arr{display:none}#outro .lbl{top:12%}}
+@media(max-width:860px){#outro .words{width:auto;left:var(--g);top:auto;bottom:26%;transform:none}#outro video:not(.tx){object-position:26% 50%}#otrack .lbl{max-width:8.5em;width:max-content;right:38px;bottom:40px;font-size:12px}#otrack .arr{width:40px;height:48px;right:4px;bottom:4px}}
 </style>
 <section class="scene" id="outro" data-scene="outro" data-nav="Финал">
   <div class="pin">
     <video data-auto src="a/me_outro.mp4" poster="a/me_outro.jpg" muted loop playsinline preload="none"></video>
     <div class="shade"></div>
     <video class="tx" style="opacity:.4" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
-    <div class="lbl">Это я жду вашей обратной связи</div>
-    <svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M10 4 C 4 50, 30 80, 78 84"/><path pathLength="1" d="M60 68 L 80 84 L 58 98"/></svg>
+    <div id="otrack"><div class="lbl">Это я жду вашей обратной связи</div>
+      <svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 50 4, 86 34, 92 90"/><path pathLength="1" d="M70 72 L 93 92 L 99 62"/></svg></div>
     <div class="words">
       <h2 class="ttl">СПАСИБО!</h2>
       <div class="ttl neon" aria-hidden="true">РАХМАТ!</div>
@@ -688,9 +706,7 @@ for(const [f,t,n] of REFS){
 }
 
 /* ---------- каст ---------- */
-for(const n of ["uz_girl","uz_man","uz_woman","uz_grandma","uz_grandpa","kz_girl","kz_man","kz_woman","kz_grandma","kz_grandpa","kz_boy"]){
-  const im=new Image();im.src="structure/m/cast_"+n+".jpg";im.alt="";im.loading="lazy";$("#cast-strip").append(im);
-}
+
 
 /* ---------- плееры ---------- */
 for(const p of $$(".player")){const v=$("video",p),b=$(".play",p);if(!v||!b) continue;
@@ -721,7 +737,28 @@ const vps=$$("[data-vp]");
 const scenes=$$(".scene").map(s=>({s,name:s.dataset.scene}));
 const scrub=$("#scrub"),kite=$("#kite"),box=$("#box"),string=$("#string"),castStrip=$("#cast-strip");
 function prog(e,from,span){const r=e.getBoundingClientRect();return clamp((innerHeight*from-r.top)/(innerHeight*span))}
+/* финал: подпись и стрелка держатся за Дамиром по времени ролика */
+const oVid=$("#outro video"),oPin=$("#outro .pin"),oTr=$("#otrack");
+const OKEY=[[.9,.25,.28],[1.2,.31,.22],[1.6,.35,.22],[2.0,.37,.22],[2.5,.385,.22],[4.5,.37,.22],[5.8,.355,.24],[6.2,.335,.24],[6.5,.32,.22],[6.8,.165,.28]];
+function outroTrack(){
+  const v=oVid,t=v.currentTime;
+  const on=v.videoWidth&&t>OKEY[0][0]&&t<OKEY[OKEY.length-1][0];
+  oTr.classList.toggle("on",!!on);
+  if(on){
+    let a=OKEY[0],b=OKEY[OKEY.length-1];
+    for(let i=0;i<OKEY.length-1;i++) if(t>=OKEY[i][0]&&t<=OKEY[i+1][0]){a=OKEY[i];b=OKEY[i+1];break}
+    const k=(t-a[0])/Math.max(.001,b[0]-a[0]),hx=a[1]+(b[1]-a[1])*k,hy=a[2]+(b[2]-a[2])*k;
+    const r=v.getBoundingClientRect(),pr=oPin.getBoundingClientRect(),sc=Math.max(r.width/v.videoWidth,r.height/v.videoHeight);
+    const cw=v.videoWidth*sc,ch=v.videoHeight*sc,px=(parseFloat(getComputedStyle(v).objectPosition)||50)/100;
+    const x=r.left-pr.left+(r.width-cw)*px+hx*cw,y=r.top-pr.top+(r.height-ch)*.5+hy*ch;
+    oTr.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px)";
+  }
+  const rr=oPin.getBoundingClientRect();
+  if(rr.bottom>0&&rr.top<innerHeight) requestAnimationFrame(outroTrack); else oLoop=false;
+}
+let oLoop=false;
 function tick(){
+  {const rr=oPin.getBoundingClientRect();if(!oLoop&&rr.bottom>0&&rr.top<innerHeight){oLoop=true;requestAnimationFrame(outroTrack)}}
   if(!need){requestAnimationFrame(tick);return}
   need=false;
   const vh=innerHeight,doc=document.documentElement;
@@ -750,8 +787,6 @@ function tick(){
       const a=kite.getBoundingClientRect(),b=box.getBoundingClientRect();
       string.setAttribute("x1",a.left+a.width*.5);string.setAttribute("y1",a.top-r.top+a.height*.42);
       string.setAttribute("x2",b.left+b.width*.45);string.setAttribute("y2",b.top-r.top+b.height*.2)}
-    else if(sc.name==="casting"&&vis){const p=clamp((vh-r.top)/(vh+r.height));const w=castStrip.scrollWidth-castStrip.parentElement.clientWidth;
-      castStrip.style.transform="translateX("+(-Math.max(0,w)*clamp(p*1.5-.3)).toFixed(1)+"px)"}
   }
   for(const st of boards){
     if(!st.multi) continue;
