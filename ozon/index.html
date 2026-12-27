@@ -681,7 +681,10 @@ a{color:inherit}
 #shoot .s3 .clip video{width:100%;height:100%;object-fit:cover;display:block}
 #shoot .s3 .mk{margin-top:1.1em;line-height:1.75;opacity:1!important;transform:none!important}
 #shoot .s3 .mk mark{--q:clamp(0,calc(var(--p,1)*1.6 - .25),1);background-size:calc(var(--q)*100%) 100%;color:color-mix(in srgb,#0b1f44 calc(var(--q)*100%),#fff)}
-@media(max-width:860px){#shoot .s3{grid-template-columns:1fr}}
+#shoot .duo{position:relative;padding-bottom:13%;opacity:var(--p,1)}
+#shoot .duo .main{box-shadow:0 24px 60px rgba(40,0,60,.4)}
+#shoot .duo .mini{position:absolute;left:-7%;bottom:0;width:44%;border:4px solid #fff;transform:rotate(calc(-9deg + var(--p,1)*5deg));box-shadow:0 18px 40px rgba(40,0,60,.45)}
+@media(max-width:860px){#shoot .s3{grid-template-columns:1fr}#shoot .duo .mini{left:auto;right:-2%}}
 #shoot p{max-width:34em}
 #shoot .cmp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,40px);margin-top:clamp(24px,4vh,48px);max-width:1280px}
 #shoot .cmp figure{margin:0;opacity:var(--p,1)}
@@ -710,11 +713,14 @@ a{color:inherit}
   <h2 class="ttl">СЪЁМКА</h2>
   <div class="s3">
     <div>
-      <p class="big" data-r><b>Часть сцен мы планируем строить в 3D, а часть снимать.</b></p>
+      <p class="big" data-r><b>Часть сцен мы планируем строить в 3D, а часть переносить с подснятых видео.</b></p>
       <p data-r>3D станет основной базой ролика. Оно даёт нам больше контроля: мы точно знаем, как движется камера.</p>
-      <p class="mk" data-r><mark>Движения камеры и актёров можно переносить с отснятого материала, чтобы они выглядели естественно.</mark> Вот два моих видео для примера.</p>
+      <p class="mk" data-r><mark>Движения камеры и актёров можно переносить с подснятого материала с реальными людьми, чтобы они выглядели естественно.</mark> Вот два моих видео для примера.</p>
     </div>
-    <figure class="clip" data-r><video data-auto src="a/shoot_3d.mp4" poster="a/shoot_3d.jpg" muted loop playsinline preload="none"></video></figure>
+    <div class="duo" data-r>
+      <figure class="clip main"><video data-auto src="a/shoot_blender.mp4" poster="a/shoot_blender.jpg" muted loop playsinline preload="none"></video></figure>
+      <figure class="clip mini"><video data-auto src="a/shoot_3d.mp4" poster="a/shoot_3d.jpg" muted loop playsinline preload="none"></video></figure>
+    </div>
   </div>
   <div class="cmp">
     <figure data-r><div class="player"><img src="a/cmp_prompt.jpg" alt="" loading="lazy"><button class="play" data-yt="umeziTxODP8" aria-label="Смотреть: танец по промпту"><i></i></button></div><figcaption><b>По промпту</b>Движение описано текстом</figcaption></figure>
