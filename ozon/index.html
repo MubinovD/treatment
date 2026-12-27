@@ -364,7 +364,7 @@ a{color:inherit}
 #music .lyr{position:relative;--p:1;opacity:1!important;transform:none!important}
 #music .lyr div{opacity:clamp(0,calc(var(--p)*7 - var(--k)*.9),1);transform:translateX(calc((1 - clamp(0,calc(var(--p)*7 - var(--k)*.9),1))*-24px))}
 #music .lyr span{--b:clamp(0,calc(var(--p)*7 - 4.4 - var(--k)*.45),1);opacity:var(--b);color:#0b1f44;background:linear-gradient(#ffe600,#ffe600) 0 50%/calc(var(--b)*100%) 100% no-repeat;padding:.05em .45em;border-radius:.3em;font-weight:700}
-#music .lyr .arr{left:60%;top:-30%;width:clamp(44px,5vw,84px);height:48%;margin-left:0;--p2:clamp(0,calc(var(--p)*7 - 4),1)}
+#music .lyr .arr{position:relative;flex:none;align-self:flex-start;left:auto;top:auto;width:clamp(40px,4vw,64px);height:clamp(40px,4vw,64px);margin:.35em 0 calc(clamp(40px,4vw,64px)*-1) -.2em;--p2:clamp(0,calc(var(--p)*7 - 5.6),1)}
 #music .lyr .arr path{stroke-dashoffset:calc(1 - var(--p2))}
 #music .bkp{font-weight:700}
 .lyr{margin:clamp(14px,2.4vh,28px) 0;display:grid;gap:.28em}
@@ -388,8 +388,7 @@ a{color:inherit}
       <div style="--k:0"><b>Ozon! Arzon!</b><span>(Arzon?)</span></div>
       <div style="--k:1"><b>Ozon! Arzon!</b><span>(juda arzon)</span></div>
       <div style="--k:2"><b>Ozon! Arzon!</b><span>(Rostanmi?)</span></div>
-      <div style="--k:3"><b>Ozon! Arzon!</b><span>(ha, arzon!)</span></div>
-      <svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M96 6 C 60 4, 30 20, 10 60"/><path pathLength="1" d="M6 34 L 9 62 L 36 52"/></svg>
+      <div style="--k:3"><b>Ozon! Arzon!</b><span>(ha, arzon!)</span><svg class="arr" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M52 98 C 84 70, 70 26, 10 20"/><path pathLength="1" d="M32 4 L 8 20 L 30 40"/></svg></div>
     </div>
     <p class="bkp" data-r>Я также предлагаю добавить в песню бэки-подпевки, в которых мы слышим реакции людей: «Правда выгодно?», «Ой, как выгодно!»</p>
   </div>
