@@ -297,12 +297,21 @@ a{color:inherit}
 .wp.v div{width:clamp(90px,8vw,140px)}
 .wp.v p{font-size:clamp(11px,.85vw,14px)}
 .wp.v:has(p) div{width:clamp(120px,11vw,190px)}
-#vg{position:absolute;opacity:0;transform:translateY(10px);transition:.4s;width:clamp(200px,20vw,330px)}
-#vg.on{opacity:1;transform:none}
+#vg{position:absolute;width:clamp(200px,20vw,330px)}
+#vg>b,#vg>p,#vg>small{opacity:0;transform:translateY(10px);transition:.4s}
+#vg.on>b,#vg.on>p{opacity:1;transform:none}
+#vg.on>small{opacity:.75!important;transform:none}
+#vg:not(.on)>small{opacity:0!important}
+#vg .deck{position:relative;--cw:clamp(96px,10.5vw,190px);--fan:.62;width:var(--cw);height:calc(var(--cw)*9/16);margin:0 0 1em}
+#vg .deck img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:10px;border:3px solid #fff;box-shadow:0 10px 24px rgba(0,20,90,.35);opacity:0;transform:translate(calc(var(--i)*var(--cw)*var(--fan)),30px) scale(.4) rotate(-10deg);transition:opacity .35s,transform .55s cubic-bezier(.3,1.3,.5,1)}
+#vg .deck img.s{opacity:1;transform:translate(calc(var(--i)*var(--cw)*var(--fan)),0) rotate(var(--r))}
+#vg.on .deck img.s{transform:translate(calc(var(--i)*5px),calc(var(--i)*-4px)) rotate(calc(var(--r)*1.6));transition-delay:calc((3 - var(--i))*70ms)}
+@media(max-width:760px){#vg .deck{--cw:26vw;--fan:.04}}
 #map .grp{fill:none;stroke:var(--pink);stroke-width:13;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .4s}
 #map .grp.on{opacity:.95}
 #vg b{display:block;font:900 clamp(15px,1.55vw,28px)/1.05 Nun,sans-serif;text-transform:uppercase}
 #vg p{margin:.35em 0 0;font-size:clamp(11.5px,.95vw,16px);line-height:1.35;max-width:none}
+@media(min-width:761px){.wp.v.up div{left:auto;right:14px;bottom:6px;text-align:right}}
 @media(max-width:760px){.wp div{width:56vw}.wp.v div{width:30vw}.wp p{font-size:11px}.wp .th{display:none}}
 </style>
 <section class="scene" id="structure" data-scene="structure" data-nav="Структура ролика">
@@ -318,7 +327,7 @@ a{color:inherit}
       <div class="wp v" data-f=".54"><i></i><div><b>Виньетка 2</b></div></div>
       <div class="wp v" data-f=".62"><i></i><div><b>Виньетка 3</b></div></div>
       <div class="wp v" data-f=".70"><i></i><div><b>Виньетка 4</b><p>Финальный гэг</p></div></div>
-      <div id="vg"><b>Виньетки</b><p>Каждая состоит из товара и персонажа. В каждую я добавил визуальный гэг.</p><small style="display:block;margin-top:.4em;font:700 clamp(10px,.72vw,12px)/1 MA,sans-serif;letter-spacing:.08em;opacity:.75">6–17 с</small></div>
+      <div id="vg"><div class="deck" aria-hidden="true"><img src="a/th_v1.jpg" alt="" style="--i:0;--r:-5deg"><img src="a/th_v2.jpg" alt="" style="--i:1;--r:3deg"><img src="a/th_v3.jpg" alt="" style="--i:2;--r:-2deg"><img src="a/th_v4.jpg" alt="" style="--i:3;--r:4deg"></div><b>Виньетки</b><p>Каждая состоит из товара и персонажа. В каждую я добавил визуальный гэг.</p><small style="display:block;margin-top:.4em;font:700 clamp(10px,.72vw,12px)/1 MA,sans-serif;letter-spacing:.08em;opacity:.75">6–17 с</small></div>
       <div class="wp" data-f=".85"><i></i><div><img class="th" src="a/th_celeb.jpg" alt="" loading="lazy"><b>Селебрейшн-шот</b><p>Здесь все вместе.</p><small>17–19 с</small></div></div>
       <div class="wp c" data-f=".985"><i></i><div><img class="th" src="a/th_hammer.jpg" alt="" loading="lazy"><b>Хаммеры, логошот</b><p>Товар, цена и логотип.</p><small>19–25 с</small></div></div>
     </div>
@@ -822,6 +831,7 @@ function layoutMap(){
   vg._f=.7;mStops=wps.map(w=>w._f).sort((a,b)=>a-b);
 }
 let mStops=[];
+const dk=$$("#vg .deck img"),vfs=[.46,.54,.62,.7];
 function setMap(sp){
   if(!mLen) layoutMap();if(!mLen) return;
   /* стрелка идёт от пункта к пункту и задерживается на каждом */
@@ -832,7 +842,7 @@ function setMap(sp){
   mHead.style.transform="translate("+p.x.toFixed(1)+"px,"+p.y.toFixed(1)+"px) rotate("+ang.toFixed(1)+"deg)";
   for(const w of wps){const i=mStops.indexOf(w._f),on=k>=w._f-.004;w.classList.toggle("on",on);w.classList.toggle("tx2",on&&(seg>i||fr>.66||u>=N))}
   const von=k>=vg._f-.004&&(seg>mStops.indexOf(.7)||fr>.66);
-  vg.classList.toggle("on",von);mGrp.classList.toggle("on",k>=.7-.004);
+  vg.classList.toggle("on",von);dk.forEach((c,i)=>c.classList.toggle("s",k>=vfs[i]-.004));mGrp.classList.toggle("on",k>=.7-.004);
 }
 addEventListener("resize",()=>{mLen=0});
 
