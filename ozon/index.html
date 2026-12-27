@@ -220,14 +220,16 @@ a{color:inherit}
 .player .play i{width:clamp(74px,8vw,130px);aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center}
 .player .play i::after{content:"";border-left:clamp(22px,2.4vw,38px) solid var(--blue);border-top:clamp(14px,1.5vw,24px) solid transparent;border-bottom:clamp(14px,1.5vw,24px) solid transparent;margin-left:12%}
 .player.soon{display:grid;place-items:center;text-align:center;border:2px dashed rgba(255,255,255,.8);background:rgba(255,255,255,.08);box-shadow:none;font-weight:700;padding:8%}
-.pwrap{padding:0 var(--g) clamp(80px,14vh,180px)}
+.pwrap{padding:0 var(--g) clamp(80px,14vh,180px);text-align:center}
+.yt{display:inline-block;margin-top:1.4em;font:700 .8em/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:.9em 1.4em;border-radius:99px;border:2px solid #fff;text-decoration:none}
+.yt:hover{background:#fff;color:var(--blue)}
 </style>
 <section class="anim" id="anim-uz" data-nav="Аниматик UZ">
   <div class="title-screen"><h2 class="ttl">АНИМАТИК</h2><div class="sub" data-r>Узбекистан</div></div>
   <div class="pwrap"><div class="player" data-grow>
     <video src="a/animatic_uz.mp4" poster="a/animatic_uz.jpg" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
-  </div></div>
+  </div><a class="yt" href="https://www.youtube.com/watch?v=_B6ZRZJC28U" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
 </section>
 
 <!-- СТОРИБОРД: общее -->
@@ -289,7 +291,10 @@ a{color:inherit}
 
 <section class="anim kz" id="anim-kz" data-nav="Аниматик KZ">
   <div class="title-screen"><h2 class="ttl">АНИМАТИК</h2><div class="sub" data-r>Казахстан</div></div>
-  <div class="pwrap"><div class="player soon" data-grow data-slot="animatic-kz">Аниматик Казахстана в работе</div></div>
+  <div class="pwrap"><div class="player" data-grow>
+    <video src="a/animatic_kz.mp4" poster="a/animatic_kz.jpg" preload="none" playsinline></video>
+    <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
+  </div><a class="yt" href="https://youtu.be/6x8RQOw2Aso" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
 </section>
 
 <div class="sbwrap" id="sb-kz" data-nav="Сториборд KZ">
@@ -534,14 +539,14 @@ for(const h of $$("[data-board]")) mountBoard(h,h.dataset.board);
 
 /* ---------- структура ролика ---------- */
 const STAGES=[
- {n:"Интро",note:"С переходом внутрь буквы «О»",v:"a/intro_uz.mp4"},
- {n:"Мир покупок",v:V+"shop_girl.mp4"},
- {n:"Виньетка 1",v:V+"bike_fans.mp4"},
- {n:"Виньетка 2",v:V+"fryer_out.mp4"},
- {n:"Виньетка 3",v:V+"cloth_fold.mp4"},
- {n:"Виньетка 4, финальный гэг",note:"Смотрите в аниматике ниже",tease:"?"},
- {n:"Селебрейшн-шот",v:"elements/neon_ozon_blue.mp4"},
- {n:"Хаммеры, логошоты",v:"elements/neon_o_blue.mp4"}
+ {n:"Интро",note:"0–4 с. С переходом внутрь буквы «О»",v:"a/st_1.mp4"},
+ {n:"Мир покупок",note:"4–6 с",v:"a/st_2.mp4"},
+ {n:"Виньетка 1",note:"6–8 с",v:"a/st_3.mp4"},
+ {n:"Виньетка 2",note:"8–11 с",v:"a/st_4.mp4"},
+ {n:"Виньетка 3",note:"11–14 с",v:"a/st_5.mp4"},
+ {n:"Виньетка 4, финальный гэг",note:"14–17 с. Смотрите в аниматике ниже",tease:"?"},
+ {n:"Селебрейшн-шот",note:"17–19 с. Смотрите в аниматике ниже",tease:"?"},
+ {n:"Хаммеры, логошоты",note:"19–25 с",v:"a/st_6.mp4"}
 ];
 const stView=$("#st-view"),stLine=$("#st-line");let stAt=-1;
 STAGES.forEach((s,i)=>{
@@ -590,8 +595,7 @@ for(const p of $$(".player")){const v=$("video",p),b=$(".play",p);if(!v||!b) con
   b.onclick=()=>{b.hidden=true;v.controls=true;v.play()};}
 const io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){v.play().catch(()=>{})}else v.pause()}},{threshold:.25});
 for(const v of $$("video[data-auto]")) io.observe(v);
-const anim=$("#anim-uz video");
-new IntersectionObserver(es=>{for(const e of es) if(!e.isIntersecting&&!anim.paused) anim.pause()},{threshold:.1}).observe(anim);
+for(const anim of $$(".player video")) new IntersectionObserver(es=>{for(const e of es) if(!e.isIntersecting&&!anim.paused) anim.pause()},{threshold:.1}).observe(anim);
 
 /* музыка */
 const PK=[0.07,0.31,0.26,0.29,0.25,0.19,0.44,0.42,0.38,0.68,0.48,0.87,0.82,0.57,0.89,0.8,0.57,0.75,0.85,0.76,0.57,0.8,0.89,0.61,0.79,0.84,0.76,0.55,0.31,0.49,0.51,0.47,0.53,0.79,0.69,0.85,0.86,0.59,0.83,0.92,0.76,0.64,0.93,0.88,0.62,0.92,0.97,0.81,0.75,0.88,0.89,0.83,0.41,0.34,0.27,0.22,0.07,0.01,0.01,0,0,0.02,0.31,0.38,0.38,0.31,0.44,0.41,0.96,0.97,0.68,0.84,0.97,0.9,0.63,0.94,0.99,0.68,0.83,0.99,0.91,0.72,0.96,1,0.62,0.36,0.55,0.69,0.59,0.32,0.25,0.13,0.06,0.03,0.01,0.01];
