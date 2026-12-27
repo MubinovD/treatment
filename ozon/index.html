@@ -407,9 +407,25 @@ a{color:inherit}
 </section>
 
 <!-- ПЕРЕХОДЫ -->
-<section class="sec" id="cuts" style="background:linear-gradient(180deg,var(--blue),#0b78f4);min-height:90vh;display:grid;align-content:center" data-nav="Переходы">
-  <h2 class="ttl">ПЕРЕХ<i class="o sk"></i>ДЫ</h2>
-  <p data-r style="font-size:1.25em;max-width:27em">Где-то мы будем клеиться через людей, открывая новую сцену, а где-то нет. Переходов всегда хочется, но, учитывая хрон, лучше мыслить катами, чтобы всё успело считаться.</p>
+<style>
+#cuts{background:linear-gradient(180deg,var(--blue),#0b78f4);min-height:110vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,90px);align-items:center}
+#cuts .big{font-size:1.2em;max-width:24em}
+#cuts .vim{position:relative;aspect-ratio:16/9;border-radius:clamp(14px,1.6vw,28px);overflow:hidden;background:#04205f;--p:1;transform:scale(calc(.82 + var(--p)*.18))}
+#cuts .vim iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#cuts figcaption{margin-top:.8em;font-size:.8em}
+#cuts figcaption b{display:block;text-transform:uppercase;letter-spacing:.04em}
+#cuts figure{margin:0}
+@media(max-width:860px){#cuts{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="cuts" data-nav="Переходы">
+  <div>
+    <h2 class="ttl">ПЕРЕХ<i class="o sk"></i>ДЫ</h2>
+    <p class="big" data-r>Где-то мы будем клеиться через людей, открывая новую сцену, а где-то нет. Переходов всегда хочется, но, учитывая хрон, лучше мыслить катами, чтобы всё успело считаться.</p>
+  </div>
+  <figure>
+    <div class="vim" data-grow><iframe src="https://player.vimeo.com/video/466798122?title=0&byline=0&portrait=0&dnt=1" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen title="IKEA, One Little Thing"></iframe></div>
+    <figcaption><b>IKEA «One Little Thing»</b>Реж. Adam Berg, Soft Citizen / Smuggler</figcaption>
+  </figure>
 </section>
 
 <!-- CASTING -->
