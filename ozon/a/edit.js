@@ -55,7 +55,7 @@ function editable(e,key){
 function scanStatic(){
   for(const sec of $$("[data-nav]")){
     let i=0;
-    for(const e of $$("p,.cap,.sub,.stk2 b,.stk2 span,.stk2 small,#cover .k,.yt",sec)){
+    for(const e of $$("p,.lbl,.sub,.stk2 b,.stk2 span,.stk2 small,#cover .k,.yt",sec)){
       if(e.closest("[data-board]")||e.closest(".epan")) continue;
       if(e.matches("p")&&e.querySelector("a.go")) {i++;continue}
       editable(e,sec.id+":"+(i++));
