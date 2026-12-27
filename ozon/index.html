@@ -212,7 +212,7 @@ a{color:inherit}
   transform:translate(calc((1 - var(--p))*var(--dx)),calc((1 - var(--p))*var(--dy))) rotate(calc(var(--r)*var(--p))) scale(calc(.5 + var(--p)*.5));opacity:clamp(0,calc(var(--p)*3),1);
   animation:bob 5s ease-in-out infinite;animation-delay:var(--d)}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -9px}}
-#spy{position:absolute;left:36%;top:-4%;width:30%;z-index:0;transform:translateY(calc((1 - var(--p))*60%));overflow:visible}
+#spy{position:absolute;left:-9%;top:18%;width:30%;z-index:0;transform:translateY(calc((1 - var(--p))*60%));overflow:visible}
 #spy .eyes{animation:spy 4.5s ease-in-out infinite}
 @keyframes spy{0%,40%,100%{transform:translateX(-5px)}50%,90%{transform:translateX(5px)}}
 #pile img{z-index:1}
@@ -444,34 +444,39 @@ a{color:inherit}
   </div>
 </section>
 
-<!-- ДВИЖЕНИЕ КАМЕРЫ: ролик перематывается скроллом -->
+<!-- ДВИЖЕНИЕ КАМЕРЫ -->
 <style>
-#camera{--len:3.4}
-#camera .pin{background:var(--blue);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);gap:clamp(22px,4vw,76px);align-items:center;padding:clamp(60px,9vh,110px) var(--g) clamp(30px,6vh,70px)}
+#camera{background:var(--blue)}
 #camera .ttl{font-size:clamp(36px,5.4vw,104px)}
-#camera .scrub{position:relative;aspect-ratio:16/9}
-#camera .scrub video{width:100%;height:100%;object-fit:cover}
-#camera .step{position:absolute;left:14px;top:14px;display:flex;gap:8px}
-#camera .step span{font:700 .68em/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:.7em 1em;border-radius:99px;background:rgba(0,20,90,.5);transition:.3s}
-#camera .step span.on{background:#fff;color:var(--blue)}
-#camera .more{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+#camera .lead{color:#bfe0ff}
+#camera p{max-width:36em}
+#camera .two{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(10px,1.6vw,28px);align-items:center;margin:clamp(26px,5vh,60px) 0}
+#camera figure{margin:0}
+#camera .two img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:clamp(14px,1.6vw,28px);display:block}
+#camera figcaption{margin-top:.8em}
+#camera figcaption b{display:block;font:900 clamp(18px,1.9vw,34px)/1.05 Nun,sans-serif;text-transform:uppercase}
+#camera figcaption span{font-size:.78em;opacity:.8}
+#camera .ar{width:clamp(50px,7vw,120px);height:auto;aspect-ratio:100/40;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;overflow:visible;margin-bottom:3.2em}
+#camera .dyn{margin-top:clamp(50px,10vh,120px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(22px,4vw,70px);align-items:center}
+#camera .dyn p{font-size:1.15em;font-weight:700;margin:0}
+#camera .more{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #camera .more .clip{aspect-ratio:16/9}
-@media(max-width:900px){#camera .pin{grid-template-columns:1fr;align-content:center}#camera .more{display:none}#camera p:nth-of-type(2){display:none}}
+@media(max-width:860px){#camera .two{grid-template-columns:1fr}#camera .ar{transform:rotate(90deg);justify-self:center;width:44px}#camera .dyn{grid-template-columns:1fr}}
 </style>
-<section class="scene" id="camera" data-scene="camera" data-nav="Движение камеры">
-  <div class="pin">
-    <div>
-      <h2 class="ttl">ДВИЖЕНИЕ КАМЕРЫ</h2>
-      <p>Движение камеры я бы предложил такое, чтобы оно в первую очередь работало на историю. В большинстве случаев я делю кадр на две части: крупный план как подготовка к шутке и общий как панчлайн. Например, отъезд от отца на велике или воздушный змей.</p>
-      <p>Тем не менее везде, где мы можем сделать движение камеры вычурным не во вред истории, мы будем двигаться быстро и динамично.</p>
-    </div>
-    <div>
-      <div class="scrub clip"><video id="scrub" src="a/cam_scrub.mp4" poster="a/cam_scrub.jpg" muted playsinline preload="auto"></video>
-        <div class="step"><span id="cam-a" class="on">Крупный план: подготовка</span><span id="cam-b">Общий план: панчлайн</span></div></div>
-      <div class="more">
-        <div class="clip"><video data-auto src="structure/m/cam_bike_pullback.mp4" poster="structure/m/cam_bike_pullback.jpg" muted loop playsinline preload="none"></video></div>
-        <div class="clip"><video data-auto src="structure/m/cam_kite_first.mp4" poster="structure/m/cam_kite_first.jpg" muted loop playsinline preload="none"></video></div>
-      </div>
+<section class="sec" id="camera" data-nav="Движение камеры">
+  <h2 class="ttl">ДВИЖЕНИЕ КАМЕРЫ</h2>
+  <p class="lead" data-r>И как работает юмор</p>
+  <p data-r>Движение камеры я бы предложил такое, чтобы оно в первую очередь работало на историю. В большинстве случаев я делю кадр на две части: крупный план как подготовка к шутке и общий как панчлайн. Например, отъезд от отца на велике или воздушный змей.</p>
+  <div class="two">
+    <figure data-r><img src="a/cam_close.jpg" alt="Крупный план пылесоса" loading="lazy"><figcaption><b>Подготовка к шутке</b><span>Крупный план</span></figcaption></figure>
+    <svg class="ar" data-r viewBox="0 0 100 40" aria-hidden="true"><path d="M4 20H92"/><path d="M74 6 94 20 74 34"/></svg>
+    <figure data-r><img src="a/cam_wide.jpg" alt="Общий план: женщина летит за пылесосом" loading="lazy"><figcaption><b>Панчлайн</b><span>Общий план</span></figcaption></figure>
+  </div>
+  <div class="dyn">
+    <p data-r>Тем не менее везде, где мы можем сделать движение камеры вычурным не во вред истории, мы будем двигаться быстро и динамично.</p>
+    <div class="more" data-r>
+      <div class="clip"><video data-auto src="structure/m/cam_bike_pullback.mp4" poster="structure/m/cam_bike_pullback.jpg" muted loop playsinline preload="none"></video></div>
+      <div class="clip"><video data-auto src="structure/m/cam_kite_first.mp4" poster="structure/m/cam_kite_first.jpg" muted loop playsinline preload="none"></video></div>
     </div>
   </div>
 </section>
@@ -482,7 +487,7 @@ a{color:inherit}
 #cuts .big{font-size:1.2em;max-width:24em}
 #cuts .ttl{font-size:clamp(40px,6vw,112px);white-space:nowrap}
 #cuts .vim{position:relative;aspect-ratio:16/9;border-radius:clamp(14px,1.6vw,28px);overflow:hidden;background:#04205f;--p:1;transform:scale(calc(.82 + var(--p)*.18))}
-#cuts .vim iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#cuts .vim video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #cuts figcaption{margin-top:.8em;font-size:.8em}
 #cuts figcaption b{display:block;text-transform:uppercase;letter-spacing:.04em}
 #cuts figure{margin:0}
@@ -494,8 +499,8 @@ a{color:inherit}
     <p class="big" data-r>Где-то мы будем клеиться через людей, открывая новую сцену, а где-то нет. Переходов всегда хочется, но, учитывая хрон, лучше мыслить катами, чтобы всё успело считаться.</p>
   </div>
   <figure>
-    <div class="vim" data-grow><iframe src="https://player.vimeo.com/video/466798122?title=0&byline=0&portrait=0&dnt=1" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen title="IKEA, One Little Thing"></iframe></div>
-    <figcaption><b>IKEA «One Little Thing»</b>Реж. Adam Berg, Soft Citizen / Smuggler</figcaption>
+    <div class="vim" data-grow><video data-auto src="a/ref_whip.mp4" poster="a/ref_whip.jpg" muted loop playsinline preload="none"></video></div>
+    <figcaption><b>Vodafone «Ready?»</b>Резкий поворот камеры между сценами. Реж. Miklós Mendrei, VMLY&amp;R Budapest</figcaption>
   </figure>
 </section>
 
@@ -513,7 +518,7 @@ a{color:inherit}
   <div>
     <h2 class="ttl neon" style="font-size:clamp(46px,7vw,130px)">CASTING</h2>
     <p data-r><b>Нейрокастинг позволит создать реалистичного персонажа и контролить его мимику. Можно скормить карту эмоций как базу персонажа.</b></p>
-    <p data-r>Я снимаю много гибридных проектов, и главная мысль, которую всегда можно оттуда извлечь: чем больше человеческого мы внесём в ролик, тем лучше. Поэтому я предлагаю от людей на касте брать только эмоции и внешность, а движения брать от танцоров, там, где нам нужны танцевальные элементы.</p>
+    <p data-r>Я снимаю много гибридных проектов и вынес оттуда главное: чем больше человеческого мы внесём в ролик, тем лучше. Поэтому от людей на касте предлагаю брать типаж и эмоции. А движения брать от танцоров или других актёров там, где нужны танцевальные элементы.</p>
   </div>
   <div class="faces">
     <video data-auto data-r src="a/face_1.mp4" poster="a/face_1.jpg" muted loop playsinline preload="none"></video>
@@ -525,38 +530,40 @@ a{color:inherit}
   </div>
 </section>
 
-<!-- ТАНЦЫ -->
+<!-- СЪЁМКА и отступление про танцы -->
 <style>
-#dance{background:#ee4fb0;min-height:120vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,90px);align-items:center}
-#dance .clip{aspect-ratio:16/9}
-@media(max-width:860px){#dance{grid-template-columns:1fr}}
-</style>
-<section class="sec" id="dance" data-nav="Танцы">
-  <div>
-    <h2 class="ttl">ТАНЦЫ</h2>
-    <p data-r>Ту би онест, для танцев в этом ролике очень мало времени. Мы всегда должны показывать виньетку с товаром и раскрывать её, а виньеток у нас немало: по четыре в каждом ролике, и ещё есть хаммеры.</p>
-    <p data-r>С таким хроном нужно выбирать: либо мы ставим мюзикл, где все просто поют, либо люди взаимодействуют с товарами. Я за то, чтобы они взаимодействовали. От танцев я не отказываюсь, но в этом ролике это максимум простые танцевальные па.</p>
-  </div>
-  <div class="clip" data-r><video data-auto src="../ozon-refs/g/04_Xero_dance.mp4" poster="../ozon-refs/g/04_Xero_dance.jpg" muted loop playsinline preload="none"></video></div>
-</section>
-
-<!-- СЪЁМКА -->
-<style>
-#shoot{background:linear-gradient(180deg,#ee4fb0,#0468fa);min-height:90vh;display:grid;align-content:center}
+#shoot{background:linear-gradient(180deg,#f1117e,#ee4fb0 45%,#0468fa);display:grid;align-content:center}
 #shoot .big{font-size:1.25em;max-width:26em}
 #shoot p{max-width:34em}
+#dance{margin-top:clamp(50px,10vh,120px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(22px,4vw,70px);align-items:center;background:rgba(0,30,120,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:clamp(18px,2.2vw,38px);padding:clamp(24px,3vw,52px)}
+#dance em{display:block;font:700 clamp(12px,.9vw,15px)/1 MA,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.16em;opacity:.8;margin-bottom:.9em}
+#dance .hl{font:700 1.3em/1.25 MA,sans-serif;margin:0 0 .7em}
+#dance p{font-size:.92em;max-width:32em}
+#dance mark{background:linear-gradient(#ffe600,#ffe600) 0 0/calc(var(--p,1)*100%) 100% no-repeat;color:#0b1f44;font-weight:700;padding:.08em .35em;border-radius:.25em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#dance .clip{aspect-ratio:16/9}
+@media(max-width:860px){#dance{grid-template-columns:1fr}}
 </style>
 <section class="sec" id="shoot" data-nav="Съёмка">
   <h2 class="ttl">СЪЁМКА</h2>
   <p class="big" data-r><b>Всё будет сниматься с реальных людей.</b></p>
   <p data-r>Движения мы снимаем по-настоящему, на репетициях, и переносим на героев. Как модель двигается сама и как выходит со снятым движением, покажу на сравнении.</p>
+  <div id="dance">
+    <div>
+      <em>Отступление про танцы</em>
+      <p class="hl" data-r>To be honest, для танцев в этом ролике очень мало времени.</p>
+      <p data-r>Мы всегда должны показывать виньетку с товаром и раскрывать её, а виньеток у нас немало: по четыре в каждом ролике, и ещё есть хаммеры. С таким хроном нужно выбирать: либо мы ставим мюзикл, где все просто поют, либо люди взаимодействуют с товарами.</p>
+      <p data-r><mark>Я за то, чтобы они взаимодействовали.</mark> От танцев я не отказываюсь, но в этом ролике это максимум простые танцевальные па.</p>
+    </div>
+    <div class="clip" data-r><video data-auto src="../ozon-refs/g/04_Xero_dance.mp4" poster="../ozon-refs/g/04_Xero_dance.jpg" muted loop playsinline preload="none"></video></div>
+  </div>
 </section>
 
 <!-- MUSIC -->
 <style>
 #music{background:#0468fa}
 #music>video{object-position:78% 50%}
-#music .in{width:min(100%,36em)}
+#music .in{width:min(100%,30em)}
+#music .ttl{margin-bottom:.15em}
 #jp{display:flex;align-items:center;gap:clamp(12px,1.6vw,24px);margin-top:clamp(20px,4vh,50px);padding:clamp(12px,1.4vw,20px);border-radius:99px;background:rgba(0,20,90,.35);backdrop-filter:blur(6px)}
 #jp button{flex:none;width:clamp(56px,5vw,78px);aspect-ratio:1;border-radius:50%;border:0;background:#fff;display:grid;place-items:center}
 #jp button::after{content:"";border-left:18px solid var(--blue);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
@@ -566,27 +573,34 @@ a{color:inherit}
 #wave i.p{background:#fff}
 #jp time{font:700 .7em/1 MA,sans-serif;padding-right:.8em;font-variant-numeric:tabular-nums}
 #music .sub{margin-top:clamp(24px,5vh,60px)}
+#music .lyr{position:relative;--p:1;opacity:1!important;transform:none!important}
+#music .lyr div{opacity:clamp(0,calc(var(--p)*7 - var(--k)*.9),1);transform:translateX(calc((1 - clamp(0,calc(var(--p)*7 - var(--k)*.9),1))*-24px))}
+#music .lyr span{--b:clamp(0,calc(var(--p)*7 - 4.4 - var(--k)*.45),1);opacity:var(--b);color:#0b1f44;background:linear-gradient(#ffe600,#ffe600) 0 50%/calc(var(--b)*100%) 100% no-repeat;padding:.05em .45em;border-radius:.3em;font-weight:700}
+#music .lyr .arr{left:60%;top:-30%;width:clamp(44px,5vw,84px);height:48%;margin-left:0;--p2:clamp(0,calc(var(--p)*7 - 4),1)}
+#music .lyr .arr path{stroke-dashoffset:calc(1 - var(--p2))}
+#music .bkp{font-weight:700}
 .lyr{margin:clamp(14px,2.4vh,28px) 0;display:grid;gap:.28em}
 .lyr div{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .7em}
-.lyr b{font:900 clamp(24px,2.7vw,50px)/1.05 Nun,sans-serif;letter-spacing:.01em}
-.lyr span{font:500 clamp(15px,1.35vw,24px)/1.2 MA,sans-serif;color:#ffd0e6;transform:rotate(-2deg);display:inline-block}
+.lyr b{font:900 clamp(22px,2.3vw,42px)/1.05 Nun,sans-serif;letter-spacing:.01em}
+.lyr span{font:500 clamp(14px,1.2vw,21px)/1.2 MA,sans-serif;transform:rotate(-2deg);display:inline-block}
 @media(max-width:860px){#music>video{opacity:.4}}
 </style>
 <section class="sec bgv" id="music" data-nav="Музыка">
   <video data-auto src="elements/bg_grandpa_blue.mp4" muted loop playsinline preload="none"></video>
   <div class="in">
     <h2 class="ttl neon" style="font-size:clamp(46px,8vw,150px)">MUSIC</h2>
-    <p data-r>Тут идеально впишется модный трек с басом и «бочкой» + национальный акцент. Чтобы всё не звучало пластиково, нужно будет провести кастинг живых голосов, узбекских и казахских.</p>
+    <p data-r style="max-width:26em">Тут идеально впишется модный трек с басом и «бочкой» + национальный акцент. Чтобы всё не звучало пластиково, нужно будет провести кастинг живых голосов, узбекских и казахских.</p>
     <div id="jp" data-r><button aria-label="Слушать демо"></button><div id="wave"></div><time id="jt">0:00</time></div>
     <audio id="ja" src="a/jingle.mp3" preload="none"></audio>
     <p class="sub" data-r>Я написал драфт музыки в Suno, это узбекская версия.</p>
     <div class="lyr" data-r>
-      <div><b>Ozon! Arzon!</b><span>(Arzon?)</span></div>
-      <div><b>Ozon! Arzon!</b><span>(juda arzon)</span></div>
-      <div><b>Ozon! Arzon!</b><span>(Rostanmi?)</span></div>
-      <div><b>Ozon! Arzon!</b><span>(ha, arzon!) (voooy, juda arzon)</span></div>
+      <div style="--k:0"><b>Ozon! Arzon!</b><span>(Arzon?)</span></div>
+      <div style="--k:1"><b>Ozon! Arzon!</b><span>(juda arzon)</span></div>
+      <div style="--k:2"><b>Ozon! Arzon!</b><span>(Rostanmi?)</span></div>
+      <div style="--k:3"><b>Ozon! Arzon!</b><span>(ha, arzon!) (voooy, juda arzon)</span></div>
+      <svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M96 6 C 60 4, 30 20, 10 60"/><path pathLength="1" d="M6 34 L 9 62 L 36 52"/></svg>
     </div>
-    <p data-r>Я также предлагаю добавить в песню бэки-подпевки, в которых мы слышим реакции людей: «Правда выгодно?», «Ой, как выгодно!»</p>
+    <p class="bkp" data-r>Я также предлагаю добавить в песню бэки-подпевки, в которых мы слышим реакции людей: «Правда выгодно?», «Ой, как выгодно!»</p>
   </div>
 </section>
 
