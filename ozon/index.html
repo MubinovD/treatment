@@ -410,6 +410,7 @@ a{color:inherit}
 <style>
 #cuts{background:linear-gradient(180deg,var(--blue),#0b78f4);min-height:110vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,90px);align-items:center}
 #cuts .big{font-size:1.2em;max-width:24em}
+#cuts .ttl{font-size:clamp(40px,6vw,112px);white-space:nowrap}
 #cuts .vim{position:relative;aspect-ratio:16/9;border-radius:clamp(14px,1.6vw,28px);overflow:hidden;background:#04205f;--p:1;transform:scale(calc(.82 + var(--p)*.18))}
 #cuts .vim iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #cuts figcaption{margin-top:.8em;font-size:.8em}
@@ -478,6 +479,11 @@ a{color:inherit}
 #wave i{flex:1;border-radius:2px;background:rgba(255,255,255,.4);min-height:3px}
 #wave i.p{background:#fff}
 #jp time{font:700 .7em/1 MA,sans-serif;padding-right:.8em;font-variant-numeric:tabular-nums}
+#music .sub{margin-top:clamp(24px,5vh,60px)}
+.lyr{margin:clamp(14px,2.4vh,28px) 0;display:grid;gap:.28em}
+.lyr div{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .7em}
+.lyr b{font:900 clamp(24px,2.7vw,50px)/1.05 Nun,sans-serif;letter-spacing:.01em}
+.lyr span{font:500 clamp(15px,1.35vw,24px)/1.2 MA,sans-serif;color:#ffd0e6;transform:rotate(-2deg);display:inline-block}
 @media(max-width:860px){#music>video{opacity:.4}}
 </style>
 <section class="sec bgv" id="music" data-nav="Музыка">
@@ -487,6 +493,14 @@ a{color:inherit}
     <p data-r>Тут идеально впишется модный трек с басом и «бочкой» + национальный акцент. Чтобы всё не звучало пластиково, нужно будет провести кастинг живых голосов, узбекских и казахских.</p>
     <div id="jp" data-r><button aria-label="Слушать демо"></button><div id="wave"></div><time id="jt">0:00</time></div>
     <audio id="ja" src="a/jingle.mp3" preload="none"></audio>
+    <p class="sub" data-r>Я написал драфт музыки в Suno, это узбекская версия.</p>
+    <div class="lyr" data-r>
+      <div><b>Ozon! Arzon!</b><span>(Arzon?)</span></div>
+      <div><b>Ozon! Arzon!</b><span>(juda arzon)</span></div>
+      <div><b>Ozon! Arzon!</b><span>(Rostanmi?)</span></div>
+      <div><b>Ozon! Arzon!</b><span>(ha, arzon!) (voooy, juda arzon)</span></div>
+    </div>
+    <p data-r>Я также предлагаю добавить в песню бэки-подпевки, в которых мы слышим реакции людей: «Правда выгодно?», «Ой, как выгодно!»</p>
   </div>
 </section>
 
