@@ -40,6 +40,8 @@ a{color:inherit}
 .ttl .ch{display:inline-block;--q:clamp(0,calc(var(--p)*2.2 - var(--i)/var(--n,8)),1);opacity:var(--q);transform:translateY(calc((1 - var(--q))*.55em)) rotate(calc((1 - var(--q))*8deg))}
 .ttl .o{display:inline-block;width:.86em;height:.81em;margin:0 -.03em 0 -.05em;vertical-align:-.1em;background:url(a/o_blue.png) center/contain no-repeat;
   --q:clamp(0,calc(var(--p)*1.7 - .25),1);transform:translateY(calc((1 - var(--q))*-1.4em)) rotate(calc((1 - var(--q))*-160deg));opacity:var(--q);filter:drop-shadow(0 .05em .06em rgba(0,20,90,.35))}
+.ttl .o.pk{background-image:url(a/o_pink.png)}
+.ttl .o.sk{background-image:url(a/o_sky.png)}
 .neon{color:transparent;-webkit-text-stroke:clamp(1.5px,.22vw,4px) #fff;filter:drop-shadow(0 0 10px rgba(255,255,255,.55)) drop-shadow(0 0 28px rgba(255,255,255,.25));letter-spacing:.02em}
 .lead{font-weight:700;text-transform:uppercase;letter-spacing:.02em}
 [data-r]{--p:1;opacity:var(--p);transform:translateY(calc((1 - var(--p))*56px))}
@@ -112,7 +114,7 @@ a{color:inherit}
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 6 C 8 60, 40 86, 92 84"/><path pathLength="1" d="M76 70 L 93 84 L 74 96"/></svg>
   </figure>
   <div>
-    <h2 class="ttl">ИНТР<i class="o"></i></h2>
+    <h2 class="ttl">ИНТР<i class="o sk"></i></h2>
     <p class="hi" data-r>Привет!</p>
     <p data-r>Меня зовут Дамир, я режиссёр-постановщик из Ташкента. Снимаю рекламу для Узбекистана и Казахстана. Прожил здесь всю жизнь и хорошо знаю местный контекст.</p>
   </div>
@@ -134,7 +136,7 @@ a{color:inherit}
   <img class="kite" id="kite" src="a/kite.png" alt="">
   <img class="box" id="box" src="a/box.png" alt="">
   <div class="in">
-    <h2 class="ttl">ПОДХ<i class="o"></i>Д</h2>
+    <h2 class="ttl">ПОДХ<i class="o pk"></i>Д</h2>
     <p class="lead" data-r>В этой работе я хочу совместить две вещи</p>
     <div class="cols">
       <div data-r><span class="n">1</span><p><b>Создать визуальный аттракцион, от которого сложно оторваться.</b> Для этого я продумал визуальные гэги для каждой из сцен, а не только для финальной виньетки.</p></div>
@@ -145,28 +147,36 @@ a{color:inherit}
 
 <!-- РИСЁРЧ -->
 <style>
-#research{background:#fff;color:var(--ink)}
+#research{background:#e6efff;color:var(--ink);overflow:hidden}
 #research .ttl{color:var(--blue)}
-#research .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,26px);margin:clamp(30px,6vh,70px) 0}
-#research .f{border-radius:clamp(14px,1.6vw,26px);padding:clamp(16px,1.8vw,30px);background:#eef4ff;display:flex;flex-direction:column;gap:.5em;min-height:11em}
-#research .f:nth-child(even){background:#ffe9f3}
-#research .f b{font:900 clamp(34px,4vw,72px)/1 Nun,sans-serif;color:var(--blue)}
-#research .f:nth-child(even) b{color:var(--pink)}
-#research .f span{font-size:.86em;line-height:1.35}
-#research .f small{margin-top:auto;font-size:.66em;color:var(--soft)}
+#research .wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(26px,4vw,64px) clamp(14px,2vw,34px);margin:clamp(40px,8vh,100px) 0}
+.stk2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25em;opacity:var(--p);
+  transform:translate(calc((1 - var(--p))*var(--dx)),calc((1 - var(--p))*110px)) rotate(calc(var(--rot) + (1 - var(--p))*var(--rot)*6)) scale(calc(.55 + var(--p)*.45))}
+.stk2 img{height:clamp(96px,12.5vw,210px);width:auto;max-width:100%;object-fit:contain;margin-bottom:.5em;
+  filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 14px 16px rgba(0,50,160,.28))}
+.stk2 b{font:900 clamp(28px,3.5vw,64px)/1 Nun,sans-serif;color:var(--blue)}
+.stk2:nth-child(even) b{color:var(--pink)}
+.stk2 span{font-size:.82em;line-height:1.3;max-width:13em}
+.stk2 small{font-size:.6em;color:var(--soft);max-width:16em}
+#research .cave{font-size:.74em;color:var(--soft);max-width:38em}
 #research .go{display:inline-flex;align-items:center;gap:.7em;padding:.95em 1.5em;border-radius:99px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700}
 #research .go:hover{background:var(--pink)}
-@media(max-width:900px){#research .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){#research .wall{grid-template-columns:repeat(2,minmax(0,1fr))}.stk2{--dx:0px!important}}
 </style>
 <section class="sec" id="research" data-nav="Рисёрч">
   <h2 class="ttl">РИСЁРЧ</h2>
   <p data-r>Чтобы быть уверенным в каждом своём предложении, я провёл рисёрч рынка маркетплейсов: что продают и что продаётся в Навруз. Поднял архив телеграм-пабликов, пообщался с местными.</p>
-  <div class="grid">
-    <div class="f" data-r><b>+11% и +22%</b><span>скатерти растут перед праздником и в Узбекистане, и в Казахстане</span><small>Азия-Плюс, 2025 · Zakon.kz, 2026</small></div>
-    <div class="f" data-r><b>6 985</b><span>отзывов на воздушного змея на Ozon.uz</span><small>Ozon.uz, 23.12.2026</small></div>
-    <div class="f" data-r><b>11 962</b><span>отзыва на мини-печь: самсу и лепёшки пекут дома</span><small>Ozon.uz, 23.12.2026</small></div>
-    <div class="f" data-r><b>33 247</b><span>отзывов на робот-пылесос, один из самых дорогих подарков к Наурызу</span><small>Ozon.uz, 23.12.2026 · Курсив, 2025</small></div>
+  <div class="wall">
+    <div class="stk2" data-r style="--rot:-5deg;--dx:-160px"><img src="facts/i/skatert.webp" alt="" loading="lazy"><b>+11% и +22%</b><span>скатерти: рост перед праздником в Узбекистане и в Казахстане</span><small>Азия-Плюс, 2025 · Zakon.kz, 2026</small></div>
+    <div class="stk2" data-r style="--rot:6deg;--dx:-60px"><img src="facts/i/zmey.webp" alt="" loading="lazy"><b>6 985</b><span>отзывов на воздушного змея</span><small>Ozon.uz, 23.12.2026</small></div>
+    <div class="stk2" data-r style="--rot:-3deg;--dx:60px"><img src="facts/i/robot.webp" alt="" loading="lazy"><b>33 247</b><span>отзывов на робот-пылесос</span><small>Ozon.uz, 23.12.2026</small></div>
+    <div class="stk2" data-r style="--rot:5deg;--dx:160px"><img src="facts/i/minipech.webp" alt="" loading="lazy"><b>11 962</b><span>отзыва на мини-печь</span><small>Ozon.uz, 23.12.2026</small></div>
+    <div class="stk2" data-r style="--rot:4deg;--dx:-160px"><img src="facts/i/chak_chak.webp" alt="" loading="lazy"><b>38%</b><span>назвали чак-чак главной сладостью Навруза</span><small>опрос Uzum Market, 2023, 2,7 тыс. голосов</small></div>
+    <div class="stk2" data-r style="--rot:-6deg;--dx:-60px"><img src="facts/i/kazan.webp" alt="" loading="lazy"><b>58 836</b><span>отзывов на чугунный казан «Наманган»</span><small>Ozon.uz, 23.12.2026</small></div>
+    <div class="stk2" data-r style="--rot:3deg;--dx:60px"><img src="facts/i/svechi.webp" alt="" loading="lazy"><b>+86%</b><span>свечи: самый большой рост в Узбекистане</span><small>Wildberries, март 2025 · Азия-Плюс</small></div>
+    <div class="stk2" data-r style="--rot:-4deg;--dx:160px"><img src="facts/i/servis.webp" alt="" loading="lazy"><b>+32%</b><span>траты на чайные сервизы в Казахстане</span><small>Ozon, март 2026 · Zakon.kz</small></div>
   </div>
+  <p class="cave" data-r>Отзывы на Ozon.uz копятся со всех стран: это интерес к товару, а не продажи в Узбекистане.</p>
   <p data-r><a class="go" href="facts/" target="_blank" rel="noopener">Навруз в цифрах: весь рисёрч <span aria-hidden="true">→</span></a></p>
   <p data-r>Мы к этому ещё вернёмся, когда будем говорить про виньетки.</p>
 </section>
@@ -198,7 +208,7 @@ a{color:inherit}
 </style>
 <section class="scene" id="structure" data-scene="structure" data-nav="Структура ролика">
   <div class="pin">
-    <h2 class="ttl">СТРУКТУРА Р<i class="o"></i>ЛИКА</h2>
+    <h2 class="ttl">СТРУКТУРА Р<i class="o pk"></i>ЛИКА</h2>
     <div class="mid">
       <div><div class="num" id="st-num">01</div><div class="name" id="st-name"></div><p class="note" id="st-note"></p></div>
       <div class="view" id="st-view"></div>
@@ -360,7 +370,7 @@ a{color:inherit}
 
 <!-- ПЕРЕХОДЫ -->
 <section class="sec" id="cuts" style="background:linear-gradient(180deg,var(--blue),#0b78f4);min-height:90vh;display:grid;align-content:center" data-nav="Переходы">
-  <h2 class="ttl">ПЕРЕХ<i class="o"></i>ДЫ</h2>
+  <h2 class="ttl">ПЕРЕХ<i class="o sk"></i>ДЫ</h2>
   <p data-r style="font-size:1.25em;max-width:27em">Где-то мы будем клеиться через людей, открывая новую сцену, а где-то нет. Переходов всегда хочется, но, учитывая хрон, лучше мыслить катами, чтобы всё успело считаться.</p>
 </section>
 
