@@ -52,6 +52,8 @@ a{color:inherit}
 .neon{color:transparent;-webkit-text-stroke:clamp(1.5px,.22vw,4px) #fff;filter:drop-shadow(0 0 10px rgba(255,255,255,.55)) drop-shadow(0 0 28px rgba(255,255,255,.25));letter-spacing:.02em}
 .lead{font-weight:700;text-transform:uppercase;letter-spacing:.02em}
 [data-r]{--p:1;opacity:var(--p);transform:translateY(calc((1 - var(--p))*56px))}
+.tx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:overlay;pointer-events:none;opacity:.5;z-index:0}
+.tx.soft{mix-blend-mode:soft-light}
 .clip{border-radius:clamp(14px,1.6vw,28px);overflow:hidden;background:rgba(0,20,90,.25)}
 .clip video,.clip img{width:100%;height:100%;object-fit:cover}
 .tag{display:inline-block;font:700 .72em/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:.55em .9em;border-radius:99px;background:rgba(255,255,255,.18)}
@@ -107,7 +109,8 @@ a{color:inherit}
 .arr{position:absolute;z-index:3;overflow:visible;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 6px rgba(0,20,90,.5))}
 .arr path{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,1))}
 #intro{background:linear-gradient(180deg,#ea5fa8 0%,#8f5fd0 34%,#0f63f0 68%,var(--blue) 100%);min-height:125vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(30px,6vw,110px);align-items:center;overflow:hidden}
-#intro .stage{position:relative;--vp:.5;transform:rotate(calc(-9deg + var(--vp)*11deg)) scale(calc(.86 + var(--vp)*.2))}
+#intro>:not(.tx){position:relative;z-index:1}
+#intro .stage{--vp:.5;transform:rotate(calc(-9deg + var(--vp)*11deg)) scale(calc(.86 + var(--vp)*.2))}
 #intro .card{position:relative;aspect-ratio:4/3;border:clamp(8px,.9vw,16px) solid #fff;border-radius:clamp(18px,2.2vw,38px);overflow:hidden;box-shadow:0 40px 90px rgba(0,20,90,.45);background:#123}
 #intro .card video{width:100%;height:100%;object-fit:cover;transform:scale(calc(1.18 - var(--vp)*.18))}
 #intro .tape{position:absolute;z-index:2;height:clamp(26px,2.6vw,44px);width:34%;border-radius:4px;box-shadow:0 6px 14px rgba(0,20,90,.25)}
@@ -120,6 +123,7 @@ a{color:inherit}
 @media(max-width:860px){#intro{grid-template-columns:1fr}#intro .stage{order:2;margin:0 5%}}
 </style>
 <section class="sec" id="intro" data-nav="Интро">
+  <video class="tx" style="opacity:.5" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx soft" style="opacity:.35" data-auto src="a/tx_paper.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
   <div class="stage" data-vp>
     <div class="tape a zeb"></div><div class="tape b zeb"></div>
     <div class="card"><video data-auto src="a/me_intro.mp4" poster="a/me_intro.jpg" muted loop playsinline preload="none"></video></div>
@@ -233,7 +237,8 @@ a{color:inherit}
 
 <!-- АНИМАТИК -->
 <style>
-.title-screen{min-height:100vh;display:grid;place-content:center;text-align:center;padding:0 var(--g)}
+.title-screen{position:relative;overflow:hidden;min-height:100vh;display:grid;place-content:center;text-align:center;padding:0 var(--g)}
+.title-screen>:not(.tx){position:relative;z-index:1}
 .title-screen .ttl{font-size:clamp(50px,12.5vw,240px);margin:0}
 .title-screen .sub{font:700 clamp(16px,2.2vw,40px)/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.42em;margin:.9em 0 0 .42em}
 .anim{background:linear-gradient(180deg,var(--cyan) 0%,#0b78f4 38%,var(--blue) 100%)}
@@ -249,7 +254,7 @@ a{color:inherit}
 .yt:hover{background:#fff;color:var(--blue)}
 </style>
 <section class="anim" id="anim-uz" data-nav="Аниматик UZ">
-  <div class="title-screen"><h2 class="ttl">АНИМАТИК</h2><div class="sub" data-r>Узбекистан</div></div>
+  <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub" data-r>Узбекистан</div></div>
   <div class="pwrap"><div class="player" data-grow>
     <video src="a/animatic_uz.mp4" poster="a/animatic_uz.jpg" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
@@ -260,6 +265,7 @@ a{color:inherit}
 <style>
 .sbwrap{background:#fff;color:var(--ink)}
 .sbwrap .title-screen{background:#fff}
+.sbwrap .title-screen .tx{mix-blend-mode:multiply}
 .sbwrap .title-screen .ttl{color:var(--blue)}
 .sbwrap .title-screen .sub{color:var(--pink)}
 .shot{position:relative}
@@ -301,7 +307,7 @@ a{color:inherit}
 @media(max-width:900px){.shot .pin,.shot .flow{grid-template-columns:1fr;align-content:center;gap:18px;padding-top:60px}.alt button{width:48px;height:48px}.txt p{font-size:.9em}}
 </style>
 <div class="sbwrap" id="sb-uz" data-nav="Сториборд UZ">
-  <div class="title-screen"><h2 class="ttl">СТ<i class="o"></i>РИБОРД</h2><div class="sub" data-r>Узбекистан</div></div>
+  <div class="title-screen"><video class="tx" style="opacity:.1" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">СТ<i class="o"></i>РИБОРД</h2><div class="sub" data-r>Узбекистан</div></div>
   <div data-board="UZ"></div>
 </div>
 
@@ -314,7 +320,7 @@ a{color:inherit}
 <div class="run" data-run="1"><img src="elements/cat_front.png" alt=""></div>
 
 <section class="anim kz" id="anim-kz" data-nav="Аниматик KZ">
-  <div class="title-screen"><h2 class="ttl">АНИМАТИК</h2><div class="sub" data-r>Казахстан</div></div>
+  <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub" data-r>Казахстан</div></div>
   <div class="pwrap"><div class="player" data-grow>
     <video src="a/animatic_kz.mp4" poster="a/animatic_kz.jpg" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
@@ -322,13 +328,14 @@ a{color:inherit}
 </section>
 
 <div class="sbwrap" id="sb-kz" data-nav="Сториборд KZ">
-  <div class="title-screen"><h2 class="ttl">СТ<i class="o"></i>РИБОРД</h2><div class="sub" data-r>Казахстан</div></div>
+  <div class="title-screen"><video class="tx" style="opacity:.1" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">СТ<i class="o"></i>РИБОРД</h2><div class="sub" data-r>Казахстан</div></div>
   <div data-board="KZ"></div>
 </div>
 <div class="run" data-run="-1"><img src="elements/cat_back.png" alt=""></div>
 
 <!-- РЕАЛИЗАЦИЯ -->
 <section class="title-screen" id="real" style="background:linear-gradient(180deg,#fff 0,var(--cyan) 26%,#0b78f4 70%,var(--blue))" data-nav="Реализация">
+  <video class="tx" style="opacity:.5" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
   <h2 class="ttl">РЕАЛИЗАЦИЯ</h2>
 </section>
 
@@ -456,6 +463,7 @@ a{color:inherit}
 #outro .pin{background:#222}
 #outro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%;transform:scale(calc(1.3 - var(--sp,0)*.3))}
 #outro .shade{position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,rgba(10,10,30,.55) 78%),linear-gradient(180deg,rgba(241,17,126,.35),transparent 30%)}
+#outro .words,#outro .belt,#outro .lbl,#outro .arr{z-index:2}
 #outro .words{position:absolute;right:var(--g);top:50%;transform:translateY(-50%);text-align:right;width:min(52vw,900px)}
 #outro .ttl{font-size:clamp(44px,8.6vw,168px);margin:0;--p:calc(var(--sp,0)*2.2)}
 #outro .ttl.neon{--p:calc(var(--sp,0)*2.2 - .5)}
@@ -470,6 +478,7 @@ a{color:inherit}
   <div class="pin">
     <video data-auto src="a/me_outro.mp4" poster="a/me_outro.jpg" muted loop playsinline preload="none"></video>
     <div class="shade"></div>
+    <video class="tx" style="opacity:.4" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
     <div class="lbl">Это я жду вашей обратной связи</div>
     <svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M10 4 C 4 50, 30 80, 78 84"/><path pathLength="1" d="M60 68 L 80 84 L 58 98"/></svg>
     <div class="words">
