@@ -676,18 +676,18 @@ a{color:inherit}
 <style>
 #shoot{background:linear-gradient(180deg,#f1117e,#ee4fb0 45%,#0468fa);display:grid;align-content:center}
 #shoot .big{font-size:1.25em;max-width:26em}
-#shoot .s3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(22px,4vw,70px);align-items:center}
+#shoot .s3{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(22px,4vw,70px);align-items:center}
 #shoot .s3 .clip{margin:0;aspect-ratio:16/9;border-radius:clamp(12px,1.4vw,24px);overflow:hidden;box-shadow:0 24px 60px rgba(90,0,60,.3);opacity:var(--p,1)}
 #shoot .s3 .clip video{width:100%;height:100%;object-fit:cover;display:block}
 #shoot .s3 .mk{margin-top:1.1em;line-height:1.75;opacity:1!important;transform:none!important}
 #shoot .s3 .mk mark{--q:clamp(0,calc(var(--p,1)*1.6 - .25),1);background-size:calc(var(--q)*100%) 100%;color:color-mix(in srgb,#0b1f44 calc(var(--q)*100%),#fff)}
-#shoot .duo{position:relative;aspect-ratio:16/9;margin:6% 8% 4% 0;opacity:var(--p,1);cursor:pointer}
+#shoot .duo{position:relative;aspect-ratio:16/9;margin:9% 8% 0 0;opacity:var(--p,1);cursor:pointer}
 #shoot .duo .clip{position:absolute;inset:0;transition:transform .55s cubic-bezier(.3,1.25,.5,1),filter .4s;border:4px solid #fff;box-shadow:0 22px 54px rgba(40,0,60,.42)}
 #shoot .duo .clip:nth-child(1),#shoot .duo.sw .clip:nth-child(2){z-index:2;transform:rotate(-2deg);filter:none}
 #shoot .duo .clip:nth-child(2),#shoot .duo.sw .clip:nth-child(1){z-index:1;transform:translate(9%,-10%) rotate(5deg) scale(.94);filter:brightness(.8)}
 @media(max-width:860px){#shoot .s3{grid-template-columns:1fr}#shoot .duo{margin:10% 9% 2% 0}}
 #shoot p{max-width:34em}
-#shoot .cmp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,40px);margin-top:clamp(24px,4vh,48px);max-width:1280px}
+#shoot .cmp{display:grid;align-items:end;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,40px);margin-top:clamp(24px,4vh,48px);max-width:1280px}
 #shoot .cmp figure{margin:0;opacity:var(--p,1)}
 #shoot .cmp .player{width:100%;margin:0;transform:none;border-radius:clamp(12px,1.4vw,24px)}
 #shoot .cmp .play i{width:clamp(52px,4.6vw,80px)}
@@ -716,15 +716,20 @@ a{color:inherit}
     <div>
       <p class="big" data-r><b>Часть сцен мы планируем строить в 3D, а часть переносить с подснятых видео.</b></p>
       <p data-r>3D станет основной базой ролика. Оно даёт нам больше контроля: мы точно знаем, как движется камера.</p>
-      <p class="mk" data-r><mark>Движения камеры и актёров можно переносить с материала, подснятого на мобильный телефон с реальными людьми, чтобы они выглядели естественно.</mark> Вот два моих видео для примера.</p>
-    </div>
-    <div class="duo" data-r>
-      <figure class="clip"><video data-auto src="a/shoot_blender.mp4" poster="a/shoot_blender.jpg" muted loop playsinline preload="none"></video></figure>
-      <figure class="clip"><video data-auto src="a/shoot_3d.mp4" poster="a/shoot_3d.jpg" muted loop playsinline preload="none"></video></figure>
+      <p class="mk" data-r><mark>Движения камеры и актёров можно переносить с материала, подснятого на мобильный телефон с реальными людьми, чтобы они выглядели естественно.</mark></p>
     </div>
   </div>
   <div class="cmp">
+    <figure data-r>
+    <div class="duo">
+      <figure class="clip"><video data-auto src="a/shoot_blender.mp4" poster="a/shoot_blender.jpg" muted loop playsinline preload="none"></video></figure>
+      <figure class="clip"><video data-auto src="a/shoot_3d.mp4" poster="a/shoot_3d.jpg" muted loop playsinline preload="none"></video></figure>
+    </div>
+      <figcaption><b>3D-блокинг</b>Камера и движение в сцене собраны в 3D</figcaption>
+    </figure>
+    <!-- скрыто 27.12: ролик «По промпту»
     <figure data-r><div class="player"><img src="a/cmp_prompt.jpg" alt="" loading="lazy"><button class="play" data-yt="umeziTxODP8" aria-label="Смотреть: танец по промпту"><i></i></button></div><figcaption><b>По промпту</b>Движение описано текстом</figcaption></figure>
+    -->
     <figure data-r><div class="player"><img src="a/cmp_actor.jpg" alt="" loading="lazy"><button class="play" data-yt="reIW88DbO5Y" aria-label="Смотреть: танец, снятый с актёра"><i></i></button></div><figcaption><b>С актёра</b>Движение снято на видео и перенесено на героя</figcaption></figure>
   </div>
   <div id="dance">
@@ -961,7 +966,7 @@ for(const d of $$("#shoot .duo")){const fl=()=>d.classList.toggle("sw");if(match
 const ytFrame=id=>{const f=el("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0&playsinline=1";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;return f};
 const ytWire=p=>{const b=$(".play[data-yt]",p);if(!b) return;b.onclick=()=>{ja.pause();const c=p.closest(".cmp"),go=()=>{p.innerHTML="";p.append(ytFrame(b.dataset.yt))};
   if(!c){go();return}
-  const figs=$$("figure",c),n=figs.indexOf(p.closest("figure"));
+  const figs=[...c.children],n=figs.indexOf(p.closest(".cmp>figure"));
   for(const o of $$(".player",c)) if(o!==p&&o._html){o.innerHTML=o._html;ytWire(o)}
   c.classList.remove("a0","a1");c.classList.add("a"+n);setTimeout(go,480)}};
 for(const p of $$(".player")){if($(".play[data-yt]",p)){p._html=p.innerHTML;ytWire(p)}}
