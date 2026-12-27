@@ -514,7 +514,7 @@ a{color:inherit}
 <style>
 #cuts{background:linear-gradient(180deg,var(--blue),#0b78f4);min-height:110vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,90px);align-items:center}
 #cuts .big{font-size:1.2em;max-width:24em}
-#cuts .ttl{font-size:clamp(40px,6vw,112px);white-space:nowrap}
+#cuts .ttl{font-size:clamp(34px,4.9vw,96px);white-space:nowrap}
 #cuts .vim{position:relative;aspect-ratio:16/9;border-radius:clamp(14px,1.6vw,28px);overflow:hidden;background:#04205f;--p:1;transform:scale(calc(.82 + var(--p)*.18))}
 #cuts .vim video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #cuts figcaption{margin-top:.8em;font-size:.8em}
@@ -716,7 +716,7 @@ function mountBoard(host,ver){
     const st={sec,fig,txt,figbox,notes,shot,vi:0,fi:0,multi,video:null};
     if(shot.v.length>1){
       const alt=el("div","alt"),nx=el("button",null,"›"),pv=el("button","prev","‹"),lab=el("em");
-      nx.setAttribute("aria-label","Следующий дубль");pv.setAttribute("aria-label","Предыдущий дубль");
+      nx.setAttribute("aria-label","Следующая опция");pv.setAttribute("aria-label","Предыдущая опция");
       alt.append(pv,lab,nx);figbox.append(alt);st.alt=alt;st.lab=lab;
       nx.onclick=e=>{e.stopPropagation();alt.classList.add("used");setVar(st,(st.vi+1)%shot.v.length)};
       pv.onclick=e=>{e.stopPropagation();alt.classList.add("used");setVar(st,(st.vi-1+shot.v.length)%shot.v.length)};
@@ -746,7 +746,7 @@ function setVar(st,vi,first){
   if(v.f.length>1){const d=el("div","dots");v.f.forEach((_,i)=>{const b=el("b",i?"":"on",LET[i]);d.append(b)});st.fig.append(d)}
   st.fi=-1;
   const t=st.txt;t.replaceChildren();
-  const code=el("div","code","Сцена "+st.shot.n);if(vi>0)code.append(el("small",null,"Запасной дубль"));else if(n>1){code.append(el("small","fav","★ Фаворит"));st.fig.append(el("span","favb","★ Фаворит"))}
+  const code=el("div","code","Сцена "+st.shot.n);if(vi>0)code.append(el("small",null,"Альтернативная опция"));else if(n>1){code.append(el("small","fav","★ Фаворит"));st.fig.append(el("span","favb","★ Фаворит"))}
   t.append(code);if(v.t)t.append(el("h3",null,v.t));
   para(t,v.d);
   for(const q of v.q||[]){const b=el("div","q");b.append(el("span",null,q.k),document.createTextNode("«"+q.r+"»"));if(q.l)b.append(el("small",null,q.l));t.append(b)}
@@ -754,7 +754,7 @@ function setVar(st,vi,first){
   st.notes.replaceChildren();for(const s of v.s||[]){if(/^В трит/i.test(s)) continue;st.notes.append(el("div","stk",s))}
   st.figbox.classList.toggle("hasn",st.notes.childElementCount>0);
   const m=[v.p&&"Товар: "+v.p,v.h&&"Персонаж: "+v.h].filter(Boolean);if(m.length)t.append(el("div","meta",m.join(" · ")));
-  if(st.lab) st.lab.textContent=vi===0?"Есть альтернативные дубли: "+(n-1):"Дубль "+(vi+1)+" из "+n;
+  if(st.lab) st.lab.textContent=vi===0?"Есть альтернативные опции: "+(n-1):"Опция "+(vi+1)+" из "+n;
   if(!first){st.fig.classList.remove("swap");t.classList.remove("swap");void st.fig.offsetWidth;st.fig.classList.add("swap");t.classList.add("swap")}
   if(window.OZT&&OZT.onShot) OZT.onShot(st);
   need=true;
