@@ -393,7 +393,12 @@ a{color:inherit}
 .fig .dots b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 MA,sans-serif;background:rgba(11,31,68,.55);color:#fff;transition:.3s}
 .fig .dots b.on{background:var(--pink);transform:scale(1.15)}
 .figbox{position:relative}
-.alt{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px}
+.alt{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px}
+.alt .fly{position:absolute;right:-8px;top:calc(100% + 4px);width:clamp(64px,6.4vw,104px);pointer-events:none;opacity:0;z-index:5;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,30,90,.25))}
+.alt .fly path{fill:none;stroke:var(--pink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.alt .fly.go{animation:fly 2.6s cubic-bezier(.3,.9,.3,1) both}
+.alt.used .fly{display:none}
+@keyframes fly{0%{opacity:0;transform:translate(-140px,170px) rotate(-38deg) scale(.6)}22%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}34%{transform:translate(0,14px)}46%{transform:translate(0,0)}58%{transform:translate(0,14px)}70%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(60px,-150px) rotate(24deg) scale(.6)}}
 .alt button{width:64px;height:64px;border-radius:50%;border:0;background:var(--pink);color:#fff;font:900 34px/1 Nun,sans-serif;cursor:pointer;display:grid;place-items:center;animation:blink 1.5s infinite}
 .alt button.prev{background:var(--ink);animation:none;order:-1}
 .alt:not(.used) .prev{display:none}
@@ -848,7 +853,7 @@ function mountBoard(host,ver){
     if(shot.v.length>1){
       const alt=el("div","alt"),nx=el("button",null,"→"),pv=el("button","prev","←"),lab=el("em");
       nx.setAttribute("aria-label","Следующая опция");pv.setAttribute("aria-label","Предыдущая опция");
-      alt.append(pv,lab,nx);figbox.append(alt);st.alt=alt;st.lab=lab;
+      alt.append(pv,lab,nx);alt.insertAdjacentHTML("beforeend",'<svg class="fly" viewBox="0 0 100 130" aria-hidden="true"><path d="M30 124 C 62 104, 70 60, 58 14"/><path d="M30 38 L 58 12 L 82 44"/></svg>');figbox.append(alt);st.alt=alt;st.lab=lab;
       nx.onclick=e=>{e.stopPropagation();alt.classList.add("used");setVar(st,(st.vi+1)%shot.v.length)};
       pv.onclick=e=>{e.stopPropagation();alt.classList.add("used");setVar(st,(st.vi-1+shot.v.length)%shot.v.length)};
     }
@@ -979,6 +984,9 @@ new IntersectionObserver(es=>{for(const e of es) if(!e.isIntersecting) ja.pause(
   for(const b of $$("[data-pop]")) b.onclick=()=>{ja.pause();const f=el("iframe");f.src="https://www.youtube-nocookie.com/embed/"+b.dataset.pop+"?autoplay=1&rel=0&playsinline=1";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;box.innerHTML="";box.append(f);pop.classList.add("on")};
   pop.onclick=e=>{if(e.target===pop||e.target.classList.contains("x")) shut()};addEventListener("keydown",e=>{if(e.key==="Escape") shut()})}
 for(const d of $$("#shoot .duo")){const fl=()=>d.classList.toggle("sw");if(matchMedia("(hover:hover)").matches) d.addEventListener("mouseenter",fl);else d.addEventListener("click",fl)}
+/* стрелка-подсказка у первых двух сцен с альтернативами в каждом сториборде */
+for(const sb of $$(".sbwrap")){$$(".alt",sb).slice(0,2).forEach(a=>{const f=$(".fly",a);if(!f) return;let n=0;
+  new IntersectionObserver(es=>{for(const e of es) if(e.isIntersecting&&n<3&&!a.classList.contains("used")){n++;f.classList.remove("go");void f.getBoundingClientRect();f.classList.add("go")}},{threshold:1,rootMargin:"0px 0px -12% 0px"}).observe($("button:not(.prev)",a))})}
 {const cv=$("#cover video"),go=()=>{if(cv.paused) cv.play().catch(()=>{})};for(const ev of ["touchstart","pointerdown","scroll"]) addEventListener(ev,go,{once:true,passive:true})}
 const ytFrame=id=>{const f=el("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0&playsinline=1";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;return f};
 const ytWire=p=>{const b=$(".play[data-yt]",p);if(!b) return;b.onclick=()=>{ja.pause();const c=p.closest(".cmp"),go=()=>{p.innerHTML="";p.append(ytFrame(b.dataset.yt))};
