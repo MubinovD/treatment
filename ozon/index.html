@@ -379,10 +379,8 @@ a{color:inherit}
     <h2 class="ttl neon" style="font-size:clamp(46px,8vw,150px)">MUSIC</h2>
     <p data-r style="max-width:26em">Тут идеально впишется модный трек с басом и «бочкой» + национальный акцент. Чтобы всё не звучало пластиково, нужно будет провести кастинг живых голосов, узбекских и казахских.</p>
     <p class="sub" data-r>Я написал нейродрафт музыки. То, как я её слышу.</p>
-    <div class="player jpl" data-r>
-      <img src="a/jingle_yt.jpg" alt="" loading="lazy">
-      <button class="play" data-yt="GIfXD-VbSJs" aria-label="Слушать драфт джингла"><i></i></button>
-    </div>
+    <div id="jp" data-r><button aria-label="Слушать драфт"></button><div id="wave"></div><time id="jt">0:00</time></div>
+    <audio id="ja" src="a/jingle_uz.mp3" preload="none"></audio>
     <h3 class="lyh" data-r>Текст</h3>
     <div class="lyr" data-r>
       <div style="--k:0"><b>Ozon! Arzon!</b><span>(Arzon?)</span></div>
@@ -391,6 +389,11 @@ a{color:inherit}
       <div style="--k:3"><b>Ozon! Arzon!</b><span>(ha, arzon!)</span><svg class="arr" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M52 98 C 84 70, 70 26, 10 20"/><path pathLength="1" d="M32 4 L 8 20 L 30 40"/></svg></div>
     </div>
     <p class="bkp" data-r>Я также предлагаю добавить в песню бэки-подпевки, в которых мы слышим реакции людей: «Правда выгодно?», «Ой, как выгодно!»</p>
+    <p class="sub" data-r>Что и когда вступает, видно в ролике:</p>
+    <div class="player jpl" data-r>
+      <img src="a/jingle_yt.jpg" alt="" loading="lazy">
+      <button class="play" data-yt="GIfXD-VbSJs" aria-label="Слушать драфт джингла"><i></i></button>
+    </div>
   </div>
 </section>
 
@@ -840,8 +843,19 @@ for(const v of $$("video[data-auto]")) io.observe(v);
 for(const anim of $$(".player video")) new IntersectionObserver(es=>{for(const e of es) if(!e.isIntersecting&&!anim.paused) anim.pause()},{threshold:.1}).observe(anim);
 
 /* музыка */
+const PK=[0.62,0.38,0.2,0.47,0.45,0.55,0.42,0.79,0.52,0.59,0.87,0.67,0.46,0.52,0.71,0.75,0.72,0.56,0.68,0.55,0.71,0.57,0.67,0.63,0.69,0.67,0.72,0.79,0.82,0.93,0.67,0.71,0.62,0.71,0.51,0.7,0.61,0.68,0.5,0.61,0.54,0.68,0.63,0.52,0.75,0.55,0.7,0.6,0.73,0.59,0.63,0.68,0.68,0.71,0.63,0.5,0.42,0.51,0.4,0.47,0.55,0.48,0.45,0.46,0.47,0.76,0.51,0.76,0.7,0.95,0.83,0.76,0.84,0.96,0.75,0.79,0.81,0.84,0.58,0.75,0.77,0.88,0.82,0.96,0.55,1.0,0.85,0.9,0.93,0.87,0.82,0.88,0.86,0.66,0.37,0.26];
+const wave=$("#wave"),ja=$("#ja"),jp=$("#jp");
+for(const p of PK){const i=el("i");i.style.height=Math.max(6,p*100)+"%";wave.append(i)}
+const bars=$$("i",wave);
+$("button",jp).onclick=()=>{ja.paused?ja.play():ja.pause()};
+ja.onplay=()=>jp.classList.add("on");ja.onpause=ja.onended=()=>jp.classList.remove("on");
+ja.ontimeupdate=()=>{const k=ja.duration?ja.currentTime/ja.duration:0;bars.forEach((b,i)=>b.classList.toggle("p",i/bars.length<k));
+  const s=Math.floor(ja.currentTime);$("#jt").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+wave.onclick=e=>{const r=wave.getBoundingClientRect();const k=clamp((e.clientX-r.left)/r.width);const go=()=>{ja.currentTime=k*ja.duration;ja.play()};
+  if(ja.duration) go();else{ja.addEventListener("loadedmetadata",go,{once:true});ja.load()}};
+new IntersectionObserver(es=>{for(const e of es) if(!e.isIntersecting) ja.pause()},{threshold:0}).observe($("#music"));
 {const cv=$("#cover video"),go=()=>{if(cv.paused) cv.play().catch(()=>{})};for(const ev of ["touchstart","pointerdown","scroll"]) addEventListener(ev,go,{once:true,passive:true})}
-for(const b of $$(".play[data-yt]")) b.onclick=()=>{const p=b.parentNode,f=el("iframe");
+for(const b of $$(".play[data-yt]")) b.onclick=()=>{ja.pause();const p=b.parentNode,f=el("iframe");
   f.src="https://www.youtube-nocookie.com/embed/"+b.dataset.yt+"?autoplay=1&rel=0&playsinline=1";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;
   p.innerHTML="";p.append(f)};
 
