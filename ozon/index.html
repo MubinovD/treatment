@@ -55,6 +55,8 @@ a{color:inherit}
 .neon{color:transparent;-webkit-text-stroke:clamp(1.5px,.22vw,4px) #fff;filter:drop-shadow(0 0 10px rgba(255,255,255,.55)) drop-shadow(0 0 28px rgba(255,255,255,.25));letter-spacing:.02em}
 .lead{font-weight:700;text-transform:uppercase;letter-spacing:.02em}
 [data-r]{--p:1;opacity:var(--p);transform:translateY(calc((1 - var(--p))*56px))}
+.seq>*{--q:clamp(0,calc(var(--p,1)*var(--n,3)*1.25 - var(--k,0)),1);opacity:var(--q);transform:translateY(calc((1 - var(--q))*26px))}
+.seq{opacity:1!important;transform:none!important}
 .tx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:overlay;pointer-events:none;opacity:.5;z-index:0}
 .tx.soft{mix-blend-mode:soft-light}
 .clip{border-radius:clamp(14px,1.6vw,28px);overflow:hidden;background:rgba(0,20,90,.25)}
@@ -83,26 +85,30 @@ a{color:inherit}
 #cover .pin{background:#06308f}
 #cover video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(calc(1.02 + var(--sp,0)*.14));transform-origin:50% 55%}
 #cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,20,80,.28),transparent 22%,transparent 70%,rgba(0,20,80,.5));opacity:calc(1 - var(--sp,0)*.6)}
-#cover .logo{position:absolute;left:50%;top:50%;width:min(62vw,1100px);transform:translate(-50%,-50%) scale(calc(1 + var(--sp,0)*2.6));opacity:calc(1 - var(--sp,0)*1.5);filter:drop-shadow(0 0 16px rgba(255,255,255,.5))}
+#cover .logo{position:absolute;left:50%;top:50%;width:min(62vw,1100px);transform:translate(-50%,-50%) scale(calc(1 + var(--sp,0)*2.6));opacity:calc(1 - var(--sp,0)*1.5);filter:drop-shadow(0 0 14px rgba(255,255,255,.45));overflow:visible}
 #cover .k{position:absolute;font:700 clamp(12px,1.05vw,19px)/1.15 MA,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:calc(1 - var(--sp,0)*2.2)}
 #cover{--e:clamp(16px,2vw,40px)}
 #cover .tl{left:var(--e);top:var(--e);font:900 clamp(22px,2.6vw,46px)/1 Nun,sans-serif;letter-spacing:.04em}
 #cover .bl{left:var(--e);bottom:var(--e);font-size:clamp(11px,.95vw,17px);letter-spacing:.2em}
-#cover .bl b{display:block;margin:.05em 0 0 -.04em;font:700 clamp(40px,5.2vw,96px)/.9 Hand,cursive;text-transform:none;letter-spacing:0;transform:rotate(-3deg);transform-origin:0 100%;text-shadow:0 4px 18px rgba(0,20,90,.45)}
-#cover .br{right:var(--e);bottom:var(--e);text-align:right;font-size:clamp(10px,.8vw,14px)}
+#cover .bl b{display:block;margin:.05em 0 0 -.04em;font:700 clamp(40px,5.2vw,96px)/.9 Hand,cursive;text-transform:none;letter-spacing:0;text-shadow:0 4px 18px rgba(0,20,90,.45)}
+#cover .br{right:var(--e);bottom:var(--e);line-height:0}
+#cover .br img{height:clamp(64px,8.6vw,150px);width:auto;filter:drop-shadow(0 4px 14px rgba(0,20,90,.45))}
 #cover .hint{position:absolute;left:50%;bottom:clamp(18px,4vh,44px);width:30px;height:48px;margin-left:-15px;border:2px solid #fff;border-radius:16px;opacity:calc(.9 - var(--sp,0)*4)}
 #cover .hint::after{content:"";position:absolute;left:50%;top:9px;width:4px;height:9px;margin-left:-2px;border-radius:2px;background:#fff;animation:hint 1.6s infinite}
 @keyframes hint{0%{transform:translateY(0);opacity:1}70%,100%{transform:translateY(16px);opacity:0}}
-@media(max-width:760px){#cover .hint{display:none}#cover .br{bottom:auto;top:calc(var(--e) + .5em)}}
+@media(max-width:760px){#cover .hint{display:none}#cover .br{bottom:auto;top:var(--e)}}
 </style>
 <section class="scene" id="cover" data-scene="cover" data-nav="Обложка">
   <div class="pin">
     <video poster="a/cover.jpg?2" autoplay muted loop playsinline><source media="(max-width:760px)" src="a/cover_m.mp4?2" type="video/mp4"><source src="a/cover.mp4?2" type="video/mp4"></video>
     <div class="shade"></div>
-    <img class="logo" src="a/ozon_outline.png" alt="Ozon">
+    <svg class="logo" viewBox="0 0 1000 300" role="img" aria-label="Ozon"><defs><mask id="lgm" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="300">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="56"><ellipse cx="128" cy="150" rx="84" ry="84"/><path d="M262 66H410L262 234H410"/><ellipse cx="578" cy="150" rx="118" ry="84"/><path d="M752 234V66L900 234V66"/></g>
+      <g stroke="#000" stroke-width="45"><ellipse cx="128" cy="150" rx="84" ry="84"/><path d="M262 66H410L262 234H410"/><ellipse cx="578" cy="150" rx="118" ry="84"/><path d="M752 234V66L900 234V66"/></g></g></mask></defs>
+      <rect width="1000" height="300" fill="#fff" mask="url(#lgm)"/></svg>
     <div class="k tl">BBDO</div>
     <div class="k bl">Режиссёрский тритмент<b>Дамира Мубинова</b></div>
-    <div class="k br">MA® Film Studio</div>
+    <div class="k br"><img src="a/ma_logo.png" alt="MA® Film Studio"></div>
     <div class="hint" aria-hidden="true"></div>
   </div>
 </section>
@@ -120,9 +126,10 @@ a{color:inherit}
 #intro .card video{width:100%;height:100%;object-fit:cover;transform:scale(calc(1.18 - var(--vp)*.18))}
 #intro .tape{position:absolute;z-index:2;height:clamp(26px,2.6vw,44px);width:34%;border-radius:4px;box-shadow:0 6px 14px rgba(0,20,90,.25)}
 #intro .tape.a{left:-9%;top:7%;transform:rotate(-38deg)}
+#intro .words p{max-width:26em}
 #intro .tape.b{right:-8%;bottom:9%;transform:rotate(-38deg)}
-#intro .lbl{right:-7%;top:-8%;transform:rotate(calc(10deg - var(--vp)*8deg))}
-#intro .arr{right:3%;top:13%;width:9%;height:34%}
+#intro .lbl{left:-7%;bottom:-9%;transform:rotate(calc(-9deg + var(--vp)*6deg))}
+#intro .arr{left:16%;bottom:12%;width:13%;height:24%}
 #intro .oo{position:absolute;z-index:3;left:-7%;bottom:-9%;width:22%;transform:rotate(calc(var(--vp)*220deg - 110deg));filter:drop-shadow(0 12px 14px rgba(0,20,90,.35))}
 #intro .hi{font:700 1.55em/1.2 MA,sans-serif;margin:0 0 .5em}
 @media(max-width:860px){#intro{grid-template-columns:1fr}#intro .stage{order:2;margin:0 5%}}
@@ -133,77 +140,103 @@ a{color:inherit}
     <div class="tape a zeb"></div><div class="tape b zeb"></div>
     <div class="card"><video data-auto src="a/me_intro.mp4?2" poster="a/me_intro.jpg" muted loop playsinline preload="none"></video></div>
     <div class="lbl" data-r>Это я читаю бриф в ташкентском пункте выдачи Ozon</div>
-    <svg class="arr" data-r viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M60 2 C 98 28, 98 62, 52 90"/><path pathLength="1" d="M84 76 L 50 91 L 70 60"/></svg>
+    <svg class="arr" data-r viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M8 96 C 6 52, 34 22, 86 14"/><path pathLength="1" d="M62 2 L 88 14 L 70 36"/></svg>
   </div>
   <div>
     <h2 class="ttl">ИНТР<i class="o sk"></i></h2>
-    <p class="hi" data-r>Привет!</p>
-    <p data-r>Меня зовут Дамир, я режиссёр-постановщик из Ташкента. Снимаю рекламу для Узбекистана и Казахстана. Прожил здесь всю жизнь и хорошо знаю местный контекст.</p>
+    <div class="seq words" data-r style="--n:4">
+      <p class="hi" style="--k:0">Привет!</p>
+      <p style="--k:1">Меня зовут Дамир, я режиссёр-постановщик из Ташкента.</p>
+      <p style="--k:2">Снимаю рекламу для Узбекистана и Казахстана.</p>
+      <p style="--k:3">Прожил здесь всю жизнь и хорошо знаю местный контекст.</p>
+    </div>
   </div>
 </section>
 
 <!-- ПОДХОД -->
 <style>
-#approach{background:var(--blue);min-height:150vh;overflow:hidden}
-#approach .cols{display:grid;grid-template-columns:repeat(2,minmax(0,25em));gap:clamp(28px,5vw,90px);margin-top:clamp(20px,5vh,70px)}
-#approach .n{font:900 clamp(54px,6vw,110px)/1 Nun,sans-serif;display:block;margin-bottom:.12em;color:transparent;-webkit-text-stroke:2px #fff}
-#approach .all{font:700 clamp(20px,2.1vw,38px)/1.2 MA,sans-serif;max-width:19em;margin-top:clamp(30px,6vh,80px)}
-#approach .kite{position:absolute;right:26%;top:6%;width:clamp(150px,24vw,470px);will-change:transform}
-#approach .box{position:absolute;right:5%;top:62%;width:clamp(110px,15vw,290px);will-change:transform}
-#approach svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#approach{background:#0a66ee;overflow:hidden;padding-bottom:clamp(60px,9vh,120px)}
+#approach .bgk{position:absolute;right:-7%;top:4%;width:64%;height:auto;aspect-ratio:854/480;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%)}
 #approach .in{position:relative;z-index:2}
-@media(max-width:860px){#approach .cols{grid-template-columns:1fr}#approach .all{font:700 clamp(20px,2.1vw,38px)/1.2 MA,sans-serif;max-width:19em;margin-top:clamp(30px,6vh,80px)}
-#approach .kite{right:2%;top:2%;opacity:.9}#approach .box{top:auto;bottom:3%}}
+#approach .lead{max-width:22em}
+#approach .cols{display:grid;grid-template-columns:repeat(2,minmax(0,17em));gap:clamp(24px,4vw,70px);margin-top:clamp(24px,6vh,80px)}
+#approach .card{background:rgba(0,30,120,.34);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:clamp(18px,2vw,34px);padding:clamp(20px,2.2vw,38px)}
+#approach .card h3{font:900 clamp(24px,2.5vw,46px)/1 Nun,sans-serif;text-transform:uppercase;margin:.5em 0 .35em}
+#approach .card p{margin:0;font-size:.92em}
+#approach .ic{width:clamp(72px,7vw,120px);height:clamp(72px,7vw,120px);display:block;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#approach .ic .spin{transform-origin:50px 46px;animation:icspin 9s linear infinite}
+#approach .ic .cab{fill:var(--pink);stroke:none}
+#approach .ic .lid{transform-origin:50px 44px;animation:iclid 2.6s ease-in-out infinite}
+#approach .ic .ring{stroke:var(--pink);stroke-width:7;transform-origin:50px 30px;animation:icring 2.6s ease-in-out infinite}
+@keyframes icspin{to{transform:rotate(360deg)}}
+@keyframes iclid{0%,35%,100%{transform:rotate(0)}55%,80%{transform:rotate(-34deg)}}
+@keyframes icring{0%,35%,100%{transform:translateY(22px) scale(.3);opacity:0}55%,80%{transform:none;opacity:1}}
+#approach .all{text-align:center;font:700 clamp(20px,2.3vw,42px)/1.2 MA,sans-serif;max-width:20em;margin:clamp(60px,14vh,170px) auto 0}
+#approach .dn{display:block;margin:clamp(18px,3vh,36px) auto 0;width:clamp(30px,3vw,46px);height:clamp(30px,3vw,46px);fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:dnb 1.3s ease-in-out infinite}
+@keyframes dnb{0%,100%{transform:none;opacity:1}50%{transform:translateY(10px);opacity:.35}}
+@media(max-width:860px){#approach .cols{grid-template-columns:1fr}#approach .bgk{opacity:.5;right:-30%;width:120%;top:0}}
+@media(prefers-reduced-motion:reduce){#approach .ic *,#approach .dn{animation:none}}
 </style>
-<section class="sec" id="approach" data-scene="approach" data-nav="Подход">
-  <svg aria-hidden="true"><line id="string" stroke="rgba(255,255,255,.75)" stroke-width="1.5"/></svg>
-  <img class="kite" id="kite" src="a/kite.png" alt="">
-  <img class="box" id="box" src="a/box.png" alt="">
+<section class="sec" id="approach" data-nav="Подход">
+  <video class="bgk" data-auto src="elements/new_kite_box_blue.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
   <div class="in">
     <h2 class="ttl">ПОДХ<i class="o pk"></i>Д</h2>
     <p class="lead" data-r>В этой работе я хочу совместить две вещи</p>
     <div class="cols">
-      <div data-r><span class="n">1</span><p><b>Создать визуальный аттракцион, от которого сложно оторваться.</b> Для этого я продумал визуальные гэги для каждой из сцен, а не только для финальной виньетки.</p></div>
-      <div data-r><span class="n">2</span><p><b>Не потерять акцент на продукте.</b> Здесь я опирался на свой локальный опыт.</p></div>
+      <div class="card" data-r>
+        <svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 46 30 92M50 46 70 92M22 92H78"/><g class="spin"><circle cx="50" cy="46" r="32"/><path d="M50 14V78M18 46H82M27.4 23.4 72.6 68.6M72.6 23.4 27.4 68.6"/><circle class="cab" cx="50" cy="14" r="5.5"/><circle class="cab" cx="82" cy="46" r="5.5"/><circle class="cab" cx="50" cy="78" r="5.5"/><circle class="cab" cx="18" cy="46" r="5.5"/></g><circle cx="50" cy="46" r="4" fill="#fff"/></svg>
+        <h3>Зрелищность</h3>
+        <p>Создать визуальный аттракцион, от которого сложно оторваться. Для этого я придумал визуальные гэги для каждой сцены.</p>
+      </div>
+      <div class="card" data-r>
+        <svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><ellipse class="ring" cx="50" cy="30" rx="15" ry="13"/><path d="M18 44H82V88H18ZM18 60H82"/><path class="lid" d="M14 44H50"/><path d="M50 44H86"/></svg>
+        <h3>Продукт</h3>
+        <p>Не потерять акцент на продукте. Здесь я опирался на локальный опыт.</p>
+      </div>
     </div>
-    <p class="all" data-r>Я продумал всё: гэги, реализацию и даже написал драфтовый джингл.</p>
+    <p class="all" data-r>В этом тритменте я продумал всё: гэги, реализацию и даже написал драфтовый джингл.</p>
+    <svg class="dn" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6V32M8 21 20 33 32 21"/></svg>
   </div>
 </section>
 
 <!-- РИСЁРЧ -->
 <style>
-#research{background:#e6efff;color:var(--ink);overflow:hidden}
+#research{background:#e6efff;color:var(--ink);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,90px);align-items:center}
 #research .ttl{color:var(--blue)}
-#research .wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(26px,4vw,64px) clamp(14px,2vw,34px);margin:clamp(40px,8vh,100px) 0}
-.stk2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25em;opacity:var(--p);
-  transform:translate(calc((1 - var(--p))*var(--dx)),calc((1 - var(--p))*110px)) rotate(calc(var(--rot) + (1 - var(--p))*var(--rot)*6)) scale(calc(.55 + var(--p)*.45))}
-.stk2 img{height:clamp(96px,12.5vw,210px);width:auto;max-width:100%;object-fit:contain;margin-bottom:.5em;
-  filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 14px 16px rgba(0,50,160,.28))}
-.stk2 b{font:900 clamp(28px,3.5vw,64px)/1 Nun,sans-serif;color:var(--blue)}
-.stk2:nth-child(even) b{color:var(--pink)}
-.stk2 span{font-size:.82em;line-height:1.3;max-width:13em}
-.stk2 small{font-size:.6em;color:var(--soft);max-width:16em}
-#research .cave{font-size:.74em;color:var(--soft);max-width:38em}
-#research .go{display:inline-flex;align-items:center;gap:.7em;padding:.95em 1.5em;border-radius:99px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700}
+#research p{max-width:27em}
+#research .go{display:inline-flex;align-items:center;gap:.7em;padding:.95em 1.5em;border-radius:99px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;margin-top:.4em}
 #research .go:hover{background:var(--pink)}
-@media(max-width:900px){#research .wall{grid-template-columns:repeat(2,minmax(0,1fr))}.stk2{--dx:0px!important}}
+#pile{position:relative;aspect-ratio:1/.86;--p:1}
+#pile img{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:auto;
+  filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 14px 16px rgba(0,50,160,.28));
+  transform:translate(calc((1 - var(--p))*var(--dx)),calc((1 - var(--p))*var(--dy))) rotate(calc(var(--r)*var(--p))) scale(calc(.5 + var(--p)*.5));opacity:clamp(0,calc(var(--p)*3),1);
+  animation:bob 5s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -9px}}
+#spy{position:absolute;left:36%;top:-4%;width:30%;z-index:0;transform:translateY(calc((1 - var(--p))*60%));overflow:visible}
+#spy .eyes{animation:spy 4.5s ease-in-out infinite}
+@keyframes spy{0%,40%,100%{transform:translateX(-5px)}50%,90%{transform:translateX(5px)}}
+#pile img{z-index:1}
+@media(max-width:900px){#research{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#pile img,#spy .eyes{animation:none}}
 </style>
 <section class="sec" id="research" data-nav="Рисёрч">
-  <h2 class="ttl">РИСЁРЧ</h2>
-  <p data-r>Чтобы быть уверенным в каждом своём предложении, я провёл рисёрч рынка маркетплейсов: что продают и что продаётся в Навруз. Поднял архив телеграм-пабликов, пообщался с местными.</p>
-  <div class="wall">
-    <div class="stk2" data-r style="--rot:-5deg;--dx:-160px"><img src="facts/i/skatert.webp" alt="" loading="lazy"><b>+11% и +22%</b><span>скатерти: рост перед праздником в Узбекистане и в Казахстане</span><small>Азия-Плюс, 2025 · Zakon.kz, 2026</small></div>
-    <div class="stk2" data-r style="--rot:6deg;--dx:-60px"><img src="facts/i/zmey.webp" alt="" loading="lazy"><b>6 985</b><span>отзывов на воздушного змея</span><small>Ozon.uz, 23.12.2026</small></div>
-    <div class="stk2" data-r style="--rot:-3deg;--dx:60px"><img src="facts/i/robot.webp" alt="" loading="lazy"><b>33 247</b><span>отзывов на робот-пылесос</span><small>Ozon.uz, 23.12.2026</small></div>
-    <div class="stk2" data-r style="--rot:5deg;--dx:160px"><img src="facts/i/minipech.webp" alt="" loading="lazy"><b>11 962</b><span>отзыва на мини-печь</span><small>Ozon.uz, 23.12.2026</small></div>
-    <div class="stk2" data-r style="--rot:4deg;--dx:-160px"><img src="facts/i/chak_chak.webp" alt="" loading="lazy"><b>38%</b><span>назвали чак-чак главной сладостью Навруза</span><small>опрос Uzum Market, 2023, 2,7 тыс. голосов</small></div>
-    <div class="stk2" data-r style="--rot:-6deg;--dx:-60px"><img src="facts/i/kazan.webp" alt="" loading="lazy"><b>58 836</b><span>отзывов на чугунный казан «Наманган»</span><small>Ozon.uz, 23.12.2026</small></div>
-    <div class="stk2" data-r style="--rot:3deg;--dx:60px"><img src="facts/i/svechi.webp" alt="" loading="lazy"><b>+86%</b><span>свечи: самый большой рост в Узбекистане</span><small>Wildberries, март 2025 · Азия-Плюс</small></div>
-    <div class="stk2" data-r style="--rot:-4deg;--dx:160px"><img src="facts/i/servis.webp" alt="" loading="lazy"><b>+32%</b><span>траты на чайные сервизы в Казахстане</span><small>Ozon, март 2026 · Zakon.kz</small></div>
+  <div>
+    <h2 class="ttl">РИСЁРЧ</h2>
+    <p data-r>Чтобы быть уверенным в каждом своём предложении, я как спецагент изучил местные маркетплейсы и архивы телеграм-каналов: что продают и что покупают в Навруз.</p>
+    <p data-r>Все предложенные виньетки основаны на локальном знании рынка и людей, а также на этом исследовании.</p>
+    <p data-r><a class="go" href="facts/" target="_blank" rel="noopener">Навруз в цифрах: посмотреть весь рисёрч <span aria-hidden="true">→</span></a></p>
   </div>
-  <p class="cave" data-r>Отзывы на Ozon.uz копятся со всех стран: это интерес к товару, а не продажи в Узбекистане.</p>
-  <p data-r><a class="go" href="facts/" target="_blank" rel="noopener">Навруз в цифрах: весь рисёрч <span aria-hidden="true">→</span></a></p>
-  <p data-r>Мы к этому ещё вернёмся, когда будем говорить про виньетки.</p>
+  <div id="pile" data-r aria-hidden="true">
+    <svg id="spy" viewBox="0 0 200 150"><path d="M30 78C30 30 60 12 100 12s70 18 70 66Z" fill="#0b1f44"/><rect x="34" y="62" width="132" height="14" fill="#f1117e"/><ellipse cx="100" cy="80" rx="96" ry="13" fill="#0b1f44"/><path d="M46 92h108v30a54 40 0 0 1-108 0Z" fill="#ffd9b8"/><g class="eyes"><rect x="52" y="98" width="42" height="24" rx="11" fill="#0b1f44"/><rect x="106" y="98" width="42" height="24" rx="11" fill="#0b1f44"/><path d="M94 106h12" stroke="#0b1f44" stroke-width="5"/><path d="M60 104l10 0M114 104l10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></g></svg>
+    <img src="facts/i/kazan.webp" alt="" loading="lazy" style="--x:2%;--y:38%;--w:40%;--r:-8deg;--dx:-160px;--dy:120px;--d:0s">
+    <img src="facts/i/skatert.webp" alt="" loading="lazy" style="--x:52%;--y:44%;--w:44%;--r:7deg;--dx:170px;--dy:110px;--d:-1.2s">
+    <img src="facts/i/robot.webp" alt="" loading="lazy" style="--x:30%;--y:58%;--w:36%;--r:-4deg;--dx:0px;--dy:190px;--d:-2.1s">
+    <img src="facts/i/zmey.webp" alt="" loading="lazy" style="--x:0%;--y:6%;--w:32%;--r:10deg;--dx:-190px;--dy:-80px;--d:-3s">
+    <img src="facts/i/minipech.webp" alt="" loading="lazy" style="--x:64%;--y:10%;--w:34%;--r:-6deg;--dx:190px;--dy:-90px;--d:-.6s">
+    <img src="facts/i/chak_chak.webp" alt="" loading="lazy" style="--x:26%;--y:26%;--w:30%;--r:5deg;--dx:-40px;--dy:-150px;--d:-3.6s">
+    <img src="facts/i/servis.webp" alt="" loading="lazy" style="--x:46%;--y:24%;--w:28%;--r:-9deg;--dx:60px;--dy:-160px;--d:-1.8s">
+    <img src="facts/i/svechi.webp" alt="" loading="lazy" style="--x:14%;--y:70%;--w:22%;--r:9deg;--dx:-120px;--dy:160px;--d:-2.7s">
+  </div>
 </section>
 
 <!-- СТРУКТУРА РОЛИКА: путь рисуется по скроллу -->
@@ -546,7 +579,8 @@ a{color:inherit}
 #otrack .lbl{right:clamp(54px,7vw,140px);bottom:clamp(44px,7vh,90px);left:auto;top:auto;width:max-content;font-size:clamp(13px,1.25vw,22px);transform:rotate(-6deg)}
 #otrack .arr{right:6px;bottom:6px;width:clamp(54px,7vw,140px);height:clamp(54px,8.5vh,110px);--p:1}
 #outro .belt{position:absolute;left:-10%;width:120%;bottom:7%;transform:rotate(-4deg);padding:.5em 0;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-#outro .belt div{white-space:nowrap;font:900 clamp(20px,2.4vw,44px)/1 Nun,sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 2px 0 rgba(0,20,90,.45);transform:translateX(calc(var(--sp,0)*-38%))}
+#outro .belt{background:var(--blue)!important;border-top:6px solid #fff;border-bottom:6px solid #fff;outline:6px solid var(--pink)}
+#outro .belt div{white-space:nowrap;font:900 clamp(20px,2.4vw,44px)/1 Nun,sans-serif;letter-spacing:.06em;color:#fff;transform:translateX(calc(var(--sp,0)*-38%))}
 @media(max-width:860px){#outro .words{width:auto;left:var(--g);top:auto;bottom:26%;transform:none}#outro video:not(.tx){object-position:26% 50%}#otrack .lbl{max-width:8.5em;width:max-content;right:38px;bottom:40px;font-size:12px}#otrack .arr{width:40px;height:48px;right:4px;bottom:4px}}
 </style>
 <section class="scene" id="outro" data-scene="outro" data-nav="Финал">
