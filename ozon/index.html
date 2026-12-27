@@ -96,7 +96,7 @@ a{color:inherit}
 #cover .hint{position:absolute;left:50%;bottom:clamp(18px,4vh,44px);width:30px;height:48px;margin-left:-15px;border:2px solid #fff;border-radius:16px;opacity:calc(.9 - var(--sp,0)*4)}
 #cover .hint::after{content:"";position:absolute;left:50%;top:9px;width:4px;height:9px;margin-left:-2px;border-radius:2px;background:#fff;animation:hint 1.6s infinite}
 @keyframes hint{0%{transform:translateY(0);opacity:1}70%,100%{transform:translateY(16px);opacity:0}}
-@media(max-width:760px){#cover .hint{display:none}#cover .br{bottom:auto;top:var(--e)}}
+@media(max-width:760px){#cover .hint{display:none}#cover .br{bottom:auto;top:var(--e)}#cover .logo{width:84vw}}
 </style>
 <section class="scene" id="cover" data-scene="cover" data-nav="Обложка">
   <div class="pin">
@@ -345,6 +345,56 @@ a{color:inherit}
 .yt{display:inline-block;margin-top:1.4em;font:700 .8em/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:.9em 1.4em;border-radius:99px;border:2px solid #fff;text-decoration:none}
 .yt:hover{background:#fff;color:var(--blue)}
 </style>
+<style>
+#music{background:#0468fa}
+#music>video{object-position:78% 50%}
+#music .in{width:min(100%,30em)}
+#music .ttl{margin-bottom:.15em}
+#jp{display:flex;align-items:center;gap:clamp(12px,1.6vw,24px);margin-top:clamp(20px,4vh,50px);padding:clamp(12px,1.4vw,20px);border-radius:99px;background:rgba(0,20,90,.35);backdrop-filter:blur(6px)}
+#jp button{flex:none;width:clamp(56px,5vw,78px);aspect-ratio:1;border-radius:50%;border:0;background:#fff;display:grid;place-items:center}
+#jp button::after{content:"";border-left:18px solid var(--blue);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+#jp.on button::after{border:0;margin:0;width:18px;height:20px;background:linear-gradient(90deg,var(--blue) 35%,transparent 35% 65%,var(--blue) 65%)}
+#wave{flex:1;display:flex;align-items:center;gap:2px;height:clamp(44px,5vw,70px);cursor:pointer}
+#wave i{flex:1;border-radius:2px;background:rgba(255,255,255,.4);min-height:3px}
+#wave i.p{background:#fff}
+#jp time{font:700 .7em/1 MA,sans-serif;padding-right:.8em;font-variant-numeric:tabular-nums}
+#music .sub{margin-top:clamp(16px,3vh,36px)}
+#music .jpl{margin-top:clamp(12px,2vh,24px)}
+#music .lyh{margin:clamp(24px,5vh,56px) 0 0;font:900 clamp(20px,2vw,34px)/1 Nun,sans-serif;text-transform:uppercase;letter-spacing:.04em;opacity:var(--p)}
+#music .lyr{position:relative;--p:1;opacity:1!important;transform:none!important}
+#music .lyr div{opacity:clamp(0,calc(var(--p)*7 - var(--k)*.9),1);transform:translateX(calc((1 - clamp(0,calc(var(--p)*7 - var(--k)*.9),1))*-24px))}
+#music .lyr span{--b:clamp(0,calc(var(--p)*7 - 4.4 - var(--k)*.45),1);opacity:var(--b);color:#0b1f44;background:linear-gradient(#ffe600,#ffe600) 0 50%/calc(var(--b)*100%) 100% no-repeat;padding:.05em .45em;border-radius:.3em;font-weight:700}
+#music .lyr .arr{left:60%;top:-30%;width:clamp(44px,5vw,84px);height:48%;margin-left:0;--p2:clamp(0,calc(var(--p)*7 - 4),1)}
+#music .lyr .arr path{stroke-dashoffset:calc(1 - var(--p2))}
+#music .bkp{font-weight:700}
+.lyr{margin:clamp(14px,2.4vh,28px) 0;display:grid;gap:.28em}
+.lyr div{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .7em}
+.lyr b{font:900 clamp(22px,2.3vw,42px)/1.05 Nun,sans-serif;letter-spacing:.01em}
+.lyr span{font:500 clamp(14px,1.2vw,21px)/1.2 MA,sans-serif;transform:rotate(-2deg);display:inline-block}
+@media(max-width:860px){#music>video{opacity:.4}}
+</style>
+<section class="sec bgv" id="music" data-nav="Музыка">
+  <video data-auto src="elements/bg_grandpa_blue.mp4" muted loop playsinline preload="none"></video>
+  <div class="in">
+    <h2 class="ttl neon" style="font-size:clamp(46px,8vw,150px)">MUSIC</h2>
+    <p data-r style="max-width:26em">Тут идеально впишется модный трек с басом и «бочкой» + национальный акцент. Чтобы всё не звучало пластиково, нужно будет провести кастинг живых голосов, узбекских и казахских.</p>
+    <p class="sub" data-r>Я написал нейродрафт музыки. То, как я её слышу.</p>
+    <div class="player jpl" data-r>
+      <img src="a/jingle_yt.jpg" alt="" loading="lazy">
+      <button class="play" data-yt="GIfXD-VbSJs" aria-label="Слушать драфт джингла"><i></i></button>
+    </div>
+    <h3 class="lyh" data-r>Текст</h3>
+    <div class="lyr" data-r>
+      <div style="--k:0"><b>Ozon! Arzon!</b><span>(Arzon?)</span></div>
+      <div style="--k:1"><b>Ozon! Arzon!</b><span>(juda arzon)</span></div>
+      <div style="--k:2"><b>Ozon! Arzon!</b><span>(Rostanmi?)</span></div>
+      <div style="--k:3"><b>Ozon! Arzon!</b><span>(ha, arzon!)</span></div>
+      <svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M96 6 C 60 4, 30 20, 10 60"/><path pathLength="1" d="M6 34 L 9 62 L 36 52"/></svg>
+    </div>
+    <p class="bkp" data-r>Я также предлагаю добавить в песню бэки-подпевки, в которых мы слышим реакции людей: «Правда выгодно?», «Ой, как выгодно!»</p>
+  </div>
+</section>
+
 <section class="anim" id="anim-uz" data-nav="Аниматик UZ">
   <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_uz.svg" alt=""><span>Узбекистан</span><img src="a/flag_uz.svg" alt=""></div></div>
   <div class="pwrap"><p class="note" data-r>Я подготовил аниматик на нейросетях. Сейчас он очень драфтовый и показывает суть сцен, динамику и музыку. Переходы между сценами и всё остальное будет прорабатываться детальнее.</p><div class="player" data-grow>
@@ -431,11 +481,12 @@ a{color:inherit}
 
 <!-- кот: только после аниматика -->
 <style>
-.run{position:relative;height:clamp(180px,30vw,420px);background:#fff;overflow:hidden}
+.run{position:relative;height:clamp(170px,18.8vw,420px);background:#0059fc;overflow:hidden}
+.run video{width:100%;height:100%;object-fit:cover;display:block}
 .run img{position:absolute;bottom:0;height:100%;width:auto;max-width:none;left:0;will-change:transform}
 .run.blue{background:var(--blue)}
 </style>
-<div class="run" data-run="1"><img src="elements/cat_front.png" alt=""></div>
+<div class="run"><video data-auto src="elements/strip_cat_solo_blue.mp4" muted loop playsinline preload="none"></video></div>
 
 <section class="anim kz" id="anim-kz" data-nav="Аниматик KZ">
   <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_kz.svg" alt=""><span>Казахстан</span><img src="a/flag_kz.svg" alt=""></div></div>
@@ -449,7 +500,7 @@ a{color:inherit}
   <div class="title-screen"><video class="tx" style="opacity:.1" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">СТ<i class="o"></i>РИБОРД</h2><div class="sub" data-r>Казахстан</div></div>
   <div data-board="KZ"></div>
 </div>
-<div class="run" data-run="-1"><img src="elements/cat_back.png" alt=""></div>
+<div class="run"><video data-auto src="elements/strip_cat_gifts_blue.mp4" muted loop playsinline preload="none"></video></div>
 
 <!-- РЕАЛИЗАЦИЯ -->
 <section class="title-screen" id="real" style="background:linear-gradient(180deg,#fff 0,var(--cyan) 26%,#0b78f4 70%,var(--blue))" data-nav="Реализация">
@@ -590,52 +641,6 @@ a{color:inherit}
 </section>
 
 <!-- MUSIC -->
-<style>
-#music{background:#0468fa}
-#music>video{object-position:78% 50%}
-#music .in{width:min(100%,30em)}
-#music .ttl{margin-bottom:.15em}
-#jp{display:flex;align-items:center;gap:clamp(12px,1.6vw,24px);margin-top:clamp(20px,4vh,50px);padding:clamp(12px,1.4vw,20px);border-radius:99px;background:rgba(0,20,90,.35);backdrop-filter:blur(6px)}
-#jp button{flex:none;width:clamp(56px,5vw,78px);aspect-ratio:1;border-radius:50%;border:0;background:#fff;display:grid;place-items:center}
-#jp button::after{content:"";border-left:18px solid var(--blue);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
-#jp.on button::after{border:0;margin:0;width:18px;height:20px;background:linear-gradient(90deg,var(--blue) 35%,transparent 35% 65%,var(--blue) 65%)}
-#wave{flex:1;display:flex;align-items:center;gap:2px;height:clamp(44px,5vw,70px);cursor:pointer}
-#wave i{flex:1;border-radius:2px;background:rgba(255,255,255,.4);min-height:3px}
-#wave i.p{background:#fff}
-#jp time{font:700 .7em/1 MA,sans-serif;padding-right:.8em;font-variant-numeric:tabular-nums}
-#music .sub{margin-top:clamp(24px,5vh,60px)}
-#music .lyr{position:relative;--p:1;opacity:1!important;transform:none!important}
-#music .lyr div{opacity:clamp(0,calc(var(--p)*7 - var(--k)*.9),1);transform:translateX(calc((1 - clamp(0,calc(var(--p)*7 - var(--k)*.9),1))*-24px))}
-#music .lyr span{--b:clamp(0,calc(var(--p)*7 - 4.4 - var(--k)*.45),1);opacity:var(--b);color:#0b1f44;background:linear-gradient(#ffe600,#ffe600) 0 50%/calc(var(--b)*100%) 100% no-repeat;padding:.05em .45em;border-radius:.3em;font-weight:700}
-#music .lyr .arr{left:60%;top:-30%;width:clamp(44px,5vw,84px);height:48%;margin-left:0;--p2:clamp(0,calc(var(--p)*7 - 4),1)}
-#music .lyr .arr path{stroke-dashoffset:calc(1 - var(--p2))}
-#music .bkp{font-weight:700}
-.lyr{margin:clamp(14px,2.4vh,28px) 0;display:grid;gap:.28em}
-.lyr div{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .7em}
-.lyr b{font:900 clamp(22px,2.3vw,42px)/1.05 Nun,sans-serif;letter-spacing:.01em}
-.lyr span{font:500 clamp(14px,1.2vw,21px)/1.2 MA,sans-serif;transform:rotate(-2deg);display:inline-block}
-@media(max-width:860px){#music>video{opacity:.4}}
-</style>
-<section class="sec bgv" id="music" data-nav="Музыка">
-  <video data-auto src="elements/bg_grandpa_blue.mp4" muted loop playsinline preload="none"></video>
-  <div class="in">
-    <h2 class="ttl neon" style="font-size:clamp(46px,8vw,150px)">MUSIC</h2>
-    <p data-r style="max-width:26em">Тут идеально впишется модный трек с басом и «бочкой» + национальный акцент. Чтобы всё не звучало пластиково, нужно будет провести кастинг живых голосов, узбекских и казахских.</p>
-    <div class="player jpl" data-r>
-      <img src="a/jingle_yt.jpg" alt="" loading="lazy">
-      <button class="play" data-yt="GIfXD-VbSJs" aria-label="Слушать драфт джингла"><i></i></button>
-    </div>
-    <p class="sub" data-r>Я написал драфт музыки в Suno, это узбекская версия.</p>
-    <div class="lyr" data-r>
-      <div style="--k:0"><b>Ozon! Arzon!</b><span>(Arzon?)</span></div>
-      <div style="--k:1"><b>Ozon! Arzon!</b><span>(juda arzon)</span></div>
-      <div style="--k:2"><b>Ozon! Arzon!</b><span>(Rostanmi?)</span></div>
-      <div style="--k:3"><b>Ozon! Arzon!</b><span>(ha, arzon!)</span></div>
-      <svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M96 6 C 60 4, 30 20, 10 60"/><path pathLength="1" d="M6 34 L 9 62 L 36 52"/></svg>
-    </div>
-    <p class="bkp" data-r>Я также предлагаю добавить в песню бэки-подпевки, в которых мы слышим реакции людей: «Правда выгодно?», «Ой, как выгодно!»</p>
-  </div>
-</section>
 
 <!-- АУТРО: видео на весь экран, всё движется от скролла -->
 <style>
@@ -836,6 +841,7 @@ for(const v of $$("video[data-auto]")) io.observe(v);
 for(const anim of $$(".player video")) new IntersectionObserver(es=>{for(const e of es) if(!e.isIntersecting&&!anim.paused) anim.pause()},{threshold:.1}).observe(anim);
 
 /* музыка */
+{const cv=$("#cover video"),go=()=>{if(cv.paused) cv.play().catch(()=>{})};for(const ev of ["touchstart","pointerdown","scroll"]) addEventListener(ev,go,{once:true,passive:true})}
 for(const b of $$(".play[data-yt]")) b.onclick=()=>{const p=b.parentNode,f=el("iframe");
   f.src="https://www.youtube-nocookie.com/embed/"+b.dataset.yt+"?autoplay=1&rel=0&playsinline=1";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;
   p.innerHTML="";p.append(f)};
