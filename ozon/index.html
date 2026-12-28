@@ -367,9 +367,9 @@ a{color:inherit}
 <section class="anim" id="anim-uz" data-nav="Аниматик UZ">
   <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_uz.svg" alt=""><span>Узбекистан</span><img src="a/flag_uz.svg" alt=""></div></div>
   <div class="pwrap"><p class="note" data-r>Я подготовил аниматик на нейросетях. Сейчас он очень драфтовый и показывает суть сцен, динамику и музыку. Переходы между сценами и всё остальное будет прорабатываться детальнее.</p><div class="player" data-grow>
-    <video src="a/animatic_uz.mp4?3" poster="a/animatic_uz.jpg?5" preload="none" playsinline></video>
+    <video src="a/animatic_uz.mp4?4" poster="a/animatic_uz.jpg?6" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
-  </div><a class="yt" href="https://youtu.be/zUhYKXmYImQ" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
+  </div><a class="yt" href="https://youtu.be/VyP2PcpnDgU" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
 </section>
 
 <!-- СТОРИБОРД: общее -->
@@ -450,6 +450,7 @@ a{color:inherit}
 .swap{animation:swap .35s}
 @keyframes swap{from{opacity:0;transform:translateX(26px)}}
 @media(max-width:900px){.shot .pin,.shot .flow{grid-template-columns:1fr;align-content:center;gap:18px;padding-top:60px}.alt button{width:48px;height:48px}.txt p{font-size:.9em}}
+@media(max-width:900px){.shot .pin{height:auto;min-height:100vh;top:var(--pt,0px);padding-bottom:28px}}
 </style>
 <div class="sbwrap" id="sb-uz" data-nav="Сториборд UZ">
   <div class="title-screen"><video class="tx" style="opacity:.1" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">СТ<i class="o"></i>РИБОРД</h2><div class="sub" data-r>Узбекистан</div></div>
@@ -468,9 +469,9 @@ a{color:inherit}
 <section class="anim kz" id="anim-kz" data-nav="Аниматик KZ">
   <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_kz.svg" alt=""><span>Казахстан</span><img src="a/flag_kz.svg" alt=""></div></div>
   <div class="pwrap"><p class="note" data-r>Это казахская версия. Здесь пока стоит узбекский джингл. В ролике он, конечно же, будет на казахском языке.</p><div class="player" data-grow>
-    <video src="a/animatic_kz.mp4?3" poster="a/animatic_kz.jpg?5" preload="none" playsinline></video>
+    <video src="a/animatic_kz.mp4?4" poster="a/animatic_kz.jpg?6" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
-  </div><a class="yt" href="https://youtu.be/eQAW5KbpKDY" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
+  </div><a class="yt" href="https://youtu.be/VuHxyke-JxQ" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
 </section>
 
 <div class="sbwrap" id="sb-kz" data-nav="Сториборд KZ">
@@ -817,7 +818,7 @@ a{color:inherit}
   </div>
 </section>
 
-<script src="a/sb.js?7"></script>
+<script src="a/sb.js?8"></script>
 <script>
 (function(){
 "use strict";
@@ -870,11 +871,12 @@ function mountBoard(host,ver){
       pv.onclick=e=>{e.stopPropagation();alt.classList.add("used");setVar(st,(st.vi-1+shot.v.length)%shot.v.length)};
     }
     fig.onclick=()=>toggleClip(st);
+    if(multi){const fit=()=>{st.pt=Math.min(0,innerHeight-inner.offsetHeight);inner.style.setProperty("--pt",st.pt+"px")};if(window.ResizeObserver)new ResizeObserver(fit).observe(inner);addEventListener("resize",fit)}
     setVar(st,0,true);
     boards.push(st);
   }
 }
-function clipSrc(m){return m?(m[0]==="@"?"a/"+m.slice(1)+".mp4":V+m+".mp4"):""}
+function clipSrc(m){return m?(m[0]==="@"?"a/"+m.slice(1)+".mp4?2":V+m+".mp4"):""}
 function seeLabel(st){const v=st.shot.v[st.vi],m=(v.mm&&v.mm[Math.max(0,st.fi)])||v.m;return m&&m[0]==="@"?"Смотреть в аниматике":(v.sl||"Смотреть дубль")}
 function stopClip(st){if(st.video){st.video.pause();st.video.remove();st.video=null;st.fig.classList.remove("playing");const s=$(".see",st.fig);if(s)s.textContent=seeLabel(st)}}
 function toggleClip(st){
@@ -1082,7 +1084,7 @@ function tick(){
     if(!st.multi) continue;
     const r=st.sec.getBoundingClientRect();if(r.bottom<0||r.top>vh) continue;
     const n=st.shot.v[st.vi].f.length;if(n<2) continue;
-    const sp=clamp(-r.top/Math.max(1,r.height-vh)),fi=Math.min(n-1,Math.floor(sp*n*.999));
+    const sp=clamp(-r.top/(st.pt<-90?-st.pt*.6:Math.max(1,r.height-vh))),fi=Math.min(n-1,Math.floor(sp*n*.999));
     if(fi!==st.fi){if(st.video&&st.shot.v[st.vi].mm) stopClip(st);st.fi=fi;{const se=$(".see",st.fig);if(se&&!st.video) se.textContent=seeLabel(st)}$$("img",st.fig).forEach((im,i)=>im.classList.toggle("on",i===fi));$$(".dots b",st.fig).forEach((b,i)=>b.classList.toggle("on",i===fi))}
   }
   requestAnimationFrame(tick);
