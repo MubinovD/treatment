@@ -26,7 +26,7 @@ BULBS
 </svg>`.replace("BULBS",[[262,238],[318,247],[372,226],[222,344],[284,358],[348,354],[408,330],[184,448],[248,463],[384,454],[442,436],[152,552],[270,571],[354,572],[474,544]].map(([x,y],n)=>`<circle class="bulb" style="--d:${(n*.37%1.6).toFixed(2)}s" cx="${x}" cy="${y+7}" r="7.5" fill="${["#ffc94d","#ff7a5c","#8fe0ff","#fff6e3"][n%4]}"/>`).join(""));
 
 function intro(p,done){
-  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,A=p.art,F=!A&&(CFG.films[p.film]||CFG.films.all),T=[];
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,A=p.art,F=film(p),T=[];
   const later=(s,f)=>T.push(setTimeout(f,calm?0:s*1000));
   const start=el("button",{class:"open",onclick:go},F?"Смотреть":"Открыть"),h=el("h1",{},hello(p));
   const text=el("p",{class:"gone later"},wish(p)),gift=el("button",{class:"open gone later",onclick:end},p.btn||"А вот мой подарок");

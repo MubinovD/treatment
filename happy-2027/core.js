@@ -11,6 +11,7 @@ const CFG={
   // Мультики: ключ → {w: ролик 16:9, h: ролик 9:16}. all — общий, свой человеку задаётся полем film.
   films:{},
   tg:"mubinov_2027_bot", // имя Telegram-бота без @; пусто — кнопки нет
+  me:"damir_mubinov", // Telegram Дамира для кнопки «Написать Дамиру»
   orig:"https://pub-f37b8c446223468abc322ea17ec6765a.r2.dev" // оригиналы на Cloudflare R2; если не отвечает, берём с Яндекс.Диска
 };
 const H={apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"};
@@ -44,11 +45,15 @@ function saveSel(p,t,k){return fetch(CFG.sb+"/rest/v1/shots?on_conflict=id",{met
 function track(id,e,n){if(quiet())return;const x=[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36)).join("");fetch(CFG.sb+"/rest/v1/shots",{method:"POST",keepalive:true,headers:{...H,Prefer:"return=minimal"},body:JSON.stringify([{id:"hl:"+x,project_id:CFG.log,data:{p:id,e,n:n||0,t:Date.now()}}])}).catch(()=>{})}
 // art — картинка поздравления вместо ёлки или мультика, {k,r,w,h}, загружается в редакторе.
 const artUrl=a=>`${CFG.orig}/p/${a.k}-${a.r}.jpg`;
+// Мультик или картинка именно для этого человека либо общая.
+const film=p=>!p.art&&(CFG.films[p.film]||CFG.films.all);
 // Обращение: поле hi, иначе первое слово имени («Камила продюсер» → «Камила»).
 // Подписана только должность («Гафер») — обращения нет.
 const ROLE=/^(оператор|гафер|грип|грим|механик|кастинг|осветитель|плейб|камермен|продюсер|режисс)/i,first=p=>{const w=(p.name.match(/\p{L}+/u)||[""])[0];return ROLE.test(w)?"":w},hi=p=>p.hi||(p.grp?"":first(p));
 const hello=p=>"Привет"+(hi(p)?", "+hi(p):"")+"!";
 const wish=p=>p.msg||(p.grp?"В этом году мы много работали вместе, и это было незабываемо. Желаю вам в новом году больше светлых моментов. Надеюсь, некоторые из них получится разделить с вами.":"В этом году мы много работали вместе, и это было незабываемо. Желаю тебе в новом году больше светлых моментов. Надеюсь, некоторые из них получится разделить с тобой.");
+
+const bye=p=>[p.grp?"Очень рад, что этот год мы провели вместе. С Новым годом!":"Очень рад, что в этом году мы работали вместе. С Новым годом!",`Как ${p.grp?"вам":"тебе"} ${film(p)?"мультик и фотки":"фотки"}? ${p.grp?"Напишите":"Напиши"} мне, правда интересно.`];
 
 // Просмотр: стрелки, свайп, нажатие увеличивает. Смотрим лёгкую копию 2048 px, оригинал только скачивается.
 function lightbox(list,at,foot,onclose){
