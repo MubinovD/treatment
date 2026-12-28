@@ -8,13 +8,13 @@ header p{margin:10px 0 0;color:var(--mut)}
 #g button{padding:0;border:0;background:#e4e1db;overflow:hidden;border-radius:4px;height:auto}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 #g button{position:relative}#g .ck{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#0006;color:#fff;display:none;align-items:center;justify-content:center;font-size:16px}
-.sel .ck{display:flex!important}.sel [aria-pressed=true] .ck{background:var(--ok)}.sel [aria-pressed=true] img{opacity:.72}
+#g .ck{color:transparent}.sel #g .ck{display:flex}.sel #g [aria-pressed=true] .ck{background:var(--ok);color:#fff}.sel [aria-pressed=true] img{opacity:.72}
 #bar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}#bar span{margin-right:8px;font-variant-numeric:tabular-nums}
 .sel{padding-bottom:110px}body:has(.sel) #toast{bottom:90px}
 #g img{width:100%;height:100%;object-fit:cover}#g::after{content:"";flex:1000 1 0}
 @media(max-width:700px){#g button{max-width:none!important}#g::after{content:none}}
 </style></head><body><main id="m"><p class="msg">Загружаю фотографии…</p></main>
-<script src="core.js?3"></script><script>
+<script src="core.js?4"></script><script>
 (async()=>{
   const id=new URLSearchParams(location.search).get("p")||"",m=$("#m"),msg=t=>m.replaceChildren(el("p",{class:"msg"},t));
   if(!/^[a-z0-9]{12}$/.test(id))return msg("Откройте личную ссылку целиком: в ней указано, чьи это фотографии.");
