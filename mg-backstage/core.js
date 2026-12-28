@@ -5,7 +5,8 @@ const CFG={
   img:"https://ntlgjajvqegubmexstpk.supabase.co/storage/v1/object/public/media/mg-backstage-mlrslekcaz",
   people:"mg-backstage-people",cat:"mg-backstage-cat",
   disk:"https://disk.yandex.uz/d/Ov_BQNdhmqHhWg",
-  orig:"" // адрес хранилища оригиналов; пусто — берём с Яндекс.Диска
+  tg:"", // имя Telegram-бота без @; пусто — кнопки нет
+  orig:"https://pub-f37b8c446223468abc322ea17ec6765a.r2.dev" // оригиналы на Cloudflare R2; если не отвечает, берём с Яндекс.Диска
 };
 const H={apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"};
 const $=(s,e=document)=>e.querySelector(s);
@@ -16,15 +17,16 @@ const mb=b=>b>1e9?(b/1e9).toFixed(1).replace(".",",")+" ГБ":Math.max(1,Math.ro
 const plural=(n,a,b,c)=>n+" "+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c);
 const photos=n=>plural(n,"фотография","фотографии","фотографий");
 async function rows(q){const r=await fetch(`${CFG.sb}/rest/v1/shots?${q}`,{headers:H,cache:"no-store"});if(!r.ok)throw Error(r.status);return(await r.json()).map(x=>x.data)}
-async function origUrl(i){
-  if(CFG.orig)return`${CFG.orig}/${i.k}-${i.r}.jpg`;
+async function origUrl(i,disk){
+  if(CFG.orig&&!disk)return`${CFG.orig}/${i.k}-${i.r}.jpg`;
   const r=await fetch("https://cloud-api.yandex.net/v1/disk/public/resources/download?"+new URLSearchParams({public_key:CFG.disk,path:`/Day ${day(i)}/${fname(i)}`}));
   if(!r.ok)throw Error(r.status);return(await r.json()).href;
 }
+async function origBlob(i){
+  for(const disk of [false,true])try{const r=await fetch(await origUrl(i,disk));if(!r.ok)throw Error(r.status);const b=await r.blob();if(b.size!==i.s)throw Error("size");return b}catch(e){if(disk)throw e}
+}
 async function saveOrig(i){
-  let u=await origUrl(i),b;
-  if(CFG.orig){const r=await fetch(u);if(!r.ok)throw Error(r.status);u=b=URL.createObjectURL(await r.blob())}
-  const a=el("a",{href:u,download:fname(i)});document.body.append(a);a.click();a.remove();if(b)setTimeout(()=>URL.revokeObjectURL(b),6e4);
+  const u=URL.createObjectURL(await origBlob(i)),a=el("a",{href:u,download:fname(i)});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);
 }
 let tt;function toast(m,act,fn){let t=$("#toast");if(!t){t=el("div",{id:"toast",role:"status"});document.body.append(t)}t.replaceChildren(m);if(act)t.append(el("button",{onclick:()=>{t.classList.remove("on");fn()}},act));t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),act?7000:3500)}
 
@@ -46,7 +48,7 @@ function lightbox(list,at,foot,onclose){
     box.classList.add("zoom");img.style.width=Math.max(b.width*2,Math.min(i.w,3200))+"px";
     st.scrollLeft=fx*st.scrollWidth-st.clientWidth/2;st.scrollTop=fy*st.scrollHeight-st.clientHeight/2;
     toast("Загружаю оригинал, "+mb(i.s));
-    try{const u=await origUrl(i),p=new Image;p.onload=()=>{if(h===n){img.src=p.src;toast("Это оригинал")}};p.onerror=()=>toast("Оригинал не загрузился");p.src=u}catch{toast("Оригинал не загрузился")}
+    try{const u=URL.createObjectURL(await origBlob(i));setTimeout(()=>URL.revokeObjectURL(u),6e5);if(h===n&&box.classList.contains("zoom")){img.src=u;toast("Это оригинал")}}catch{if(h===n)toast("Оригинал не загрузился")}
   };
   let sx,sy;st.addEventListener("touchstart",e=>{sx=e.touches.length===1?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
   st.addEventListener("touchend",e=>{if(sx==null||box.classList.contains("zoom"))return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)});
@@ -66,7 +68,7 @@ async function saveAll(p,say){
   const lim=matchMedia("(pointer:coarse)").matches?15e7:5e8,parts=[[]];let sum=0,done=0;
   for(const i of p.it){if(sum&&sum+i.s>lim){parts.push([]);sum=0}parts.at(-1).push(i);sum+=i.s}
   for(let q=0;q<parts.length;q++){const fs=[],used={};
-    for(const i of parts[q]){say(`Скачиваю ${++done} из ${p.it.length}`);const r=await fetch(await origUrl(i));if(!r.ok)throw Error(r.status);const b=await r.blob();
+    for(const i of parts[q]){say(`Скачиваю ${++done} из ${p.it.length}`);const b=await origBlob(i);
       let nm=fname(i);if(used[nm])nm=nm.replace(".jpg","-2.jpg");used[nm]=1;fs.push({name:nm,blob:b,size:b.size,crc:crc(new Uint8Array(await b.arrayBuffer()))})}
     const u=URL.createObjectURL(zip(fs)),a=el("a",{href:u,download:`MG backstage${p.name?" "+p.name:""}${parts.length>1?` ${q+1} из ${parts.length}`:""}.zip`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),12e4)}
 }
