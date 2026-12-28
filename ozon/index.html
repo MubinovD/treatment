@@ -33,6 +33,14 @@
   --g:max(clamp(20px,5vw,96px),calc(50vw - 760px));--fs:clamp(17px,1.32vw,23px)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
+body.ld{overflow:hidden;height:100vh}
+#load{position:fixed;inset:0;z-index:1000;background:var(--blue);display:grid;place-items:center;transition:opacity .6s,visibility .6s}
+#load.off{opacity:0;visibility:hidden}
+#load .lo{display:grid;justify-items:center;gap:clamp(18px,3vh,30px)}
+#load svg{width:clamp(84px,9vw,130px);transform:rotate(-90deg)}
+#load circle{fill:none;stroke:rgba(255,255,255,.22);stroke-width:9}
+#load .r{stroke:#fff;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--lp,0));transition:stroke-dashoffset .35s}
+#load b{font:700 clamp(14px,1.3vw,20px)/1 MA,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 body{margin:0;background:var(--blue);color:#fff;font:500 var(--fs)/1.5 MA,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,video{display:block;max-width:100%}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -67,15 +75,16 @@ a{color:inherit}
 /* навигация и прогресс */
 #bar{position:fixed;left:0;top:0;height:4px;width:100%;transform-origin:0 0;transform:scaleX(0);background:#fff;mix-blend-mode:difference;z-index:40}
 #nav{position:fixed;right:clamp(8px,1.4vw,22px);top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:2px;mix-blend-mode:difference}
-#nav a{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:20px;text-decoration:none;font:700 12px/1 MA,sans-serif;color:#fff}
+#nav a{position:relative;display:flex;align-items:center;justify-content:center;width:20px;height:20px;text-decoration:none;font:700 12px/1 MA,sans-serif;color:#fff}
 #nav a::after{content:"";width:8px;height:8px;border-radius:50%;border:2px solid #fff;flex:none;transition:transform .2s}
-#nav a span{opacity:0;transform:translateX(6px);transition:.2s;white-space:nowrap}
+#nav a span{position:absolute;right:26px;top:50%;margin-top:-6px;pointer-events:none;opacity:0;transform:translateX(6px);transition:.2s;white-space:nowrap}
 #nav a:hover span,#nav a:focus-visible span{opacity:1;transform:none}
 #nav a.on::after{background:#fff;transform:scale(1.35)}
 @media(max-width:760px){#nav{display:none}}
 </style>
 </head>
-<body>
+<body class="ld">
+<div id="load" aria-live="polite"><div class="lo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><circle class="r" cx="50" cy="50" r="40" pathLength="1"/></svg><b>Тритмент прогружается</b></div></div>
 <div id="bar"></div>
 <nav id="nav" aria-label="Разделы"></nav>
 
@@ -139,7 +148,7 @@ a{color:inherit}
   <video class="tx" style="opacity:.5" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx soft" style="opacity:.35" data-auto src="a/tx_paper.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
   <div class="stage" data-vp>
     <div class="tape a zeb"></div><div class="tape b zeb"></div>
-    <div class="card"><video data-auto src="a/me_intro.mp4?2" poster="a/me_intro.jpg" muted loop playsinline preload="none"></video></div>
+    <div class="card"><video data-auto src="a/me_intro.mp4?2" poster="a/me_intro.jpg" muted loop playsinline preload="auto"></video></div>
     <div class="lbl" data-r>Это я читаю бриф в ташкентском пункте выдачи Ozon</div>
     <svg class="arr" data-r viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M8 96 C 6 52, 34 22, 86 14"/><path pathLength="1" d="M62 2 L 88 14 L 70 36"/></svg>
   </div>
@@ -156,10 +165,10 @@ a{color:inherit}
 
 <!-- ПОДХОД -->
 <style>
-#approach{background:#0a66ee;overflow:hidden;padding-bottom:clamp(60px,9vh,120px)}
+#approach{background:linear-gradient(to bottom,#0279e6 0,#0279e6 50vw,#0a66ee 84vw);overflow:hidden;padding-top:0;padding-bottom:clamp(60px,9vh,120px)}
 #approach .ttl{white-space:nowrap;font-size:clamp(40px,6.4vw,120px)}
-#approach .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,70px);align-items:center}
-#approach .bgk{width:100%;aspect-ratio:854/480;object-fit:cover;border-radius:clamp(14px,1.6vw,28px);display:block;--p:1;opacity:var(--p);transform:scale(calc(.86 + var(--p)*.14))}
+#approach .top{position:relative;height:56.2vw;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:9vw}
+#approach .bgk{position:absolute;left:0;top:0;width:100%;aspect-ratio:854/480;object-fit:cover;display:block;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 99%);mask-image:linear-gradient(to bottom,#000 62%,transparent 99%)}
 #approach .in{position:relative;z-index:2}
 #approach .lead{max-width:22em}
 #approach .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,70px);margin-top:clamp(24px,6vh,80px)}
@@ -178,15 +187,15 @@ a{color:inherit}
 #approach .all{text-align:center;font:700 clamp(20px,2.3vw,42px)/1.2 MA,sans-serif;max-width:20em;margin:clamp(60px,14vh,170px) auto 0}
 #approach .dn{display:block;margin:clamp(18px,3vh,36px) auto 0;width:clamp(30px,3vw,46px);height:clamp(30px,3vw,46px);fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:dnb 1.3s ease-in-out infinite}
 @keyframes dnb{0%,100%{transform:none;opacity:1}50%{transform:translateY(10px);opacity:.35}}
-@media(max-width:860px){#approach .cols{grid-template-columns:1fr}#approach .top{grid-template-columns:1fr}}
+@media(max-width:860px){#approach .cols{grid-template-columns:1fr}#approach .top{height:auto;padding:58vw 0 0}}
 @media(prefers-reduced-motion:reduce){#approach .ic *,#approach .dn{animation:none}}
 </style>
 <section class="sec" id="approach" data-nav="Подход">
+  <video class="bgk" data-auto src="elements/new_kite_box_blue.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
   <div class="in">
     <div class="top">
       <div><h2 class="ttl">ПОДХ<i class="o pk"></i>Д</h2>
       <p class="lead" data-r>В этой работе я хочу совместить две вещи</p></div>
-      <video class="bgk" data-auto data-r src="elements/new_kite_box_blue.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
     </div>
     <div class="cols">
       <div class="card" data-r>
@@ -988,6 +997,15 @@ for(const d of $$("#shoot .duo")){const fl=()=>d.classList.toggle("sw");if(match
 /* стрелка-подсказка у первых двух сцен с альтернативами в каждом сториборде */
 for(const sb of $$(".sbwrap")){$$(".alt",sb).slice(0,2).forEach(a=>{const f=$(".fly",a);if(!f) return;let n=0;
   new IntersectionObserver(es=>{for(const e of es) if(e.isIntersecting&&n<3&&!a.classList.contains("used")){n++;f.classList.remove("go");void f.getBoundingClientRect();f.classList.add("go")}},{threshold:1,rootMargin:"0px 0px -12% 0px"}).observe($("button:not(.prev)",a))})}
+/* заставка: ждём шрифты, обложку и ролик интро, но не меньше 2,2 с и не больше 5 с */
+{const L=$("#load"),t0=performance.now(),cvv=$("#cover video"),iv=$("#intro .card video");let done=0,fin=false;const parts=4;
+  const step=()=>{done++;L.style.setProperty("--lp",Math.min(1,done/parts).toFixed(2));if(done>=parts) end()};
+  const end=()=>{if(fin) return;fin=true;L.style.setProperty("--lp",1);setTimeout(()=>{L.classList.add("off");document.body.classList.remove("ld");need=true},Math.max(350,2200-(performance.now()-t0)))};
+  const vid=v=>{if(!v){step();return}let ok=false;const f=()=>{if(!ok){ok=true;step()}};if(v.readyState>=3) f();else{for(const ev of ["canplaythrough","loadeddata","playing","error"]) v.addEventListener(ev,f,{once:true});try{v.load();const pr=v.play();if(pr&&pr.catch) pr.catch(()=>{})}catch(e){}}};
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(step);
+  vid(cvv);vid(iv);
+  const im=new Image();im.onload=im.onerror=step;im.src="a/me_intro.jpg";
+  setTimeout(end,5000)}
 {const cv=$("#cover video"),go=()=>{if(cv.paused) cv.play().catch(()=>{})};for(const ev of ["touchstart","pointerdown","scroll"]) addEventListener(ev,go,{once:true,passive:true})}
 const ytFrame=id=>{const f=el("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0&playsinline=1";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;return f};
 const ytWire=p=>{const b=$(".play[data-yt]",p);if(!b) return;b.onclick=()=>{ja.pause();const c=p.closest(".cmp"),go=()=>{p.innerHTML="";p.append(ytFrame(b.dataset.yt))};
