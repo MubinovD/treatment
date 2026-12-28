@@ -5,7 +5,7 @@ const CFG={
   img:"https://ntlgjajvqegubmexstpk.supabase.co/storage/v1/object/public/media/mg-backstage-mlrslekcaz",
   people:"mg-backstage-people",cat:"mg-backstage-cat",
   disk:"https://disk.yandex.uz/d/Ov_BQNdhmqHhWg",
-  tg:"", // имя Telegram-бота без @; пусто — кнопки нет
+  tg:"mubinov_2027_bot", // имя Telegram-бота без @; пусто — кнопки нет
   orig:"https://pub-f37b8c446223468abc322ea17ec6765a.r2.dev" // оригиналы на Cloudflare R2; если не отвечает, берём с Яндекс.Диска
 };
 const H={apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"};
