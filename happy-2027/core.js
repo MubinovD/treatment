@@ -38,6 +38,9 @@ let tt;function toast(m,act,fn){let t=$("#toast");if(!t){t=el("div",{id:"toast",
 
 // Статистика: кто, что нажал и когда. Без IP и данных об устройстве. Редактор и просмотр из него не считаются.
 const quiet=()=>{try{return!!localStorage.bkkey||/[?&]me\b/.test(location.search)}catch{return false}};
+const rndId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>"abcdefghijklmnopqrstuvwxyz012345"[b&31]).join("");
+// Выбранные фото для бота: ссылка несёт только номер выбора, сам список лежит в базе.
+function saveSel(p,t,k){return fetch(CFG.sb+"/rest/v1/shots?on_conflict=id",{method:"POST",keepalive:true,headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:"hs:"+t,project_id:"happy-2027-sel",data:{p,k,t:Date.now()}}])}).then(r=>{if(!r.ok)throw 0}).catch(()=>toast("Выбор не дошёл до бота. Нажмите ещё раз."))}
 function track(id,e,n){if(quiet())return;const x=[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36)).join("");fetch(CFG.sb+"/rest/v1/shots",{method:"POST",keepalive:true,headers:{...H,Prefer:"return=minimal"},body:JSON.stringify([{id:"hl:"+x,project_id:CFG.log,data:{p:id,e,n:n||0,t:Date.now()}}])}).catch(()=>{})}
 // Обращение: поле hi, иначе первое слово имени («Камила продюсер» → «Камила»).
 const first=p=>(p.name.match(/\p{L}+/u)||[""])[0],hi=p=>p.grp?"":p.hi||first(p);
