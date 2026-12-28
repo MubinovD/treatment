@@ -396,6 +396,8 @@ a{color:inherit}
 .fig img.on{opacity:1}
 .fig .see{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:.6em;padding:.6em 1em .6em .7em;border-radius:99px;background:var(--blue);color:#fff;font:700 .7em/1 MA,sans-serif;text-transform:uppercase;letter-spacing:.06em;pointer-events:none;animation:blink 1.5s infinite}
 .fig.playing .see{animation:none}
+.fig .see{transition:background .2s,transform .2s;font-size:clamp(12.5px,.95vw,15px)}
+@media(hover:hover){.fig:hover .see{background:var(--pink);animation:none;transform:scale(1.1)}.fig.playing:hover .see{transform:none}}
 .fig .see::before{content:"";border-left:.8em solid #fff;border-top:.5em solid transparent;border-bottom:.5em solid transparent}
 .fig.playing .see::before{border:0;width:.8em;height:.8em;background:#fff;border-radius:2px}
 .fig .dots{position:absolute;right:14px;bottom:16px;display:flex;gap:6px}
@@ -815,7 +817,7 @@ a{color:inherit}
   </div>
 </section>
 
-<script src="a/sb.js?2"></script>
+<script src="a/sb.js?3"></script>
 <script>
 (function(){
 "use strict";
@@ -873,7 +875,7 @@ function mountBoard(host,ver){
   }
 }
 function clipSrc(m){return m?(m[0]==="@"?"a/"+m.slice(1)+".mp4":V+m+".mp4"):""}
-function seeLabel(st){const v=st.shot.v[st.vi],m=(v.mm&&v.mm[Math.max(0,st.fi)])||v.m;return m&&m[0]==="@"?"Смотреть в аниматике":"Смотреть дубль"}
+function seeLabel(st){const v=st.shot.v[st.vi],m=(v.mm&&v.mm[Math.max(0,st.fi)])||v.m;return m&&m[0]==="@"?"Смотреть в аниматике":(v.sl||"Смотреть дубль")}
 function stopClip(st){if(st.video){st.video.pause();st.video.remove();st.video=null;st.fig.classList.remove("playing");const s=$(".see",st.fig);if(s)s.textContent=seeLabel(st)}}
 function toggleClip(st){
   const v=st.shot.v[st.vi];if(!v.m) return;const m=(v.mm&&v.mm[Math.max(0,st.fi)])||v.m;
