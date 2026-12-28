@@ -8,4 +8,5 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -fsS --retry 3 -o /dev/null -H "apikey: sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3" "https://ntlgjajvqegubmexstpk.supabase.co/rest/v1/shots?select=id&limit=1"
+      - run: |
+          curl -fsS --retry 3 -o /dev/null -H "apikey: sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3" "https://ntlgjajvqegubmexstpk.supabase.co/rest/v1/shots?select=id&limit=1"
