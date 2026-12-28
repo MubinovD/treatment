@@ -30,7 +30,7 @@ async function saveOrig(i){
 }
 let tt;function toast(m,act,fn){let t=$("#toast");if(!t){t=el("div",{id:"toast",role:"status"});document.body.append(t)}t.replaceChildren(m);if(act)t.append(el("button",{onclick:()=>{t.classList.remove("on");fn()}},act));t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),act?7000:3500)}
 
-// Просмотр: стрелки, свайп, нажатие открывает оригинал в полном размере.
+// Просмотр: стрелки, свайп, нажатие увеличивает. Смотрим лёгкую копию 2048 px, оригинал только скачивается.
 function lightbox(list,at,foot,onclose){
   const img=el("img",{alt:""}),st=el("div",{class:"stage"},img),cnt=el("span",{class:"cnt"}),ft=el("div",{class:"lbf"});
   const prev=el("button",{class:"nav l","aria-label":"Предыдущее фото",onclick:()=>go(-1)},"‹"),next=el("button",{class:"nav r","aria-label":"Следующее фото",onclick:()=>go(1)},"›");
@@ -42,13 +42,11 @@ function lightbox(list,at,foot,onclose){
   function go(d){if(list[at+d]){at+=d;show()}}
   function close(){removeEventListener("keydown",key);document.body.style.overflow="";box.remove();was&&was.focus&&was.focus();onclose&&onclose()}
   function key(e){if(e.target.tagName==="INPUT")return;if(e.key==="Escape")close();if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1)}
-  img.onclick=async e=>{
+  img.onclick=e=>{
     if(box.classList.contains("zoom")){box.classList.remove("zoom");img.style.width="";return}
-    const i=list[at],h=n,b=img.getBoundingClientRect(),fx=(e.clientX-b.left)/b.width,fy=(e.clientY-b.top)/b.height;
-    box.classList.add("zoom");img.style.width=Math.max(b.width*2,Math.min(i.w,3200))+"px";
+    const b=img.getBoundingClientRect(),fx=(e.clientX-b.left)/b.width,fy=(e.clientY-b.top)/b.height;
+    box.classList.add("zoom");img.style.width=b.width*2.2+"px";
     st.scrollLeft=fx*st.scrollWidth-st.clientWidth/2;st.scrollTop=fy*st.scrollHeight-st.clientHeight/2;
-    toast("Загружаю оригинал, "+mb(i.s));
-    try{const u=URL.createObjectURL(await origBlob(i));setTimeout(()=>URL.revokeObjectURL(u),6e5);if(h===n&&box.classList.contains("zoom")){img.src=u;toast("Это оригинал")}}catch{if(h===n)toast("Оригинал не загрузился")}
   };
   let sx,sy;st.addEventListener("touchstart",e=>{sx=e.touches.length===1?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
   st.addEventListener("touchend",e=>{if(sx==null||box.classList.contains("zoom"))return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)});

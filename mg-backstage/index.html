@@ -14,7 +14,7 @@ header p{margin:10px 0 0;color:var(--mut)}
 #g img{width:100%;height:100%;object-fit:cover}#g::after{content:"";flex:1000 1 0}
 @media(max-width:700px){#g button{max-width:none!important}#g::after{content:none}}
 </style></head><body><main id="m"><p class="msg">Загружаю фотографии…</p></main>
-<script src="core.js?4"></script><script>
+<script src="core.js?5"></script><script>
 (async()=>{
   const id=new URLSearchParams(location.search).get("p")||"",m=$("#m"),msg=t=>m.replaceChildren(el("p",{class:"msg"},t));
   if(!/^[a-z0-9]{12}$/.test(id))return msg("Откройте личную ссылку целиком: в ней указано, чьи это фотографии.");
@@ -31,7 +31,7 @@ header p{margin:10px 0 0;color:var(--mut)}
   function mode(v){sel=v;S.clear();m.classList.toggle("sel",v);bar.hidden=!v;pickB.textContent=v?"Отменить выбор":"Выбрать фото";paint()}
   function paint(){cnt.textContent=S.size?"Выбрано "+S.size:"Нажимайте на фото";every.textContent=S.size===p.it.length?"Снять все":"Выбрать все";some.upd();[...$("#g").children].forEach((b,n)=>{sel?b.setAttribute("aria-pressed",S.has(p.it[n].k)):b.removeAttribute("aria-pressed");b.setAttribute("aria-label",(sel?"Выбрать":"Открыть")+" фото "+(n+1))})}
   const foot=i=>[el("button",{class:"btn main",onclick:async e=>{const b=e.currentTarget;const t=b.textContent;b.disabled=true;b.textContent="Скачиваю…";try{await saveOrig(i)}catch{toast("Не скачалось. Попробуйте ещё раз.")}b.disabled=false;b.textContent=t}},"Скачать оригинал, "+mb(i.s))];
-  m.replaceChildren(el("header",{},el("div",{},el("h1",{},p.name||"Фотографии со съёмки"),el("p",{},`Съёмка MG, 7 и 9 декабря 2026. ${photos(p.it.length)} в исходном качестве.`)),el("div",{class:"acts"},tg,all,p.it.length>1&&pickB)),
+  m.replaceChildren(el("header",{},el("div",{},el("h1",{},p.name||"Фотографии со съёмки"),el("p",{},`Съёмка MG, 7 и 9 декабря 2026. ${photos(p.it.length)}. Скачиваются в исходном качестве.`)),el("div",{class:"acts"},tg,all,p.it.length>1&&pickB)),
     el("div",{id:"g"},...p.it.map((i,n)=>{const r=i.w/i.h,h=innerWidth<700?170:300;return el("button",{style:`flex:${r} 1 ${r*h}px;aspect-ratio:${r};max-width:${r*h*1.7}px`,"aria-label":`Открыть фото ${n+1}`,onclick:()=>{if(!sel)return lightbox(p.it,n,foot);S.has(i.k)?S.delete(i.k):S.add(i.k);paint()}},el("img",{src:thumb(i),alt:"",loading:"lazy"}),el("span",{class:"ck","aria-hidden":"true"},"✓"))})),bar);
 })();
 </script></body></html>
