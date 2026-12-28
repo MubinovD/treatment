@@ -11,7 +11,7 @@ const CFG={
 const H={apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"};
 const $=(s,e=document)=>e.querySelector(s);
 const el=(t,a={},...c)=>{const n=document.createElement(t);for(const k in a){const v=a[k];if(v==null||v===false)continue;k.startsWith("on")?n.addEventListener(k.slice(2),v):k==="class"?n.className=v:n.setAttribute(k,v===true?"":v)}n.append(...c.filter(x=>x!=null&&x!==false));return n};
-const thumb=i=>`${CFG.img}/t/${i.k}-${i.r}.jpg`,view=i=>`${CFG.img}/p/${i.k}-${i.r}.jpg`,face=p=>p.ava?`${CFG.img}/a/${p.ava}.jpg`:p.it[0]?thumb(p.it[0]):"";
+const thumb=i=>`${CFG.img}/t/${i.k}-${i.r}.jpg`,view=i=>`${CFG.img}/p/${i.k}-${i.r}.jpg`,face=p=>p.ava?`${CFG.img}/a/${p.ava}.jpg`:p.it[0]?thumb(p.it[0]):"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 52"><path fill="#dfdcd6" d="M0 0h44v52H0z"/><g fill="#a8a298"><circle cx="15" cy="20" r="5"/><circle cx="29" cy="20" r="5"/><path d="M6 38a9 9 0 0 1 18 0zM20 38a9 9 0 0 1 18 0z"/></g></svg>');
 const fname=i=>i.k.slice(3)+".jpg",day=i=>i.k[1];
 const mb=b=>b>1e9?(b/1e9).toFixed(1).replace(".",",")+" ГБ":Math.max(1,Math.round(b/1e6))+" МБ";
 const plural=(n,a,b,c)=>n+" "+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c);

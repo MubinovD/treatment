@@ -14,7 +14,7 @@ header p{margin:10px 0 0;color:var(--mut)}
 #g img{width:100%;height:100%;object-fit:cover}#g::after{content:"";flex:1000 1 0}
 @media(max-width:700px){#g button{max-width:none!important}#g::after{content:none}}
 </style></head><body><main id="m"><p class="msg">Загружаю фотографии…</p></main>
-<script src="core.js?5"></script><script>
+<script src="core.js?6"></script><script>
 (async()=>{
   const id=new URLSearchParams(location.search).get("p")||"",m=$("#m"),msg=t=>m.replaceChildren(el("p",{class:"msg"},t));
   if(!/^[a-z0-9]{12}$/.test(id))return msg("Откройте личную ссылку целиком: в ней указано, чьи это фотографии.");
