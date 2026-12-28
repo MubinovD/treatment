@@ -18,7 +18,7 @@ function show(p,done){
   const pile=el("div",{class:"pile"}),cap=el("div",{class:"cap"},el("h1",{},p.grp?"Вот все ваши фотки":"Вот все твои фотки"),el("p",{},p.grp?"Можете скачать любую из них":"Можешь скачать любую из них"));
   const snd=el("button",{"aria-pressed":"false",onclick:()=>{au.muted=!au.muted;snd.textContent=au.muted?"Включить звук":"Выключить звук"}},"Выключить звук");
   const box=el("div",{class:"show",role:"dialog","aria-modal":"true","aria-label":"Слайд-шоу"},pile,cap,el("div",{class:"ctl"},snd,el("button",{onclick:stop},"Пропустить")));
-  let n=0,on=true,capped=false,t0=performance.now(),live=false;
+  let n=0,on=true,capped=false,t0=performance.now(),live=false,sync=null;
   au.muted=false;const seek=()=>{try{au.currentTime=off}catch{}};au.readyState?seek():au.addEventListener("loadedmetadata",seek,{once:true});
   au.play().then(()=>{live=true}).catch(()=>{snd.hidden=true});
   function put({i,big}){
@@ -28,7 +28,8 @@ function show(p,done){
   function stop(){if(!on)return;on=false;document.removeEventListener("visibilitychange",hid);au.pause();document.body.style.overflow="";done();box.classList.add("out");setTimeout(()=>box.remove(),450)}
   const hid=()=>{if(document.hidden)stop()};
   function tick(now){
-    if(!on)return;if(live&&!au.paused&&au.currentTime>=off)t0=now-(au.currentTime-off)*1e3;const t=(now-t0)/1e3;
+    if(!on)return;if(live&&!au.seeking&&sync===null)sync=Math.abs(au.currentTime-off)<1; // не перемоталось — идём по часам
+    if(sync&&!au.paused)t0=now-(au.currentTime-off)*1e3;const t=(now-t0)/1e3;
     // Карточка падает 0,3 с, поэтому выходит чуть раньше доли и ложится точно в неё.
     while(n<L.length&&t>=at[n]-(n?.28:0)){put(L[n]);n++}
     // На финальный аккорд сверху снова ложится главное фото.
