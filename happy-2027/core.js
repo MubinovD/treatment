@@ -42,8 +42,10 @@ const rndId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>"abcdefgh
 // Выбранные фото для бота: ссылка несёт только номер выбора, сам список лежит в базе.
 function saveSel(p,t,k){return fetch(CFG.sb+"/rest/v1/shots?on_conflict=id",{method:"POST",keepalive:true,headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:"hs:"+t,project_id:"happy-2027-sel",data:{p,k,t:Date.now()}}])}).then(r=>{if(!r.ok)throw 0}).catch(()=>toast("Выбор не дошёл до бота. Нажмите ещё раз."))}
 function track(id,e,n){if(quiet())return;const x=[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36)).join("");fetch(CFG.sb+"/rest/v1/shots",{method:"POST",keepalive:true,headers:{...H,Prefer:"return=minimal"},body:JSON.stringify([{id:"hl:"+x,project_id:CFG.log,data:{p:id,e,n:n||0,t:Date.now()}}])}).catch(()=>{})}
+// art — картинка поздравления вместо ёлки или мультика, {k,r,w,h}, загружается в редакторе.
+const artUrl=a=>`${CFG.orig}/p/${a.k}-${a.r}.jpg`;
 // Обращение: поле hi, иначе первое слово имени («Камила продюсер» → «Камила»).
-const first=p=>(p.name.match(/\p{L}+/u)||[""])[0],hi=p=>p.grp?"":p.hi||first(p);
+const first=p=>(p.name.match(/\p{L}+/u)||[""])[0],hi=p=>p.hi||(p.grp?"":first(p));
 const hello=p=>"Привет"+(hi(p)?", "+hi(p):"")+"!";
 const wish=p=>p.msg||(p.grp?"В этом году мы много работали вместе, и это было незабываемо. Желаю вам в новом году больше светлых моментов. Надеюсь, некоторые из них получится разделить с вами.":"В этом году мы много работали вместе, и это было незабываемо. Желаю тебе в новом году больше светлых моментов. Надеюсь, некоторые из них получится разделить с тобой.");
 

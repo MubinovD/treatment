@@ -1,5 +1,5 @@
 // Открытие: темно → включается прибор → собирается ёлка → поздравление → подарок.
-// Если для человека задан мультик (CFG.films), вместо рисованной ёлки играет он.
+// Если задана картинка (p.art), вместо ёлки она. Если для человека задан мультик (CFG.films), вместо рисованной ёлки играет он.
 const TREE=`<svg viewBox="0 0 600 680" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2=".35"><stop stop-color="#ffe9b0" stop-opacity=".62"/><stop offset="1" stop-color="#ffe9b0" stop-opacity=".05"/></linearGradient></defs>
 <path d="M-900 602Q300 560 1500 602V1100H-900z" fill="#e8eef0"/><ellipse cx="312" cy="618" rx="214" ry="22" fill="#bfd0d6"/>
@@ -26,17 +26,17 @@ BULBS
 </svg>`.replace("BULBS",[[262,238],[318,247],[372,226],[222,344],[284,358],[348,354],[408,330],[184,448],[248,463],[384,454],[442,436],[152,552],[270,571],[354,572],[474,544]].map(([x,y],n)=>`<circle class="bulb" style="--d:${(n*.37%1.6).toFixed(2)}s" cx="${x}" cy="${y+7}" r="7.5" fill="${["#ffc94d","#ff7a5c","#8fe0ff","#fff6e3"][n%4]}"/>`).join(""));
 
 function intro(p,done){
-  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,F=CFG.films[p.film]||CFG.films.all,T=[];
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,A=p.art,F=!A&&(CFG.films[p.film]||CFG.films.all),T=[];
   const later=(s,f)=>T.push(setTimeout(f,calm?0:s*1000));
   const start=el("button",{class:"open",onclick:go},F?"Смотреть":"Открыть"),h=el("h1",{},hello(p));
   const text=el("p",{class:"gone later"},wish(p)),gift=el("button",{class:"open gone later",onclick:end},p.btn||"А вот мой подарок");
   const skip=el("button",{class:"skip",onclick:()=>{box.classList.contains("go")&&gift.classList.contains("gone")?final():end()}},"Пропустить");
-  const set=el("div",{class:"set"});set.innerHTML=TREE;const cv=el("canvas",{"aria-hidden":"true"});
+  const set=el("div",{class:"set"});if(A){set.classList.add("art");set.append(el("img",{src:artUrl(A),alt:"",width:A.w,height:A.h,onerror:()=>{set.classList.remove("art");set.innerHTML=TREE}}))}else set.innerHTML=TREE;const cv=el("canvas",{"aria-hidden":"true"});
   const box=el("div",{class:"in",role:"dialog","aria-modal":"true","aria-label":"Поздравление"},cv,el("div",{class:"say"},h,start,text,gift),set,skip);
   let vid,run=true;
   function go(){start.classList.add("gone");box.classList.add("go");
     if(F){const tall=innerHeight>innerWidth;vid=el("video",{src:tall?F.h:F.w,playsinline:true,preload:"auto"});vid.onended=final;vid.onerror=()=>{vid.remove();vid=null;box.classList.remove("film");later(5.4,final)};box.classList.add("film");box.prepend(vid);h.classList.add("gone");vid.play().catch(()=>vid&&vid.onerror());return}
-    later(5.4,final)}
+    later(set.classList.contains("art")?1.5:5.4,final)}
   function final(){T.forEach(clearTimeout);if(vid&&!vid.ended){vid.pause();if(vid.duration)vid.currentTime=vid.duration}h.classList.remove("gone");for(const n of [text,gift])if(n.classList.contains("gone")){n.classList.remove("gone");void n.offsetWidth;n.classList.add("on")}skip.hidden=true;gift.focus({preventScroll:true})}
   function end(){run=false;T.forEach(clearTimeout);removeEventListener("resize",fit);document.body.style.overflow="";box.remove();done()}
   // снег
