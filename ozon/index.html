@@ -367,9 +367,9 @@ a{color:inherit}
 <section class="anim" id="anim-uz" data-nav="Аниматик UZ">
   <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_uz.svg" alt=""><span>Узбекистан</span><img src="a/flag_uz.svg" alt=""></div></div>
   <div class="pwrap"><p class="note" data-r>Я подготовил аниматик на нейросетях. Сейчас он очень драфтовый и показывает суть сцен, динамику и музыку. Переходы между сценами и всё остальное будет прорабатываться детальнее.</p><div class="player" data-grow>
-    <video src="a/animatic_uz.mp4?4" poster="a/animatic_uz.jpg?6" preload="none" playsinline></video>
+    <video src="a/animatic_uz.mp4?5" poster="a/animatic_uz.jpg?7" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
-  </div><a class="yt" href="https://youtu.be/VyP2PcpnDgU" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
+  </div><a class="yt" href="https://youtu.be/uOcTKrPCajI" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
 </section>
 
 <!-- СТОРИБОРД: общее -->
@@ -469,9 +469,9 @@ a{color:inherit}
 <section class="anim kz" id="anim-kz" data-nav="Аниматик KZ">
   <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_kz.svg" alt=""><span>Казахстан</span><img src="a/flag_kz.svg" alt=""></div></div>
   <div class="pwrap"><p class="note" data-r>Это казахская версия. Здесь пока стоит узбекский джингл. В ролике он, конечно же, будет на казахском языке.</p><div class="player" data-grow>
-    <video src="a/animatic_kz.mp4?4" poster="a/animatic_kz.jpg?6" preload="none" playsinline></video>
+    <video src="a/animatic_kz.mp4?5" poster="a/animatic_kz.jpg?7" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
-  </div><a class="yt" href="https://youtu.be/VuHxyke-JxQ" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
+  </div><a class="yt" href="https://youtu.be/EEZ2HD2D5pk" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
 </section>
 
 <div class="sbwrap" id="sb-kz" data-nav="Сториборд KZ">
@@ -818,7 +818,7 @@ a{color:inherit}
   </div>
 </section>
 
-<script src="a/sb.js?8"></script>
+<script src="a/sb.js?9"></script>
 <script>
 (function(){
 "use strict";
@@ -876,7 +876,7 @@ function mountBoard(host,ver){
     boards.push(st);
   }
 }
-function clipSrc(m){return m?(m[0]==="@"?"a/"+m.slice(1)+".mp4?2":V+m+".mp4"):""}
+function clipSrc(m){return m?(m[0]==="@"?"a/"+m.slice(1)+".mp4?3":V+m+".mp4"):""}
 function seeLabel(st){const v=st.shot.v[st.vi],m=(v.mm&&v.mm[Math.max(0,st.fi)])||v.m;return m&&m[0]==="@"?"Смотреть в аниматике":(v.sl||"Смотреть дубль")}
 function stopClip(st){if(st.video){st.video.pause();st.video.remove();st.video=null;st.fig.classList.remove("playing");const s=$(".see",st.fig);if(s)s.textContent=seeLabel(st)}}
 function toggleClip(st){
