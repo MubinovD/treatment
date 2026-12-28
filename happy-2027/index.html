@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0f2a33">
-<title>Happy 2027</title><meta property="og:title" content="Happy 2027"><meta property="og:description" content="Поздравление и подарок от Дамира"><link rel="stylesheet" href="style.css?6"><link rel="stylesheet" href="intro.css?6">
+<title>Happy 2027</title><meta property="og:title" content="Happy 2027"><meta property="og:description" content="Поздравление и подарок от Дамира"><link rel="stylesheet" href="style.css?8"><link rel="stylesheet" href="intro.css?8">
 <style>
 header{max-width:1500px;margin:auto;padding:clamp(28px,6vw,72px) clamp(16px,3vw,36px) 24px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:end}
 h1{margin:0;font-size:clamp(34px,6vw,68px);line-height:1.02;letter-spacing:-.03em;font-weight:650;text-wrap:balance;overflow-wrap:anywhere}
@@ -19,7 +19,7 @@ header p{margin:10px 0 0;color:var(--mut)}
 #g img{width:100%;height:100%;object-fit:cover}#g .cvd{display:none}.sel #g .cvd{display:block}#g::after{content:"";flex:1000 1 0}
 @media(max-width:700px){#g button{max-width:none!important}#g::after{content:none}}
 header .again{border:0;background:none;padding:0;margin-top:8px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}</style></head><body><main id="m"><p class="msg">Загружаю…</p></main>
-<script src="core.js?6"></script><script src="intro.js?6"></script><script>
+<script src="core.js?8"></script><script src="intro.js?8"></script><script src="show.js?8"></script><script>
 (async()=>{
   const id=new URLSearchParams(location.search).get("p")||"",m=$("#m"),msg=t=>m.replaceChildren(el("p",{class:"msg"},t));
   if(!/^[a-z0-9]{12}$/.test(id))return msg("Откройте личную ссылку целиком: в ней указано, чей это подарок.");
@@ -32,7 +32,7 @@ header .again{border:0;background:none;padding:0;margin-top:8px;color:var(--mut)
   const whole=()=>p.it;
   // «Спасибо»: всегда внизу страницы и один раз окном, когда человек забрал фото.
   const note=()=>[el("h2",{},"Спасибо!"),...bye(p).map(t=>el("p",{},t))],write=c=>el("a",{class:c,href:`https://t.me/${CFG.me}`,target:"_blank",rel:"noopener",onclick:()=>track(id,"write")},"Написать Дамиру");
-  let said=false;function thanks(){if(said||$(".lb")||$(".in"))return;said=true;const d=el("dialog",{id:"ty","aria-label":"Спасибо"},...note(),el("div",{},write("btn main"),el("button",{class:"btn",onclick:()=>d.close()},"Закрыть")));d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
+  let said=false;function thanks(){if(said||$(".lb")||$(".in")||$(".show"))return;said=true;const d=el("dialog",{id:"ty","aria-label":"Спасибо"},...note(),el("div",{},write("btn main"),el("button",{class:"btn",onclick:()=>d.close()},"Закрыть")));d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
   const all=zipBtn(whole,CFG.tg?0:1,()=>"Скачать архивом, "+size(p.it));
   const tg=CFG.tg&&el("a",{class:"btn main",href:`https://t.me/${CFG.tg}?start=${id}`,target:"_blank",rel:"noopener",onclick:()=>{track(id,"tg");setTimeout(thanks,2500)}},"Получить в Telegram");
   const cnt=el("span"),some=zipBtn(()=>p.it.filter(i=>S.has(i.k)),CFG.tg?0:1,()=>S.size?"Скачать, "+size(p.it.filter(i=>S.has(i.k))):"Скачать");
@@ -51,7 +51,7 @@ header .again{border:0;background:none;padding:0;margin-top:8px;color:var(--mut)
     [[0,"#fff"],[.35,"rgba(250,252,255,.95)"],[.7,"rgba(176,196,216,.5)"],[1,"rgba(150,172,196,0)"]].forEach(a=>q.addColorStop(...a));d.fillStyle=q;d.fillRect(0,0,32,32);
     const size=()=>{w=innerWidth;h=innerHeight;c.width=w*D;c.height=h*D;x.setTransform(D,0,0,D,0,0);const n=Math.min(70,Math.round(w*h/13000));while(F.length<n)F.push({x:Math.random(),y:Math.random()*h,r:2.5+Math.random()*4.5,p:Math.random()*6.3});F.length=n};
     size();addEventListener("resize",size);
-    requestAnimationFrame(function go(t){requestAnimationFrame(go);if(t-last<30)return;const s=Math.min(.1,(t-last)/1e3);last=t;x.clearRect(0,0,w,h);if($(".lb"))return;
+    requestAnimationFrame(function go(t){requestAnimationFrame(go);if(t-last<30)return;const s=Math.min(.1,(t-last)/1e3);last=t;x.clearRect(0,0,w,h);if($(".lb")||$(".show"))return;
       for(const f of F){f.y+=s*(14+f.r*7);if(f.y>h+10){f.y=-10;f.x=Math.random()}x.globalAlpha=.55+f.r*.06;x.drawImage(dot,f.x*w+Math.sin(t/1700+f.p)*14-f.r,f.y-f.r,f.r*2,f.r*2)}});
   }
   function gift(){snow();
@@ -60,7 +60,9 @@ header .again{border:0;background:none;padding:0;margin-top:8px;color:var(--mut)
     el("div",{id:"g"},...p.it.map((i,n)=>{const r=i.w/i.h,h=innerWidth<700?170:300;return el("button",{class:!n&&i.k===p.top?"cvd":null,style:`flex:${r} 1 ${r*h}px;aspect-ratio:${r};max-width:${r*h*1.7}px`,"aria-label":`Открыть фото ${n+1}`,onclick:()=>{if(!sel)return lightbox(p.it,n,foot);S.has(i.k)?S.delete(i.k):S.add(i.k);paint()}},el("img",{src:thumb(i),alt:"",loading:"lazy"}),el("span",{class:"ck","aria-hidden":"true"},"✓"))}))),el("section",{class:"bye"},...note(),write("btn main"))].filter(Boolean));
   if(!bar.isConnected)document.body.append(bar);
   }
-  function play(){intro(p,()=>{track(id,"gift");history.replaceState(null,"","#photos");scrollTo(0,0)})}
+  function play(){
+    const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;if(!calm)warmShow(p);
+    intro(p,open=>{track(id,"gift");history.replaceState(null,"","#photos");scrollTo(0,0);if(open)show(p,()=>{})})}
   gift();if(location.hash!=="#photos")play();
 })();
 </script></body></html>

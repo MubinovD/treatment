@@ -29,8 +29,8 @@ function intro(p,done){
   const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,A=p.art,F=film(p),T=[];
   const later=(s,f)=>T.push(setTimeout(f,calm?0:s*1000));
   const start=el("button",{class:"open",onclick:go},F?"Смотреть":"Открыть"),h=el("h1",{},hello(p));
-  const text=el("p",{class:"gone later"},wish(p)),gift=el("button",{class:"open gone later",onclick:end},p.btn||"А вот мой подарок");
-  const skip=el("button",{class:"skip",onclick:()=>{box.classList.contains("go")&&gift.classList.contains("gone")?final():end()}},"Пропустить");
+  const text=el("p",{class:"gone later"},wish(p)),gift=el("button",{class:"open gone later",onclick:()=>end(true)},p.btn||"А вот мой подарок");
+  const skip=el("button",{class:"skip",onclick:()=>{box.classList.contains("go")&&gift.classList.contains("gone")?final():end(false)}},"Пропустить");
   const set=el("div",{class:"set"});if(A){set.classList.add("art");set.append(el("img",{src:artUrl(A),alt:"",width:A.w,height:A.h,onerror:()=>{set.classList.remove("art");set.innerHTML=TREE}}))}else set.innerHTML=TREE;const cv=el("canvas",{"aria-hidden":"true"});
   const box=el("div",{class:"in",role:"dialog","aria-modal":"true","aria-label":"Поздравление"},cv,el("div",{class:"say"},h,start,text,gift),set,skip);
   let vid,run=true;
@@ -38,7 +38,7 @@ function intro(p,done){
     if(F){const tall=innerHeight>innerWidth;vid=el("video",{src:tall?F.h:F.w,playsinline:true,preload:"auto"});vid.onended=final;vid.onerror=()=>{vid.remove();vid=null;box.classList.remove("film");later(5.4,final)};box.classList.add("film");box.prepend(vid);h.classList.add("gone");vid.play().catch(()=>vid&&vid.onerror());return}
     later(set.classList.contains("art")?1.5:5.4,final)}
   function final(){T.forEach(clearTimeout);if(vid&&!vid.ended){vid.pause();if(vid.duration)vid.currentTime=vid.duration}h.classList.remove("gone");for(const n of [text,gift])if(n.classList.contains("gone")){n.classList.remove("gone");void n.offsetWidth;n.classList.add("on")}skip.hidden=true;gift.focus({preventScroll:true})}
-  function end(){run=false;T.forEach(clearTimeout);removeEventListener("resize",fit);document.body.style.overflow="";box.remove();done()}
+  function end(open){run=false;T.forEach(clearTimeout);removeEventListener("resize",fit);document.body.style.overflow="";box.remove();done(open)}
   // снег
   const g=cv.getContext("2d"),S=[];let W,Hh;const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;Hh=innerHeight;cv.width=W*d;cv.height=Hh*d;g.setTransform(d,0,0,d,0,0);if(calm)draw(0)};
   for(let n=0;n<70;n++)S.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,v:.02+Math.random()*.04,p:Math.random()*6});
