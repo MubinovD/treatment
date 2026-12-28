@@ -139,15 +139,14 @@ window.SB={
 "UZ_09_4A_1_deep",
 "UZ_11_4A_3"
 ],
-"m": "tandoor_peek",
-"sl": "Смотреть в движении",
+"m": "@an_uz_fryer1",
 "p": "Аэрогриль",
 "h": "Бабушка, семья",
 "s": [],
 "i": [],
 "mm": [
-"tandoor_peek",
-"tandoor_peek",
+"@an_uz_fryer1",
+"@an_uz_fryer1",
 "@an_uz_fryer2"
 ]
 }
