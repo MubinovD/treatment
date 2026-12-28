@@ -39,7 +39,9 @@ let tt;function toast(m,act,fn){let t=$("#toast");if(!t){t=el("div",{id:"toast",
 // Статистика: кто, что нажал и когда. Без IP и данных об устройстве. Редактор и просмотр из него не считаются.
 const quiet=()=>{try{return!!localStorage.bkkey||/[?&]me\b/.test(location.search)}catch{return false}};
 function track(id,e,n){if(quiet())return;const x=[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36)).join("");fetch(CFG.sb+"/rest/v1/shots",{method:"POST",keepalive:true,headers:{...H,Prefer:"return=minimal"},body:JSON.stringify([{id:"hl:"+x,project_id:CFG.log,data:{p:id,e,n:n||0,t:Date.now()}}])}).catch(()=>{})}
-const hello=p=>"Привет"+(p.name&&!p.grp?", "+p.name:"")+"!";
+// Обращение: поле hi, иначе первое слово имени («Камила продюсер» → «Камила»).
+const first=p=>(p.name.match(/\p{L}+/u)||[""])[0],hi=p=>p.grp?"":p.hi||first(p);
+const hello=p=>"Привет"+(hi(p)?", "+hi(p):"")+"!";
 const wish=p=>p.msg||(p.grp?"В этом году мы много работали вместе, и это было незабываемо. Желаю вам в новом году больше светлых моментов. Надеюсь, некоторые из них получится разделить с вами.":"В этом году мы много работали вместе, и это было незабываемо. Желаю тебе в новом году больше светлых моментов. Надеюсь, некоторые из них получится разделить с тобой.");
 
 // Просмотр: стрелки, свайп, нажатие увеличивает. Смотрим лёгкую копию 2048 px, оригинал только скачивается.
@@ -80,5 +82,5 @@ async function saveAll(p,say){
   for(let q=0;q<parts.length;q++){const fs=[],used={};
     for(const i of parts[q]){say(`Скачиваю ${++done} из ${p.it.length}`);const b=await origBlob(i);
       let nm=fname(i);while(used[nm])nm=nm.replace(/(\.\w+)$/,"-2$1");used[nm]=1;fs.push({name:nm,blob:b,size:b.size,crc:crc(new Uint8Array(await b.arrayBuffer()))})}
-    const u=URL.createObjectURL(zip(fs)),a=el("a",{href:u,download:`Happy 2027${p.name?" "+p.name:""}${parts.length>1?` ${q+1} из ${parts.length}`:""}.zip`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),12e4)}
+    const u=URL.createObjectURL(zip(fs)),a=el("a",{href:u,download:`Happy 2027${hi(p)?" "+hi(p):""}${parts.length>1?` ${q+1} из ${parts.length}`:""}.zip`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),12e4)}
 }

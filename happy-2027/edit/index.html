@@ -32,6 +32,8 @@ section{padding:18px clamp(12px,2vw,28px) 80px;min-width:0}
 dialog{border:0;border-radius:14px;padding:0;width:min(420px,calc(100vw - 28px));max-height:80vh;color:var(--ink)}dialog::backdrop{background:#0007}dialog header{padding:16px 18px 8px}dialog h2{font-size:18px;margin:0 0 4px}dialog p{margin:0;color:var(--mut);font-size:14px}dialog .ls{overflow:auto;max-height:52vh;padding:6px 10px}dialog footer{padding:10px 18px 16px;text-align:right}
 .mem{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:3px 4px 3px 3px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.chip img{width:30px;height:34px;object-fit:cover;border-radius:7px}.chip a{color:inherit;text-decoration:none}.chip button{border:0;background:none;width:32px;height:32px;border-radius:7px;color:var(--mut)}.chip button:hover{background:var(--bg)}
 .row[aria-pressed=true]{background:#e3efe8}.row[aria-pressed=true] i::after{content:" ✓";color:var(--ok)}
+.tw .t{border-radius:6px 6px 0 0}.mk{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:0 0 6px 6px}.mk button{height:42px;border:0;background:none;color:#8d877d;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:16px}.mk svg,.lbf svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.m-top[aria-pressed=true]{color:#d08a00!important}.m-like[aria-pressed=true]{color:#d6336c!important}.m-ref[aria-pressed=true]{color:#2f6fd0!important}[class*=m-][aria-pressed=true] svg{fill:currentColor}.m-ref[aria-pressed=true] svg{fill:#2f6fd033!important}.ic{width:46px;padding:0!important}
+body:has(.lb) #toast{bottom:auto;top:64px}
 #rm{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;justify-content:center;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}#rm span{margin-right:6px;font-variant-numeric:tabular-nums}
 .t.rmv{box-shadow:0 0 0 3px var(--acc)}.t.rmv img{opacity:.4}.t.rmv .c{background:var(--acc);color:#fff}.btn.red{background:var(--acc);border-color:var(--acc);color:#fff}
 .wish{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.wish summary{padding:10px 14px;cursor:pointer}.wish div{padding:0 14px 14px;display:grid;gap:8px}.wish textarea,.wish input,.wish select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:inherit;color:inherit}.wish textarea{min-height:120px;resize:vertical}.wish label{display:grid;gap:4px;font-size:14px;color:var(--mut)}.wish label>*{font-size:16px;color:var(--ink)}
@@ -39,7 +41,7 @@ dialog{border:0;border-radius:14px;padding:0;width:min(420px,calc(100vw - 28px))
 .back{display:none}
 @media(max-width:800px){#app{display:block}aside{height:auto;position:static;border:0;min-height:100vh}#pl{overflow:visible}body.open aside,body:not(.open) section{display:none}.back{display:inline-flex}.g{grid-template-columns:repeat(2,1fr);gap:6px}.fg{grid-template-columns:repeat(3,1fr);gap:8px}.acts{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}.acts .btn{flex:none}body:has(#rm) section{padding-bottom:130px}body:has(#rm) #toast{bottom:90px}.bar{gap:8px}.bar .btn{padding:0 12px}}
 </style></head><body><div id="app"><p class="msg" style="grid-column:1/-1">Загружаю…</p></div><dialog id="dlg" aria-labelledby="dt"></dialog>
-<script src="../core.js?1"></script><script>
+<script src="../core.js?2"></script><script>
 const KEYHASH="721e28119f26ba600eed140e590a1c4ade39e931bf1f2141e9c1c73c824705c5";
 let RM=null,EDKEY="",P=[],C=[],cur=null,mode="in",flt="all",q="",who="all";
 const app=$("#app"),all=()=>P.filter(p=>!p.del),grps=()=>all().filter(p=>p.grp),live=()=>all().filter(p=>!p.grp).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.n-b.n),star=p=>{p.fav=p.fav?0:1;save(p)},label=p=>p.name||(p.grp?"Группа без названия":"Без имени "+p.n),has=(p,k)=>p.it.some(i=>i.k===k);
@@ -50,10 +52,10 @@ function save(p){clearTimeout(pend.get(p));pend.set(p,setTimeout(()=>flush(p),35
 async function flush(p){pend.delete(p);busy++;
   try{const r=await fetch(`${CFG.sb}/rest/v1/shots?on_conflict=id`,{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:"bkp:"+p.id,project_id:CFG.people,data:p}])});if(!r.ok)throw 0}
   catch{toast("Не сохранилось: "+label(p),"Повторить",()=>flush(p))}busy--}
-function sort(p){const o=new Map(C.map((i,n)=>[i.k,n]));p.it.sort((a,b)=>(o.get(a.k)??1e9)-(o.get(b.k)??1e9))}
+function sort(p){const o=new Map(C.map((i,n)=>[i.k,n]));const w=i=>i.k===p.top?0:(p.like||[]).includes(i.k)?1:2;p.it.sort((a,b)=>w(a)-w(b)||(o.get(a.k)??1e9)-(o.get(b.k)??1e9))}
 // Группа: фото всех участников без повторов, плюс добавленные вручную, минус убранные вручную.
 const union=g=>new Set(live().filter(p=>g.mem.includes(p.id)).flatMap(p=>p.it.map(i=>i.k)));
-function regroup(g){const u=union(g);g.it=C.filter(i=>(u.has(i.k)||g.add.includes(i.k))&&!g.rem.includes(i.k));const f=live().find(p=>g.mem.includes(p.id)&&p.ava);g.ava=f?f.ava:""}
+function regroup(g){const u=union(g);g.it=C.filter(i=>(u.has(i.k)||g.add.includes(i.k))&&!g.rem.includes(i.k));sort(g);const f=live().find(p=>g.mem.includes(p.id)&&p.ava);g.ava=f?f.ava:""}
 function touch(p){for(const g of grps())if(g.mem.includes(p.id)){const was=g.it.map(i=>i.k).join();regroup(g);if(was!==g.it.map(i=>i.k).join())save(g)}}
 function toggle(p,i){
   if(p.grp){const on=has(p,i.k),x=k=>k!==i.k;if(on){p.add=p.add.filter(x);if(union(p).has(i.k))p.rem.push(i.k)}else{p.rem=p.rem.filter(x);if(!union(p).has(i.k))p.add.push(i.k)}regroup(p);save(p);return!on}
@@ -74,16 +76,25 @@ function faces(S){
     el("div",{class:"fg"},...L.map(p=>{const b=el("button",{class:"f","aria-pressed":String(!!p.fav),onclick:()=>{star(p);side();main(true);$("#sec .fg").children[L.indexOf(p)].focus({preventScroll:true})}},el("img",{src:face(p),alt:"",loading:"lazy"}),el("u",{"aria-hidden":"true"},p.fav?"★":"☆"),el("span",{},p.name||photos(p.it.length)));return b})));
 }
 function pool(){const any=new Set(all().flatMap(p=>p.it.map(i=>i.k)));const fv=new Set(live().filter(p=>p.fav).flatMap(p=>p.it.map(i=>i.k)));return C.filter(i=>flt==="all"||flt==="fav"&&fv.has(i.k)||(flt==="none"?!any.has(i.k):!i.u&&day(i)===flt))}
-function foot(i,redraw){const p=cur;return[
+function foot(i,redraw){const p=cur;return[...(has(p,i.k)?kinds(p).map(m=>mkB(p,i,m,"btn ic ",redraw)):[]),
   el("button",{class:"btn main",onclick:()=>{const on=toggle(p,i);toast(on?"Добавлено":"Убрано");redraw()}},has(p,i.k)?`Убрать у: ${label(p)}`:`Добавить: ${label(p)}`),
   el("button",{class:"btn",onclick:()=>pick("Добавить это фото человеку","Уже отмеченных в списке нет.",live().filter(x=>!has(x,i.k)),x=>{toggle(x,i);toast("Добавлено: "+label(x));redraw()})},"Добавить другому"),
   ...live().filter(x=>x!==p&&has(x,i.k)).map(x=>el("button",{class:"btn",title:"Убрать у этого человека",onclick:()=>{toggle(x,i);redraw();toast("Убрано у: "+label(x),"Вернуть",()=>{toggle(x,i);if(document.contains($(".lb")))redraw()})}},label(x)+" ✕"))]}
 function open(list,n){lightbox(list,n,foot,()=>{side();main(true)})}
+// Отметки: top — главное фото (одно), like — удачные, ref — для мультика.
+const IC={top:'<path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z"/>',like:'<path d="M12 20s-8-4.800-8-10.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15.200 12 20 12 20z"/>',ref:'<path d="M2.500 5.500q5 1.500 10 0v6q0 5-5 6.500-5-1.500-5-6.500z"/><path d="M5 9.500h1.200M9 9.500h1.200M5.500 13q2 1.800 4 0"/><path d="M15 8.800q3.300.4 6.500-.6v6q0 5-5 6.500-2.300-.7-3.600-2.200"/><path d="M15.500 12.500h.8M18.600 12.500h.8M15.600 17q1.600-1.500 3.200 0"/>'};
+const MT={top:"Главное фото, одно на человека",like:"Удачное фото, идёт впереди",ref:"Для мультика"};
+const kinds=p=>p.grp?["top","like"]:["top","like","ref"],marked=(p,k,m)=>m==="top"?p.top===k:(p[m]||[]).includes(k);
+function mark(p,k,m){const on=!marked(p,k,m);if(m==="top")p.top=on?k:"";else p[m]=on?[...(p[m]||[]),k]:p[m].filter(x=>x!==k);if(m!=="ref")sort(p);save(p);
+  toast(on?{top:"Главное фото: обложка страницы, стоит первым",like:"Лайк: фото встанет ближе к началу",ref:"Возьму для мультика"}[m]:"Отметка снята");
+  document.querySelectorAll(".mk").forEach(b=>kinds(p).forEach(x=>b.querySelector(".m-"+x).setAttribute("aria-pressed",marked(p,b.dataset.k,x))))}
+function mkB(p,i,m,c,fn){const b=el("button",{class:c+"m-"+m,"aria-pressed":String(marked(p,i.k,m)),"aria-label":MT[m],title:MT[m],onclick:()=>{mark(p,i.k,m);fn&&fn()}});b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[m]}</svg>`;return b}
 function tile(i,n,list){const p=cur,on=has(p,i.k),inn=mode==="in";
   if(RM&&inn){const m=RM.has(i.k),f=()=>{m?RM.delete(i.k):RM.add(i.k);t.replaceWith(tile(i,n,list));rmBar()},t=el("div",{class:"t"+(m?" rmv":"")},el("button",{"aria-pressed":String(m),"aria-label":"Отметить фото "+(n+1),onclick:f},el("img",{src:thumb(i),alt:""})),el("button",{class:"c",tabindex:"-1","aria-hidden":"true",onclick:f},m?"✕":""));return t}
   const c=el("button",{class:"c","aria-label":on?"Убрать из подборки":"Добавить в подборку",title:on?"Убрать из подборки":"Добавить в подборку",onclick:()=>{const now=toggle(p,i);side();
     if(inn){main(true);toast("Фото убрано","Вернуть",()=>{toggle(p,i);side();if(cur===p)main(true)})}else{t.replaceWith(tile(i,n,list));counts()}}},inn?"✕":on?"✓":"+");
-  const t=el("div",{class:"t"+(on&&!inn?" on":"")},el("button",{"aria-label":"Открыть фото",onclick:()=>open(list,n)},el("img",{src:thumb(i),alt:"",loading:"lazy"})),c,inn&&(p.uns||[]).includes(i.k)?el("em",{},"Проверь, тот ли человек"):null);return t}
+  const t=el("div",{class:"t"+(on&&!inn?" on":"")},el("button",{"aria-label":"Открыть фото",onclick:()=>open(list,n)},el("img",{src:thumb(i),alt:"",loading:"lazy"})),c,inn&&(p.uns||[]).includes(i.k)?el("em",{},"Проверь, тот ли человек"):null);if(!inn)return t;
+  c.className="";const k=el("div",{class:"mk","data-k":i.k},...kinds(p).map(m=>mkB(p,i,m,"")),c);if(p.grp)k.style.gridTemplateColumns="repeat(3,1fr)";return el("div",{class:"tw"},t,k)}
 function rmBar(){let b=$("#rm");if(!RM){b&&b.remove();return}if(!b){b=el("div",{id:"rm"});document.body.append(b)}
   const n=RM.size,p=cur;b.replaceChildren(el("span",{},n?"Отмечено "+n:"Отметь лишние"),el("button",{class:"btn red",disabled:!n,onclick:()=>{const L=p.it.filter(i=>RM.has(i.k));L.forEach(i=>toggle(p,i));RM=null;side();main(true);toast("Убрано: "+photos(L.length),"Вернуть",()=>{L.forEach(i=>has(p,i.k)||toggle(p,i));side();if(cur===p)main(true)})}},"Убрать"),el("button",{class:"btn",onclick:()=>{RM=null;main(true)}},"Отмена"))}
 function counts(){const c=$("#cin");if(c)c.textContent=`В подборке ${cur.it.length}`}
@@ -93,7 +104,7 @@ function main(keep){
   if(!p&&location.hash==="#stat"){stats(S);return}
   if(!p){faces(S);scrollTo(0,keep?y:0);return}
   const nm=el("input",{class:"nm",value:p.name,placeholder:p.grp?"Название группы":"Имя человека","aria-label":p.grp?"Название группы":"Имя человека",maxlength:60,oninput:e=>{p.name=e.target.value.trim();save(p);side()},onkeydown:e=>{if(e.key==="Enter")e.target.blur()}});
-  const list=mode==="in"?p.it:pool();
+  const list=mode==="in"?[...p.it]:pool();
   S.replaceChildren(
     el("div",{class:"ph"},el("button",{class:"btn back",onclick:()=>{location.hash=""}},"‹ К списку"),el("img",{src:face(p),alt:""}),nm,p.grp?null:starB(p,()=>{side();main(true)})),
     el("div",{class:"acts",style:"margin-bottom:12px"},
@@ -109,14 +120,14 @@ function main(keep){
       mode==="all"?seg([["all","Все"],["1","День 1"],["2","День 2"],["fav","С избранными"],["none","Ни у кого"]],flt,k=>{flt=k;main()}):"",
       mode==="in"&&p.it.length>1&&!RM?el("button",{class:"btn",onclick:()=>{RM=new Set;main(true)}},"Убрать несколько"):"",
       el("label",{class:"btn"},"Загрузить свои",el("input",{type:"file",multiple:true,accept:"image/*",style:"position:absolute;opacity:0;width:1px;height:1px",onchange:e=>upload(p,[...e.target.files])})),
-      el("span",{class:"hint"},mode==="in"?RM?"Нажимай на лишние фото, потом «Убрать»":"Крестик на фото убирает его из подборки":"Плюс добавляет, галочка убирает")),
+      el("span",{class:"hint"},mode==="in"?RM?"Нажимай на лишние фото, потом «Убрать»":p.grp?"Корона: главное фото, одно. Сердце: удачные, идут следом. Крестик убирает.":"Корона: главное фото, одно. Сердце: удачные, идут следом. Маски: для мультика, без них возьму корону. Крестик убирает.":"Плюс добавляет, галочка убирает")),
     list.length?el("div",{class:"g"},...list.map((i,n)=>tile(i,n,list))):el("p",{class:"empty"},mode==="in"?p.grp&&!p.mem.length?"Выбери людей, и сюда соберутся все их фото.":"В подборке пусто. Открой «Добавить фото».":"Таких фото нет."));
   scrollTo(0,keep?y:0);
 }
 function wishBox(p){
   const films=Object.keys(CFG.films).filter(k=>k!=="all"),f=(k,n,d)=>el("label",{},n,el(k==="msg"?"textarea":"input",{placeholder:d,maxlength:k==="msg"?700:40,oninput:e=>{p[k]=e.target.value.trim();save(p)}}));
-  const m=f("msg","Текст",wish({grp:p.grp})),b=f("btn","Кнопка","А вот мой подарок");m.lastChild.value=p.msg||"";b.lastChild.value=p.btn||"";
-  return el("details",{class:"wish"},el("summary",{},p.msg||p.btn?"Поздравление: свой текст":"Поздравление: общий текст"),el("div",{},m,b,films.length?el("label",{},"Мультик",el("select",{onchange:e=>{p.film=e.target.value;save(p)}},el("option",{value:""},"Общий"),...films.map(k=>el("option",{value:k,selected:p.film===k},CFG.films[k].t||k)))):null,el("span",{class:"hint"},"Пустое поле означает общий текст. Проверить можно кнопкой «Посмотреть страницу».")));
+  const m=f("msg","Текст",wish({grp:p.grp})),b=f("btn","Кнопка","А вот мой подарок"),h=p.grp?null:f("hi","Как обратиться",first(p)||"Имя");if(h)h.lastChild.value=p.hi||"";m.lastChild.value=p.msg||"";b.lastChild.value=p.btn||"";
+  return el("details",{class:"wish"},el("summary",{},hello(p)+(p.msg||p.btn?" Свой текст":" Общий текст")),el("div",{},h||"",m,b,films.length?el("label",{},"Мультик",el("select",{onchange:e=>{p.film=e.target.value;save(p)}},el("option",{value:""},"Общий"),...films.map(k=>el("option",{value:k,selected:p.film===k},CFG.films[k].t||k)))):"",el("span",{class:"hint"},"Пустое поле означает общий текст. Проверить можно кнопкой «Посмотреть страницу».")));
 }
 const shrink=async(bm,max,q)=>{const s=Math.min(1,max/Math.max(bm.width,bm.height)),c=el("canvas",{width:Math.round(bm.width*s),height:Math.round(bm.height*s)}),x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(bm,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),"image/jpeg",q))};
 async function upload(p,F){let ok=0;const bad=[];busy++;const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>"abcdefghijklmnopqrstuvwxyz012345"[b&31]).join("");
@@ -146,10 +157,10 @@ function toGroup(p){const d=$("#dlg"),G=grps();
   d.replaceChildren(el("header",{},el("h2",{id:"dt"},"В какую группу добавить"),el("p",{},label(p))),el("div",{class:"ls"},...G.map(g=>row(g,()=>{d.close();if(g.mem.includes(p.id))return toast("Уже в группе: "+label(g));g.mem.push(p.id);regroup(g);save(g);side();toast("Добавлено в группу: "+label(g),"Открыть",()=>{location.hash=g.id})}))),
     el("footer",{style:"display:flex;gap:8px;justify-content:flex-end"},el("button",{class:"btn",onclick:()=>{d.close();newGroup([p.id])}},"Новая группа"),el("button",{class:"btn",onclick:()=>d.close()},"Закрыть")));d.showModal()}
 function merge(p){pick("Это тот же человек, что и…","Фото перейдут к выбранному человеку, эта карточка исчезнет.",live().filter(x=>x!==p),x=>{
-  const it=x.it,un=x.uns||[],nm=x.name;x.it=[...it,...p.it.filter(i=>!has(x,i.k))];sort(x);x.uns=[...new Set([...un,...(p.uns||[])])];x.name=x.name||p.name;const fv=x.fav;x.fav=x.fav||p.fav;p.del=1;save(x);save(p);const gs=grps().filter(g=>g.mem.includes(p.id)).map(g=>[g,g.mem]);gs.forEach(([g,m])=>{g.mem=[...new Set(m.map(k=>k===p.id?x.id:k))];regroup(g);save(g)});touch(x);location.hash=x.id;side();
-  toast("Объединено: "+label(x),"Отменить",()=>{x.it=it;x.uns=un;x.name=nm;x.fav=fv;delete p.del;save(x);save(p);gs.forEach(([g,m])=>{g.mem=m;regroup(g);save(g)});touch(x);location.hash=p.id;side();main()})})}
+  const it=x.it,un=x.uns||[],nm=x.name,old={like:x.like||[],ref:x.ref||[],top:x.top||""};for(const m of["like","ref"])x[m]=[...new Set([...old[m],...(p[m]||[])])];x.top=x.top||p.top||"";x.it=[...it,...p.it.filter(i=>!has(x,i.k))];sort(x);x.uns=[...new Set([...un,...(p.uns||[])])];x.name=x.name||p.name;const fv=x.fav;x.fav=x.fav||p.fav;p.del=1;save(x);save(p);const gs=grps().filter(g=>g.mem.includes(p.id)).map(g=>[g,g.mem]);gs.forEach(([g,m])=>{g.mem=[...new Set(m.map(k=>k===p.id?x.id:k))];regroup(g);save(g)});touch(x);location.hash=x.id;side();
+  toast("Объединено: "+label(x),"Отменить",()=>{Object.assign(x,old);x.it=it;x.uns=un;x.name=nm;x.fav=fv;delete p.del;save(x);save(p);gs.forEach(([g,m])=>{g.mem=m;regroup(g);save(g)});touch(x);location.hash=p.id;side();main()})})}
 async function send(p){if(!p.it.length)return toast("В подборке нет фото");
-  const u=link(p),text=p.grp?"Привет! С наступающим! У меня для вас подарок:":`${p.name?p.name+", привет":"Привет"}! С наступающим! У меня для тебя подарок:`;
+  const u=link(p),text=p.grp?"Привет! С наступающим! У меня для вас подарок:":`${hi(p)?hi(p)+", привет":"Привет"}! С наступающим! У меня для тебя подарок:`;
   if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({text,url:u})}catch{return}}
   else{try{await navigator.clipboard.writeText(text+"\n"+u);toast("Сообщение со ссылкой скопировано")}catch{prompt("Скопируй ссылку",u);return}}
   p.sent=Date.now();save(p);side();main(true)}
@@ -166,5 +177,10 @@ function route(){const id=location.hash.slice(1),was=cur;cur=all().find(p=>p.id=
   app.replaceChildren(el("aside",{},el("div",{class:"top"},el("h1",{},"Happy 2027"),el("p",{id:"st"}),el("input",{type:"search",placeholder:"Найти по имени","aria-label":"Найти по имени",oninput:e=>{q=e.target.value;side()}}),el("div",{class:"seg",id:"who"})),el("div",{id:"pl"}),el("button",{class:"btn add",onclick:()=>{location.hash="fav"}},"Выбрать избранных"),el("button",{class:"btn add",style:"margin-top:0",onclick:add},"Добавить человека"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>newGroup()},"Создать группу"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>{location.hash="stat"}},"Статистика")),el("section",{id:"sec"}));
   if(live().some(p=>p.fav))who="fav";else if(!location.hash)history.replaceState(null,"",location.pathname+"#fav");
   addEventListener("hashchange",route);route();
+  // Вернулся на вкладку: подтянуть чужие правки, чтобы старая копия их не затёрла.
+  document.addEventListener("visibilitychange",async()=>{const idle=()=>!document.hidden&&!pend.size&&!busy&&!RM&&!$(".lb")&&!$("dialog[open]")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if(!idle())return;let N;try{N=await rows(`project_id=eq.${CFG.people}&select=data&limit=1000`)}catch{return}if(!idle())return;
+    let ch=0;for(const d of N){const p=P.find(x=>x.id===d.id);if(p&&JSON.stringify(p)===JSON.stringify(d))continue;ch=1;if(p){for(const k in p)delete p[k];Object.assign(p,d)}else P.push(d);for(const i of d.it)if(i.u&&!C.some(x=>x.k===i.k))C.push(i)}
+    if(ch){side();main(true)}});
 })();
 </script></body></html>
