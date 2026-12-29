@@ -68,5 +68,6 @@
 .show h1{margin:0;font-size:clamp(34px,7vw,76px);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}.show p{margin:10px 0 0;font-size:clamp(17px,1.5vw + 10px,22px)}
 .show.fin .pile{transform:translateY(-13vh) scale(.74)}.show.fin .cap{opacity:1;transform:none;transition:opacity .3s,transform .45s cubic-bezier(.2,1.3,.4,1)}
 .show .ctl{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;flex-direction:row}.show .ctl button{min-height:44px;padding:0 14px;border:0;border-radius:9px;background:#0006;color:#fff6e3}.show .ctl button:last-child{margin-left:auto}
+@media(prefers-reduced-motion:reduce){.show .pile img{animation:showfade .4s}.show .pile,.show.fin .cap{transition:none}@keyframes showfade{from{opacity:0}}}
 .show :focus-visible{outline-color:#ffc94d}
 
