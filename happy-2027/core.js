@@ -55,6 +55,11 @@ const loadFilms=()=>Promise.all([["filmRow","films"],["setRow","set"]].map(([r,k
 const YID=/^[\w-]{11}$/,ownFilm=p=>!!(p.film&&p.film!=="all"&&CFG.films[p.film]);
 const ytOf=p=>{const y=p.yt||(p.film==="-"||ownFilm(p)?"":CFG.set.yt);return YID.test(y||"")?y:""};
 const ytId=s=>{s=s.trim();if(YID.test(s))return s;const m=s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:.*?[?&]v=|(?:shorts|embed|live|v)\/))([\w-]{11})(?![\w-])/i);return m?m[1]:""};
+// Второй ролик на английском (p.yten): крупный флаг переключает плеер, рядом копируется ссылка на YouTube.
+const ytEn=p=>ytOf(p)&&YID.test(p.yten||"")?p.yten:"";
+const JACK='<svg class="jack" viewBox="0 0 60 36" preserveAspectRatio="none" aria-hidden="true"><path fill="#012169" d="M0 0h60v36H0z"/><path stroke="#fff" stroke-width="7.200" d="M0 0l60 36M60 0L0 36"/><path stroke="#c8102e" stroke-width="2.600" d="M0 0l60 36M60 0L0 36"/><path fill="#fff" d="M24 0h12v36H24zM0 12h60v12H0z"/><path fill="#c8102e" d="M26.400 0h7.200v36h-7.200zM0 14.400h60v7.200H0z"/></svg>';
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch{const a=el("textarea",{style:"position:fixed;opacity:0"});a.value=t;(document.querySelector("dialog[open]")||document.body).append(a);a.select();const ok=document.execCommand("copy");a.remove();if(!ok)return toast(t)}toast("Link copied")}
+const enBar=(p,go)=>{const b=el("button",{class:"enb",onclick:()=>go(b)});b.innerHTML=JACK;b.append(el("span",{},el("b",{},"Also in English"),el("small",{},"Watch the English version")));return el("div",{class:"en",lang:"en"},b,el("button",{class:"enc",onclick:()=>copyText("https://youtu.be/"+ytEn(p))},"Copy link"))};
 let ytApi;const ytLoad=()=>ytApi||(ytApi=new Promise((ok,no)=>{if(YTP())return ok();window.onYouTubeIframeAPIReady=ok;document.head.append(el("script",{src:"https://www.youtube.com/iframe_api",onerror:()=>{ytApi=null;no()}}))}));
 const YTP=()=>window.YT&&window.YT.Player;
 // Без referrerpolicy YouTube отвечает ошибкой 153: на странице стоит no-referrer.

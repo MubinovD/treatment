@@ -10,8 +10,8 @@ const CAP=`<svg class="cap" viewBox="0 0 1000 60" preserveAspectRatio="none" ari
 const FIG={clients:" crowd",abstract:" crowd",aktery:" pair"};
 
 function intro(p,done){
-  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,A=p.art,F=film(p),Y=ytOf(p),T=[];
-  const later=(s,f)=>T.push(setTimeout(f,calm?0:s*1000));
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,A=p.art,F=film(p),EN=ytEn(p),T=[];
+  let Y=ytOf(p);const later=(s,f)=>T.push(setTimeout(f,calm?0:s*1000));
   // hero — мультяшный герой этого человека с именем на фоне (scene/hero/).
   const HERO=/^[a-z]+$/.test(p.hero||"");
   // Страница начинается с письма в конверте (letter.js); mail:0 у человека возвращает прежнее открытие.
@@ -32,6 +32,7 @@ function intro(p,done){
   // Ролик начинает грузиться ещё во время поздравления. Кадр 16:9 всегда виден целиком.
   if(F||Y){
     frame=el("div",{class:"frame"});frame.innerHTML=`<div class="wood"></div>${CAP}${BULBS}`;frame.append(...["n1","n2"].map(k=>say(p,k)&&el("p",{class:"nt "+k},say(p,k))).filter(Boolean));box.insertBefore(frame,box.lastChild);
+    if(EN){frame.append(enBar(p,()=>lang(Y!==EN)));one.append(enBar(p,()=>{lang(true);play()}))}
     if(!Y)file();
   }
   function file(){
@@ -40,10 +41,16 @@ function intro(p,done){
     frame.append(el("div",{class:"scr"},vid,el("p",{class:"load",role:"status"},"Загружаю мультик…"),el("button",{class:"go2","aria-label":"Продолжить",onclick:()=>vid.play().catch(()=>{})})),
       el("button",{class:"full",onclick:()=>{const f=vid.requestFullscreen?vid.requestFullscreen():vid.webkitEnterFullscreen&&vid.webkitEnterFullscreen();f&&f.catch&&f.catch(()=>{})}},"На весь экран"));
   }
+  // Русская и английская версии одного ролика: флаг под плеером меняет их местами.
+  function lang(en){
+    const b=frame.querySelector(".enb");Y=en?EN:ytOf(p);b.querySelector("b").textContent=en?"Русская версия":"Also in English";b.querySelector("small").textContent=en?"Смотреть на русском":"Watch the English version";b.classList.toggle("ru",en);
+    if(yt&&ready)return yt.loadVideoById(Y);
+    clearTimeout(wait);const s=frame.querySelector(".scr");if(s)s.remove();yt=tube=null;bad=ready=false;mkTube();if(box.classList.contains("film"))wait=setTimeout(swap,8000);
+  }
   // YouTube в той же рамке. Не открылся или не даёт встроить ролик — ссылка на YouTube вместо плеера.
   let bad=false,ready=false;
   function mkTube(){
-    tube=ytFrame(Y);frame.append(el("div",{class:"scr"},tube));const t=tube;
+    tube=ytFrame(Y);frame.querySelector(".wood").after(el("div",{class:"scr"},tube));const t=tube;
     ytPlayer(t,{ready:e=>{if(t!==tube)return;ready=true;yt=e.target;clearTimeout(wait);if(box.classList.contains("film"))yt.playVideo()},state:s=>{if(t===tube&&s===0)after(true)},error:()=>{if(t!==tube)return;bad=true;if(box.classList.contains("film"))swap()}});
   }
   function swap(){clearTimeout(wait);if(!tube)return;const s=tube.parentNode;tube=yt=null;if(!F)return s.replaceChildren(ytLost(Y));s.remove();file();roll()}

@@ -26,3 +26,18 @@
 .in .paper h1{color:#c8161d;text-shadow:none;font-size:clamp(30px,4.4vw,52px);line-height:1.05}.in .paper p{margin:.4em 0 0;font:600 clamp(20px,2.7vh,29px)/1.14 Caveat,cursive;text-shadow:none}
 .w{opacity:0}.w.on{opacity:1;transition:opacity .45s}
 .in .snd{position:absolute;z-index:8;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:#0f2a33cc;color:#fff6e3}.in .snd[hidden]{display:none}.snd svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.snd .no,.snd.off .on{display:none}.snd.off .no{display:inline}
+
+/* Компьютер: письмо крупно слева, справа въезжает большой плеер, герой и ёлка остаются вокруг него. */
+@media(max-aspect-ratio:1/1),(max-height:520px),(max-width:899px){.in .gift1 .en{display:none}}
+@media(min-aspect-ratio:1/1) and (min-height:521px) and (min-width:900px){
+  .in .say:has(.read){max-width:none;width:40vw}
+  .in .read .paper{padding:clamp(20px,2.6vw,56px) clamp(24px,3vw,64px)}
+  .in .paper h1{font-size:clamp(38px,min(4.4vw,8vh),92px)}.in .paper p{font-size:clamp(20px,min(2.25vw,3.7vh),46px);line-height:1.16}
+  .in .gift1:has(.hero){--pw:min(49vw,calc((100vh - 270px)*16/9));position:fixed;right:3.5vw;top:max(5vh,calc(44vh - var(--pw)*.34));margin:0;width:var(--pw);z-index:7}
+  .in .gift1.later:has(.hero){transform:translateX(60vw) rotate(4deg)}.in .gift1.later.on:has(.hero){transform:none;transition:opacity .4s,transform 1s cubic-bezier(.2,1.15,.35,1)}
+  .in .gift1 .hero{width:100%;gap:0;padding:clamp(12px,1.2vw,20px);padding-bottom:clamp(10px,1vw,16px);border-radius:26px;font-size:clamp(17px,1.35vw,26px);box-shadow:0 0 0 3px #8b2217,0 18px 50px #000a,0 0 90px #ffc94d40}
+  .in .gift1 .hero b{font-size:clamp(23px,2vw,38px);line-height:1.15;margin-top:clamp(8px,.8vw,14px)}
+  .in .gift1 .hero .pic i{right:3.5%;bottom:6%;width:clamp(90px,8vw,150px);height:clamp(90px,8vw,150px)}.in .gift1 .hero .pic i::after{margin-left:9%;border-width:clamp(18px,1.6vw,30px) 0 clamp(18px,1.6vw,30px) clamp(29px,2.6vw,48px)}
+  .in .gift1 .en{position:static;translate:none;margin:16px auto 0}
+  .in .me{transition:opacity .4s,transform .6s}.in:has(.gift1.on .hero):not(.film,.aft) .me{opacity:0;transform:translateY(60%)}
+}
