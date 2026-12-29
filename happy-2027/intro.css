@@ -47,6 +47,10 @@
 .in .go2{display:none;position:absolute;left:50%;top:50%;translate:-50% -50%;width:68px;height:68px;border:0;border-radius:50%;background:#ffc94d;pointer-events:none}.in .go2::after{content:"";display:block;margin-left:26px;width:0;border:solid transparent;border-width:13px 0 13px 21px;border-left-color:#33230a}.in .stop .go2{display:block;pointer-events:auto}
 .in .full{position:absolute;left:50%;translate:-50%;top:calc(100% + 14px);min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#0f2a33cc;color:#fff6e3;white-space:nowrap}
 .in.film .say{visibility:hidden}
+/* Приписки на полях ролика: на широком экране по бокам, на телефоне над и под рамкой. */
+.in .nt{position:absolute;z-index:3;margin:0;font:600 clamp(21px,2.1vw,34px)/1.05 Caveat,cursive;color:#ffd66b;text-align:center;text-shadow:0 1px 6px #0b1d24,0 0 2px #0b1d24;text-wrap:balance;pointer-events:none}
+@media(min-aspect-ratio:1/1){.in .nt{width:min(13vw,250px);top:8%}.in .n1{right:calc(100% + 1.6vw);rotate:-6deg}.in .n2{left:calc(100% + 1.6vw);rotate:5deg}}
+@media(max-aspect-ratio:1/1){.in .nt{left:0;right:0}.in .n1{bottom:calc(100% + 14px);rotate:-2deg}.in .n2{top:calc(100% + 12px);rotate:1.5deg}.in .full~.n2,.in .frame:has(.full) .n2{top:calc(100% + 66px)}}
 
 @media(max-aspect-ratio:1/1){.in.film .frame{top:0;translate:-50%;margin-top:max(12vh,60px);width:min(94vw,calc(46vh*16/9))}
   /* высота текста разная, поэтому сцена во время ролика занимает низ экрана */

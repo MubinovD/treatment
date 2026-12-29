@@ -44,7 +44,7 @@ body:has(.lb) #toast{bottom:auto;top:64px}
 .lk{display:grid;gap:8px;margin-bottom:26px;max-width:900px}.lk h3{margin:0 0 2px;font-size:17px;font-weight:600}.lk article{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}.lh{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:center}.lh img{width:86px;height:49px;object-fit:cover;border-radius:7px}.ln{font-weight:600;color:inherit;text-decoration:none;font-size:17px}.lm{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:3px;font-size:14px}.lm .y{color:var(--ok)}.lm .n{color:var(--mut)}.lh em{font-style:normal;font-size:14px;padding:5px 10px;border-radius:8px;white-space:nowrap}.lh .go{background:#dff0e6;color:var(--ok)}.lh .wait{background:#fff3d6;color:var(--warn)}.lh .done{background:var(--bg);color:var(--mut)}.lk code{font:14px/1.35 ui-monospace,Menlo,monospace;color:var(--mut);overflow-wrap:anywhere;user-select:all}.la{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:560px){.lh{grid-template-columns:86px minmax(0,1fr)}.lh em{grid-column:1/-1;justify-self:start}.la .btn{padding:0 11px;font-size:15px}}
 </style></head><body><div id="app"><p class="msg" style="grid-column:1/-1">Загружаю…</p></div><dialog id="dlg" aria-labelledby="dt"></dialog>
-<script src="../core.js?46"></script><script>
+<script src="../core.js?47"></script><script>
 const KEYHASH="721e28119f26ba600eed140e590a1c4ade39e931bf1f2141e9c1c73c824705c5";
 let RM=null,EDKEY="",P=[],C=[],cur=null,mode="in",flt="all",q="",who="all";
 const app=$("#app"),all=()=>P.filter(p=>!p.del),grps=()=>all().filter(p=>p.grp),live=()=>all().filter(p=>!p.grp).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.n-b.n),star=p=>{p.fav=p.fav?0:1;save(p)},label=p=>p.name||(p.grp?"Группа без названия":"Без имени "+p.n),has=(p,k)=>p.it.some(i=>i.k===k);
@@ -199,16 +199,18 @@ async function upload(p,F){let ok=0;const bad=[];busy++;
   busy--;side();if(cur===p){mode="in";main(true)}toast(bad.length?`Загружено ${ok} из ${F.length}. Не получилось: ${bad.slice(0,3).join(", ")}. Подойдут JPG и PNG.`:`Загружено ${ok}`)}
 // Все ссылки: одна строка на получателя, всё считается из базы, поэтому список всегда свежий.
 // novoice — голос не нужен по решению Дамира; ok у файла мультика — окончательная версия; ссылка YouTube считается окончательной.
-function state(p){const own=ownFilm(p),yt=ytOf(p),fin=!!yt||!!((own?CFG.films[p.film]:CFG.films.all)||{}).ok;
+function state(p){if(p.only)return{v:["Только фото, "+p.it.length,1],f:["Без письма и мультика",1],s:p.sent?["Отправлено","done"]:["Можно отправлять","go"]};const own=ownFilm(p),yt=ytOf(p),fin=!!yt||!!((own?CFG.films[p.film]:CFG.films.all)||{}).ok;
   const v=p.voice?["Голос стоит",1]:p.novoice?["Без голоса",1]:["Голоса ещё нет",0],f=[yt?"Мультик твой, YouTube":fin?"Мультик новый":p.page?"Мультик наш, жду твой":"Мультик прежний, жду новый",fin?1:0];
   return{v,f,s:p.sent?["Отправлено","done"]:!v[1]?["Ждёт голос","wait"]:!f[1]?["Ждёт мультик","wait"]:["Можно отправлять","go"]}}
+let LF="new"; // фильтр списка: new — кому ещё не отправили, done — отправленные, all — все
 function links(S,keep){
-  const A=all().filter(p=>p.film&&p.film!=="-"&&p.film!=="damir"),G=[["Люди MG",A.filter(p=>!p.grp)],["Группы MG",A.filter(p=>p.grp&&!p.page)],["Продакшены",A.filter(p=>p.page)]],n=k=>A.filter(p=>state(p).s[1]===k).length;
+  const A=all().filter(p=>p.only||p.film&&p.film!=="-"&&p.film!=="damir"),G=[["Люди MG",A.filter(p=>!p.grp)],["Группы MG",A.filter(p=>p.grp&&!p.page)],["Продакшены",A.filter(p=>p.page)]],n=k=>A.filter(p=>state(p).s[1]===k).length;
   const mk=([t,ok])=>el("span",{class:ok?"y":"n"},(ok?"✓ ":"○ ")+t);
   const line=p=>{const t=state(p),u=link(p);return el("article",{},el("div",{class:"lh"},el("img",{src:p.hero?`../scene/hero/${p.hero}.webp`:p.page?`../${p.page}/film.jpg`:face(p),alt:"",loading:"lazy"}),el("div",{},el("a",{class:"ln",href:"#"+p.id},label(p).replace(/^[^\p{L}]+/u,"")),el("div",{class:"lm"},mk(t.v),mk(t.f))),el("em",{class:t.s[1]},t.s[0])),
-    el("code",{},u),el("div",{class:"la"},el("button",{class:"btn",onclick:async()=>{try{await navigator.clipboard.writeText(u);toast("Ссылка скопирована: "+label(p))}catch{prompt("Скопируй ссылку",u)}}},"Скопировать ссылку"),el("a",{class:"btn",href:seeUrl(p),target:"_blank",rel:"noopener"},"Посмотреть"),el("button",{class:"btn",onclick:()=>{p.sent=p.sent?0:Date.now();save(p);side();main(true)}},p.sent?"Снять отметку":"Отправлено")))};
+    el("code",{},u),el("div",{class:"la"},el("button",{class:"btn",onclick:async()=>{try{await navigator.clipboard.writeText(u);toast("Ссылка скопирована: "+label(p))}catch{prompt("Скопируй ссылку",u)}}},"Скопировать ссылку"),el("a",{class:"btn",href:seeUrl(p),target:"_blank",rel:"noopener"},"Посмотреть"),el("button",{class:"btn",onclick:()=>{const was=p.sent,put=v=>{p.sent=v;save(p);side();main(true)};put(was?0:Date.now());if(!was)toast(label(p)+": отправлено","Отменить",()=>put(0))}},p.sent?"Снять отметку":"Отправлено")))};
   S.replaceChildren(el("div",{class:"fh"},el("div",{},el("h2",{},"Все ссылки"),el("p",{},`Можно отправлять ${n("go")}, ждут ${n("wait")}, отправлено ${n("done")}. Ссылки не поменяются, когда встанет новый мультик или голос.`)),el("button",{class:"btn back",onclick:()=>{location.hash="list"}},"‹ К списку")),
-    ...G.filter(g=>g[1].length).map(([t,L])=>el("div",{class:"lk"},el("h3",{},`${t}, ${L.length}`),...L.map(line))))}
+    el("div",{class:"seg",style:"max-width:520px;margin:0 0 18px"},...[["new","Не отправлены",A.length-n("done")],["done","Отправлены",n("done")],["all","Все",A.length]].map(([k,t,c])=>el("button",{"aria-pressed":String(LF===k),onclick:()=>{LF=k;main()}},t+" "+c))),
+    ...G.map(([t,L])=>[t,L.filter(p=>LF==="all"||!!p.sent===(LF==="done"))]).filter(g=>g[1].length).map(([t,L])=>el("div",{class:"lk"},el("h3",{},`${t}, ${L.length}`),...L.map(line))))}
 async function stats(S){
   S.replaceChildren(el("p",{class:"empty"},"Считаю…"));let L;
   try{L=await rows(`project_id=eq.${CFG.log}&select=data&order=id&limit=1000`);for(let o=1000;L.length===o;o+=1000)L.push(...await rows(`project_id=eq.${CFG.log}&select=data&order=id&limit=1000&offset=${o}`))}catch{return S.replaceChildren(el("p",{class:"empty"},"Не получилось загрузить статистику."))}

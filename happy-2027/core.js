@@ -81,6 +81,8 @@ const TX={
   g1t:["Первый подарок","Подпись",p=>(p.yt||ownFilm(p)?`Мультик специально для ${p.grp?"вас":"тебя"}. `:"Мультик про нашу съёмку. ")+(p.grp?"Нажмите":"Нажми")+"\u00a0на\u00a0play","t"],
   g0:["Первый подарок","Кнопка подарка",p=>p.btn||"А вот мой подарок","b"],
   skip:["Первый подарок","Кнопка внизу справа",p=>p.it.length?"Сразу к фото":"Пропустить","b"],
+  n1:["Рядом с роликом","Приписка слева",p=>p.grp?"Сколько отсылок найдёте?":"Сколько отсылок найдёшь?"],
+  n2:["Рядом с роликом","Приписка справа",p=>p.it.length?(p.grp?"Досмотрите, после ролика ждёт подарок":"Досмотри, после ролика ждёт подарок"):""],
   thx:["После мультика","Заголовок, если досмотрели",()=>"Спасибо за просмотр!"],
   joke:["После мультика","Текст, если досмотрели",()=>"Надеюсь, в 2027-м у нас будет много настоящих съёмок, а не ИИ-мультиков типа этого.","t"],
   miss:["После мультика","Заголовок, если пропустили",()=>"И это ещё не всё!"],
@@ -154,7 +156,7 @@ function lightbox(list,at,foot,onclose){
 const CRC=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})();
 const crc=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return~c>>>0};
 function zip(files){const out=[],cen=[];let off=0,cs=0;
-  for(const f of files){const nm=new TextEncoder().encode(f.name),mk=(sig,x)=>{const d=new DataView(new ArrayBuffer(x?46:30));let p=0;const w=v=>{d.setUint16(p,v,true);p+=2},l=v=>{d.setUint32(p,v,true);p+=4};l(sig);if(x)w(20);w(20);w(0x800);w(0);w(0);w(0x5D89);l(f.crc);l(f.size);l(f.size);w(nm.length);w(0);if(x){w(0);w(0);w(0);l(0);l(off)}return d.buffer};
+  for(const f of files){const nm=new TextEncoder().encode(f.name),mk=(sig,x)=>{const d=new DataView(new ArrayBuffer(x?47:30));let p=0;const w=v=>{d.setUint16(p,v,true);p+=2},l=v=>{d.setUint32(p,v,true);p+=4};l(sig);if(x)w(20);w(20);w(0x800);w(0);w(0);w(0x5D89);l(f.crc);l(f.size);l(f.size);w(nm.length);w(0);if(x){w(0);w(0);w(0);l(0);l(off)}return d.buffer};
     out.push(mk(0x04034b50),nm,f.blob);cen.push(mk(0x02014b50,1),nm);cs+=46+nm.length;off+=30+nm.length+f.size}
   const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...out,...cen,e.buffer],{type:"application/zip"})}

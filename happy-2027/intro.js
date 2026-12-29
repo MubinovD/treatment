@@ -31,7 +31,7 @@ function intro(p,done){
   let vid,yt,tube,frame,wait,run=true;
   // Ролик начинает грузиться ещё во время поздравления. Кадр 16:9 всегда виден целиком.
   if(F||Y){
-    frame=el("div",{class:"frame"});frame.innerHTML=`<div class="wood"></div>${CAP}${BULBS}`;box.insertBefore(frame,box.lastChild);
+    frame=el("div",{class:"frame"});frame.innerHTML=`<div class="wood"></div>${CAP}${BULBS}`;frame.append(...["n1","n2"].map(k=>say(p,k)&&el("p",{class:"nt "+k},say(p,k))).filter(Boolean));box.insertBefore(frame,box.lastChild);
     if(!Y)file();
   }
   function file(){
