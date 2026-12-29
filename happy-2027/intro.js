@@ -9,6 +9,30 @@ const CAP=`<svg class="cap" viewBox="0 0 1000 60" preserveAspectRatio="none" ari
 // Группы стоят перед ёлкой во всю ширину, поэтому у них своя посадка.
 const FIG={clients:" crowd",abstract:" crowd",aktery:" pair"};
 
+// Второй подарок: на весь экран свой фон и одна большая коробка по центру. По нажатию крышка улетает, из коробки бьёт свет, и под ним уже идёт слайд-шоу.
+const GIFT=`<svg viewBox="-20 -70 440 470" aria-hidden="true"><defs>
+<linearGradient id="gA" x2="1"><stop offset="0" stop-color="#b81420"/><stop offset=".45" stop-color="#e8303a"/><stop offset="1" stop-color="#a30f1b"/></linearGradient>
+<linearGradient id="gB" x2="1"><stop offset="0" stop-color="#c9202b"/><stop offset=".45" stop-color="#f6474d"/><stop offset="1" stop-color="#b31722"/></linearGradient>
+<linearGradient id="gC" x2="1"><stop offset="0" stop-color="#e09a1c"/><stop offset=".45" stop-color="#ffe28a"/><stop offset="1" stop-color="#d98d12"/></linearGradient>
+<radialGradient id="gD"><stop offset="0" stop-color="#ffedae"/><stop offset="1" stop-color="#e59c1b"/></radialGradient></defs>
+<ellipse cx="200" cy="386" rx="190" ry="13" fill="#0006"/>
+<path d="M42 150H358L350 176H50z" fill="#5d0710"/><path class="ray" d="M52 172L-110-330H510L348 172z" fill="url(#gR)"/>
+<path d="M44 168H356V368Q356 382 342 382H58Q44 382 44 368z" fill="url(#gA)"/><path d="M44 168H356V194H44z" fill="#0003"/><path d="M168 168H232V382H168z" fill="url(#gC)"/>
+<g fill="#ffd9a0" opacity=".5"><circle cx="82" cy="232" r="7"/><circle cx="128" cy="282" r="7"/><circle cx="82" cy="334" r="7"/><circle cx="272" cy="232" r="7"/><circle cx="318" cy="282" r="7"/><circle cx="272" cy="334" r="7"/></g>
+<g class="lid"><rect x="24" y="112" width="352" height="66" rx="10" fill="url(#gB)"/><path d="M24 164H376V168Q376 178 366 178H34Q24 178 24 168z" fill="#0002"/><path d="M164 112H236V178H164z" fill="url(#gC)"/>
+<path d="M200 104C150 104 60 96 58 38 57-8 112-26 150 8 178 34 192 70 200 104z" fill="url(#gC)"/><path d="M190 92C160 90 96 82 94 44 93 20 122 14 142 32 164 52 178 74 190 92z" fill="#b8730c"/>
+<path d="M200 104C250 104 340 96 342 38 343-8 288-26 250 8 222 34 208 70 200 104z" fill="url(#gC)"/><path d="M210 92C240 90 304 82 306 44 307 20 278 14 258 32 236 52 222 74 210 92z" fill="#b8730c"/>
+<rect x="170" y="64" width="60" height="54" rx="20" fill="url(#gD)"/></g>
+<defs><linearGradient id="gR" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#fff6cf"/><stop offset="1" stop-color="#ffd86b" stop-opacity="0"/></linearGradient></defs></svg>`;
+function giftBox(p,seen,go){
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,b=el("button",{class:"gb-b","aria-label":say(p,"g2b")});b.innerHTML=GIFT;
+  const o=el("div",{class:"gb",role:"dialog","aria-modal":"true","aria-label":say(p,"g2")||say(p,"g2b")},el("i",{class:"rays","aria-hidden":"true"}),el("div",{class:"gb-t"},el("p",{},el("b",{},say(p,seen?"thx":"miss")),seen&&say(p,"joke")&&" "+say(p,"joke")),say(p,"g2")&&el("h2",{},say(p,"g2"))),b,el("div",{class:"gb-o"},el("span",{},say(p,"g2b"))),el("i",{class:"gb-f","aria-hidden":"true"}));
+  let once=false;
+  // Слайд-шоу запускается прямо в нажатии, иначе Safari не даст музыку. Коробка открывается поверх него.
+  o.onclick=()=>{if(once)return;once=true;o.classList.add("op");go();setTimeout(()=>o.remove(),calm?250:1500)};
+  document.body.append(o);b.focus({preventScroll:true});
+}
+
 function intro(p,done){
   const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,A=p.art,F=film(p),EN=ytEn(p),T=[];
   let Y=ytOf(p);const later=(s,f)=>T.push(setTimeout(f,calm?0:s*1000));
@@ -19,15 +43,13 @@ function intro(p,done){
   const later1=MAIL?null:"later";let M=null;
   const h=el("h1",{class:later1},say(p,"hello")),text=el("p",{class:later1},say(p,"wish")),logo=p.logo&&el("img",{class:"logo later",src:"logo/"+p.logo,alt:""});
   const one=el("div",{class:"gift1 later"},F||Y?el("button",{class:"play"+(HERO?" hero":""),onclick:play},el("span",{class:"pic"},HERO&&el("img",{src:`scene/hero/${p.hero}.webp`,alt:"",width:720,height:405}),el("i",{"aria-hidden":"true"})),el("span",{},el("b",{},say(p,"g1")),say(p,"g1t"))):el("button",{class:"open",onclick:()=>end(true)},say(p,"g0")));
-  const joke=el("p",{class:"gone"},say(p,"joke"));
-  const two=el("div",{class:"gone gift2"},say(p,"g2")?el("b",{},say(p,"g2")):"",el("button",{class:"open",onclick:()=>end(true)},say(p,"g2b")));
   const skip=el("button",{class:"skip",onclick:()=>box.classList.contains("film")?after():end(false)},say(p,"skip"));
   const set=el("div",{class:"set"}),cv=el("canvas",{"aria-hidden":"true"});
   if(A){set.classList.add("art");set.append(el("img",{src:artUrl(A),alt:"",width:A.w,height:A.h}))}
   else set.innerHTML=`<div class="tree"><img src="scene/tree.webp" alt="" width="732" height="991"><u></u>${LIGHTS}</div>${HERO?`<img class="me${FIG[p.hero]||""}" src="scene/fig/${p.hero}.webp" alt="">`:""}${SNOW}<p class="from"></p>`;
   if(!A)set.lastChild.textContent=say(p,"from");
   if(MAIL)M=mail(p,h,text,()=>{for(const n of[logo,one])n&&later(.35,()=>n.classList.add("on"))});
-  const box=el("div",{class:"in",role:"dialog","aria-modal":"true","aria-label":"Поздравление"},cv,set,el("div",{class:"say"},...(M?[el("div",{class:"post"},M.seal,M.paper,logo,one),joke,two]:[h,text,joke,logo,one,two])),M&&M.snd,skip);
+  const box=el("div",{class:"in",role:"dialog","aria-modal":"true","aria-label":"Поздравление"},cv,set,el("div",{class:"say"},...(M?[el("div",{class:"post"},M.seal,M.paper,logo,one)]:[h,text,logo,one])),M&&M.snd,skip);
   let vid,yt,tube,frame,wait,run=true;
   // Ролик начинает грузиться ещё во время поздравления. Кадр 16:9 всегда виден целиком.
   if(F||Y){
@@ -60,9 +82,7 @@ function intro(p,done){
   // Мультик досмотрен, пропущен или не загрузился: второй подарок.
   function after(seen){
     if(!frame)return;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(vid&&vid.webkitDisplayingFullscreen)vid.webkitExitFullscreen();
-    noFilm();box.classList.add("aft");if(M){M.back();M.paper.parentNode.replaceWith(h)}h.textContent=say(p,seen===true?"thx":"miss");
-    for(const n of [text,logo,one])n&&n.classList.add("gone");for(const n of [seen&&joke,two])if(n){n.classList.remove("gone");n.classList.add("later");void n.offsetWidth;n.classList.add("on")}
-    skip.hidden=true;two.lastChild.focus({preventScroll:true});
+noFilm();if(M)M.back();giftBox(p,seen===true,()=>end(true));
   }
   function noFilm(){if(!frame)return;clearTimeout(wait);const v=vid;vid=yt=tube=null;if(v){v.onended=v.onerror=v.onpause=null;v.pause();v.removeAttribute("src");v.load()}frame.remove();frame=null;box.classList.remove("film")}
   function end(open){run=false;if(M)M.close();noFilm();T.forEach(clearTimeout);removeEventListener("resize",fit);document.body.style.overflow="";box.remove();done(open)}

@@ -7,7 +7,7 @@
 .in h1{margin:0;font:400 clamp(42px,8vw,92px)/1.02 Lobster,Georgia,serif;overflow-wrap:anywhere;text-wrap:balance;color:#fff3dc;text-shadow:0 2px 0 #c43426,0 4px 0 #a32a1d,0 8px 22px #0007}
 .in .say p{margin:12px 0 0;white-space:pre-line;font-size:clamp(16px,1.5vw + 10px,21px);line-height:1.4;text-wrap:pretty;text-shadow:0 1px 8px #0f2a33cc}
 .in .open{margin-top:14px;min-height:52px;padding:0 26px;border:0;border-radius:26px;background:#ffc94d;color:#33230a;font-weight:650;font-size:18px;box-shadow:0 4px 0 #c98a1a,0 10px 24px #0005}.in .open:hover{background:#ffd878}.in .open:active{transform:translateY(3px);box-shadow:0 1px 0 #c98a1a}
-.in .gift1{margin-top:16px}.in .gift2{margin-top:18px}.in .gift2 b{display:block;font-size:clamp(20px,2vw + 12px,30px);line-height:1.2}
+.in .gift1{margin-top:16px}
 .in .play{display:inline-flex;align-items:center;gap:14px;padding:8px 24px 8px 8px;border:0;border-radius:40px;background:#c43426;color:#fff3dc;text-align:left;font-size:16px;line-height:1.25;box-shadow:0 4px 0 #8b2217,0 10px 26px #0006}.in .play:hover{background:#d33c2d}.in .play:active{transform:translateY(3px);box-shadow:0 1px 0 #8b2217}
 .in .play b{display:block;font-size:18px}.in .nb{white-space:nowrap}
 .in .pic{position:relative;flex:none;display:block}.in .hero{flex-direction:column;gap:8px;width:min(300px,78vw);padding:9px 9px 12px;border-radius:20px;text-align:center;font-size:15px;background:repeating-linear-gradient(45deg,#c43426 0 14px,#d9473a 14px 28px)}.in .hero:hover{background:repeating-linear-gradient(45deg,#cf3c2d 0 14px,#e25143 14px 28px)}.in .hero .pic{width:100%}.in .hero .pic img{width:100%;height:auto;border-radius:12px;box-shadow:0 0 0 2px #fff3dc}.in .hero .pic i{position:absolute;right:8px;bottom:8px;width:54px;height:54px}
@@ -82,3 +82,18 @@
 @media(max-height:520px){.show h1{font-size:28px}.show .cap{bottom:calc(16px + env(safe-area-inset-bottom))}.show p{margin-top:4px}}
 .show :focus-visible{outline-color:#ffc94d}
 
+
+/* Второй подарок: коробка ровно по центру экрана на своём фоне */
+.gb{position:fixed;inset:0;z-index:40;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);justify-items:center;cursor:pointer;color:#fff3dc;text-align:center;background:radial-gradient(75% 60% at 50% 52%,#b3202b 0,#7d1020 45%,#3d0713 100%);animation:gb-in .5s ease-out}@keyframes gb-in{from{opacity:0}}
+.gb .rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(#ffd86b24 0 9deg,#0000 9deg 18deg);-webkit-mask:radial-gradient(#000 6%,#0000 52%);mask:radial-gradient(#000 6%,#0000 52%);animation:gb-r 90s linear infinite}@keyframes gb-r{to{rotate:360deg}}
+.gb-t{align-self:center;position:relative;z-index:2;padding:max(14px,env(safe-area-inset-top)) 22px 0;max-width:46rem}.gb-t p{margin:0 auto;max-width:34rem;font-size:clamp(15px,1vw + 9px,20px);line-height:1.35;text-wrap:balance;opacity:.92}.gb-t p b{font-weight:650}
+.gb h2{margin:.35em 0 0;font:400 clamp(32px,4.6vw,68px)/1.04 Lobster,Georgia,serif;text-wrap:balance;text-shadow:0 3px 0 #5d0710,0 10px 24px #0006}
+.gb-b{position:relative;z-index:1;display:block;padding:0;border:0;background:none;width:min(82vw,54vh);transform-origin:50% 96%;animation:gb-d .7s .15s cubic-bezier(.3,1.35,.5,1) backwards,gb-s 2.6s 1.3s ease-in-out infinite}.gb-b svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 18px 30px #0007)}
+@keyframes gb-d{from{transform:scale(.2);opacity:0}}@keyframes gb-s{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
+.gb-o{position:relative;z-index:2;align-self:start;padding-top:clamp(14px,3vh,34px)}.gb-o span{display:inline-block;min-height:56px;padding:0 34px;border-radius:28px;background:#ffc94d;color:#33230a;font-weight:650;font-size:clamp(18px,1vw + 12px,24px);line-height:56px;box-shadow:0 4px 0 #c98a1a,0 10px 24px #0005}
+.gb .ray{opacity:0}.gb-f{position:absolute;inset:0;z-index:3;background:radial-gradient(circle at 50% 50%,#fffbe9 0,#ffe9a8 40%,#ffd86b 100%);opacity:0;pointer-events:none}.gb :focus-visible{outline:0}.gb-b:focus-visible~.gb-o span{outline:3px solid #fff;outline-offset:4px}
+.gb.op{pointer-events:none;animation:gb-out .5s 1s ease-in forwards}@keyframes gb-out{to{opacity:0}}
+.op .gb-b{animation:none}.op .lid{animation:gb-l .8s cubic-bezier(.3,.1,.6,1) forwards;transform-box:fill-box;transform-origin:85% 100%}@keyframes gb-l{to{transform:translate(90px,-560px) rotate(48deg)}}
+.op .ray{opacity:.95;transition:opacity .3s .1s}.op .gb-t,.op .gb-o{opacity:0;transition:opacity .25s}.op .gb-f{opacity:1;transition:opacity .45s .5s ease-in}
+@media(max-height:520px){.gb{grid-template-columns:1fr auto 1fr;grid-template-rows:1fr;align-items:center}.gb-b{width:min(40vw,80vh)}.gb-t,.gb-o{align-self:center;padding:0 16px}.gb h2{font-size:28px}.gb-t p{font-size:14px}.gb-o span{font-size:16px;padding:0 20px;min-height:48px;line-height:48px}}
+@media(prefers-reduced-motion:reduce){.gb,.gb *{animation:none!important;transition:none!important}.gb.op{opacity:0}}
