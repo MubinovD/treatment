@@ -58,7 +58,8 @@
 @media(min-aspect-ratio:1/1){.in{grid-template:1fr/minmax(0,1fr) minmax(0,1.15fr);column-gap:2vw;padding-left:5vw}.in .say{text-align:left;margin:0;padding:24px 0}.in .set{grid-row:1;grid-column:2;height:100vh}.in .logo{margin-left:0}
   .in.film .set{position:absolute;inset:0;grid-area:auto}.in.film .me{left:1cqw;height:min(66cqh,34cqw)}.in.film .me.crowd{display:none}.in.film .me.pair{width:min(34cqw,60cqh);height:auto}.in.film .tree{right:-5cqw;height:min(80cqh,42cqw)}.in.aft .say{max-width:36rem}}
 /* Телефон на боку: текст мельче, если не влез — прокручивается, кнопка всегда достижима. */
-@media(min-aspect-ratio:1/1) and (max-height:520px){.in:not(.film){overflow-y:auto;grid-template-rows:minmax(100vh,auto)}.in canvas,.in .skip,@media(prefers-reduced-motion:reduce){.in *{animation:none!important;transition:none!important}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){.in:not(.film){overflow-y:auto;grid-template-rows:minmax(100vh,auto)}.in canvas,.in .skip{position:fixed}.in:not(.film) .set{position:sticky;top:0;align-self:start}.in h1{font-size:38px}.in .say{padding:12px 0 calc(12px + env(safe-area-inset-bottom))}.in .say p{margin-top:8px;font-size:15px;line-height:1.35}.in .gift1{margin-top:10px}.in .frame{width:min(66vw,calc((100vh - 140px)*16/9));top:calc(50% - 14px)}.in .nt.n2{top:-4%}.in .full{top:calc(100% + 4px)}}
+@media(prefers-reduced-motion:reduce){.in *{animation:none!important;transition:none!important}}
 
 .show{position:fixed;inset:0;z-index:30;overflow:hidden;background:#0f2a33;color:#fff6e3;transition:opacity .4s}.show.out{opacity:0;pointer-events:none}
 .show .pile{position:absolute;inset:0;display:grid;place-items:center;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
@@ -69,5 +70,6 @@
 .show.fin .pile{transform:translateY(-13vh) scale(.74)}.show.fin .cap{opacity:1;transform:none;transition:opacity .3s,transform .45s cubic-bezier(.2,1.3,.4,1)}
 .show .ctl{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;flex-direction:row}.show .ctl button{min-height:44px;padding:0 14px;border:0;border-radius:9px;background:#0006;color:#fff6e3}.show .ctl button:last-child{margin-left:auto}
 @media(prefers-reduced-motion:reduce){.show .pile img{animation:showfade .4s}.show .pile,.show.fin .cap{transition:none}@keyframes showfade{from{opacity:0}}}
+@media(max-height:520px){.show h1{font-size:28px}.show .cap{bottom:calc(16px + env(safe-area-inset-bottom))}.show p{margin-top:4px}}
 .show :focus-visible{outline-color:#ffc94d}
 
