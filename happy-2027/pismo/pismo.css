@@ -88,3 +88,4 @@ body[data-p=shum]::before{background:radial-gradient(90% 60% at 60% 82%,#7a3540 
   .film .fr{max-width:calc((100vh - 270px)*16/9)}.film h2{font-size:clamp(34px,3.6vw,70px);margin-bottom:clamp(18px,2vw,34px)}
   .read:has(.film) .end{grid-column:1/-1;margin:0 -3.5vw}
 }
+.film .tgv{margin-top:22px;min-height:52px;padding:0 24px;border:0;border-radius:26px;background:#ffc94d;color:#33230a;font-weight:650;line-height:52px}.film .tgv:hover{background:#ffd878}

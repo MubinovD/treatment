@@ -11,6 +11,7 @@ const CFG={
   // Мультики: строка базы, ключ → {f: файл на R2, t: название}. all — общий, свой человеку задаётся полем film.
   // Замена ролика: новый файл и новое имя в строке, ссылки людей не меняются.
   filmRow:"hfilms",films:{},
+  tgRow:"htgf",tgv:{}, // ролики, которые Дамир прислал боту: v — человек → {ru, en}; без файла кнопки нет
   setRow:"hset",set:{}, // настройки из редактора: yt — ролик YouTube вместо общего мультика
   tg:"mubinov_2027_bot", // имя Telegram-бота без @; пусто — кнопки нет
   me:"damir_mubinov", // Telegram Дамира для значка в конце страниц
@@ -50,7 +51,7 @@ const artUrl=a=>`${CFG.orig}/p/${a.k}-${a.r}.jpg`;
 // Мультик этого человека либо общий; film:"-" — без мультика.
 // Есть ссылка YouTube — файл не играет: там прежняя версия. Исключение — Chilly, у него файл тот же, что на YouTube.
 const film=p=>{if(ytOf(p)&&p.page!=="chilly")return"";const f=p.film==="-"?0:CFG.films[p.film]||CFG.films.all;return f&&/^film\/[\w-]+\.mp4$/.test(f.f)?CFG.orig+"/"+f.f:""};
-const loadFilms=()=>Promise.all([["filmRow","films"],["setRow","set"]].map(([r,k])=>rows(`id=eq.${CFG[r]}&select=data`).then(x=>{CFG[k]=x[0]||{}}).catch(()=>{})));
+const loadFilms=()=>Promise.all([["filmRow","films"],["setRow","set"],["tgRow","tgv"]].map(([r,k])=>rows(`id=eq.${CFG[r]}&select=data`).then(x=>{CFG[k]=x[0]||{}}).catch(()=>{})));
 // YouTube вместо файла: своя ссылка человека (p.yt), иначе ссылка общего мультика, если у человека играет общий.
 const YID=/^[\w-]{11}$/,ownFilm=p=>!!(p.film&&p.film!=="all"&&CFG.films[p.film]);
 const ytOf=p=>{const y=p.yt||(p.film==="-"||ownFilm(p)?"":CFG.set.yt);return YID.test(y||"")?y:""};
@@ -60,6 +61,8 @@ const ytEn=p=>ytOf(p)&&YID.test(p.yten||"")?p.yten:"";
 const JACK='<svg class="jack" viewBox="0 0 60 36" preserveAspectRatio="none" aria-hidden="true"><path fill="#012169" d="M0 0h60v36H0z"/><path stroke="#fff" stroke-width="7.200" d="M0 0l60 36M60 0L0 36"/><path stroke="#c8102e" stroke-width="2.600" d="M0 0l60 36M60 0L0 36"/><path fill="#fff" d="M24 0h12v36H24zM0 12h60v12H0z"/><path fill="#c8102e" d="M26.400 0h7.200v36h-7.200zM0 14.400h60v7.200H0z"/></svg>';
 async function copyText(t){try{await navigator.clipboard.writeText(t)}catch{const a=el("textarea",{style:"position:fixed;opacity:0"});a.value=t;(document.querySelector("dialog[open]")||document.body).append(a);a.select();const ok=document.execCommand("copy");a.remove();if(!ok)return toast(t)}toast("Link copied")}
 const enBar=(p,go)=>{const b=el("button",{class:"enb",onclick:()=>go(b)});b.innerHTML=JACK;b.append(el("span",{},el("b",{},"Also in English"),el("small",{},"Watch the English version")));return el("div",{class:"en",lang:"en"},b,el("button",{class:"enc",onclick:()=>copyText("https://youtu.be/"+ytEn(p))},"Copy link"))};
+// «Получить ролик в Telegram»: только если файл этого ролика уже есть у бота.
+const tgFilm=p=>{const v=CFG.tgv.v||{};return CFG.tg&&(v[p.id]||(!p.yt&&!p.page&&(!p.film||p.film==="all")&&v.all))?el("a",{class:"btn tgv",href:`https://t.me/${CFG.tg}?start=v_${p.id}`,target:"_blank",rel:"noopener",onclick:()=>track(p.id,"tgv")},"Получить ролик в Telegram"):null};
 let ytApi;const ytLoad=()=>ytApi||(ytApi=new Promise((ok,no)=>{if(YTP())return ok();window.onYouTubeIframeAPIReady=ok;document.head.append(el("script",{src:"https://www.youtube.com/iframe_api",onerror:()=>{ytApi=null;no()}}))}));
 const YTP=()=>window.YT&&window.YT.Player;
 // Без referrerpolicy YouTube отвечает ошибкой 153: на странице стоит no-referrer.

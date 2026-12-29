@@ -73,7 +73,7 @@
     const film_=screen();
     m.replaceChildren(el("div",{class:"read"},garland(),
       el("section",{class:"let"},el("article",{},PG==="vertigo"?el("img",{class:"pp",src:"logo.webp",alt:""}):icon("pp"),...[t("h1","l2"),t("p","l3"),t("p","l4"),t("p","l5"),t("p","l6"),t("p","l7",{class:"sig"})].filter(Boolean))),
-      film_&&el("section",{class:"film"},t("h2","l8"),T("l13")&&el("p",{class:"ref"},el("span",{},T("l13")),html(ARROW)),film_),
+      film_&&el("section",{class:"film"},t("h2","l8"),T("l13")&&el("p",{class:"ref"},el("span",{},T("l13")),html(ARROW)),film_,tgFilm(p)),
       el("section",{class:"end"},t("h2","l10"),t("p","l11"),write_(),el("img",{class:"tree",src:"../scene/tree.webp",alt:"",loading:"lazy"}),html(HILL),el("button",{class:"again",onclick:()=>scrollTo({top:0,behavior:calm?"auto":"smooth"})},"К письму"))));
     scrollTo(0,0);const L=$(".let article");L.addEventListener("click",()=>finish());write(L);
   }
