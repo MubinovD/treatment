@@ -42,7 +42,7 @@ body:has(.lb) #toast{bottom:auto;top:64px}
 @media(max-width:800px){#app{display:block}aside{height:auto;position:static;border:0;min-height:100vh}#pl{overflow:visible}body.open aside,body:not(.open) section{display:none}.back{display:inline-flex}.g{grid-template-columns:repeat(2,1fr);gap:6px}.fg{grid-template-columns:repeat(3,1fr);gap:8px}.acts{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}.acts .btn{flex:none}body:has(#rm) section{padding-bottom:130px}body:has(#rm) #toast{bottom:90px}.bar{gap:8px}.bar .btn{padding:0 12px}}
 .wish summary small{color:var(--mut);font-size:14px;margin-left:6px}.wish h3{margin:14px 0 0;font-size:16px}.wish .seg{display:flex;justify-self:start}.wish div.seg{padding:3px;gap:0}.wish .sv{color:var(--ok);font-size:14px;min-height:20px}.wish .er{color:var(--acc);font-size:14px}.wish .yv{display:block;padding:0;width:min(100%,480px);aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#111}.wish .yv iframe{display:block;width:100%;height:100%;border:0}.wish .in2{display:flex;gap:8px;padding:0}.wish .in2 input{flex:1;min-width:0}.wish .fd{display:grid;gap:4px;padding:0}.wish .fd textarea{min-height:76px;field-sizing:content}.wish .fd button{justify-self:start;border:0;background:none;padding:6px 0;color:var(--mut);font-size:14px;text-decoration:underline;text-underline-offset:3px}.top .cm{width:100%;margin-top:8px}
 </style></head><body><div id="app"><p class="msg" style="grid-column:1/-1">Загружаю…</p></div><dialog id="dlg" aria-labelledby="dt"></dialog>
-<script src="../core.js?35"></script><script>
+<script src="../core.js?36"></script><script>
 const KEYHASH="721e28119f26ba600eed140e590a1c4ade39e931bf1f2141e9c1c73c824705c5";
 let RM=null,EDKEY="",P=[],C=[],cur=null,mode="in",flt="all",q="",who="all";
 const app=$("#app"),all=()=>P.filter(p=>!p.del),grps=()=>all().filter(p=>p.grp),live=()=>all().filter(p=>!p.grp).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.n-b.n),star=p=>{p.fav=p.fav?0:1;save(p)},label=p=>p.name||(p.grp?"Группа без названия":"Без имени "+p.n),has=(p,k)=>p.it.some(i=>i.k===k);
@@ -156,7 +156,7 @@ function common(S){const L=all().filter(p=>p.hero&&!p.yt&&p.film!=="-"&&!ownFilm
     el("div",{class:"wish",style:"padding-top:14px"},el("div",{},ytField(()=>CFG.set.yt||"",id=>{CFG.set.yt=id;saveSet()},"Ссылки нет, играет наш файл."),el("span",{class:"sv",role:"status"}))))}
 function wishBox(p){
   if(p.page){let s="";const F=[];for(const k in LX){const[g,n,,t]=LX[k];if(g!==s)F.push(el("h3",{},s=g));F.push(txField(p,k,n,t))}
-    return box("text","Тексты","все сообщения страницы",el("span",{class:"hint"},"Правь любое сообщение. Если стереть текст, он не покажется."),...F,el("span",{class:"sv",role:"status"}))}
+    return box("text","Тексты","все сообщения страницы",voiceBox(p),el("span",{class:"hint"},"Правь любое сообщение. Если стереть текст, он не покажется."),...F,el("span",{class:"sv",role:"status"}))}
   const f=(k,n,d,tag,max)=>el("label",{},n,el(tag,{placeholder:d,maxlength:max,oninput:e=>{p[k]=e.target.value.trim();save(p)}}));
   const m=f("msg","Поздравление",wish({grp:p.grp}),"textarea",700),h=f("hi","Как обратиться",p.grp?"Например, Synthesis":first(p)||"Имя","input",40);h.lastChild.value=p.hi||"";m.lastChild.value=p.msg||"";
   const mode2=seg([[0,"Автоматически"],[1,"Вручную"]],p.man?1:0,v=>{if(v)p.man=1;else delete p.man;save(p);main(true)});
@@ -164,6 +164,23 @@ function wishBox(p){
     for(const k in TX){const[g,n,,t]=TX[k];if(p.art&&k==="from"||(film_?k==="g0":["g1","g1t","thx","joke","miss","g2","g2b"].includes(k))||(p.it.length<2&&/^s\d/.test(k))||(!p.it.length&&/^ph/.test(k)))continue;
       if(g!==s)F.push(el("h3",{},s=g));F.push(txField(p,k,n,t))}}
   return box("text","Тексты",p.man?"вручную":"автоматически",mode2,el("span",{class:"hint"},p.man?"Правь любое сообщение. Если стереть текст, сообщение не покажется, а у кнопки вернётся обычная надпись.":"Все тексты сайт ставит сам. Здесь только обращение и поздравление, пустое поле означает общий текст."),h,p.man?"":m,...F,artBox(p),el("span",{class:"sv",role:"status"}))}
+// Голос для письма: запись прямо здесь или файл. Всё приводится к WAV, чтобы играло на любом телефоне.
+function voiceBox(p){const w=el("div",{style:"padding:0;display:grid;gap:8px"}),note=el("span",{class:"hint",role:"status"});let rec=null;
+  async function put_(blob){note.textContent="Готовлю запись…";busy++;
+    try{const A=window.AudioContext||window.webkitAudioContext,c=new A(),b=await c.decodeAudioData(await blob.arrayBuffer()),R=32000,o=new OfflineAudioContext(1,Math.ceil(b.duration*R),R),s=o.createBufferSource();c.close();s.buffer=b;s.connect(o.destination);s.start();
+      let d=(await o.startRendering()).getChannelData(0),m=0;for(const x of d)m=Math.max(m,Math.abs(x));if(m<.005)throw Error("тихо");
+      const lim=m*.06;let i=0,j=d.length-1;while(i<j&&Math.abs(d[i])<lim)i++;while(j>i&&Math.abs(d[j])<lim)j--;d=d.subarray(Math.max(0,i-R*.15|0),Math.min(d.length,j+R*.35|0));
+      const v=new DataView(new ArrayBuffer(44+d.length*2)),t=(q,s)=>[...s].forEach((x,n)=>v.setUint8(q+n,x.charCodeAt(0)));t(0,"RIFF");v.setUint32(4,36+d.length*2,true);t(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,"data");v.setUint32(40,d.length*2,true);
+      for(let n=0;n<d.length;n++)v.setInt16(44+n*2,Math.max(-1,Math.min(1,d[n]*.92/m))*32767,true);
+      const a={k:"u-"+rnd(8),r:rnd(8)};await put(`v/${a.k}-${a.r}.wav`,new Blob([v.buffer],{type:"audio/wav"}));p.voice=a;save(p);draw();note.textContent="Голос на странице."}
+    catch(e){note.textContent=e.message==="тихо"?"Запись пустая, голоса не слышно. Попробуй ещё раз.":"Не получилось обработать запись. Попробуй файл m4a или mp3."}busy--}
+  async function start(){try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),C=[];rec=new MediaRecorder(st);rec.ondataavailable=e=>C.push(e.data);rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const ty=rec.mimeType;rec=null;draw();put_(new Blob(C,{type:ty}))};rec.start();note.textContent="Идёт запись. Читай письмо, потом нажми «Готово».";draw()}catch{rec=null;note.textContent="Браузер не дал микрофон. Можно загрузить готовый файл."}}
+  function draw(){const text=["l2","l3","l4","l5","l6","l7"].map(k=>say(p,k)).filter(Boolean).join("\n\n");
+    w.replaceChildren(el("h3",{},"Твой голос"),p.voice&&!rec?el("audio",{controls:true,preload:"none",src:voiceUrl(p.voice),style:"width:100%"}):"",rec?el("p",{style:"margin:0;white-space:pre-line;font-size:18px;line-height:1.5;color:var(--ink)"},text):"",
+      el("div",{class:"bar",style:"display:flex;margin:0;padding:0;background:none;position:static"},rec?el("button",{class:"btn red",onclick:()=>rec.stop()},"Готово"):el("button",{class:"btn",onclick:start},p.voice?"Записать заново":"Записать голос"),
+        rec?"":el("label",{class:"btn"},"Загрузить файл",el("input",{type:"file",accept:"audio/*,.m4a,.mp3,.ogg,.wav",style:"position:absolute;opacity:0;width:1px;height:1px",onchange:e=>e.target.files[0]&&put_(e.target.files[0])})),
+        p.voice&&!rec?el("button",{class:"btn",onclick:()=>{const a=p.voice;delete p.voice;save(p);draw();toast("Голос убран","Вернуть",()=>{p.voice=a;save(p);draw()})}},"Убрать"):""),note)}
+  note.textContent=p.voice?"":"Прочитай письмо вслух: текст на странице пойдёт за голосом, музыка станет тише.";draw();return w}
 function txField(p,k,n,t){
   const i=el(t==="t"?"textarea":"input",{maxlength:700,oninput:()=>{(p.tx=p.tx||{})[k]=i.value;save(p);r.hidden=false}});i.value=say(p,k);
   const r=el("button",{hidden:typeof(p.tx||{})[k]!=="string",onclick:()=>{delete p.tx[k];save(p);i.value=say(p,k);r.hidden=true}},"Вернуть обычный текст");
