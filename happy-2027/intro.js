@@ -29,7 +29,7 @@ function intro(p,done){
   const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,A=p.art,F=film(p),T=[];
   const later=(s,f)=>T.push(setTimeout(f,calm?0:s*1000));
   const start=el("button",{class:"open",onclick:go},F?"Смотреть":"Открыть"),h=el("h1",{},hello(p));
-  const text=el("p",{class:"gone later"},wish(p)),gift=el("button",{class:"open gone later",onclick:()=>end(true)},p.btn||"А вот мой подарок");
+  const text=el("p",{class:"gone later"},wish(p)),gift=el("button",{class:"open gone later",onclick:()=>end(true)},p.btn||(p.it.length?"А вот мой подарок":"И ещё пара слов"));
   const extra=el("p",{class:"gone later"},"Надеюсь, в 2027-м у нас будет много настоящих съёмок, а не ИИ-мультиков типа этого.");
   const logo=p.logo&&el("img",{class:"logo gone later",src:"logo/"+p.logo,alt:""});
   const skip=el("button",{class:"skip",onclick:()=>{box.classList.contains("go")&&gift.classList.contains("gone")?final():end(false)}},"Пропустить");
