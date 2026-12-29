@@ -20,7 +20,7 @@
   m.replaceChildren(shut);
   // Звук: музыка и голос идут через Web Audio, потому что на айфоне громкость <audio> из кода не меняется.
   const load=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),music=load("muzyka.mp3"),voice=p.voice?load(voiceUrl(p.voice)):null;music.catch(()=>{});if(voice)voice.catch(()=>{});
-  const LOUD=.42,UNDER=.13;let ac,master,mg,vs=null,onAir=false,muted=false,vbuf=null;
+  const LOUD=.42,UNDER=.13;let ac,master,mg,vs=null,onAir=false,muted=false,vbuf=null,vbad=false;
   const ramp=(g,v,s)=>{if(!g)return;const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+s)};
   // Вызывается прямо в нажатии на конверт: иначе Safari не даст звук.
   function sound(){
@@ -29,7 +29,7 @@
     try{ac=new A();ac.resume();const z=ac.createBufferSource();z.buffer=ac.createBuffer(1,1,22050);z.connect(ac.destination);z.start();
       master=ac.createGain();master.connect(ac.destination);mg=ac.createGain();mg.gain.value=0;mg.connect(master)}catch{ac=null;return}
     music.then(b=>ac.decodeAudioData(b)).then(b=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(mg);s.start();if(!onAir)ramp(mg,vs?UNDER:LOUD,2.5);btn.hidden=false}).catch(()=>{});
-    if(voice)voice.then(b=>ac.decodeAudioData(b)).then(b=>{vbuf=b}).catch(()=>{});
+    if(voice)voice.then(b=>ac.decodeAudioData(b)).then(b=>{vbuf=b}).catch(()=>{vbad=true});
     document.addEventListener("visibilitychange",()=>document.hidden?ac.suspend():ac.resume());
     addEventListener("pointerdown",()=>{if(ac.state!=="running")ac.resume()});
   }
@@ -44,15 +44,17 @@
     const show=n=>{for(;words.length&&words[0][1]<=n;)words.shift()[0].classList.add("on")};
     finish=()=>show(1e9);if(calm)finish();
     let follow=true,last=0;const stop=()=>{follow=false};for(const e of["wheel","touchmove","keydown"])addEventListener(e,stop,{passive:true,once:true});
-    setTimeout(()=>{
+    const go=()=>{if(onAir)return;
       let t0=performance.now(),dur=at/21;
-      if(ac&&ac.state==="running"&&vbuf&&!onAir){vs=ac.createBufferSource();vs.buffer=vbuf;vs.connect(master);const v=vs;v.onended=()=>{if(vs===v){vs=null;finish();if(!onAir)ramp(mg,LOUD,2.5)}};ramp(mg,UNDER,.8);v.start();dur=vbuf.duration;t0=null}
+      if(ac&&ac.state==="running"&&vbuf&&!onAir){vs=ac.createBufferSource();vs.buffer=vbuf;vs.connect(master);const v=vs;v.onended=()=>{if(vs===v){vs=null;finish();if(!onAir)ramp(mg,LOUD,2.5)}};ramp(mg,UNDER,.8);v.start();dur=vbuf.duration;t0=null;const W=p.voice.t;if(W&&W.length===words.length){words.forEach((w,i)=>{w[1]=W[i]});at=dur}}
       const a0=ac?ac.currentTime:0;
       (function step(now){if(!words.length)return;show((t0===null?ac.currentTime-a0:(now-t0)/1e3)/dur*at+.01);
         // Письмо длиннее экрана: страница сама едет за строкой, пока человек не начал листать.
         if(follow&&words.length&&now-last>700){const r=words[0][0].getBoundingClientRect();if(r.bottom>innerHeight*.8){last=now;scrollBy({top:innerHeight*.3,behavior:"smooth"})}}
         requestAnimationFrame(step)})(performance.now());
-    },calm?0:1000);
+    };
+    // Голос главный: если он ещё грузится, текст ждёт его, но не дольше семи секунд.
+    setTimeout(()=>{if(!voice||!ac)return go();let k=0;(function wait(){vbuf||vbad||onAir||k++>60?go():setTimeout(wait,100)})()},calm?0:1000);
   }
   let once=false;
   function open(){if(once)return;once=true;sound();track(ID,"gift");shut.classList.add("open");setTimeout(()=>shut.classList.add("gone"),calm?0:1650);setTimeout(read,calm?0:2050)}
