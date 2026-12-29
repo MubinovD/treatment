@@ -44,7 +44,7 @@ body:has(.lb) #toast{bottom:auto;top:64px}
 .lk{display:grid;gap:8px;margin-bottom:26px;max-width:900px}.lk h3{margin:0 0 2px;font-size:17px;font-weight:600}.lk article{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}.lh{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:center}.lh img{width:86px;height:49px;object-fit:cover;border-radius:7px}.ln{font-weight:600;color:inherit;text-decoration:none;font-size:17px}.lm{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:3px;font-size:14px}.lm .y{color:var(--ok)}.lm .n{color:var(--mut)}.lh em{font-style:normal;font-size:14px;padding:5px 10px;border-radius:8px;white-space:nowrap}.lh .go{background:#dff0e6;color:var(--ok)}.lh .wait{background:#fff3d6;color:var(--warn)}.lh .done{background:var(--bg);color:var(--mut)}.lk code{font:14px/1.35 ui-monospace,Menlo,monospace;color:var(--mut);overflow-wrap:anywhere;user-select:all}.la{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:560px){.lh{grid-template-columns:86px minmax(0,1fr)}.lh em{grid-column:1/-1;justify-self:start}.la .btn{padding:0 11px;font-size:15px}}
 </style></head><body><div id="app"><p class="msg" style="grid-column:1/-1">Загружаю…</p></div><dialog id="dlg" aria-labelledby="dt"></dialog>
-<script src="../core.js?45"></script><script>
+<script src="../core.js?46"></script><script>
 const KEYHASH="721e28119f26ba600eed140e590a1c4ade39e931bf1f2141e9c1c73c824705c5";
 let RM=null,EDKEY="",P=[],C=[],cur=null,mode="in",flt="all",q="",who="all";
 const app=$("#app"),all=()=>P.filter(p=>!p.del),grps=()=>all().filter(p=>p.grp),live=()=>all().filter(p=>!p.grp).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.n-b.n),star=p=>{p.fav=p.fav?0:1;save(p)},label=p=>p.name||(p.grp?"Группа без названия":"Без имени "+p.n),has=(p,k)=>p.it.some(i=>i.k===k);
@@ -144,7 +144,7 @@ function ytField(get,set,none){const w=el("div",{style:"padding:0;display:grid;g
   const fill=()=>{inp.value=get()?"https://youtu.be/"+get():""};
   function view(){const id=get();cl.hidden=!id;if(!id)return pv.replaceChildren(el("span",{class:"hint"},none));
     const f=ytFrame(id),n=el("span",{class:"hint"},"Нажми play. Если ролик играет здесь, он играет и на странице.");pv.replaceChildren(el("div",{class:"yv"},f),n);
-    ytPlayer(f,{error:c=>{if(!f.isConnected)return;n.className="er";n.textContent=c?"YouTube не показывает этот ролик на сайте. Поставь ему доступ «По ссылке», не «Закрытый», и разреши встраивание. Пока на странице играет наш файл.":"YouTube здесь не открылся, проверить ролик не могу."}})}
+    ytPlayer(f,{error:c=>{if(!f.isConnected)return;n.className="er";n.textContent=c?"YouTube не показывает этот ролик на сайте. Поставь ему доступ «По ссылке», не «Закрытый», и разреши встраивание. Пока на странице вместо плеера ссылка на YouTube.":"YouTube здесь не открылся, проверить ролик не могу."}})}
   fill();setTimeout(view);w.append(el("label",{},"Ссылка на YouTube",inp),cl,er,pv);cl.style.justifySelf="start";return w}
 function filmBox(p){
   const films=Object.keys(CFG.films).filter(k=>k!=="all"),plays=()=>p.yt?"YouTube":p.film==="-"?"без мультика":ownFilm(p)?"свой файл":CFG.set.yt?"общий, YouTube":"общий файл";

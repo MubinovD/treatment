@@ -48,7 +48,8 @@ function track(id,e,n){if(quiet())return;const x=[...crypto.getRandomValues(new 
 // art — картинка поздравления вместо ёлки или мультика, {k,r,w,h}, загружается в редакторе.
 const artUrl=a=>`${CFG.orig}/p/${a.k}-${a.r}.jpg`;
 // Мультик этого человека либо общий; film:"-" — без мультика.
-const film=p=>{const f=p.film==="-"?0:CFG.films[p.film]||CFG.films.all;return f&&/^film\/[\w-]+\.mp4$/.test(f.f)?CFG.orig+"/"+f.f:""};
+// Есть ссылка YouTube — файл не играет: там прежняя версия. Исключение — Chilly, у него файл тот же, что на YouTube.
+const film=p=>{if(ytOf(p)&&p.page!=="chilly")return"";const f=p.film==="-"?0:CFG.films[p.film]||CFG.films.all;return f&&/^film\/[\w-]+\.mp4$/.test(f.f)?CFG.orig+"/"+f.f:""};
 const loadFilms=()=>Promise.all([["filmRow","films"],["setRow","set"]].map(([r,k])=>rows(`id=eq.${CFG[r]}&select=data`).then(x=>{CFG[k]=x[0]||{}}).catch(()=>{})));
 // YouTube вместо файла: своя ссылка человека (p.yt), иначе ссылка общего мультика, если у человека играет общий.
 const YID=/^[\w-]{11}$/,ownFilm=p=>!!(p.film&&p.film!=="all"&&CFG.films[p.film]);
@@ -59,6 +60,8 @@ const YTP=()=>window.YT&&window.YT.Player;
 // Без referrerpolicy YouTube отвечает ошибкой 153: на странице стоит no-referrer.
 const ytFrame=id=>el("iframe",{src:`https://www.youtube.com/embed/${id}?`+new URLSearchParams({enablejsapi:1,playsinline:1,rel:0,iv_load_policy:3,hl:"ru",origin:location.origin}),title:"Мультик",allow:"autoplay; encrypted-media; picture-in-picture; fullscreen",allowfullscreen:true,referrerpolicy:"strict-origin-when-cross-origin"});
 // on: ready, state, error. Возвращает проигрыватель или null, если YouTube недоступен.
+// YouTube не открылся, а файла нет: ссылка на сам ролик в той же рамке.
+const ytLost=id=>el("a",{href:`https://youtu.be/${id}`,target:"_blank",rel:"noopener",style:"position:absolute;inset:0;display:grid;place-content:center;padding:20px;color:#fff3dc;font-size:18px;line-height:1.4;text-align:center"},"Мультик здесь не открылся. Посмотреть на YouTube");
 const ytPlayer=(node,on)=>ytLoad().then(()=>node.isConnected?new(YTP())(node,{events:{onReady:on.ready||(()=>{}),onStateChange:e=>on.state&&on.state(e.data),onError:e=>on.error(e.data)}}):null,()=>{on.error(0);return null});
 // Обращение: поле hi, иначе первое слово имени («Камила продюсер» → «Камила»).
 // Подписана только должность («Гафер») — обращения нет.

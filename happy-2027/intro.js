@@ -40,13 +40,13 @@ function intro(p,done){
     frame.append(el("div",{class:"scr"},vid,el("p",{class:"load",role:"status"},"Загружаю мультик…"),el("button",{class:"go2","aria-label":"Продолжить",onclick:()=>vid.play().catch(()=>{})})),
       el("button",{class:"full",onclick:()=>{const f=vid.requestFullscreen?vid.requestFullscreen():vid.webkitEnterFullscreen&&vid.webkitEnterFullscreen();f&&f.catch&&f.catch(()=>{})}},"На весь экран"));
   }
-  // YouTube в той же рамке. Не открылся или не даёт встроить ролик — играет наш файл.
+  // YouTube в той же рамке. Не открылся или не даёт встроить ролик — ссылка на YouTube вместо плеера.
   let bad=false,ready=false;
   function mkTube(){
     tube=ytFrame(Y);frame.append(el("div",{class:"scr"},tube));const t=tube;
     ytPlayer(t,{ready:e=>{if(t!==tube)return;ready=true;yt=e.target;clearTimeout(wait);if(box.classList.contains("film"))yt.playVideo()},state:s=>{if(t===tube&&s===0)after(true)},error:()=>{if(t!==tube)return;bad=true;if(box.classList.contains("film"))swap()}});
   }
-  function swap(){clearTimeout(wait);if(!tube)return;tube.parentNode.remove();tube=yt=null;if(!F)return after();file();roll()}
+  function swap(){clearTimeout(wait);if(!tube)return;const s=tube.parentNode;tube=yt=null;if(!F)return s.replaceChildren(ytLost(Y));s.remove();file();roll()}
   function play(){if(M)M.hush();box.classList.add("film");skip.textContent="Пропустить";track(p.id,"film");
     if(!tube)return roll();if(bad)return swap();if(ready)yt.playVideo();else wait=setTimeout(swap,8000)}
   function roll(){vid.onended=()=>after(true);vid.onerror=()=>after();if(vid.error)return after();vid.play().catch(e=>{if(e.name!=="AbortError")frame&&frame.classList.add("stop")})}

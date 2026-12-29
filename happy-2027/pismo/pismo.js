@@ -77,11 +77,11 @@
       el("section",{class:"end"},t("h2","l10"),t("p","l11"),write_(),el("img",{class:"tree",src:"../scene/tree.webp",alt:"",loading:"lazy"}),html(HILL),el("button",{class:"again",onclick:()=>scrollTo({top:0,behavior:calm?"auto":"smooth"})},"К письму"))));
     scrollTo(0,0);const L=$(".let article");L.addEventListener("click",()=>finish());write(L);
   }
-  // Ролик: YouTube из редактора, а если его нет или он не открылся — файл.
+  // Ролик: YouTube из редактора, а если ссылки нет — файл.
   function screen(){
     const F=film(p),Y=ytOf(p);if(!F&&!Y)return null;
     const scr=el("div",{class:"scr"}),fr=el("div",{class:"fr"},html(CAP),scr);
-    const file=()=>{if(!F)return fr.parentNode.remove();const v=el("video",{src:F,playsinline:true,preload:"metadata",controls:true,onplay:hush,onended:()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen();back()}}),go=el("button",{class:"go","aria-label":"Включить мультик",onclick:()=>{go.remove();track(ID,"film");v.play().catch(()=>{})}},el("i"));scr.replaceChildren(v,go)};
+    const file=()=>{if(!F)return scr.replaceChildren(ytLost(Y));const v=el("video",{src:F,playsinline:true,preload:"metadata",controls:true,onplay:hush,onended:()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen();back()}}),go=el("button",{class:"go","aria-label":"Включить мультик",onclick:()=>{go.remove();track(ID,"film");v.play().catch(()=>{})}},el("i"));scr.replaceChildren(v,go)};
     if(!Y){file();return fr}
     const f=ytFrame(Y);scr.append(f);let ok=false;const bad=()=>{if(f.isConnected)file()};
     setTimeout(()=>{ytPlayer(f,{ready:()=>{ok=true},state:s=>{if(s===1)hush();if(s===0)back();if(s===1&&!f.seen){f.seen=1;track(ID,"film")}},error:bad});setTimeout(()=>ok||bad(),9000)});
