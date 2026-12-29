@@ -20,16 +20,19 @@
   m.replaceChildren(shut);
   // Звук: музыка и голос идут через Web Audio, потому что на айфоне громкость <audio> из кода не меняется.
   const load=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),music=load("muzyka.mp3"),voice=p.voice?load(voiceUrl(p.voice)):null;music.catch(()=>{});if(voice)voice.catch(()=>{});
-  const LOUD=.42,UNDER=.17;let ac,master,mg,gap,vs=null,onAir=false,muted=false,vbuf=null,vbad=false;
+  const LOUD=.42,UNDER=.17;let ac,master,mg,vs=null,onAir=false,muted=false,vbuf=null,vbad=false;
   const ramp=(g,v,s)=>{if(!g)return;const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+s)};
   // Шутка про рекламу: p.voice.ad=[джаз, конец слова Qand, тишина, возврат] в секундах голоса.
   // Джаз врывается вместо тёплой музыки, после «Qand» звучит в полную силу, на «нам не платили» всё обрывается.
-  let jbuf=null,js=null;const JAZZ=.3;
+  let jbuf=null,js=null,mus=null,adT=null;const JAZZ=.3;
   const jazz=p.voice&&p.voice.ad?load("dzhaz.mp3"):null;if(jazz)jazz.catch(()=>{});
   const cut=(g,T,L)=>{let v=L[0][1];g.gain.cancelScheduledValues(0);g.gain.setValueAtTime(v,ac.currentTime);for(const[s,x]of L.slice(1)){g.gain.setValueAtTime(v,T+s);g.gain.linearRampToValueAtTime(v=x,T+s+.012)}};
-  const unad=()=>{if(js){try{js.stop()}catch{}js=null}if(gap)cut(gap,0,[[0,1]])};
+  // Обрыв сделан остановкой самой дорожки по часам звука, без опоры на громкость: так он одинаков на айфоне и на компьютере.
+  const spin=(b,at,off)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(mg);s.start(at,off%b.duration);return{b,s,at,off}};
+  function hole(){if(!mus||adT===null)return;const[a,,,e]=p.voice.ad,A=Math.max(ac.currentTime,adT+a),E=adT+e;if(ac.currentTime>=E)return;try{mus.s.stop(A)}catch{}mus=spin(mus.b,E,Math.max(0,A-mus.at)+mus.off)}
+  const unad=()=>{if(js){try{js.stop()}catch{}js=null}};
   function advert(T,v){
-    const A=p.voice.ad;if(!A)return;const[a,q,z,e]=A;cut(gap,T,[[0,1],[a,0],[e,1]]);
+    const A=p.voice.ad;if(!A)return;const[a,q,z]=A;adT=T;hole();
     if(jbuf){const g=ac.createGain();js=ac.createBufferSource();js.buffer=jbuf;js.connect(g);g.connect(master);cut(g,T,[[0,JAZZ],[q,JAZZ*2],[z,0]]);js.start(T+a);js.stop(T+z+.05)}
     if(!calm)(function wait(){if(vs!==v)return;ac.currentTime-T<a+.12?requestAnimationFrame(wait):chocs()})();
   }
@@ -47,8 +50,8 @@
     const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
     try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
     try{ac=new A();ac.resume();const z=ac.createBufferSource();z.buffer=ac.createBuffer(1,1,22050);z.connect(ac.destination);z.start();
-      master=ac.createGain();master.connect(ac.destination);mg=ac.createGain();mg.gain.value=0;gap=ac.createGain();mg.connect(gap);gap.connect(master)}catch{ac=null;return}
-    music.then(b=>ac.decodeAudioData(b)).then(b=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(mg);s.start();if(!onAir)ramp(mg,vs?UNDER:LOUD,2.5);btn.hidden=false}).catch(()=>{});
+      master=ac.createGain();master.connect(ac.destination);mg=ac.createGain();mg.gain.value=0;mg.connect(master)}catch{ac=null;return}
+    music.then(b=>ac.decodeAudioData(b)).then(b=>{mus=spin(b,ac.currentTime,0);hole();if(!onAir)ramp(mg,vs?UNDER:LOUD,2.5);btn.hidden=false}).catch(()=>{});
     if(voice)voice.then(b=>ac.decodeAudioData(b)).then(b=>{vbuf=b}).catch(()=>{vbad=true});
     if(jazz)jazz.then(b=>ac.decodeAudioData(b)).then(b=>{jbuf=b}).catch(()=>{});
     document.addEventListener("visibilitychange",()=>document.hidden?ac.suspend():ac.resume());
