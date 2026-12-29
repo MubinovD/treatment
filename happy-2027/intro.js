@@ -14,8 +14,9 @@ function intro(p,done){
   const later=(s,f)=>T.push(setTimeout(f,calm?0:s*1000));
   // hero — мультяшный герой этого человека с именем на фоне (scene/hero/).
   const HERO=/^[a-z]+$/.test(p.hero||"");
-  // p.mail — страница начинается с письма в конверте (letter.js).
-  const later1=p.mail?null:"later";let M=null;
+  // Страница начинается с письма в конверте (letter.js); mail:0 у человека возвращает прежнее открытие.
+  const MAIL=p.mail!==0;
+  const later1=MAIL?null:"later";let M=null;
   const h=el("h1",{class:later1},say(p,"hello")),text=el("p",{class:later1},say(p,"wish")),logo=p.logo&&el("img",{class:"logo later",src:"logo/"+p.logo,alt:""});
   const one=el("div",{class:"gift1 later"},F||Y?el("button",{class:"play"+(HERO?" hero":""),onclick:play},el("span",{class:"pic"},HERO&&el("img",{src:`scene/hero/${p.hero}.webp`,alt:"",width:720,height:405}),el("i",{"aria-hidden":"true"})),el("span",{},el("b",{},say(p,"g1")),say(p,"g1t"))):el("button",{class:"open",onclick:()=>end(true)},say(p,"g0")));
   const joke=el("p",{class:"gone"},say(p,"joke"));
@@ -25,7 +26,7 @@ function intro(p,done){
   if(A){set.classList.add("art");set.append(el("img",{src:artUrl(A),alt:"",width:A.w,height:A.h}))}
   else set.innerHTML=`<div class="tree"><img src="scene/tree.webp" alt="" width="732" height="991"><u></u>${LIGHTS}</div>${HERO?`<img class="me${FIG[p.hero]||""}" src="scene/fig/${p.hero}.webp" alt="">`:""}${SNOW}<p class="from"></p>`;
   if(!A)set.lastChild.textContent=say(p,"from");
-  if(p.mail)M=mail(p,h,text,()=>{for(const n of[logo,one])n&&later(.35,()=>n.classList.add("on"))});
+  if(MAIL)M=mail(p,h,text,()=>{for(const n of[logo,one])n&&later(.35,()=>n.classList.add("on"))});
   const box=el("div",{class:"in",role:"dialog","aria-modal":"true","aria-label":"Поздравление"},cv,set,el("div",{class:"say"},...(M?[el("div",{class:"post"},M.seal,M.paper,logo,one),joke,two]:[h,text,joke,logo,one,two])),M&&M.snd,skip);
   let vid,yt,tube,frame,wait,run=true;
   // Ролик начинает грузиться ещё во время поздравления. Кадр 16:9 всегда виден целиком.
