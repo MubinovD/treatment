@@ -8,8 +8,9 @@ const CFG={
   bot:"https://mg-backstage-bot.frosty-lake-5318.workers.dev",
   site:"", // адрес страниц для ссылок; пусто — там же, где редактор
   log:"happy-2027-log",
-  // Мультики: ключ → {w: ролик 16:9, h: ролик 9:16}. all — общий, свой человеку задаётся полем film.
-  films:{},
+  // Мультики: строка базы, ключ → {f: файл на R2, t: название}. all — общий, свой человеку задаётся полем film.
+  // Замена ролика: новый файл и новое имя в строке, ссылки людей не меняются.
+  filmRow:"hfilms",films:{},
   tg:"mubinov_2027_bot", // имя Telegram-бота без @; пусто — кнопки нет
   me:"damir_mubinov", // Telegram Дамира для кнопки «Написать Дамиру»
   orig:"https://pub-f37b8c446223468abc322ea17ec6765a.r2.dev" // оригиналы на Cloudflare R2; если не отвечает, берём с Яндекс.Диска
@@ -45,8 +46,9 @@ function saveSel(p,t,k){return fetch(CFG.sb+"/rest/v1/shots?on_conflict=id",{met
 function track(id,e,n){if(quiet())return;const x=[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36)).join("");fetch(CFG.sb+"/rest/v1/shots",{method:"POST",keepalive:true,headers:{...H,Prefer:"return=minimal"},body:JSON.stringify([{id:"hl:"+x,project_id:CFG.log,data:{p:id,e,n:n||0,t:Date.now()}}])}).catch(()=>{})}
 // art — картинка поздравления вместо ёлки или мультика, {k,r,w,h}, загружается в редакторе.
 const artUrl=a=>`${CFG.orig}/p/${a.k}-${a.r}.jpg`;
-// Мультик этого человека либо общий.
-const film=p=>!p.art&&(CFG.films[p.film]||CFG.films.all);
+// Мультик этого человека либо общий; film:"-" — без мультика.
+const film=p=>{const f=p.film==="-"?0:CFG.films[p.film]||CFG.films.all;return f&&/^film\/[\w-]+\.mp4$/.test(f.f)?CFG.orig+"/"+f.f:""};
+const loadFilms=()=>rows(`id=eq.${CFG.filmRow}&select=data`).then(r=>{CFG.films=r[0]||{}}).catch(()=>{});
 // Обращение: поле hi, иначе первое слово имени («Камила продюсер» → «Камила»).
 // Подписана только должность («Гафер») — обращения нет.
 const ROLE=/^(оператор|гафер|грип|грим|механик|кастинг|осветитель|плейб|камермен|продюсер|режисс)/i,first=p=>{const w=(p.name.match(/\p{L}+/u)||[""])[0];return ROLE.test(w)?"":w},hi=p=>p.hi||(p.grp?"":first(p));

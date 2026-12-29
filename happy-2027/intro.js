@@ -36,17 +36,20 @@ function intro(p,done){
   const set=el("div",{class:"set"});if(A){set.classList.add("art");set.append(el("img",{src:artUrl(A),alt:"",width:A.w,height:A.h,onerror:()=>{set.classList.remove("art");set.innerHTML=TREE}}))}else set.innerHTML=TREE;const cv=el("canvas",{"aria-hidden":"true"});
   const box=el("div",{class:"in",role:"dialog","aria-modal":"true","aria-label":"Поздравление"},cv,el("div",{class:"say"},h,start,extra,text,logo,gift),set,skip);
   let vid,run=true;
+  // Ролик начинает грузиться ещё до нажатия. Кадр 16:9 всегда виден целиком.
+  if(F){vid=el("video",{src:F,playsinline:true,preload:"auto"});vid.onwaiting=()=>box.classList.add("wait");vid.onplaying=()=>box.classList.remove("wait");box.prepend(vid);box.append(el("p",{class:"turn"},p.grp?"Поверните телефон, будет крупнее":"Поверни телефон, будет крупнее"),el("p",{class:"load",role:"status"},"Загружаю мультик…"))}
+  function noFilm(){if(!vid)return;const v=vid;vid=null;v.onended=v.onerror=null;v.pause();v.removeAttribute("src");v.load();v.remove();box.classList.remove("film","wait","over")}
   function go(){start.classList.add("gone");box.classList.add("go");
-    if(F){const tall=innerHeight>innerWidth;vid=el("video",{src:tall?F.h:F.w,playsinline:true,preload:"auto"});vid.onended=joke;vid.onerror=()=>{vid.remove();vid=null;box.classList.remove("film");later(5.4,final)};box.classList.add("film");box.prepend(vid);h.classList.add("gone");vid.play().catch(()=>vid&&vid.onerror());return}
+    if(F){box.classList.add("film");h.classList.add("gone");vid.onended=joke;vid.onerror=()=>{noFilm();later(5.4,final)};if(vid.error)vid.onerror();else vid.play().catch(()=>vid&&vid.onerror());return}
     later(set.classList.contains("art")?1.5:5.4,final)}
-  // Мультик досмотрен: шутка поверх последнего кадра, через несколько секунд поздравление с подарком.
-  function joke(){h.classList.remove("gone");h.textContent="Спасибо за просмотр!";extra.classList.remove("gone");void extra.offsetWidth;extra.classList.add("on");later(4.5,final)}
-  function final(){h.textContent=hello(p);extra.classList.add("gone");T.forEach(clearTimeout);if(vid&&!vid.ended){vid.pause();if(vid.duration)vid.currentTime=vid.duration}h.classList.remove("gone");for(const n of [text,logo,gift])if(n&&n.classList.contains("gone")){n.classList.remove("gone");void n.offsetWidth;n.classList.add("on")}skip.hidden=true;gift.focus({preventScroll:true})}
-  function end(open){run=false;T.forEach(clearTimeout);removeEventListener("resize",fit);document.body.style.overflow="";box.remove();done(open)}
+  // Мультик досмотрен: шутка поверх притушенного последнего кадра, через несколько секунд поздравление с подарком.
+  function joke(){box.classList.add("over");h.classList.remove("gone");h.textContent="Спасибо за просмотр!";extra.classList.remove("gone");void extra.offsetWidth;extra.classList.add("on");T.push(setTimeout(final,4500))}
+  function final(){h.textContent=hello(p);extra.classList.add("gone");T.forEach(clearTimeout);noFilm();h.classList.remove("gone");for(const n of [text,logo,gift])if(n&&n.classList.contains("gone")){n.classList.remove("gone");void n.offsetWidth;n.classList.add("on")}skip.hidden=true;gift.focus({preventScroll:true})}
+  function end(open){run=false;noFilm();T.forEach(clearTimeout);removeEventListener("resize",fit);document.body.style.overflow="";box.remove();done(open)}
   // снег
   const g=cv.getContext("2d"),S=[];let W,Hh;const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;Hh=innerHeight;cv.width=W*d;cv.height=Hh*d;g.setTransform(d,0,0,d,0,0);if(calm)draw(0)};
   for(let n=0;n<70;n++)S.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,v:.02+Math.random()*.04,p:Math.random()*6});
   function draw(t){g.clearRect(0,0,W,Hh);g.fillStyle="#fff";for(const f of S){const y=(f.y+t*f.v)%1;g.globalAlpha=.25+f.r/6;g.beginPath();g.arc(f.x*W+Math.sin(t+f.p)*14,y*(Hh+20)-10,f.r,0,7);g.fill()}}
-  fit();addEventListener("resize",fit);if(!calm)requestAnimationFrame(function f(t){if(!run)return;if(!box.classList.contains("film"))draw(t/1000);requestAnimationFrame(f)});
+  fit();addEventListener("resize",fit);if(!calm)requestAnimationFrame(function f(t){if(!run)return;draw(t/1000);requestAnimationFrame(f)});
   document.body.style.overflow="hidden";document.body.append(box);start.focus({preventScroll:true});
 }

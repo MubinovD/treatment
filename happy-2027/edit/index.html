@@ -41,7 +41,7 @@ body:has(.lb) #toast{bottom:auto;top:64px}
 .back{display:none}
 @media(max-width:800px){#app{display:block}aside{height:auto;position:static;border:0;min-height:100vh}#pl{overflow:visible}body.open aside,body:not(.open) section{display:none}.back{display:inline-flex}.g{grid-template-columns:repeat(2,1fr);gap:6px}.fg{grid-template-columns:repeat(3,1fr);gap:8px}.acts{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}.acts .btn{flex:none}body:has(#rm) section{padding-bottom:130px}body:has(#rm) #toast{bottom:90px}.bar{gap:8px}.bar .btn{padding:0 12px}}
 </style></head><body><div id="app"><p class="msg" style="grid-column:1/-1">Загружаю…</p></div><dialog id="dlg" aria-labelledby="dt"></dialog>
-<script src="../core.js?10"></script><script>
+<script src="../core.js?20"></script><script>
 const KEYHASH="721e28119f26ba600eed140e590a1c4ade39e931bf1f2141e9c1c73c824705c5";
 let RM=null,EDKEY="",P=[],C=[],cur=null,mode="in",flt="all",q="",who="all";
 const app=$("#app"),all=()=>P.filter(p=>!p.del),grps=()=>all().filter(p=>p.grp),live=()=>all().filter(p=>!p.grp).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.n-b.n),star=p=>{p.fav=p.fav?0:1;save(p)},label=p=>p.name||(p.grp?"Группа без названия":"Без имени "+p.n),has=(p,k)=>p.it.some(i=>i.k===k);
@@ -131,7 +131,7 @@ function artBox(p){const w=el("div",{class:"art"}),draw=()=>w.replaceChildren(el
 function wishBox(p){
   const films=Object.keys(CFG.films).filter(k=>k!=="all"),f=(k,n,d)=>el("label",{},n,el(k==="msg"?"textarea":"input",{placeholder:d,maxlength:k==="msg"?700:40,oninput:e=>{p[k]=e.target.value.trim();save(p)}}));
   const m=f("msg","Текст",wish({grp:p.grp})),b=f("btn","Кнопка","А вот мой подарок"),h=f("hi","Как обратиться",p.grp?"Например, Synthesis":first(p)||"Имя");h.lastChild.value=p.hi||"";m.lastChild.value=p.msg||"";b.lastChild.value=p.btn||"";
-  return el("details",{class:"wish"},el("summary",{},hello(p)+(p.msg||p.btn?" Свой текст":" Общий текст")),el("div",{},h,m,b,artBox(p),films.length?el("label",{},"Мультик",el("select",{onchange:e=>{p.film=e.target.value;save(p)}},el("option",{value:""},"Общий"),...films.map(k=>el("option",{value:k,selected:p.film===k},CFG.films[k].t||k)))):"",el("span",{class:"hint"},"Пустое поле означает общий текст. Проверить можно кнопкой «Посмотреть страницу».")));
+  return el("details",{class:"wish"},el("summary",{},hello(p)+(p.msg||p.btn?" Свой текст":" Общий текст")),el("div",{},h,m,b,artBox(p),Object.keys(CFG.films).length?el("label",{},"Мультик",el("select",{onchange:e=>{p.film=e.target.value;save(p)}},el("option",{value:""},"Общий"),...films.map(k=>el("option",{value:k,selected:p.film===k},CFG.films[k].t||k)),el("option",{value:"-",selected:p.film==="-"},"Без мультика"))):"",el("span",{class:"hint"},"Пустое поле означает общий текст. Проверить можно кнопкой «Посмотреть страницу».")));
 }
 const shrink=async(bm,max,q)=>{const s=Math.min(1,max/Math.max(bm.width,bm.height)),c=el("canvas",{width:Math.round(bm.width*s),height:Math.round(bm.height*s)}),x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(bm,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),"image/jpeg",q))};
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>"abcdefghijklmnopqrstuvwxyz012345"[b&31]).join("");
@@ -182,7 +182,7 @@ function route(){const id=location.hash.slice(1),was=cur;cur=all().find(p=>p.id=
   const h=k?[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)))].map(b=>b.toString(16).padStart(2,"0")).join(""):"";
   if(h!==KEYHASH)return app.firstChild.textContent="Страница открывается только по полной ссылке.";
   EDKEY=k;try{localStorage.bkkey=k}catch{}
-  try{[P,C]=await Promise.all([rows(`project_id=eq.${CFG.people}&select=data&limit=1000`),rows(`id=eq.${CFG.cat}&select=data`).then(r=>r[0].it)])}catch{return app.firstChild.textContent="Не получилось загрузить подборки. Обнови страницу."}
+  try{[P,C]=await Promise.all([rows(`project_id=eq.${CFG.people}&select=data&limit=1000`),rows(`id=eq.${CFG.cat}&select=data`).then(r=>r[0].it),loadFilms()])}catch{return app.firstChild.textContent="Не получилось загрузить подборки. Обнови страницу."}
   P.sort((a,b)=>a.n-b.n);{const S=new Set(C.map(i=>i.k));for(const p of P)for(const i of p.it)if(i.u&&!S.has(i.k)){S.add(i.k);C.push(i)}}
   app.replaceChildren(el("aside",{},el("div",{class:"top"},el("h1",{},"Happy 2027"),el("p",{id:"st"}),el("input",{type:"search",placeholder:"Найти по имени","aria-label":"Найти по имени",oninput:e=>{q=e.target.value;side()}}),el("div",{class:"seg",id:"who"})),el("div",{id:"pl"}),el("button",{class:"btn add",onclick:()=>{location.hash="fav"}},"Выбрать избранных"),el("button",{class:"btn add",style:"margin-top:0",onclick:add},"Добавить человека"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>newGroup()},"Создать группу"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>{location.hash="stat"}},"Статистика")),el("section",{id:"sec"}));
   if(live().some(p=>p.fav))who="fav";else if(!location.hash)history.replaceState(null,"",location.pathname+"#fav");
