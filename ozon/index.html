@@ -373,7 +373,7 @@ a{color:inherit}
 <section class="anim" id="anim-uz" data-nav="Аниматик UZ">
   <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_uz.svg" alt=""><span>Узбекистан</span><img src="a/flag_uz.svg" alt=""></div></div>
   <div class="pwrap"><p class="note" data-r>Я подготовил аниматик на нейросетях. Сейчас он очень драфтовый и показывает суть сцен, динамику и музыку. Переходы между сценами и всё остальное будет прорабатываться детальнее.</p><div class="player" data-grow>
-    <video src="a/animatic_uz.mp4?6" poster="a/animatic_uz.jpg?8" preload="none" playsinline></video>
+    <video data-hq="a/animatic_uz_hq.mp4?1" src="a/animatic_uz.mp4?6" poster="a/animatic_uz.jpg?8" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
   </div><div class="watch"><a class="gd" href="https://drive.google.com/file/d/1yAFj6bcebfMWtpuN_UBUzz72nYmhkaZx/view" target="_blank" rel="noopener"><img src="a/gdrive.png" alt="">Смотреть на Google Диске</a><a class="yt" href="https://youtu.be/ELkUsEKbGd4" target="_blank" rel="noopener">Смотреть на YouTube</a></div></div>
 </section>
@@ -475,7 +475,7 @@ a{color:inherit}
 <section class="anim kz" id="anim-kz" data-nav="Аниматик KZ">
   <div class="title-screen"><video class="tx" style="opacity:.55" data-auto src="a/tx_grain.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><video class="tx" style="opacity:.14" data-auto src="a/tx_dots.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><h2 class="ttl">АНИМАТИК</h2><div class="sub fl" data-r><img src="a/flag_kz.svg" alt=""><span>Казахстан</span><img src="a/flag_kz.svg" alt=""></div></div>
   <div class="pwrap"><p class="note" data-r>Это казахская версия. Здесь пока стоит узбекский джингл. В ролике он, конечно же, будет на казахском языке.</p><div class="player" data-grow>
-    <video src="a/animatic_kz.mp4?7" poster="a/animatic_kz.jpg?8" preload="none" playsinline></video>
+    <video data-hq="a/animatic_kz_hq.mp4?1" src="a/animatic_kz.mp4?7" poster="a/animatic_kz.jpg?8" preload="none" playsinline></video>
     <button class="play" aria-label="Смотреть аниматик со звуком"><i></i></button>
   </div><div class="watch"><a class="gd" href="https://drive.google.com/file/d/1mYNHG6xB6TWxSROMDj_VW0gCbGTmjbnt/view" target="_blank" rel="noopener"><img src="a/gdrive.png" alt="">Смотреть на Google Диске</a><a class="yt" href="https://youtu.be/v6yGbHmcFPg" target="_blank" rel="noopener">Смотреть на YouTube</a></div></div>
 </section>
@@ -982,7 +982,7 @@ for(const [f,t,n] of REFS){
 
 
 /* ---------- плееры ---------- */
-for(const p of $$(".player")){const v=$("video",p),b=$(".play",p);if(!v||!b) continue;
+for(const p of $$(".player")){const v=$("video",p),b=$(".play",p);if(!v||!b) continue;if(v.dataset.hq&&innerWidth>820) v.src=v.dataset.hq;
   b.onclick=()=>{b.hidden=true;v.controls=true;v.play()};}
 const io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){v.play().catch(()=>{})}else v.pause()}},{threshold:.25});
 for(const v of $$("video[data-auto]")) io.observe(v);
