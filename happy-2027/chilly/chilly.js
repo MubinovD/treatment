@@ -6,6 +6,7 @@
   track(ID,"open");const T=k=>say(p,k),t=(n,k,a={})=>T(k)&&el(n,a,T(k));
   const HILL='<svg class="hill" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q180 0 420 44T820 30T1000 50V200H0z" fill="#dfe9ee"/><path d="M0 104Q240 50 520 92T1000 84V200H0z" fill="#f6fafb"/></svg>';
   const CAP='<svg class="cap" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M4 34Q8 8 60 10Q240-4 500 6T940 8Q992 8 996 34Q990 52 968 40Q940 28 916 40Q886 58 856 38Q800 24 752 36Q716 60 682 36Q600 22 520 34Q476 56 436 34Q360 24 300 36Q262 62 226 36Q170 26 128 38Q96 58 66 38Q34 30 22 44Q6 50 4 34z" fill="#fff"/></svg>';
+  const ARROW='<svg viewBox="0 0 90 96" aria-hidden="true"><path d="M6 14C40 2 74 14 66 42 60 62 36 56 42 40 50 22 80 44 58 86"/><path d="M42 72Q52 80 57 88 66 78 80 74"/></svg>';
   const html=s=>{const d=el("template");d.innerHTML=s;return d.content};
   // Нить провисает дугами, перцы висят на ней через равные промежутки.
   function garland(){
@@ -58,7 +59,7 @@
     addEventListener("pointerdown",()=>{if(ac.state!=="running")ac.resume()});
   }
   const btn=el("button",{class:"snd",hidden:true,onclick:()=>{muted=!muted;ramp(master,muted?0:1,.25);btn.classList.toggle("off",muted);btn.setAttribute("aria-label",muted?"Включить звук":"Выключить звук")},"aria-label":"Выключить звук"},html('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="on" d="M15.500 9q2 3 0 6M18 6.500q4 5.500 0 11"/><path class="no" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>'));document.body.append(btn);
-  const hush=()=>{if(onAir)return;onAir=true;finish();if(vs){try{vs.stop()}catch{}vs=null}if(ac)ramp(mg,0,.5),unad();btn.hidden=true};
+  const hush=()=>{if(onAir)return;onAir=true;finish();if(vs){try{vs.stop()}catch{}vs=null}if(ac)ramp(mg,0,.5),unad();btn.hidden=true;const r=$(".ref");if(r)r.classList.add("gone")};
   const back=()=>{onAir=false;if(ac){ramp(mg,LOUD,3);btn.hidden=false}};
 
   // Текст письма проявляется по словам: за голосом, если он есть, иначе в темпе спокойного чтения.
@@ -93,7 +94,7 @@
     const film_=screen();
     m.replaceChildren(el("div",{class:"read"},garland(),
       el("section",{class:"let"},el("article",{},el("img",{class:"pp",src:"perec.webp",alt:""}),...[t("h1","l2"),t("p","l3"),t("p","l4"),t("p","l5"),t("p","l6"),t("p","l7",{class:"sig"})].filter(Boolean))),
-      film_&&el("section",{class:"film"},t("h2","l8"),film_,),
+      film_&&el("section",{class:"film"},t("h2","l8"),T("l13")&&el("p",{class:"ref"},el("span",{},T("l13")),html(ARROW)),film_),
       el("section",{class:"pics"},t("h2","l9"),el("div",{class:"pile"},...pics)),
       el("section",{class:"end"},t("h2","l10"),t("p","l11"),write_(),el("img",{class:"tree",src:"../scene/tree.webp",alt:"",loading:"lazy"}),html(HILL),el("button",{class:"again",onclick:()=>scrollTo({top:0,behavior:calm?"auto":"smooth"})},"К письму"))));
     m.querySelectorAll(".pile video").forEach(v=>io.observe(v));scrollTo(0,0);const L=$(".let article");L.addEventListener("click",()=>finish());write(L);
