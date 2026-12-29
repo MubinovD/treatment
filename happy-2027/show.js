@@ -15,7 +15,7 @@ function warmShow(p){
 function show(p,done){
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return done();
   const{au,L}=warmShow(p),at=L.length>7?FULL.slice(0,L.length):L.map((_,n)=>n*2),end=L.length>7?FINAL:L.length*2,off=FINAL-end;
-  const pile=el("div",{class:"pile"}),cap=el("div",{class:"cap"},el("h1",{},p.grp?"Вот все ваши фотки":"Вот все твои фотки"),el("p",{},p.grp?"Можете скачать любую из них":"Можешь скачать любую из них"));
+  const pile=el("div",{class:"pile"}),cap=el("div",{class:"cap"},el("h1",{},p.toon?"Это вы в мультике":p.grp?"Вот все ваши фотки":"Вот все твои фотки"),el("p",{},p.toon?"Можете скачать любой кадр":p.grp?"Можете скачать любую из них":"Можешь скачать любую из них"));
   const snd=el("button",{"aria-pressed":"false",onclick:()=>{au.muted=!au.muted;snd.textContent=au.muted?"Включить звук":"Выключить звук"}},"Выключить звук");
   const box=el("div",{class:"show",role:"dialog","aria-modal":"true","aria-label":"Слайд-шоу"},pile,cap,el("div",{class:"ctl"},snd,el("button",{onclick:stop},"Пропустить")));
   let n=0,on=true,capped=false,t0=performance.now(),live=false,sync=null;

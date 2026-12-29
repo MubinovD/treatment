@@ -41,7 +41,7 @@ body:has(.lb) #toast{bottom:auto;top:64px}
 .back{display:none}
 @media(max-width:800px){#app{display:block}aside{height:auto;position:static;border:0;min-height:100vh}#pl{overflow:visible}body.open aside,body:not(.open) section{display:none}.back{display:inline-flex}.g{grid-template-columns:repeat(2,1fr);gap:6px}.fg{grid-template-columns:repeat(3,1fr);gap:8px}.acts{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}.acts .btn{flex:none}body:has(#rm) section{padding-bottom:130px}body:has(#rm) #toast{bottom:90px}.bar{gap:8px}.bar .btn{padding:0 12px}}
 </style></head><body><div id="app"><p class="msg" style="grid-column:1/-1">Загружаю…</p></div><dialog id="dlg" aria-labelledby="dt"></dialog>
-<script src="../core.js?20"></script><script>
+<script src="../core.js?30"></script><script>
 const KEYHASH="721e28119f26ba600eed140e590a1c4ade39e931bf1f2141e9c1c73c824705c5";
 let RM=null,EDKEY="",P=[],C=[],cur=null,mode="in",flt="all",q="",who="all";
 const app=$("#app"),all=()=>P.filter(p=>!p.del),grps=()=>all().filter(p=>p.grp),live=()=>all().filter(p=>!p.grp).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.n-b.n),star=p=>{p.fav=p.fav?0:1;save(p)},label=p=>p.name||(p.grp?"Группа без названия":"Без имени "+p.n),has=(p,k)=>p.it.some(i=>i.k===k);
@@ -150,7 +150,7 @@ async function stats(S){
   const when=t=>new Date(t).toLocaleString("ru",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
   A.sort((a,b)=>Math.max(0,...b.E.map(x=>x.t))-Math.max(0,...a.E.map(x=>x.t)));
   S.replaceChildren(el("div",{class:"fh"},el("div",{},el("h2",{},"Статистика"),el("p",{},"Сколько раз каждый открыл страницу и чем забрал фото. Твои просмотры из редактора не считаются.")),el("button",{class:"btn back",onclick:()=>{location.hash="list"}},"‹ К списку")),
-    A.length?el("div",{class:"sc"},el("table",{},el("thead",{},el("tr",{},...["Кто","Открыл","Последний раз","Дошёл до фото","Архив","Выбранные","По одному","Telegram картинками","Telegram файлами","Нажал «Написать»"].map(t=>el("th",{},t)))),el("tbody",{},...A.map(({p,E})=>el("tr",{},...[label(p),c(E,"open")||"Ещё нет",E.length?when(Math.max(...E.map(x=>x.t))):"",c(E,"gift")&&"Да",c(E,"zip"),c(E,"some"),c(E,"one"),c(E,"tgp"),c(E,"tgf"),c(E,"write")&&"Да"].map(v=>el("td",{},String(v)))))))):el("p",{class:"empty"},"Пока никто не открывал страницу и ни одна ссылка не отмечена отправленной."));
+    A.length?el("div",{class:"sc"},el("table",{},el("thead",{},el("tr",{},...["Кто","Открыл","Последний раз","Включил мультик","Дошёл до фото","Архив","Выбранные","По одному","Telegram картинками","Telegram файлами","Нажал «Написать»"].map(t=>el("th",{},t)))),el("tbody",{},...A.map(({p,E})=>el("tr",{},...[label(p),c(E,"open")||"Ещё нет",E.length?when(Math.max(...E.map(x=>x.t))):"",c(E,"film")&&"Да",c(E,"gift")&&"Да",c(E,"zip"),c(E,"some"),c(E,"one"),c(E,"tgp"),c(E,"tgf"),c(E,"write")&&"Да"].map(v=>el("td",{},String(v)))))))):el("p",{class:"empty"},"Пока никто не открывал страницу и ни одна ссылка не отмечена отправленной."));
 }
 function pick(t,s,L,fn){const d=$("#dlg");d.replaceChildren(el("header",{},el("h2",{id:"dt"},t),el("p",{},s)),el("div",{class:"ls"},...L.map(p=>row(p,()=>{d.close();fn(p)}))),el("footer",{},el("button",{class:"btn",onclick:()=>d.close()},"Закрыть")));d.showModal()}
 function members(g,fresh){const d=$("#dlg");let f="";
