@@ -4,7 +4,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system
 button,input{font:inherit;color:inherit}button{cursor:pointer}img{display:block}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:9px;background:var(--card);text-decoration:none;color:inherit;white-space:nowrap}
-.tgb{gap:9px}.tgb svg{width:1.5em;height:1.5em;flex:none}
+.tgb{display:inline-grid;width:64px;height:64px;margin-top:8px;border-radius:50%;box-shadow:0 6px 18px #0003;transition:scale .2s}.tgb:hover{scale:1.08}.tgb svg{width:100%;height:100%}
 .btn:hover{border-color:#aaa59c}.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}.btn:disabled{opacity:.55;cursor:default}
 .msg{max-width:34em;margin:18vh auto;padding:0 20px;text-align:center;color:var(--mut)}
 #toast{position:fixed;z-index:50;left:50%;bottom:24px;transform:translate(-50%,20px);display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);padding:11px 16px;border-radius:10px;background:#1b1a18;color:#fff;opacity:0;pointer-events:none;transition:.2s}

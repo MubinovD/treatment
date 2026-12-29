@@ -22,8 +22,26 @@
   const load=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),music=load("muzyka.mp3"),voice=p.voice?load(voiceUrl(p.voice)):null;music.catch(()=>{});if(voice)voice.catch(()=>{});
   const LOUD=.42,UNDER=.17;let ac,master,mg,gap,vs=null,onAir=false,muted=false,vbuf=null,vbad=false;
   const ramp=(g,v,s)=>{if(!g)return;const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+s)};
-  // Шутка про рекламу: p.voice.q=[с,по] — секунды голоса, на которых музыка обрывается и возвращается.
-  const mute=(q,T)=>{gap.gain.cancelScheduledValues(0);gap.gain.setValueAtTime(1,ac.currentTime);if(q)for(const[s,a,b]of[[q[0],1,0],[q[1],0,1]]){gap.gain.setValueAtTime(a,T+s);gap.gain.linearRampToValueAtTime(b,T+s+.012)}};
+  // Шутка про рекламу: p.voice.ad=[джаз, конец слова Qand, тишина, возврат] в секундах голоса.
+  // Джаз врывается вместо тёплой музыки, после «Qand» звучит в полную силу, на «нам не платили» всё обрывается.
+  let jbuf=null,js=null;const JAZZ=.3;
+  const jazz=p.voice&&p.voice.ad?load("dzhaz.mp3"):null;if(jazz)jazz.catch(()=>{});
+  const cut=(g,T,L)=>{let v=L[0][1];g.gain.cancelScheduledValues(0);g.gain.setValueAtTime(v,ac.currentTime);for(const[s,x]of L.slice(1)){g.gain.setValueAtTime(v,T+s);g.gain.linearRampToValueAtTime(v=x,T+s+.012)}};
+  const unad=()=>{if(js){try{js.stop()}catch{}js=null}if(gap)cut(gap,0,[[0,1]])};
+  function advert(T,v){
+    const A=p.voice.ad;if(!A)return;const[a,q,z,e]=A;cut(gap,T,[[0,1],[a,0],[e,1]]);
+    if(jbuf){const g=ac.createGain();js=ac.createBufferSource();js.buffer=jbuf;js.connect(g);g.connect(master);cut(g,T,[[0,JAZZ],[q,JAZZ*2],[z,0]]);js.start(T+a);js.stop(T+z+.05)}
+    if(!calm)(function wait(){if(vs!==v)return;ac.currentTime-T<a+.12?requestAnimationFrame(wait):chocs()})();
+  }
+  // Плитка в обёртке и голая дольчатая плитка; пролёт быстрый на краях и чуть медленнее посередине.
+  const WRAP=(c,d)=>`<svg viewBox="0 0 240 104"><path d="M12 6l6 5 6-5 6 5h180l6-5 6 5 6-5v92l-6-5-6 5-6-5H30l-6 5-6-5-6 5z" fill="${c}"/><path d="M30 11h180v14H30zM30 79h180v14H30z" fill="${d}"/><path d="M30 25h180v3H30zM30 76h180v3H30z" fill="#ffc94d"/><path d="M30 11v82M210 11v82" stroke="#0003" stroke-width="3"/><text x="120" y="70" text-anchor="middle" font-family="Lobster" font-size="54" fill="#fff3dc" stroke="#0003" stroke-width="1">Qand</text><path d="M44 16h70l-22 72H44z" fill="#fff" opacity=".12"/></svg>`;
+  const BARE=`<svg viewBox="0 0 200 104"><rect x="4" y="4" width="192" height="96" rx="8" fill="#4a2413"/>${[0,1,2,3].map(x=>[0,1].map(y=>`<rect x="${11+x*45.500}" y="${11+y*42}" width="41" height="38" rx="5" fill="#6d381f"/><path d="M${15+x*45.500} ${45+y*42}v-30h33" fill="none" stroke="#9a5a37" stroke-width="3" stroke-linecap="round"/>`).join("")).join("")}</svg>`;
+  function chocs(){
+    const box=el("div",{class:"choc","aria-hidden":"true"}),W=innerWidth,H=innerHeight,s=Math.min(230,Math.max(130,W*.36)),R=WRAP("#c8161d","#8f0f15"),G=WRAP("#174049","#0f2a33"),K=[[R,.5,1,-14,0,1.25],[BARE,.16,-1,30,90,.8],[G,.72,-1,12,190,1],[BARE,.86,1,-40,280,.75],[R,.3,-1,18,390,1],[BARE,.6,1,55,500,.8],[G,.1,1,-10,590,.9],[R,.78,1,-22,700,1.15]];
+    document.body.append(box);
+    Promise.all(K.map(([h,y,d,r,t,k])=>{const n=html(h).firstChild,w=s*k;n.style.setProperty("--s",w+"px");box.append(n);const x=d>0?[-w*1.4,W/2-w/2,W+w*.4]:[W+w*.4,W/2-w/2,-w*1.4],Y=y*H-w*.25,D=H*.05;
+      return n.animate([{transform:`translate(${x[0]}px,${Y+D}px) rotate(${r-35*d}deg)`,easing:"cubic-bezier(.2,.6,.5,.9)"},{transform:`translate(${x[1]}px,${Y-D}px) rotate(${r}deg)`,easing:"cubic-bezier(.5,.1,.8,.4)"},{transform:`translate(${x[2]}px,${Y+D}px) rotate(${r+35*d}deg)`}],{duration:720,delay:t,fill:"both"}).finished})).finally(()=>box.remove());
+  }
   // Вызывается прямо в нажатии на конверт: иначе Safari не даст звук.
   function sound(){
     const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
@@ -32,12 +50,13 @@
       master=ac.createGain();master.connect(ac.destination);mg=ac.createGain();mg.gain.value=0;gap=ac.createGain();mg.connect(gap);gap.connect(master)}catch{ac=null;return}
     music.then(b=>ac.decodeAudioData(b)).then(b=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(mg);s.start();if(!onAir)ramp(mg,vs?UNDER:LOUD,2.5);btn.hidden=false}).catch(()=>{});
     if(voice)voice.then(b=>ac.decodeAudioData(b)).then(b=>{vbuf=b}).catch(()=>{vbad=true});
+    if(jazz)jazz.then(b=>ac.decodeAudioData(b)).then(b=>{jbuf=b}).catch(()=>{});
     document.addEventListener("visibilitychange",()=>document.hidden?ac.suspend():ac.resume());
     addEventListener("pointerdown",()=>{if(ac.state!=="running")ac.resume()});
   }
   const btn=el("button",{class:"snd",hidden:true,onclick:()=>{muted=!muted;ramp(master,muted?0:1,.25);btn.classList.toggle("off",muted);btn.setAttribute("aria-label",muted?"Включить звук":"Выключить звук")},"aria-label":"Выключить звук"},html('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="on" d="M15.500 9q2 3 0 6M18 6.500q4 5.500 0 11"/><path class="no" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>'));document.body.append(btn);
-  const hush=()=>{if(onAir)return;onAir=true;finish();if(vs){try{vs.stop()}catch{}vs=null}if(ac)ramp(mg,0,.5),mute();btn.hidden=true};
-  const back=()=>{onAir=false;if(ac){ramp(mg,LOUD,3);btn.hidden=false}const n=$(".hint");if(n&&n.hidden){n.hidden=false;n.scrollIntoView({block:"nearest",behavior:calm?"auto":"smooth"})}};
+  const hush=()=>{if(onAir)return;onAir=true;finish();if(vs){try{vs.stop()}catch{}vs=null}if(ac)ramp(mg,0,.5),unad();btn.hidden=true};
+  const back=()=>{onAir=false;if(ac){ramp(mg,LOUD,3);btn.hidden=false}};
 
   // Текст письма проявляется по словам: за голосом, если он есть, иначе в темпе спокойного чтения.
   let words=[],finish=()=>{};
@@ -48,7 +67,7 @@
     let follow=true,last=0;const stop=()=>{follow=false};for(const e of["wheel","touchmove","keydown"])addEventListener(e,stop,{passive:true,once:true});
     const go=()=>{if(onAir)return;
       let t0=performance.now(),dur=at/21;
-      if(ac&&ac.state==="running"&&vbuf&&!onAir){vs=ac.createBufferSource();vs.buffer=vbuf;vs.connect(master);const v=vs;v.onended=()=>{if(vs===v){vs=null;finish();if(!onAir)ramp(mg,LOUD,2.5)}};ramp(mg,UNDER,.8);{const T=ac.currentTime+.02;v.start(T);mute(p.voice.q,T)}dur=vbuf.duration;t0=null;const W=p.voice.t;if(W&&W.length===words.length){words.forEach((w,i)=>{w[1]=W[i]});at=dur}}
+      if(ac&&ac.state==="running"&&vbuf&&!onAir){vs=ac.createBufferSource();vs.buffer=vbuf;vs.connect(master);const v=vs;v.onended=()=>{if(vs===v){vs=null;finish();if(!onAir)ramp(mg,LOUD,2.5)}};ramp(mg,UNDER,.8);{const T=ac.currentTime+.02;v.start(T);advert(T,v)}dur=vbuf.duration;t0=null;const W=p.voice.t;if(W&&W.length===words.length){words.forEach((w,i)=>{w[1]=W[i]});at=dur}}
       const a0=ac?ac.currentTime:0;
       (function step(now){if(!words.length)return;show((t0===null?ac.currentTime-a0:(now-t0)/1e3)/dur*at+.01);
         // Письмо длиннее экрана: страница сама едет за строкой, пока человек не начал листать.
@@ -61,7 +80,7 @@
   let once=false;
   function open(){if(once)return;once=true;sound();track(ID,"gift");shut.classList.add("open");setTimeout(()=>shut.classList.add("gone"),calm?0:1650);setTimeout(read,calm?0:2050)}
 
-  const write_=()=>tgLink("btn",T("l12"),()=>track(ID,"write"));
+  const write_=()=>tgLink(()=>track(ID,"write"));
   function read(){
     const P=[["ariel","v",4/5,-3],["nastya","i",16/9,2.5],["ulybka","v",16/9,-2],["svitshot","i",7/4,3.5],["stol","v",16/9,-2.5]];
     const big=(k,v)=>{const d=el("dialog",{id:"big","aria-label":"Просмотр"},v?el("video",{src:k+".mp4",poster:k+".jpg",playsinline:true,autoplay:true,loop:true,controls:true}):el("img",{src:k+".jpg",alt:""}),el("button",{class:"btn",onclick:()=>d.close()},"Закрыть"));if(v)d.firstChild.muted=true;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()};
@@ -71,7 +90,7 @@
     const film_=screen();
     m.replaceChildren(el("div",{class:"read"},garland(),
       el("section",{class:"let"},el("article",{},el("img",{class:"pp",src:"perec.webp",alt:""}),...[t("h1","l2"),t("p","l3"),t("p","l4"),t("p","l5"),t("p","l6"),t("p","l7",{class:"sig"})].filter(Boolean))),
-      film_&&el("section",{class:"film"},t("h2","l8"),film_,T("l13")&&el("div",{class:"hint",hidden:true},el("p",{},T("l13")),write_())),
+      film_&&el("section",{class:"film"},t("h2","l8"),film_,),
       el("section",{class:"pics"},t("h2","l9"),el("div",{class:"pile"},...pics)),
       el("section",{class:"end"},t("h2","l10"),t("p","l11"),write_(),el("img",{class:"tree",src:"../scene/tree.webp",alt:"",loading:"lazy"}),html(HILL),el("button",{class:"again",onclick:()=>scrollTo({top:0,behavior:calm?"auto":"smooth"})},"К письму"))));
     m.querySelectorAll(".pile video").forEach(v=>io.observe(v));scrollTo(0,0);const L=$(".let article");L.addEventListener("click",()=>finish());write(L);
