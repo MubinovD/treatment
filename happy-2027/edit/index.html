@@ -50,7 +50,7 @@ let RM=null,EDKEY="",P=[],C=[],cur=null,mode="in",flt="all",q="",who="all";
 const app=$("#app"),all=()=>P.filter(p=>!p.del),grps=()=>all().filter(p=>p.grp),live=()=>all().filter(p=>!p.grp).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.n-b.n),star=p=>{p.fav=p.fav?0:1;save(p)},label=p=>p.name||(p.grp?"Группа без названия":"Без имени "+p.n),has=(p,k)=>p.it.some(i=>i.k===k);
 const seeUrl=p=>{const u=link(p);return u+(u.includes("?")?"&":"?")+"me=1"};
 // Мессенджеры помнят карточку по полному адресу. Поменялась карточка — увеличить номер, и новые ссылки покажут свежую. Chilly уже отправлено, его адрес прежний.
-const CARD="?2";
+const CARD="?3";
 const link=p=>p.page?new URL("../"+p.page+"/"+(p.page==="chilly"?"":CARD),location.href.split(/[?#]/)[0]).href:new URL(p.slug?"../"+p.slug+"/"+CARD:(CFG.site||"../")+"?p="+p.id,location.href.split(/[?#]/)[0]).href;
 const pend=new Map;let busy=0;
 addEventListener("beforeunload",e=>{if(pend.size||busy)e.preventDefault()});
