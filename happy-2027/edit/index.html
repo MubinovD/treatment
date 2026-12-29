@@ -40,13 +40,14 @@ body:has(.lb) #toast{bottom:auto;top:64px}
 .sc{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--mut);font-size:14px}tr:last-child td{border:0}
 .back{display:none}
 @media(max-width:800px){#app{display:block}aside{height:auto;position:static;border:0;min-height:100vh}#pl{overflow:visible}body.open aside,body:not(.open) section{display:none}.back{display:inline-flex}.g{grid-template-columns:repeat(2,1fr);gap:6px}.fg{grid-template-columns:repeat(3,1fr);gap:8px}.acts{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}.acts .btn{flex:none}body:has(#rm) section{padding-bottom:130px}body:has(#rm) #toast{bottom:90px}.bar{gap:8px}.bar .btn{padding:0 12px}}
-.wish summary small{color:var(--mut);font-size:14px;margin-left:6px}.wish h3{margin:14px 0 0;font-size:16px}.wish .seg{display:flex;justify-self:start}.wish div.seg{padding:3px;gap:0}.wish .sv{color:var(--ok);font-size:14px;min-height:20px}.wish .er{color:var(--acc);font-size:14px}.wish .yv{display:block;padding:0;width:min(100%,480px);aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#111}.wish .yv iframe{display:block;width:100%;height:100%;border:0}.wish .in2{display:flex;gap:8px;padding:0}.wish .in2 input{flex:1;min-width:0}.wish .fd{display:grid;gap:4px;padding:0}.wish .fd textarea{min-height:76px}.wish .fd button{justify-self:start;border:0;background:none;padding:6px 0;color:var(--mut);font-size:14px;text-decoration:underline;text-underline-offset:3px}.top .cm{width:100%;margin-top:8px}
+.wish summary small{color:var(--mut);font-size:14px;margin-left:6px}.wish h3{margin:14px 0 0;font-size:16px}.wish .seg{display:flex;justify-self:start}.wish div.seg{padding:3px;gap:0}.wish .sv{color:var(--ok);font-size:14px;min-height:20px}.wish .er{color:var(--acc);font-size:14px}.wish .yv{display:block;padding:0;width:min(100%,480px);aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#111}.wish .yv iframe{display:block;width:100%;height:100%;border:0}.wish .in2{display:flex;gap:8px;padding:0}.wish .in2 input{flex:1;min-width:0}.wish .fd{display:grid;gap:4px;padding:0}.wish .fd textarea{min-height:76px;field-sizing:content}.wish .fd button{justify-self:start;border:0;background:none;padding:6px 0;color:var(--mut);font-size:14px;text-decoration:underline;text-underline-offset:3px}.top .cm{width:100%;margin-top:8px}
 </style></head><body><div id="app"><p class="msg" style="grid-column:1/-1">Загружаю…</p></div><dialog id="dlg" aria-labelledby="dt"></dialog>
-<script src="../core.js?34"></script><script>
+<script src="../core.js?35"></script><script>
 const KEYHASH="721e28119f26ba600eed140e590a1c4ade39e931bf1f2141e9c1c73c824705c5";
 let RM=null,EDKEY="",P=[],C=[],cur=null,mode="in",flt="all",q="",who="all";
 const app=$("#app"),all=()=>P.filter(p=>!p.del),grps=()=>all().filter(p=>p.grp),live=()=>all().filter(p=>!p.grp).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.n-b.n),star=p=>{p.fav=p.fav?0:1;save(p)},label=p=>p.name||(p.grp?"Группа без названия":"Без имени "+p.n),has=(p,k)=>p.it.some(i=>i.k===k);
-const link=p=>new URL((CFG.site||"../")+"?p="+p.id,location.href.split(/[?#]/)[0]).href;
+const seeUrl=p=>link(p)+(p.page?"?":"&")+"me=1";
+const link=p=>p.page?new URL("../"+p.page+"/",location.href.split(/[?#]/)[0]).href:new URL((CFG.site||"../")+"?p="+p.id,location.href.split(/[?#]/)[0]).href;
 const pend=new Map;let busy=0;
 addEventListener("beforeunload",e=>{if(pend.size||busy)e.preventDefault()});
 function save(p){clearTimeout(pend.get(p));pend.set(p,setTimeout(()=>flush(p),350))}
@@ -63,7 +64,7 @@ function toggle(p,i){
   if(p.grp){const on=has(p,i.k),x=k=>k!==i.k;if(on){p.add=p.add.filter(x);if(union(p).has(i.k))p.rem.push(i.k)}else{p.rem=p.rem.filter(x);if(!union(p).has(i.k))p.add.push(i.k)}regroup(p);save(p);return!on}
   const on=tog(p,i);touch(p);return on}
 function tog(p,i){const on=has(p,i.k);if(on)p.it=p.it.filter(x=>x.k!==i.k);else{p.it.push(i);sort(p)}p.uns=(p.uns||[]).filter(k=>k!==i.k);save(p);return!on}
-function row(p,fn){return el("button",{class:"row","aria-current":p===cur?"true":null,onclick:fn},el("img",{src:face(p),alt:"",loading:"lazy"}),el("span",{style:"min-width:0"},el("b",{class:p.name?"":"no"},label(p)),p.sent?el("small",{},"Отправлено"):p.grp?el("small",{style:"color:var(--mut)"},plural(live().filter(x=>p.mem.includes(x.id)).length,"человек","человека","человек")):null),el("i",{},String(p.it.length)))}
+function row(p,fn){return el("button",{class:"row","aria-current":p===cur?"true":null,onclick:fn},el("img",{src:face(p),alt:"",loading:"lazy"}),el("span",{style:"min-width:0"},el("b",{class:p.name?"":"no"},label(p)),p.sent?el("small",{},"Отправлено"):p.page?el("small",{style:"color:var(--mut)"},"Страница-письмо"):p.grp?el("small",{style:"color:var(--mut)"},plural(live().filter(x=>p.mem.includes(x.id)).length,"человек","человека","человек")):null),el("i",{},String(p.it.length)))}
 function starB(p,fn){return el("button",{class:"st","aria-pressed":String(!!p.fav),"aria-label":(p.fav?"Убрать из избранных: ":"В избранные: ")+label(p),title:p.fav?"Убрать из избранных":"В избранные",onclick:()=>{star(p);fn()}},p.fav?"★":"☆")}
 function side(){
   const L=live(),F=L.filter(p=>p.fav),s=q.toLowerCase();if(!F.length&&who==="fav")who="all";
@@ -112,19 +113,19 @@ function main(keep){
     el("div",{class:"ph"},el("button",{class:"btn back",onclick:()=>{location.hash=""}},"‹ К списку"),el("img",{src:face(p),alt:""}),nm,p.grp?null:starB(p,()=>{side();main(true)})),
     el("div",{class:"acts",style:"margin-bottom:12px"},
       el("button",{class:"btn main",onclick:()=>send(p)},"Отправить ссылку"),
-      el("a",{class:"btn",href:link(p)+"&me=1",target:"_blank",rel:"noopener"},"Посмотреть страницу"),
+      el("a",{class:"btn",href:seeUrl(p),target:"_blank",rel:"noopener"},"Посмотреть страницу"),
       el("button",{class:"btn",onclick:()=>{p.sent=p.sent?0:Date.now();save(p);side();main(true)}},p.sent?"Снять отметку «Отправлено»":"Отметить отправленным"),
       p.grp?null:el("button",{class:"btn",onclick:()=>toGroup(p)},"В группу"),
       p.grp?null:el("button",{class:"btn",onclick:()=>merge(p)},"Объединить"),
       el("button",{class:"btn",onclick:()=>{p.del=1;save(p);touch(p);const id=p.id;location.hash="list";side();toast("Из списка убрано: "+label(p),"Вернуть",()=>{delete p.del;save(p);touch(p);location.hash=id;side()})}},p.grp?"Убрать группу":"Убрать человека")),
-    p.grp?el("div",{class:"mem"},...live().filter(x=>p.mem.includes(x.id)).map(x=>el("span",{class:"chip"},el("img",{src:face(x),alt:""}),el("a",{href:"#"+x.id},label(x)),el("button",{"aria-label":"Убрать из группы: "+label(x),title:"Убрать из группы",onclick:()=>{p.mem=p.mem.filter(k=>k!==x.id);regroup(p);save(p);side();main(true)}},"✕"))),el("button",{class:"btn"+(p.mem.length?"":" main"),onclick:()=>members(p)},p.mem.length?"Добавить людей":"Выбрать людей по лицам")):"",
+    p.grp&&!p.page?el("div",{class:"mem"},...live().filter(x=>p.mem.includes(x.id)).map(x=>el("span",{class:"chip"},el("img",{src:face(x),alt:""}),el("a",{href:"#"+x.id},label(x)),el("button",{"aria-label":"Убрать из группы: "+label(x),title:"Убрать из группы",onclick:()=>{p.mem=p.mem.filter(k=>k!==x.id);regroup(p);save(p);side();main(true)}},"✕"))),el("button",{class:"btn"+(p.mem.length?"":" main"),onclick:()=>members(p)},p.mem.length?"Добавить людей":"Выбрать людей по лицам")):"",
     filmBox(p),wishBox(p),
-    el("div",{class:"bar"},seg([["in",`В подборке ${p.it.length}`,"cin"],["all","Добавить фото"]],mode,k=>{mode=k;main()}),
+    p.page?"":el("div",{class:"bar"},seg([["in",`В подборке ${p.it.length}`,"cin"],["all","Добавить фото"]],mode,k=>{mode=k;main()}),
       mode==="all"?seg([["all","Все"],["1","День 1"],["2","День 2"],["fav","С избранными"],["none","Ни у кого"]],flt,k=>{flt=k;main()}):"",
       mode==="in"&&p.it.length>1&&!RM?el("button",{class:"btn",onclick:()=>{RM=new Set;main(true)}},"Убрать несколько"):"",
       el("label",{class:"btn"},"Загрузить свои",el("input",{type:"file",multiple:true,accept:"image/*",style:"position:absolute;opacity:0;width:1px;height:1px",onchange:e=>upload(p,[...e.target.files])})),
       el("span",{class:"hint"},mode==="in"?RM?"Нажимай на лишние фото, потом «Убрать»":p.grp?"Корона: главное фото, одно. Сердце: удачные, идут следом. Крестик убирает.":"Корона: главное фото, одно. Сердце: удачные, идут следом. Маски: для мультика, без них возьму корону. Крестик убирает.":"Плюс добавляет, галочка убирает")),
-    list.length?el("div",{class:"g"},...list.map((i,n)=>tile(i,n,list))):el("p",{class:"empty"},mode==="in"?p.grp&&!p.mem.length?"Выбери людей, и сюда соберутся все их фото.":"В подборке пусто. Открой «Добавить фото».":"Таких фото нет."));
+    p.page?"":list.length?el("div",{class:"g"},...list.map((i,n)=>tile(i,n,list))):el("p",{class:"empty"},mode==="in"?p.grp&&!p.mem.length?"Выбери людей, и сюда соберутся все их фото.":"В подборке пусто. Открой «Добавить фото».":"Таких фото нет."));
   scrollTo(0,keep?y:0);
 }
 function artBox(p){const w=el("div",{class:"art"}),draw=()=>w.replaceChildren(el("span",{},"Картинка в поздравлении"),p.art?el("img",{src:artUrl(p.art),alt:""}):"",
@@ -154,6 +155,8 @@ function common(S){const L=all().filter(p=>p.hero&&!p.yt&&p.film!=="-"&&!ownFilm
   S.replaceChildren(el("div",{class:"fh"},el("div",{},el("h2",{},"Общий мультик"),el("p",{},"Играет у тех, у кого нет своего"+(L.length?": "+L.map(label).join(", "):"")+".")),el("button",{class:"btn back",onclick:()=>{location.hash="list"}},"‹ К списку")),
     el("div",{class:"wish",style:"padding-top:14px"},el("div",{},ytField(()=>CFG.set.yt||"",id=>{CFG.set.yt=id;saveSet()},"Ссылки нет, играет наш файл."),el("span",{class:"sv",role:"status"}))))}
 function wishBox(p){
+  if(p.page){let s="";const F=[];for(const k in LX){const[g,n,,t]=LX[k];if(g!==s)F.push(el("h3",{},s=g));F.push(txField(p,k,n,t))}
+    return box("text","Тексты","все сообщения страницы",el("span",{class:"hint"},"Правь любое сообщение. Если стереть текст, он не покажется."),...F,el("span",{class:"sv",role:"status"}))}
   const f=(k,n,d,tag,max)=>el("label",{},n,el(tag,{placeholder:d,maxlength:max,oninput:e=>{p[k]=e.target.value.trim();save(p)}}));
   const m=f("msg","Поздравление",wish({grp:p.grp}),"textarea",700),h=f("hi","Как обратиться",p.grp?"Например, Synthesis":first(p)||"Имя","input",40);h.lastChild.value=p.hi||"";m.lastChild.value=p.msg||"";
   const mode2=seg([[0,"Автоматически"],[1,"Вручную"]],p.man?1:0,v=>{if(v)p.man=1;else delete p.man;save(p);main(true)});
@@ -201,7 +204,7 @@ function toGroup(p){const d=$("#dlg"),G=grps();
 function merge(p){pick("Это тот же человек, что и…","Фото перейдут к выбранному человеку, эта карточка исчезнет.",live().filter(x=>x!==p),x=>{
   const it=x.it,un=x.uns||[],nm=x.name,old={like:x.like||[],ref:x.ref||[],top:x.top||""};for(const m of["like","ref"])x[m]=[...new Set([...old[m],...(p[m]||[])])];x.top=x.top||p.top||"";x.it=[...it,...p.it.filter(i=>!has(x,i.k))];sort(x);x.uns=[...new Set([...un,...(p.uns||[])])];x.name=x.name||p.name;const fv=x.fav;x.fav=x.fav||p.fav;p.del=1;save(x);save(p);const gs=grps().filter(g=>g.mem.includes(p.id)).map(g=>[g,g.mem]);gs.forEach(([g,m])=>{g.mem=[...new Set(m.map(k=>k===p.id?x.id:k))];regroup(g);save(g)});touch(x);location.hash=x.id;side();
   toast("Объединено: "+label(x),"Отменить",()=>{Object.assign(x,old);x.it=it;x.uns=un;x.name=nm;x.fav=fv;delete p.del;save(x);save(p);gs.forEach(([g,m])=>{g.mem=m;regroup(g);save(g)});touch(x);location.hash=p.id;side();main()})})}
-async function send(p){if(!p.it.length)return toast("В подборке нет фото");
+async function send(p){if(!p.it.length&&!film(p)&&!ytOf(p))return toast("В подборке нет фото");
   const u=link(p),text=p.grp?`Привет${hi(p)?", "+hi(p):""}! С наступающим! У меня для вас подарок:`:`${hi(p)?hi(p)+", привет":"Привет"}! С наступающим! У меня для тебя подарок:`;
   if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({text,url:u})}catch{return}}
   else{try{await navigator.clipboard.writeText(text+"\n"+u);toast("Сообщение со ссылкой скопировано")}catch{prompt("Скопируй ссылку",u);return}}
