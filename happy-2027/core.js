@@ -11,6 +11,7 @@ const CFG={
   // Мультики: строка базы, ключ → {f: файл на R2, t: название}. all — общий, свой человеку задаётся полем film.
   // Замена ролика: новый файл и новое имя в строке, ссылки людей не меняются.
   filmRow:"hfilms",films:{},
+  setRow:"hset",set:{}, // настройки из редактора: yt — ролик YouTube вместо общего мультика
   tg:"mubinov_2027_bot", // имя Telegram-бота без @; пусто — кнопки нет
   me:"damir_mubinov", // Telegram Дамира для кнопки «Написать Дамиру»
   orig:"https://pub-f37b8c446223468abc322ea17ec6765a.r2.dev" // оригиналы на Cloudflare R2; если не отвечает, берём с Яндекс.Диска
@@ -48,13 +49,48 @@ function track(id,e,n){if(quiet())return;const x=[...crypto.getRandomValues(new 
 const artUrl=a=>`${CFG.orig}/p/${a.k}-${a.r}.jpg`;
 // Мультик этого человека либо общий; film:"-" — без мультика.
 const film=p=>{const f=p.film==="-"?0:CFG.films[p.film]||CFG.films.all;return f&&/^film\/[\w-]+\.mp4$/.test(f.f)?CFG.orig+"/"+f.f:""};
-const loadFilms=()=>rows(`id=eq.${CFG.filmRow}&select=data`).then(r=>{CFG.films=r[0]||{}}).catch(()=>{});
+const loadFilms=()=>Promise.all([["filmRow","films"],["setRow","set"]].map(([r,k])=>rows(`id=eq.${CFG[r]}&select=data`).then(x=>{CFG[k]=x[0]||{}}).catch(()=>{})));
+// YouTube вместо файла: своя ссылка человека (p.yt), иначе ссылка общего мультика, если у человека играет общий.
+const YID=/^[\w-]{11}$/,ownFilm=p=>!!(p.film&&p.film!=="all"&&CFG.films[p.film]);
+const ytOf=p=>{const y=p.yt||(p.film==="-"||ownFilm(p)?"":CFG.set.yt);return YID.test(y||"")?y:""};
+const ytId=s=>{s=s.trim();if(YID.test(s))return s;const m=s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:.*?[?&]v=|(?:shorts|embed|live|v)\/))([\w-]{11})(?![\w-])/i);return m?m[1]:""};
+let ytApi;const ytLoad=()=>ytApi||(ytApi=new Promise((ok,no)=>{if(YTP())return ok();window.onYouTubeIframeAPIReady=ok;document.head.append(el("script",{src:"https://www.youtube.com/iframe_api",onerror:()=>{ytApi=null;no()}}))}));
+const YTP=()=>window.YT&&window.YT.Player;
+// Без referrerpolicy YouTube отвечает ошибкой 153: на странице стоит no-referrer.
+const ytFrame=id=>el("iframe",{src:`https://www.youtube.com/embed/${id}?`+new URLSearchParams({enablejsapi:1,playsinline:1,rel:0,iv_load_policy:3,hl:"ru",origin:location.origin}),title:"Мультик",allow:"autoplay; encrypted-media; picture-in-picture; fullscreen",allowfullscreen:true,referrerpolicy:"strict-origin-when-cross-origin"});
+// on: ready, state, error. Возвращает проигрыватель или null, если YouTube недоступен.
+const ytPlayer=(node,on)=>ytLoad().then(()=>node.isConnected?new(YTP())(node,{events:{onReady:on.ready||(()=>{}),onStateChange:e=>on.state&&on.state(e.data),onError:e=>on.error(e.data)}}):null,()=>{on.error(0);return null});
 // Обращение: поле hi, иначе первое слово имени («Камила продюсер» → «Камила»).
 // Подписана только должность («Гафер») — обращения нет.
 const ROLE=/^(оператор|гафер|грип|грим|механик|кастинг|осветитель|плейб|камермен|продюсер|режисс)/i,first=p=>{const w=(p.name.match(/\p{L}+/u)||[""])[0];return ROLE.test(w)?"":w},hi=p=>p.hi||(p.grp?"":first(p));
 const hello=p=>"Привет"+(hi(p)?", "+hi(p):"")+"!";
 const wish=p=>p.msg||(p.grp?"В этом году мы много работали вместе, и это было незабываемо. Желаю вам в новом году больше светлых моментов. Надеюсь, некоторые из них получится разделить с вами.":"В этом году мы много работали вместе, и это было незабываемо. Желаю тебе в новом году больше светлых моментов. Надеюсь, некоторые из них получится разделить с тобой.");
 
+// Все сообщения страницы. Автоматически текст считается здесь; в ручном режиме (p.man) берётся p.tx[ключ], если он задан.
+// Пустой ручной текст прячет сообщение, у кнопок (b) пустого текста не бывает.
+const TX={
+  hello:["Приветствие","Заголовок",p=>hello(p)],
+  wish:["Приветствие","Поздравление",p=>wish(p),"t"],
+  from:["Приветствие","Подпись внизу",()=>"Поздравление от Дамира"],
+  g1:["Первый подарок","Заголовок",()=>"У меня есть подарок"],
+  g1t:["Первый подарок","Подпись",p=>(p.yt||ownFilm(p)?`Мультик специально для ${p.grp?"вас":"тебя"}. `:"Мультик про нашу съёмку. ")+(p.grp?"Нажмите":"Нажми")+"\u00a0на\u00a0play","t"],
+  g0:["Первый подарок","Кнопка подарка",p=>p.btn||"А вот мой подарок","b"],
+  skip:["Первый подарок","Кнопка внизу справа",p=>p.it.length?"Сразу к фото":"Пропустить","b"],
+  thx:["После мультика","Заголовок, если досмотрели",()=>"Спасибо за просмотр!"],
+  joke:["После мультика","Текст, если досмотрели",()=>"Надеюсь, в 2027-м у нас будет много настоящих съёмок, а не ИИ-мультиков типа этого.","t"],
+  miss:["После мультика","Заголовок, если пропустили",()=>"И это ещё не всё!"],
+  g2:["После мультика","Второй подарок",p=>p.it.length?"У меня есть ещё один подарок":""],
+  g2b:["После мультика","Кнопка",p=>p.it.length?"Открыть подарок":"И ещё пара слов","b"],
+  s1:["Слайд-шоу","Заголовок",p=>p.toon?"Это вы в мультике":p.grp?"Вот все ваши фотки":"Вот все твои фотки"],
+  s2:["Слайд-шоу","Подпись",p=>p.toon?"Можете скачать любой кадр":p.grp?"Можете скачать любую из них":"Можешь скачать любую из них"],
+  ph:["Страница с фото","Заголовок",p=>p.toon?"Кадры из мультика":"Моменты со съёмок"],
+  pht:["Страница с фото","Подпись",p=>p.it.length<=4?`Фоток с ${p.grp?"вами":"тобой"} немного. Похоже, всё время уходило на работу.`:p.toon?`${plural(p.it.length,"кадр","кадра","кадров")} с вами на память.`:`${photos(p.it.length)}. Скачиваются в исходном качестве.`,"t"],
+  b0:["Спасибо в конце","Заголовок",()=>"Спасибо!"],
+  b1:["Спасибо в конце","Текст",p=>bye(p)[0],"t"],
+  b2:["Спасибо в конце","Просьба написать",p=>bye(p)[1],"t"],
+  b3:["Спасибо в конце","Кнопка",()=>"Написать Дамиру","b"]
+};
+const say=(p,k)=>{const v=p.man&&p.tx?p.tx[k]:null,a=TX[k][2](p);return typeof v!=="string"||TX[k][3]==="b"&&!v.trim()?a:v.trim()};
 const bye=p=>[p.grp?"Очень рад, что этот год мы провели вместе. С Новым годом!":"Очень рад, что в этом году мы работали вместе. С Новым годом!",`${hi(p)?hi(p)+", н":"Н"}апиши${p.grp?"те":""} мне, как ${p.grp?"вам":"тебе"} моё шоу.`];
 
 // Просмотр: стрелки, свайп, нажатие увеличивает. Смотрим лёгкую копию 2048 px, оригинал только скачивается.

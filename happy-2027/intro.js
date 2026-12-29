@@ -10,38 +10,50 @@ const CAP=`<svg class="cap" viewBox="0 0 1000 60" preserveAspectRatio="none" ari
 const FIG={clients:" crowd",abstract:" crowd",aktery:" pair"};
 
 function intro(p,done){
-  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,A=p.art,F=film(p),G=p.grp,T=[];
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,A=p.art,F=film(p),Y=ytOf(p),T=[];
   const later=(s,f)=>T.push(setTimeout(f,calm?0:s*1000));
-  // hero — мультяшный герой этого человека с именем на фоне (scene/hero/). Своя версия ролика или общая — разная подпись.
-  const HERO=/^[a-z]+$/.test(p.hero||""),mine=p.film&&p.film!=="all"&&CFG.films[p.film];
-  const h=el("h1",{class:"later"},hello(p)),text=el("p",{class:"later"},wish(p)),logo=p.logo&&el("img",{class:"logo later",src:"logo/"+p.logo,alt:""});
-  const one=el("div",{class:"gift1 later"},F?el("button",{class:"play"+(HERO?" hero":""),onclick:play},el("span",{class:"pic"},HERO&&el("img",{src:`scene/hero/${p.hero}.webp`,alt:"",width:720,height:405}),el("i",{"aria-hidden":"true"})),el("span",{},el("b",{},"У меня есть подарок"),mine?`Мультик специально для ${G?"вас":"тебя"}. `:"Мультик про нашу съёмку. ",el("span",{class:"nb"},G?"Нажмите на play":"Нажми на play"))):el("button",{class:"open",onclick:()=>end(true)},p.btn||"А вот мой подарок"));
-  const joke=el("p",{class:"gone"},"Надеюсь, в 2027-м у нас будет много настоящих съёмок, а не ИИ-мультиков типа этого.");
-  const two=el("div",{class:"gone gift2"},p.it.length?el("b",{},"У меня есть ещё один подарок"):"",el("button",{class:"open",onclick:()=>end(true)},p.it.length?"Открыть подарок":"И ещё пара слов"));
-  const skip=el("button",{class:"skip",onclick:()=>box.classList.contains("film")?after():end(false)},p.it.length?"Сразу к фото":"Пропустить");
+  // hero — мультяшный герой этого человека с именем на фоне (scene/hero/).
+  const HERO=/^[a-z]+$/.test(p.hero||"");
+  const h=el("h1",{class:"later"},say(p,"hello")),text=el("p",{class:"later"},say(p,"wish")),logo=p.logo&&el("img",{class:"logo later",src:"logo/"+p.logo,alt:""});
+  const one=el("div",{class:"gift1 later"},F||Y?el("button",{class:"play"+(HERO?" hero":""),onclick:play},el("span",{class:"pic"},HERO&&el("img",{src:`scene/hero/${p.hero}.webp`,alt:"",width:720,height:405}),el("i",{"aria-hidden":"true"})),el("span",{},el("b",{},say(p,"g1")),say(p,"g1t"))):el("button",{class:"open",onclick:()=>end(true)},say(p,"g0")));
+  const joke=el("p",{class:"gone"},say(p,"joke"));
+  const two=el("div",{class:"gone gift2"},say(p,"g2")?el("b",{},say(p,"g2")):"",el("button",{class:"open",onclick:()=>end(true)},say(p,"g2b")));
+  const skip=el("button",{class:"skip",onclick:()=>box.classList.contains("film")?after():end(false)},say(p,"skip"));
   const set=el("div",{class:"set"}),cv=el("canvas",{"aria-hidden":"true"});
   if(A){set.classList.add("art");set.append(el("img",{src:artUrl(A),alt:"",width:A.w,height:A.h}))}
-  else set.innerHTML=`<div class="tree"><img src="scene/tree.webp" alt="" width="732" height="991"><u></u>${LIGHTS}</div>${HERO?`<img class="me${FIG[p.hero]||""}" src="scene/fig/${p.hero}.webp" alt="">`:""}${SNOW}<p class="from">Поздравление от Дамира</p>`;
+  else set.innerHTML=`<div class="tree"><img src="scene/tree.webp" alt="" width="732" height="991"><u></u>${LIGHTS}</div>${HERO?`<img class="me${FIG[p.hero]||""}" src="scene/fig/${p.hero}.webp" alt="">`:""}${SNOW}<p class="from"></p>`;
+  if(!A)set.lastChild.textContent=say(p,"from");
   const box=el("div",{class:"in",role:"dialog","aria-modal":"true","aria-label":"Поздравление"},cv,set,el("div",{class:"say"},h,text,joke,logo,one,two),skip);
-  let vid,frame,run=true;
+  let vid,yt,tube,frame,wait,run=true;
   // Ролик начинает грузиться ещё во время поздравления. Кадр 16:9 всегда виден целиком.
-  if(F){
+  if(F||Y){
+    frame=el("div",{class:"frame"});frame.innerHTML=`<div class="wood"></div>${CAP}${BULBS}`;box.insertBefore(frame,box.lastChild);
+    if(!Y)file();
+  }
+  function file(){
     vid=el("video",{src:F,playsinline:true,preload:"auto"});vid.onwaiting=()=>frame.classList.add("wait");vid.onplaying=()=>frame.classList.remove("wait","stop");vid.onpause=()=>{if(vid&&!vid.ended)frame.classList.add("stop")};
     vid.onclick=()=>vid.paused?vid.play().catch(()=>{}):vid.pause();
-    frame=el("div",{class:"frame"});frame.innerHTML=`<div class="wood"></div>${CAP}${BULBS}`;
     frame.append(el("div",{class:"scr"},vid,el("p",{class:"load",role:"status"},"Загружаю мультик…"),el("button",{class:"go2","aria-label":"Продолжить",onclick:()=>vid.play().catch(()=>{})})),
       el("button",{class:"full",onclick:()=>{const f=vid.requestFullscreen?vid.requestFullscreen():vid.webkitEnterFullscreen&&vid.webkitEnterFullscreen();f&&f.catch&&f.catch(()=>{})}},"На весь экран"));
-    box.insertBefore(frame,box.lastChild);
   }
-  function play(){box.classList.add("film");skip.textContent="Пропустить";track(p.id,"film");vid.onended=after;vid.onerror=after;if(vid.error)return after();vid.play().catch(e=>{if(e.name!=="AbortError")frame&&frame.classList.add("stop")})}
+  // YouTube в той же рамке. Не открылся или не даёт встроить ролик — играет наш файл.
+  let bad=false,ready=false;
+  function mkTube(){
+    tube=ytFrame(Y);frame.append(el("div",{class:"scr"},tube));const t=tube;
+    ytPlayer(t,{ready:e=>{if(t!==tube)return;ready=true;yt=e.target;clearTimeout(wait);if(box.classList.contains("film"))yt.playVideo()},state:s=>{if(t===tube&&s===0)after(true)},error:()=>{if(t!==tube)return;bad=true;if(box.classList.contains("film"))swap()}});
+  }
+  function swap(){clearTimeout(wait);if(!tube)return;tube.parentNode.remove();tube=yt=null;if(!F)return after();file();roll()}
+  function play(){box.classList.add("film");skip.textContent="Пропустить";track(p.id,"film");
+    if(!tube)return roll();if(bad)return swap();if(ready)yt.playVideo();else wait=setTimeout(swap,8000)}
+  function roll(){vid.onended=()=>after(true);vid.onerror=()=>after();if(vid.error)return after();vid.play().catch(e=>{if(e.name!=="AbortError")frame&&frame.classList.add("stop")})}
   // Мультик досмотрен, пропущен или не загрузился: второй подарок.
-  function after(){
-    if(!vid)return;const seen=vid.ended;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(vid.webkitDisplayingFullscreen)vid.webkitExitFullscreen();
-    noFilm();box.classList.add("aft");h.textContent=seen?"Спасибо за просмотр!":"И это ещё не всё!";
+  function after(seen){
+    if(!frame)return;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(vid&&vid.webkitDisplayingFullscreen)vid.webkitExitFullscreen();
+    noFilm();box.classList.add("aft");h.textContent=say(p,seen===true?"thx":"miss");
     for(const n of [text,logo,one])n&&n.classList.add("gone");for(const n of [seen&&joke,two])if(n){n.classList.remove("gone");n.classList.add("later");void n.offsetWidth;n.classList.add("on")}
     skip.hidden=true;two.lastChild.focus({preventScroll:true});
   }
-  function noFilm(){if(!vid)return;const v=vid;vid=null;v.onended=v.onerror=v.onpause=null;v.pause();v.removeAttribute("src");v.load();frame.remove();box.classList.remove("film")}
+  function noFilm(){if(!frame)return;clearTimeout(wait);const v=vid;vid=yt=tube=null;if(v){v.onended=v.onerror=v.onpause=null;v.pause();v.removeAttribute("src");v.load()}frame.remove();frame=null;box.classList.remove("film")}
   function end(open){run=false;noFilm();T.forEach(clearTimeout);removeEventListener("resize",fit);document.body.style.overflow="";box.remove();done(open)}
 
   // снег
@@ -49,6 +61,6 @@ function intro(p,done){
   for(let n=0;n<70;n++)S.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,v:.02+Math.random()*.04,p:Math.random()*6});
   function draw(t){g.clearRect(0,0,W,Hh);g.fillStyle="#fff";for(const f of S){const y=(f.y+t*f.v)%1;g.globalAlpha=.25+f.r/6;g.beginPath();g.arc(f.x*W+Math.sin(t+f.p)*14,y*(Hh+20)-10,f.r,0,7);g.fill()}}
   fit();addEventListener("resize",fit);if(!calm)requestAnimationFrame(function f(t){if(!run)return;draw(t/1000);requestAnimationFrame(f)});
-  document.body.style.overflow="hidden";document.body.append(box);void box.offsetWidth;box.classList.add("go");
+  document.body.style.overflow="hidden";document.body.append(box);if(Y)mkTube();void box.offsetWidth;box.classList.add("go");
   [[h,1.1],[text,1.8],[logo,2.2],[one,2.7]].forEach(([n,s])=>n&&later(s,()=>n.classList.add("on")));
 }

@@ -40,8 +40,9 @@ body:has(.lb) #toast{bottom:auto;top:64px}
 .sc{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--mut);font-size:14px}tr:last-child td{border:0}
 .back{display:none}
 @media(max-width:800px){#app{display:block}aside{height:auto;position:static;border:0;min-height:100vh}#pl{overflow:visible}body.open aside,body:not(.open) section{display:none}.back{display:inline-flex}.g{grid-template-columns:repeat(2,1fr);gap:6px}.fg{grid-template-columns:repeat(3,1fr);gap:8px}.acts{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}.acts .btn{flex:none}body:has(#rm) section{padding-bottom:130px}body:has(#rm) #toast{bottom:90px}.bar{gap:8px}.bar .btn{padding:0 12px}}
+.wish summary small{color:var(--mut);font-size:14px;margin-left:6px}.wish h3{margin:14px 0 0;font-size:16px}.wish .seg{display:flex;justify-self:start}.wish div.seg{padding:3px;gap:0}.wish .sv{color:var(--ok);font-size:14px;min-height:20px}.wish .er{color:var(--acc);font-size:14px}.wish .yv{display:block;padding:0;width:min(100%,480px);aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#111}.wish .yv iframe{display:block;width:100%;height:100%;border:0}.wish .in2{display:flex;gap:8px;padding:0}.wish .in2 input{flex:1;min-width:0}.wish .fd{display:grid;gap:4px;padding:0}.wish .fd textarea{min-height:76px}.wish .fd button{justify-self:start;border:0;background:none;padding:6px 0;color:var(--mut);font-size:14px;text-decoration:underline;text-underline-offset:3px}.top .cm{width:100%;margin-top:8px}
 </style></head><body><div id="app"><p class="msg" style="grid-column:1/-1">Загружаю…</p></div><dialog id="dlg" aria-labelledby="dt"></dialog>
-<script src="../core.js?30"></script><script>
+<script src="../core.js?34"></script><script>
 const KEYHASH="721e28119f26ba600eed140e590a1c4ade39e931bf1f2141e9c1c73c824705c5";
 let RM=null,EDKEY="",P=[],C=[],cur=null,mode="in",flt="all",q="",who="all";
 const app=$("#app"),all=()=>P.filter(p=>!p.del),grps=()=>all().filter(p=>p.grp),live=()=>all().filter(p=>!p.grp).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.n-b.n),star=p=>{p.fav=p.fav?0:1;save(p)},label=p=>p.name||(p.grp?"Группа без названия":"Без имени "+p.n),has=(p,k)=>p.it.some(i=>i.k===k);
@@ -50,8 +51,9 @@ const pend=new Map;let busy=0;
 addEventListener("beforeunload",e=>{if(pend.size||busy)e.preventDefault()});
 function save(p){clearTimeout(pend.get(p));pend.set(p,setTimeout(()=>flush(p),350))}
 async function flush(p){pend.delete(p);busy++;
-  try{const r=await fetch(`${CFG.sb}/rest/v1/shots?on_conflict=id`,{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:"bkp:"+p.id,project_id:CFG.people,data:p}])});if(!r.ok)throw 0}
-  catch{toast("Не сохранилось: "+label(p),"Повторить",()=>flush(p))}busy--}
+  try{const r=await fetch(`${CFG.sb}/rest/v1/shots?on_conflict=id`,{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:"bkp:"+p.id,project_id:CFG.people,data:p}])});if(!r.ok)throw 0;saved()}
+  catch{saved(1);toast("Не сохранилось: "+label(p),"Повторить",()=>flush(p))}busy--}
+function saved(e){document.querySelectorAll(".sv").forEach(n=>{n.textContent=e?"Не сохранилось":"Сохранено в "+new Date().toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})+". На странице уже видно."})}
 function sort(p){const o=new Map(C.map((i,n)=>[i.k,n]));const w=i=>i.k===p.top?0:(p.like||[]).includes(i.k)?1:2;p.it.sort((a,b)=>w(a)-w(b)||(o.get(a.k)??1e9)-(o.get(b.k)??1e9))}
 // Группа: фото всех участников без повторов, плюс добавленные вручную, минус убранные вручную.
 const union=g=>new Set(live().filter(p=>g.mem.includes(p.id)).flatMap(p=>p.it.map(i=>i.k)));
@@ -102,6 +104,7 @@ const seg=(L,v,fn)=>el("div",{class:"seg"},...L.map(([k,t,id])=>el("button",{id,
 function main(keep){
   const S=$("#sec"),y=scrollY,p=cur;if(!p||mode!=="in")RM=null;rmBar();
   if(!p&&location.hash==="#stat"){stats(S);return}
+  if(!p&&location.hash==="#film"){common(S);scrollTo(0,keep?y:0);return}
   if(!p){faces(S);scrollTo(0,keep?y:0);return}
   const nm=el("input",{class:"nm",value:p.name,placeholder:p.grp?"Название группы":"Имя человека","aria-label":p.grp?"Название группы":"Имя человека",maxlength:60,oninput:e=>{p.name=e.target.value.trim();save(p);side()},onkeydown:e=>{if(e.key==="Enter")e.target.blur()}});
   const list=mode==="in"?[...p.it]:pool();
@@ -115,7 +118,7 @@ function main(keep){
       p.grp?null:el("button",{class:"btn",onclick:()=>merge(p)},"Объединить"),
       el("button",{class:"btn",onclick:()=>{p.del=1;save(p);touch(p);const id=p.id;location.hash="list";side();toast("Из списка убрано: "+label(p),"Вернуть",()=>{delete p.del;save(p);touch(p);location.hash=id;side()})}},p.grp?"Убрать группу":"Убрать человека")),
     p.grp?el("div",{class:"mem"},...live().filter(x=>p.mem.includes(x.id)).map(x=>el("span",{class:"chip"},el("img",{src:face(x),alt:""}),el("a",{href:"#"+x.id},label(x)),el("button",{"aria-label":"Убрать из группы: "+label(x),title:"Убрать из группы",onclick:()=>{p.mem=p.mem.filter(k=>k!==x.id);regroup(p);save(p);side();main(true)}},"✕"))),el("button",{class:"btn"+(p.mem.length?"":" main"),onclick:()=>members(p)},p.mem.length?"Добавить людей":"Выбрать людей по лицам")):"",
-    wishBox(p),
+    filmBox(p),wishBox(p),
     el("div",{class:"bar"},seg([["in",`В подборке ${p.it.length}`,"cin"],["all","Добавить фото"]],mode,k=>{mode=k;main()}),
       mode==="all"?seg([["all","Все"],["1","День 1"],["2","День 2"],["fav","С избранными"],["none","Ни у кого"]],flt,k=>{flt=k;main()}):"",
       mode==="in"&&p.it.length>1&&!RM?el("button",{class:"btn",onclick:()=>{RM=new Set;main(true)}},"Убрать несколько"):"",
@@ -128,11 +131,40 @@ function artBox(p){const w=el("div",{class:"art"}),draw=()=>w.replaceChildren(el
     el("div",{class:"bar",style:"margin:0"},el("label",{class:"btn"},p.art?"Заменить":"Загрузить картинку",el("input",{type:"file",accept:"image/*",style:"position:absolute;opacity:0;width:1px;height:1px",onchange:async e=>{const F=e.target.files[0];if(!F)return;toast("Загружаю картинку");busy++;
       try{const bm=await createImageBitmap(F,{imageOrientation:"from-image"}),a={k:"u-"+rnd(8),r:rnd(8),w:bm.width,h:bm.height};await put(`p/${a.k}-${a.r}.jpg`,await shrink(bm,2048,.9));bm.close();p.art=a;save(p);draw();toast("Картинка на месте")}catch{toast("Не загрузилось. Подойдут JPG и PNG.")}busy--}})),
       p.art?el("button",{class:"btn",onclick:()=>{const a=p.art;delete p.art;save(p);draw();toast("Картинка убрана","Вернуть",()=>{p.art=a;save(p);draw()})}},"Убрать"):""));draw();return w}
+const OPEN={film:true,text:false};
+const box=(k,t,s,...c)=>el("details",{class:"wish",open:OPEN[k],ontoggle:e=>{OPEN[k]=e.target.open}},el("summary",{},t,el("small",{},s)),el("div",{},...c));
+// Поле ссылки YouTube с проверкой прямо здесь. get и set работают с номером ролика.
+function ytField(get,set,none){const w=el("div",{style:"padding:0;display:grid;gap:8px"}),er=el("span",{class:"er",role:"status"}),pv=el("div",{style:"padding:0;display:grid;gap:6px"});
+  const inp=el("input",{type:"url",inputmode:"url",autocapitalize:"off",autocomplete:"off",placeholder:"Вставь ссылку с YouTube",oninput:()=>{const v=inp.value.trim(),id=ytId(v);er.textContent="";if(v&&!id){er.textContent="Это не похоже на ссылку на ролик YouTube. Пока ничего не поменял.";return}if(id===get())return;set(id);view()}});
+  const cl=el("button",{class:"btn",onclick:()=>{const was=get();inp.value="";er.textContent="";if(was){set("");view();toast("Ссылка убрана","Вернуть",()=>{set(was);if(w.isConnected){fill();view()}else main(true)})}}},"Убрать");
+  const fill=()=>{inp.value=get()?"https://youtu.be/"+get():""};
+  function view(){const id=get();cl.hidden=!id;if(!id)return pv.replaceChildren(el("span",{class:"hint"},none));
+    const f=ytFrame(id),n=el("span",{class:"hint"},"Нажми play. Если ролик играет здесь, он играет и на странице.");pv.replaceChildren(el("div",{class:"yv"},f),n);
+    ytPlayer(f,{error:c=>{if(!f.isConnected)return;n.className="er";n.textContent=c?"YouTube не показывает этот ролик на сайте. Поставь ему доступ «По ссылке», не «Закрытый», и разреши встраивание. Пока на странице играет наш файл.":"YouTube здесь не открылся, проверить ролик не могу."}})}
+  fill();setTimeout(view);w.append(el("label",{},"Ссылка на YouTube",inp),cl,er,pv);cl.style.justifySelf="start";return w}
+function filmBox(p){
+  const films=Object.keys(CFG.films).filter(k=>k!=="all"),plays=()=>p.yt?"YouTube":p.film==="-"?"без мультика":ownFilm(p)?"свой файл":CFG.set.yt?"общий, YouTube":"общий файл";
+  const none=()=>p.film==="-"?"Сейчас мультика на странице нет.":ownFilm(p)?`Ссылки нет, играет наш файл: ${CFG.films[p.film].t||p.film}.`:"Ссылки нет, играет общий мультик.";
+  const d=box("film","Мультик",plays(),ytField(()=>p.yt||"",id=>{if(id)p.yt=id;else delete p.yt;save(p);d.querySelector("small").textContent=plays()},none()),
+    el("label",{},"Если ссылки нет",el("select",{onchange:e=>{p.film=e.target.value;save(p);main(true)}},el("option",{value:""},"Общий мультик"),...films.map(k=>el("option",{value:k,selected:p.film===k},CFG.films[k].t||k)),el("option",{value:"-",selected:p.film==="-"},"Без мультика"))),
+    !ownFilm(p)&&p.film!=="-"?el("button",{class:"btn",style:"justify-self:start",onclick:()=>{location.hash="film"}},"Поменять общий мультик"):"",el("span",{class:"sv",role:"status"}));return d}
+// Общий мультик: одна ссылка сразу для всех, у кого нет своего.
+async function saveSet(){busy++;try{const r=await fetch(`${CFG.sb}/rest/v1/shots?on_conflict=id`,{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:CFG.setRow,project_id:"happy-2027-films",data:CFG.set}])});if(!r.ok)throw 0;saved()}catch{saved(1);toast("Не сохранилось","Повторить",saveSet)}busy--}
+function common(S){const L=all().filter(p=>p.hero&&!p.yt&&p.film!=="-"&&!ownFilm(p)&&!p.to);
+  S.replaceChildren(el("div",{class:"fh"},el("div",{},el("h2",{},"Общий мультик"),el("p",{},"Играет у тех, у кого нет своего"+(L.length?": "+L.map(label).join(", "):"")+".")),el("button",{class:"btn back",onclick:()=>{location.hash="list"}},"‹ К списку")),
+    el("div",{class:"wish",style:"padding-top:14px"},el("div",{},ytField(()=>CFG.set.yt||"",id=>{CFG.set.yt=id;saveSet()},"Ссылки нет, играет наш файл."),el("span",{class:"sv",role:"status"}))))}
 function wishBox(p){
-  const films=Object.keys(CFG.films).filter(k=>k!=="all"),f=(k,n,d)=>el("label",{},n,el(k==="msg"?"textarea":"input",{placeholder:d,maxlength:k==="msg"?700:40,oninput:e=>{p[k]=e.target.value.trim();save(p)}}));
-  const m=f("msg","Текст",wish({grp:p.grp})),b=f("btn","Кнопка","А вот мой подарок"),h=f("hi","Как обратиться",p.grp?"Например, Synthesis":first(p)||"Имя");h.lastChild.value=p.hi||"";m.lastChild.value=p.msg||"";b.lastChild.value=p.btn||"";
-  return el("details",{class:"wish"},el("summary",{},hello(p)+(p.msg||p.btn?" Свой текст":" Общий текст")),el("div",{},h,m,b,artBox(p),Object.keys(CFG.films).length?el("label",{},"Мультик",el("select",{onchange:e=>{p.film=e.target.value;save(p)}},el("option",{value:""},"Общий"),...films.map(k=>el("option",{value:k,selected:p.film===k},CFG.films[k].t||k)),el("option",{value:"-",selected:p.film==="-"},"Без мультика"))):"",el("span",{class:"hint"},"Пустое поле означает общий текст. Проверить можно кнопкой «Посмотреть страницу».")));
-}
+  const f=(k,n,d,tag,max)=>el("label",{},n,el(tag,{placeholder:d,maxlength:max,oninput:e=>{p[k]=e.target.value.trim();save(p)}}));
+  const m=f("msg","Поздравление",wish({grp:p.grp}),"textarea",700),h=f("hi","Как обратиться",p.grp?"Например, Synthesis":first(p)||"Имя","input",40);h.lastChild.value=p.hi||"";m.lastChild.value=p.msg||"";
+  const mode2=seg([[0,"Автоматически"],[1,"Вручную"]],p.man?1:0,v=>{if(v)p.man=1;else delete p.man;save(p);main(true)});
+  const F=[];if(p.man){let s="";const film_=film(p)||ytOf(p);
+    for(const k in TX){const[g,n,,t]=TX[k];if(p.art&&k==="from"||(film_?k==="g0":["g1","g1t","thx","joke","miss","g2","g2b"].includes(k))||(p.it.length<2&&/^s\d/.test(k))||(!p.it.length&&/^ph/.test(k)))continue;
+      if(g!==s)F.push(el("h3",{},s=g));F.push(txField(p,k,n,t))}}
+  return box("text","Тексты",p.man?"вручную":"автоматически",mode2,el("span",{class:"hint"},p.man?"Правь любое сообщение. Если стереть текст, сообщение не покажется, а у кнопки вернётся обычная надпись.":"Все тексты сайт ставит сам. Здесь только обращение и поздравление, пустое поле означает общий текст."),h,p.man?"":m,...F,artBox(p),el("span",{class:"sv",role:"status"}))}
+function txField(p,k,n,t){
+  const i=el(t==="t"?"textarea":"input",{maxlength:700,oninput:()=>{(p.tx=p.tx||{})[k]=i.value;save(p);r.hidden=false}});i.value=say(p,k);
+  const r=el("button",{hidden:typeof(p.tx||{})[k]!=="string",onclick:()=>{delete p.tx[k];save(p);i.value=say(p,k);r.hidden=true}},"Вернуть обычный текст");
+  return el("div",{class:"fd"},el("label",{},n,i),r)}
 const shrink=async(bm,max,q)=>{const s=Math.min(1,max/Math.max(bm.width,bm.height)),c=el("canvas",{width:Math.round(bm.width*s),height:Math.round(bm.height*s)}),x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(bm,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),"image/jpeg",q))};
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>"abcdefghijklmnopqrstuvwxyz012345"[b&31]).join("");
 const put=async(path,b)=>{const r=await fetch(CFG.bot+"/upload/"+path,{method:"POST",headers:{"X-Edit":EDKEY,"Content-Type":b.type||"image/jpeg"},body:b});if(!r.ok)throw Error(r.status)};
@@ -176,7 +208,7 @@ async function send(p){if(!p.it.length)return toast("В подборке нет 
   p.sent=Date.now();save(p);side();main(true)}
 function blank(){return{id:[...crypto.getRandomValues(new Uint8Array(12))].map(b=>"abcdefghijklmnopqrstuvwxyz012345"[b&31]).join(""),n:Math.max(0,...P.map(x=>x.n))+1,name:"",ava:"",it:[],uns:[],sent:0}}
 function add(){const p=blank();P.push(p);save(p);mode="all";who="all";location.hash=p.id;side()}
-function route(){const id=location.hash.slice(1),was=cur;cur=all().find(p=>p.id===id)||null;if(cur!==was)RM=null;if(cur&&cur.grp)who="grp";else if(cur&&who==="grp")who=cur.fav?"fav":"all";document.body.classList.toggle("open",!!cur||id==="fav"||id==="stat");if(cur!==was&&!(cur&&!cur.it.length&&!cur.grp))mode="in";side();main()}
+function route(){const id=location.hash.slice(1),was=cur;cur=all().find(p=>p.id===id)||null;if(cur!==was)RM=null;if(cur&&cur.grp)who="grp";else if(cur&&who==="grp")who=cur.fav?"fav":"all";document.body.classList.toggle("open",!!cur||id==="fav"||id==="stat"||id==="film");if(cur!==was&&!(cur&&!cur.it.length&&!cur.grp))mode="in";side();main()}
 (async()=>{
   const u=new URLSearchParams(location.search);let k=u.get("k");try{k=k||localStorage.bkkey}catch{}
   const h=k?[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)))].map(b=>b.toString(16).padStart(2,"0")).join(""):"";
@@ -184,13 +216,13 @@ function route(){const id=location.hash.slice(1),was=cur;cur=all().find(p=>p.id=
   EDKEY=k;try{localStorage.bkkey=k}catch{}
   try{[P,C]=await Promise.all([rows(`project_id=eq.${CFG.people}&select=data&limit=1000`),rows(`id=eq.${CFG.cat}&select=data`).then(r=>r[0].it),loadFilms()])}catch{return app.firstChild.textContent="Не получилось загрузить подборки. Обнови страницу."}
   P.sort((a,b)=>a.n-b.n);{const S=new Set(C.map(i=>i.k));for(const p of P)for(const i of p.it)if(i.u&&!S.has(i.k)){S.add(i.k);C.push(i)}}
-  app.replaceChildren(el("aside",{},el("div",{class:"top"},el("h1",{},"Happy 2027"),el("p",{id:"st"}),el("input",{type:"search",placeholder:"Найти по имени","aria-label":"Найти по имени",oninput:e=>{q=e.target.value;side()}}),el("div",{class:"seg",id:"who"})),el("div",{id:"pl"}),el("button",{class:"btn add",onclick:()=>{location.hash="fav"}},"Выбрать избранных"),el("button",{class:"btn add",style:"margin-top:0",onclick:add},"Добавить человека"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>newGroup()},"Создать группу"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>{location.hash="stat"}},"Статистика")),el("section",{id:"sec"}));
+  app.replaceChildren(el("aside",{},el("div",{class:"top"},el("h1",{},"Happy 2027"),el("p",{id:"st"}),el("input",{type:"search",placeholder:"Найти по имени","aria-label":"Найти по имени",oninput:e=>{q=e.target.value;side()}}),el("div",{class:"seg",id:"who"}),el("button",{class:"btn cm",onclick:()=>{location.hash="film"}},"Общий мультик")),el("div",{id:"pl"}),el("button",{class:"btn add",onclick:()=>{location.hash="fav"}},"Выбрать избранных"),el("button",{class:"btn add",style:"margin-top:0",onclick:add},"Добавить человека"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>newGroup()},"Создать группу"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>{location.hash="stat"}},"Статистика")),el("section",{id:"sec"}));
   if(live().some(p=>p.fav))who="fav";else if(!location.hash)history.replaceState(null,"",location.pathname+"#fav");
   addEventListener("hashchange",route);route();
   // Вернулся на вкладку: подтянуть чужие правки, чтобы старая копия их не затёрла.
   document.addEventListener("visibilitychange",async()=>{const idle=()=>!document.hidden&&!pend.size&&!busy&&!RM&&!$(".lb")&&!$("dialog[open]")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-    if(!idle())return;let N;try{N=await rows(`project_id=eq.${CFG.people}&select=data&limit=1000`)}catch{return}if(!idle())return;
-    let ch=0;for(const d of N){const p=P.find(x=>x.id===d.id);if(p&&JSON.stringify(p)===JSON.stringify(d))continue;ch=1;if(p){for(const k in p)delete p[k];Object.assign(p,d)}else P.push(d);for(const i of d.it)if(i.u&&!C.some(x=>x.k===i.k))C.push(i)}
+    if(!idle())return;let N;const fs=JSON.stringify(CFG.set);await loadFilms();try{N=await rows(`project_id=eq.${CFG.people}&select=data&limit=1000`)}catch{return}if(!idle())return;
+    let ch=fs===JSON.stringify(CFG.set)?0:1;for(const d of N){const p=P.find(x=>x.id===d.id);if(p&&JSON.stringify(p)===JSON.stringify(d))continue;ch=1;if(p){for(const k in p)delete p[k];Object.assign(p,d)}else P.push(d);for(const i of d.it)if(i.u&&!C.some(x=>x.k===i.k))C.push(i)}
     if(ch){side();main(true)}});
 })();
 </script></body></html>
