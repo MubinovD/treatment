@@ -19,18 +19,19 @@
 .in .later{opacity:0;transform:translateY(14px)}.in .later.on{opacity:1;transform:none;transition:opacity .6s,transform .7s cubic-bezier(.2,1.4,.4,1)}
 .in .gone{display:none}
 
-/* Сцена: ёлка 2027, Дамир, сугробы */
+/* Сцена: ёлка 2027, герой страницы, сугробы */
 .in .set{grid-row:2;grid-column:1;position:relative;min-height:0;height:100%;container-type:size}
 .in .tree{position:absolute;right:max(-14cqw,calc(50cqw - 74cqh));bottom:4cqh;height:min(96cqh,112cqw);aspect-ratio:732/991;transform-origin:50% 100%}.in .tree img{width:100%;height:100%}
 .in .tree i{position:absolute;width:3.4%;aspect-ratio:1;margin:-1.7%;border-radius:50%;background:radial-gradient(#fff 0 12%,var(--c) 34%,transparent 70%);transform:scale(2);animation:blink 1.9s var(--d) infinite}
 .in .tree u{position:absolute;left:50%;top:-1%;width:62%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#fff6cf 0 4%,#ffd86b99 9%,#ffd86b33 30%,transparent 66%);animation:glow 3s ease-in-out infinite}
 .in .tree u::after{content:"";position:absolute;inset:36%;background:#ffd04d;clip-path:polygon(50% 0,62% 35%,98% 35%,69% 57%,79% 91%,50% 70%,21% 91%,31% 57%,2% 35%,38% 35%)}
-.in .me{position:absolute;left:max(-1cqw,calc(50cqw - 78cqh));bottom:2cqh;height:min(74cqh,84cqw);width:auto;transform-origin:50% 100%}
+.in .me{position:absolute;left:max(5cqw,calc(50cqw - 62cqh));bottom:7cqh;height:min(74cqh,104cqw);width:auto;max-width:none;transform-origin:50% 100%;filter:drop-shadow(0 5px 7px #0006)}
+.in .me.crowd{left:50%;translate:-50%;bottom:4cqh;height:auto;width:min(94cqw,104cqh)}.in .me.pair{left:max(1cqw,calc(50cqw - 74cqh));height:auto;width:min(66cqw,82cqh)}
+.in .from{position:absolute;z-index:2;left:16px;bottom:calc(max(3cqh,14px) + env(safe-area-inset-bottom));margin:0;font:400 clamp(19px,1.8vw,28px)/1 Lobster,Georgia,serif;color:#a32a1d}
 .in .hill{position:absolute;left:-100vw;right:-100vw;bottom:0;width:300vw;height:max(13cqh,44px)}
 .go .tree{animation:rise .9s .15s cubic-bezier(.3,1.6,.5,1) backwards}.go .me{animation:up .8s .8s cubic-bezier(.3,1.5,.5,1) backwards}
 @keyframes rise{from{transform:scale(.1,0)}}@keyframes up{from{transform:translateY(110%) rotate(-8deg)}}
 @keyframes blink{0%,55%{opacity:1}75%{opacity:.15}100%{opacity:1}}@keyframes glow{50%{opacity:.6;scale:1.15}}
-.in .fly{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}.in .fly img{position:absolute;left:0;top:0;height:auto;max-height:26vh;object-fit:cover;border:5px solid #fff;border-bottom-width:14px;border-radius:2px;box-shadow:0 6px 16px #0006;transition:opacity .45s}
 .in .art{display:flex;align-items:center;justify-content:center;padding:6px 16px calc(74px + env(safe-area-inset-bottom));box-sizing:border-box}.in .art img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px}
 
 /* Мультик в новогодней рамке: леденцовый кант, снег сверху, гирлянда */
@@ -50,10 +51,9 @@
   /* высота текста разная, поэтому сцена во время ролика занимает низ экрана */
   .in.film .set{position:absolute;grid-area:auto;left:0;right:0;bottom:0;height:46vh}}
 @media(min-aspect-ratio:1/1){.in{grid-template:1fr/minmax(0,1fr) minmax(0,1.15fr);column-gap:2vw;padding-left:5vw}.in .say{text-align:left;margin:0;padding:24px 0}.in .set{grid-row:1;grid-column:2;height:100vh}.in .logo{margin-left:0}
-  .in.film .set{position:absolute;inset:0;grid-area:auto}.in.film .me{left:1cqw;height:min(66cqh,34cqw)}.in.film .tree{right:-5cqw;height:min(80cqh,42cqw)}.in.aft .say{max-width:36rem}}
+  .in.film .set{position:absolute;inset:0;grid-area:auto}.in.film .me{left:1cqw;height:min(66cqh,34cqw)}.in.film .me.crowd{display:none}.in.film .me.pair{width:min(34cqw,60cqh);height:auto}.in.film .tree{right:-5cqw;height:min(80cqh,42cqw)}.in.aft .say{max-width:36rem}}
 /* Телефон на боку: текст мельче, если не влез — прокручивается, кнопка всегда достижима. */
-@media(min-aspect-ratio:1/1) and (max-height:520px){.in:not(.film){overflow-y:auto;grid-template-rows:minmax(100vh,auto)}.in canvas,.in .skip,.in .fly{position:fixed}.in:not(.film) .set{position:sticky;top:0;align-self:start}.in h1{font-size:38px}.in .say{padding:12px 0 calc(12px + env(safe-area-inset-bottom))}.in .say p{margin-top:8px;font-size:15px;line-height:1.35}.in .gift1{margin-top:10px}.in .frame{width:min(70vw,calc((100vh - 96px)*16/9));top:calc(50% - 18px)}.in .full{top:calc(100% + 4px)}}
-@media(prefers-reduced-motion:reduce){.in *{animation:none!important;transition:none!important}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){.in:not(.film){overflow-y:auto;grid-template-rows:minmax(100vh,auto)}.in canvas,.in .skip,@media(prefers-reduced-motion:reduce){.in *{animation:none!important;transition:none!important}}
 
 .show{position:fixed;inset:0;z-index:30;overflow:hidden;background:#0f2a33;color:#fff6e3;transition:opacity .4s}.show.out{opacity:0;pointer-events:none}
 .show .pile{position:absolute;inset:0;display:grid;place-items:center;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
