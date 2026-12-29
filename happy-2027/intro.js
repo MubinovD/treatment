@@ -9,8 +9,10 @@ const CAP=`<svg class="cap" viewBox="0 0 1000 60" preserveAspectRatio="none" ari
 function intro(p,done){
   const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,A=p.art,F=film(p),G=p.grp,T=[],K=[];
   const later=(s,f)=>T.push(setTimeout(f,calm?0:s*1000));
+  // hero — мультяшный герой этого человека с именем на фоне (scene/hero/). Своя версия ролика или общая — разная подпись.
+  const HERO=/^[a-z]+$/.test(p.hero||""),mine=p.film&&p.film!=="all"&&CFG.films[p.film];
   const h=el("h1",{class:"later"},hello(p)),text=el("p",{class:"later"},wish(p)),logo=p.logo&&el("img",{class:"logo later",src:"logo/"+p.logo,alt:""});
-  const one=el("div",{class:"gift1 later"},F?el("button",{class:"play",onclick:play},el("i",{"aria-hidden":"true"}),el("span",{},el("b",{},"У меня есть подарок"),G?"Нажмите на play":"Нажми на play")):el("button",{class:"open",onclick:()=>end(true)},p.btn||"А вот мой подарок"));
+  const one=el("div",{class:"gift1 later"},F?el("button",{class:"play"+(HERO?" hero":""),onclick:play},el("span",{class:"pic"},HERO&&el("img",{src:`scene/hero/${p.hero}.webp`,alt:"",width:720,height:405}),el("i",{"aria-hidden":"true"})),el("span",{},el("b",{},"У меня есть подарок"),mine?`Мультик специально для ${G?"вас":"тебя"}. `:"Мультик про нашу съёмку. ",el("span",{class:"nb"},G?"Нажмите на play":"Нажми на play"))):el("button",{class:"open",onclick:()=>end(true)},p.btn||"А вот мой подарок"));
   const joke=el("p",{class:"gone"},"Надеюсь, в 2027-м у нас будет много настоящих съёмок, а не ИИ-мультиков типа этого.");
   const two=el("div",{class:"gone gift2"},p.it.length?el("b",{},"У меня есть ещё один подарок"):"",el("button",{class:"open",onclick:()=>end(true)},p.it.length?"Открыть подарок":"И ещё пара слов"));
   const skip=el("button",{class:"skip",onclick:()=>box.classList.contains("film")?after():end(false)},p.it.length?"Сразу к фото":"Пропустить");
