@@ -367,6 +367,10 @@ a{color:inherit}
 .gd{display:inline-flex;align-items:center;gap:.7em;padding:.75em 1.5em .75em 1.1em;border-radius:99px;background:#fff;color:var(--blue);white-space:nowrap;font:700 clamp(16px,1.6vw,26px)/1.15 MA,sans-serif;text-decoration:none;text-align:left;box-shadow:0 14px 40px rgba(0,20,90,.28);transition:transform .2s,box-shadow .2s}
 .gd img{width:1.9em;height:1.9em;flex:none;display:block}
 @media(max-width:480px){.gd{font-size:min(4.4vw,17px)}}
+.watch.sm{justify-content:flex-start;gap:12px 14px;margin-top:clamp(16px,1.6vw,26px)}
+#music .watch{margin-top:clamp(26px,2.4vw,38px)}
+.watch.sm .gd{font-size:clamp(15px,1.15vw,19px)}
+.watch.sm .yt{font-size:clamp(11px,.8vw,13px)}
 .gd:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 20px 50px rgba(0,20,90,.38)}
 </style>
 
@@ -653,7 +657,7 @@ a{color:inherit}
 #pop{position:fixed;inset:0;z-index:999;background:rgba(0,16,70,.86);display:none;place-items:center;padding:4vw}
 #pop.on{display:grid}
 #pop .box{width:min(100%,calc((100vh - 8vw - 60px)*16/9));aspect-ratio:16/9;border-radius:clamp(12px,1.6vw,28px);overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.5)}
-#pop iframe{width:100%;height:100%;border:0;display:block}
+#pop video{width:100%;height:100%;border:0;display:block}
 #pop .x{position:absolute;right:clamp(12px,2vw,30px);top:clamp(12px,2vw,30px);width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--blue);font:900 22px/1 Nun,sans-serif;cursor:pointer}
 #music .lyh{margin:clamp(24px,5vh,56px) 0 0;font:900 clamp(20px,2vw,34px)/1 Nun,sans-serif;text-transform:uppercase;letter-spacing:.04em;opacity:var(--p)}
 #music .lyr{position:relative;--p:1;opacity:1!important;transform:none!important}
@@ -684,7 +688,8 @@ a{color:inherit}
       <div style="--k:3"><b>Ozon! Arzon!</b><span>(ha, arzon!)</span><svg class="arr" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M52 98 C 84 70, 70 26, 10 20"/><path pathLength="1" d="M32 4 L 8 20 L 30 40"/></svg></div>
     </div>
     <p class="bkp" data-r>Я также предлагаю добавить в песню бэки-подпевки, в которых мы слышим реакции людей: «Правда выгодно?», «Ой, как выгодно!»</p>
-    <button class="brk" data-pop="GIfXD-VbSJs" data-r><i></i>Разобрать трек<small>клик</small></button>
+    <button class="brk" data-pop="a/jingle_razbor.mp4" data-r><i></i>Разобрать трек<small>клик</small></button>
+    <div class="watch sm"><a class="gd" href="https://drive.google.com/file/d/1t2GNbO4_BMck-0IoQY_z01Ovo88_w1VK/view" target="_blank" rel="noopener"><img src="a/gdrive.png" alt="">Смотреть на Google Диске</a><a class="yt" href="https://youtu.be/GIfXD-VbSJs" target="_blank" rel="noopener">Смотреть на YouTube</a></div>
   </div>
 </section>
 
@@ -769,9 +774,9 @@ a{color:inherit}
       <figcaption><b>3D-блокинг</b>Камера и движение в сцене собраны в 3D</figcaption>
     </figure>
     <!-- скрыто 27.12: ролик «По промпту»
-    <figure data-r><div class="player"><img src="a/cmp_prompt.jpg" alt="" loading="lazy"><button class="play" data-yt="umeziTxODP8" aria-label="Смотреть: танец по промпту"><i></i></button></div><figcaption><b>По промпту</b>Движение описано текстом</figcaption></figure>
+    <figure data-r><div class="player"><img src="a/cmp_prompt.jpg" alt="" loading="lazy"><button class="play" data-file="a/cmp_prompt.mp4" aria-label="Смотреть: танец по промпту"><i></i></button></div><figcaption><b>По промпту</b>Движение описано текстом</figcaption></figure>
     -->
-    <figure data-r><div class="player"><img src="a/cmp_capture.jpg" alt="" loading="lazy"><button class="play" data-yt="bFV_VZo5bUs" aria-label="Смотреть: движение, снятое с актёра"><i></i></button></div><figcaption><b>С актёра</b>Движение снято на видео и перенесено на героя</figcaption></figure>
+    <figure data-r><div class="player"><img src="a/cmp_capture.jpg" alt="" loading="lazy"><button class="play" data-file="a/cmp_capture.mp4" aria-label="Смотреть: движение, снятое с актёра"><i></i></button></div><figcaption><b>С актёра</b>Движение снято на видео и перенесено на героя</figcaption><div class="watch sm"><a class="gd" href="https://drive.google.com/file/d/1w7XkCKpE0YCVC4EnTho3XCRp-GRciVT0/view" target="_blank" rel="noopener"><img src="a/gdrive.png" alt="">Смотреть на Google Диске</a><a class="yt" href="https://youtu.be/bFV_VZo5bUs" target="_blank" rel="noopener">Смотреть на YouTube</a></div></figure>
   </div>
   <div id="dance">
     <div>
@@ -883,7 +888,7 @@ function mountBoard(host,ver){
   }
 }
 function clipSrc(m){return m?(m[0]==="@"?"a/"+m.slice(1)+".mp4?4":V+m+".mp4"):""}
-function seeLabel(st){const v=st.shot.v[st.vi],m=(v.mm&&v.mm[Math.max(0,st.fi)])||v.m;return m&&m[0]==="@"?"Смотреть в аниматике":(v.sl||"Смотреть дубль")}
+function seeLabel(st){const v=st.shot.v[st.vi],m=(v.mm&&v.mm[Math.max(0,st.fi)])||v.m;return v.sl||"Смотреть видео"}
 function stopClip(st){if(st.video){st.video.pause();st.video.remove();st.video=null;st.fig.classList.remove("playing");const s=$(".see",st.fig);if(s)s.textContent=seeLabel(st)}}
 function toggleClip(st){
   const v=st.shot.v[st.vi];if(!v.m) return;const m=(v.mm&&v.mm[Math.max(0,st.fi)])||v.m;
@@ -1000,8 +1005,10 @@ ja.ontimeupdate=()=>{const k=ja.duration?ja.currentTime/ja.duration:0;bars.forEa
 wave.onclick=e=>{const r=wave.getBoundingClientRect();const k=clamp((e.clientX-r.left)/r.width);const go=()=>{ja.currentTime=k*ja.duration;ja.play()};
   if(ja.duration) go();else{ja.addEventListener("loadedmetadata",go,{once:true});ja.load()}};
 new IntersectionObserver(es=>{for(const e of es) if(!e.isIntersecting) ja.pause()},{threshold:0}).observe($("#music"));
+/* ролики играют с нашего хостинга, не с YouTube */
+const hostVid=src=>{const v=el("video");v.controls=v.playsInline=true;v.src=src;v.play().catch(()=>{});return v};
 {const pop=$("#pop"),box=$(".box",pop),shut=()=>{pop.classList.remove("on");box.innerHTML=""};
-  for(const b of $$("[data-pop]")) b.onclick=()=>{ja.pause();const f=el("iframe");f.src="https://www.youtube-nocookie.com/embed/"+b.dataset.pop+"?autoplay=1&rel=0&playsinline=1";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;box.innerHTML="";box.append(f);pop.classList.add("on")};
+  for(const b of $$("[data-pop]")) b.onclick=()=>{ja.pause();box.innerHTML="";box.append(hostVid(b.dataset.pop));pop.classList.add("on")};
   pop.onclick=e=>{if(e.target===pop||e.target.classList.contains("x")) shut()};addEventListener("keydown",e=>{if(e.key==="Escape") shut()})}
 for(const d of $$("#shoot .duo")){const fl=()=>d.classList.toggle("sw");if(matchMedia("(hover:hover)").matches) d.addEventListener("mouseenter",fl);else d.addEventListener("click",fl)}
 /* стрелка-подсказка у первых двух сцен с альтернативами в каждом сториборде */
@@ -1017,14 +1024,13 @@ for(const sb of $$(".sbwrap")){$$(".alt",sb).slice(0,2).forEach(a=>{const f=$(".
   const im=new Image();im.onload=im.onerror=step;im.src="a/me_intro.jpg";
   setTimeout(end,5000)}
 {const cv=$("#cover video"),go=()=>{if(cv.paused) cv.play().catch(()=>{})};for(const ev of ["touchstart","pointerdown","scroll"]) addEventListener(ev,go,{once:true,passive:true})}
-const ytFrame=id=>{const f=el("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0&playsinline=1";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;return f};
-const ytWire=p=>{const b=$(".play[data-yt]",p);if(!b) return;b.onclick=()=>{ja.pause();const c=p.closest(".cmp"),go=()=>{p.innerHTML="";p.append(ytFrame(b.dataset.yt))};
+const fileWire=p=>{const b=$(".play[data-file]",p);if(!b) return;b.onclick=()=>{ja.pause();const c=p.closest(".cmp"),go=()=>{p.innerHTML="";p.append(hostVid(b.dataset.file))};
   if(!c){go();return}
   const figs=[...c.children],n=figs.indexOf(p.closest(".cmp>figure"));
-  for(const o of $$(".player",c)) if(o!==p&&o._html){o.innerHTML=o._html;ytWire(o)}
+  for(const o of $$(".player",c)) if(o!==p&&o._html){o.innerHTML=o._html;fileWire(o)}
   c.classList.remove("a0","a1");c.classList.add("a"+n);setTimeout(go,480)}};
-for(const p of $$(".player")){if($(".play[data-yt]",p)){p._html=p.innerHTML;ytWire(p)}}
-for(const c of $$(".cmp")) new IntersectionObserver(es=>{for(const e of es) if(!e.isIntersecting){c.classList.remove("a0","a1");for(const o of $$(".player",c)){o.innerHTML=o._html;ytWire(o)}}},{threshold:0}).observe(c);
+for(const p of $$(".player")){if($(".play[data-file]",p)){p._html=p.innerHTML;fileWire(p)}}
+for(const c of $$(".cmp")) new IntersectionObserver(es=>{for(const e of es) if(!e.isIntersecting){c.classList.remove("a0","a1");for(const o of $$(".player",c)){o.innerHTML=o._html;fileWire(o)}}},{threshold:0}).observe(c);
 
 /* ---------- навигация ---------- */
 const nav=$("#nav"),navs=$$("[data-nav]").map(s=>{const a=el("a");a.href="#"+s.id;a.append(el("span",null,s.dataset.nav));nav.append(a);return [s,a]});
