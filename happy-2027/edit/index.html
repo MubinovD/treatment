@@ -41,6 +41,8 @@ body:has(.lb) #toast{bottom:auto;top:64px}
 .back{display:none}
 @media(max-width:800px){#app{display:block}aside{height:auto;position:static;border:0;min-height:100vh}#pl{overflow:visible}body.open aside,body:not(.open) section{display:none}.back{display:inline-flex}.g{grid-template-columns:repeat(2,1fr);gap:6px}.fg{grid-template-columns:repeat(3,1fr);gap:8px}.acts{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}.acts .btn{flex:none}body:has(#rm) section{padding-bottom:130px}body:has(#rm) #toast{bottom:90px}.bar{gap:8px}.bar .btn{padding:0 12px}}
 .wish summary small{color:var(--mut);font-size:14px;margin-left:6px}.wish h3{margin:14px 0 0;font-size:16px}.wish .seg{display:flex;justify-self:start}.wish div.seg{padding:3px;gap:0}.wish .sv{color:var(--ok);font-size:14px;min-height:20px}.wish .er{color:var(--acc);font-size:14px}.wish .yv{display:block;padding:0;width:min(100%,480px);aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#111}.wish .yv iframe{display:block;width:100%;height:100%;border:0}.wish .in2{display:flex;gap:8px;padding:0}.wish .in2 input{flex:1;min-width:0}.wish .fd{display:grid;gap:4px;padding:0}.wish .fd textarea{min-height:76px;field-sizing:content}.wish .fd button{justify-self:start;border:0;background:none;padding:6px 0;color:var(--mut);font-size:14px;text-decoration:underline;text-underline-offset:3px}.top .cm{width:100%;margin-top:8px}
+.lk{display:grid;gap:8px;margin-bottom:26px;max-width:900px}.lk h3{margin:0 0 2px;font-size:17px;font-weight:600}.lk article{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}.lh{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:center}.lh img{width:86px;height:49px;object-fit:cover;border-radius:7px}.ln{font-weight:600;color:inherit;text-decoration:none;font-size:17px}.lm{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:3px;font-size:14px}.lm .y{color:var(--ok)}.lm .n{color:var(--mut)}.lh em{font-style:normal;font-size:14px;padding:5px 10px;border-radius:8px;white-space:nowrap}.lh .go{background:#dff0e6;color:var(--ok)}.lh .wait{background:#fff3d6;color:var(--warn)}.lh .done{background:var(--bg);color:var(--mut)}.lk code{font:14px/1.35 ui-monospace,Menlo,monospace;color:var(--mut);overflow-wrap:anywhere;user-select:all}.la{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:560px){.lh{grid-template-columns:86px minmax(0,1fr)}.lh em{grid-column:1/-1;justify-self:start}.la .btn{padding:0 11px;font-size:15px}}
 </style></head><body><div id="app"><p class="msg" style="grid-column:1/-1">Загружаю…</p></div><dialog id="dlg" aria-labelledby="dt"></dialog>
 <script src="../core.js?45"></script><script>
 const KEYHASH="721e28119f26ba600eed140e590a1c4ade39e931bf1f2141e9c1c73c824705c5";
@@ -105,6 +107,7 @@ const seg=(L,v,fn)=>el("div",{class:"seg"},...L.map(([k,t,id])=>el("button",{id,
 function main(keep){
   const S=$("#sec"),y=scrollY,p=cur;if(!p||mode!=="in")RM=null;rmBar();
   if(!p&&location.hash==="#stat"){stats(S);return}
+  if(!p&&location.hash==="#links"){links(S);scrollTo(0,keep?y:0);return}
   if(!p&&location.hash==="#film"){common(S);scrollTo(0,keep?y:0);return}
   if(!p){faces(S);scrollTo(0,keep?y:0);return}
   const nm=el("input",{class:"nm",value:p.name,placeholder:p.grp?"Название группы":"Имя человека","aria-label":p.grp?"Название группы":"Имя человека",maxlength:60,oninput:e=>{p.name=e.target.value.trim();save(p);side()},onkeydown:e=>{if(e.key==="Enter")e.target.blur()}});
@@ -194,6 +197,18 @@ async function upload(p,F){let ok=0;const bad=[];busy++;
       await Promise.all([put("t/"+n,await shrink(bm,640,.78)),put("p/"+n,await shrink(bm,2048,.84)),put("hd/"+n,await shrink(bm,2560,.92)),put(n,f)]);bm.close();
       C.push(i);if(p.grp)p.add.push(i.k);else p.it.push(i);p.grp?regroup(p):touch(p);save(p);ok++}catch{bad.push(f.name)}}
   busy--;side();if(cur===p){mode="in";main(true)}toast(bad.length?`Загружено ${ok} из ${F.length}. Не получилось: ${bad.slice(0,3).join(", ")}. Подойдут JPG и PNG.`:`Загружено ${ok}`)}
+// Все ссылки: одна строка на получателя, всё считается из базы, поэтому список всегда свежий.
+// novoice — голос не нужен по решению Дамира; ok у файла мультика — окончательная версия; ссылка YouTube считается окончательной.
+function state(p){const own=ownFilm(p),yt=ytOf(p),fin=!!yt||!!((own?CFG.films[p.film]:CFG.films.all)||{}).ok;
+  const v=p.voice?["Голос стоит",1]:p.novoice?["Без голоса",1]:["Голоса ещё нет",0],f=[yt?"Мультик твой, YouTube":fin?"Мультик новый":p.page?"Мультик наш, жду твой":"Мультик прежний, жду новый",fin?1:0];
+  return{v,f,s:p.sent?["Отправлено","done"]:!v[1]?["Ждёт голос","wait"]:!f[1]?["Ждёт мультик","wait"]:["Можно отправлять","go"]}}
+function links(S,keep){
+  const A=all().filter(p=>p.film&&p.film!=="-"&&p.film!=="damir"),G=[["Люди MG",A.filter(p=>!p.grp)],["Группы MG",A.filter(p=>p.grp&&!p.page)],["Продакшены",A.filter(p=>p.page)]],n=k=>A.filter(p=>state(p).s[1]===k).length;
+  const mk=([t,ok])=>el("span",{class:ok?"y":"n"},(ok?"✓ ":"○ ")+t);
+  const line=p=>{const t=state(p),u=link(p);return el("article",{},el("div",{class:"lh"},el("img",{src:p.hero?`../scene/hero/${p.hero}.webp`:p.page?`../${p.page}/film.jpg`:face(p),alt:"",loading:"lazy"}),el("div",{},el("a",{class:"ln",href:"#"+p.id},label(p).replace(/^[^\p{L}]+/u,"")),el("div",{class:"lm"},mk(t.v),mk(t.f))),el("em",{class:t.s[1]},t.s[0])),
+    el("code",{},u),el("div",{class:"la"},el("button",{class:"btn",onclick:async()=>{try{await navigator.clipboard.writeText(u);toast("Ссылка скопирована: "+label(p))}catch{prompt("Скопируй ссылку",u)}}},"Скопировать ссылку"),el("a",{class:"btn",href:seeUrl(p),target:"_blank",rel:"noopener"},"Посмотреть"),el("button",{class:"btn",onclick:()=>{p.sent=p.sent?0:Date.now();save(p);side();main(true)}},p.sent?"Снять отметку":"Отправлено")))};
+  S.replaceChildren(el("div",{class:"fh"},el("div",{},el("h2",{},"Все ссылки"),el("p",{},`Можно отправлять ${n("go")}, ждут ${n("wait")}, отправлено ${n("done")}. Ссылки не поменяются, когда встанет новый мультик или голос.`)),el("button",{class:"btn back",onclick:()=>{location.hash="list"}},"‹ К списку")),
+    ...G.filter(g=>g[1].length).map(([t,L])=>el("div",{class:"lk"},el("h3",{},`${t}, ${L.length}`),...L.map(line))))}
 async function stats(S){
   S.replaceChildren(el("p",{class:"empty"},"Считаю…"));let L;
   try{L=await rows(`project_id=eq.${CFG.log}&select=data&order=id&limit=1000`);for(let o=1000;L.length===o;o+=1000)L.push(...await rows(`project_id=eq.${CFG.log}&select=data&order=id&limit=1000&offset=${o}`))}catch{return S.replaceChildren(el("p",{class:"empty"},"Не получилось загрузить статистику."))}
@@ -228,7 +243,7 @@ async function send(p){if(!p.it.length&&!film(p)&&!ytOf(p))return toast("В по
   p.sent=Date.now();save(p);side();main(true)}
 function blank(){return{id:[...crypto.getRandomValues(new Uint8Array(12))].map(b=>"abcdefghijklmnopqrstuvwxyz012345"[b&31]).join(""),n:Math.max(0,...P.map(x=>x.n))+1,name:"",ava:"",it:[],uns:[],sent:0}}
 function add(){const p=blank();P.push(p);save(p);mode="all";who="all";location.hash=p.id;side()}
-function route(){const id=location.hash.slice(1),was=cur;cur=all().find(p=>p.id===id)||null;if(cur!==was)RM=null;if(cur&&cur.grp)who="grp";else if(cur&&who==="grp")who=cur.fav?"fav":"all";document.body.classList.toggle("open",!!cur||id==="fav"||id==="stat"||id==="film");if(cur!==was&&!(cur&&!cur.it.length&&!cur.grp))mode="in";side();main()}
+function route(){const id=location.hash.slice(1),was=cur;cur=all().find(p=>p.id===id)||null;if(cur!==was)RM=null;if(cur&&cur.grp)who="grp";else if(cur&&who==="grp")who=cur.fav?"fav":"all";document.body.classList.toggle("open",!!cur||id==="fav"||id==="stat"||id==="film"||id==="links");if(cur!==was&&!(cur&&!cur.it.length&&!cur.grp))mode="in";side();main()}
 (async()=>{
   const u=new URLSearchParams(location.search);let k=u.get("k");try{k=k||localStorage.bkkey}catch{}
   const h=k?[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)))].map(b=>b.toString(16).padStart(2,"0")).join(""):"";
@@ -236,7 +251,7 @@ function route(){const id=location.hash.slice(1),was=cur;cur=all().find(p=>p.id=
   EDKEY=k;try{localStorage.bkkey=k}catch{}
   try{[P,C]=await Promise.all([rows(`project_id=eq.${CFG.people}&select=data&limit=1000`),rows(`id=eq.${CFG.cat}&select=data`).then(r=>r[0].it),loadFilms()])}catch{return app.firstChild.textContent="Не получилось загрузить подборки. Обнови страницу."}
   P.sort((a,b)=>a.n-b.n);{const S=new Set(C.map(i=>i.k));for(const p of P)for(const i of p.it)if(i.u&&!S.has(i.k)){S.add(i.k);C.push(i)}}
-  app.replaceChildren(el("aside",{},el("div",{class:"top"},el("h1",{},"Happy 2027"),el("p",{id:"st"}),el("input",{type:"search",placeholder:"Найти по имени","aria-label":"Найти по имени",oninput:e=>{q=e.target.value;side()}}),el("div",{class:"seg",id:"who"}),el("button",{class:"btn cm",onclick:()=>{location.hash="film"}},"Общий мультик")),el("div",{id:"pl"}),el("button",{class:"btn add",onclick:()=>{location.hash="fav"}},"Выбрать избранных"),el("button",{class:"btn add",style:"margin-top:0",onclick:add},"Добавить человека"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>newGroup()},"Создать группу"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>{location.hash="stat"}},"Статистика")),el("section",{id:"sec"}));
+  app.replaceChildren(el("aside",{},el("div",{class:"top"},el("h1",{},"Happy 2027"),el("p",{id:"st"}),el("input",{type:"search",placeholder:"Найти по имени","aria-label":"Найти по имени",oninput:e=>{q=e.target.value;side()}}),el("div",{class:"seg",id:"who"}),el("button",{class:"btn main cm",onclick:()=>{location.hash="links"}},"Все ссылки"),el("button",{class:"btn cm",onclick:()=>{location.hash="film"}},"Общий мультик")),el("div",{id:"pl"}),el("button",{class:"btn add",onclick:()=>{location.hash="fav"}},"Выбрать избранных"),el("button",{class:"btn add",style:"margin-top:0",onclick:add},"Добавить человека"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>newGroup()},"Создать группу"),el("button",{class:"btn add",style:"margin-top:0",onclick:()=>{location.hash="stat"}},"Статистика")),el("section",{id:"sec"}));
   if(live().some(p=>p.fav))who="fav";else if(!location.hash)history.replaceState(null,"",location.pathname+"#fav");
   addEventListener("hashchange",route);route();
   // Вернулся на вкладку: подтянуть чужие правки, чтобы старая копия их не затёрла.
