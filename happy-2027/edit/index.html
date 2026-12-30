@@ -218,10 +218,11 @@ async function stats(S){
   S.replaceChildren(el("p",{class:"empty"},"Считаю…"));let L;
   try{L=await rows(`project_id=eq.${CFG.log}&select=data&order=id&limit=1000`);for(let o=1000;L.length===o;o+=1000)L.push(...await rows(`project_id=eq.${CFG.log}&select=data&order=id&limit=1000&offset=${o}`))}catch{return S.replaceChildren(el("p",{class:"empty"},"Не получилось загрузить статистику."))}
   if(location.hash!=="#stat")return;
-  const A=all().map(p=>({p,E:L.filter(x=>x.p===p.id)})).filter(x=>x.E.length||x.p.sent),c=(E,...k)=>E.filter(x=>k.includes(x.e)).length||"";
+  const T0=Date.UTC(2026,11,30,4,30),WAS=["btpv1yen2nlq","ec0qnfoiets7","4sbbwt1nv8do","iuokvti3exgo"]; // до 9:30 30 декабря заходили только Нилюфар, Паша, Илья и Рафа, остальное смотрел сам Дамир
+  const A=all().map(p=>({p,E:L.filter(x=>x.p===p.id&&(x.t>=T0||WAS.includes(x.p)))})).filter(x=>x.E.length||x.p.sent),c=(E,...k)=>E.filter(x=>k.includes(x.e)).length||"";
   const when=t=>new Date(t).toLocaleString("ru",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
   A.sort((a,b)=>Math.max(0,...b.E.map(x=>x.t))-Math.max(0,...a.E.map(x=>x.t)));
-  S.replaceChildren(el("div",{class:"fh"},el("div",{},el("h2",{},"Статистика"),el("p",{},"Сколько раз каждый открыл страницу и чем забрал фото. Твои просмотры из редактора не считаются.")),el("button",{class:"btn back",onclick:()=>{location.hash="list"}},"‹ К списку")),
+  S.replaceChildren(el("div",{class:"fh"},el("div",{},el("h2",{},"Статистика"),el("p",{},"Сколько раз каждый открыл страницу и чем забрал фото. Твои просмотры из редактора не считаются. До 9:30 30 декабря учтены только Нилюфар, Паша, Илья и Рафа, остальные заходы были твои.")),el("button",{class:"btn back",onclick:()=>{location.hash="list"}},"‹ К списку")),
     A.length?el("div",{class:"sc"},el("table",{},el("thead",{},el("tr",{},...["Кто","Открыл","Последний раз","Включил мультик","Дошёл до фото","Архив","Выбранные","По одному","Telegram картинками","Telegram файлами","Нажал «Написать»"].map(t=>el("th",{},t)))),el("tbody",{},...A.map(({p,E})=>el("tr",{},...[label(p),c(E,"open")||"Ещё нет",E.length?when(Math.max(...E.map(x=>x.t))):"",c(E,"film")&&"Да",c(E,"gift")&&"Да",c(E,"zip"),c(E,"some"),c(E,"one"),c(E,"tgp"),c(E,"tgf"),c(E,"write")&&"Да"].map(v=>el("td",{},String(v)))))))):el("p",{class:"empty"},"Пока никто не открывал страницу и ни одна ссылка не отмечена отправленной."));
 }
 function pick(t,s,L,fn){const d=$("#dlg");d.replaceChildren(el("header",{},el("h2",{id:"dt"},t),el("p",{},s)),el("div",{class:"ls"},...L.map(p=>row(p,()=>{d.close();fn(p)}))),el("footer",{},el("button",{class:"btn",onclick:()=>d.close()},"Закрыть")));d.showModal()}
