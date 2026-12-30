@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Синегир: кто есть кто</title>
+<meta property="og:title" content="Синегир: кто есть кто">
+<meta property="og:description" content="Собираем истории про команду для мультика к корпоративу">
+<meta name="theme-color" content="#e9edf1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Sofia+Sans+Extra+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="style.css?1">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Кто есть кто в Синегире</h1>
+    <p>Собираем истории про команду для мультика к корпоративу. Пиши или надиктовывай, пригодится любая мелочь.</p>
+  </div>
+  <div class="acts"><button id="who" class="quiet"></button><button id="copy" class="quiet">Скопировать всё</button></div>
+</header>
+<nav class="bar">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-table" aria-controls="table">Истории</button>
+    <button role="tab" id="t-list" aria-controls="list">Кто есть кто</button>
+  </div>
+  <button id="add" class="main">Добавить<span class="wide"> людей</span></button>
+</nav>
+<main>
+  <p id="state" class="state">Открываю список…</p>
+  <section id="table" role="tabpanel" aria-labelledby="t-table" hidden></section>
+  <section id="list" role="tabpanel" aria-labelledby="t-list" hidden></section>
+</main>
+<div id="toast" role="status"></div>
+<script src="app.js?1"></script>
+</body>
+</html>
