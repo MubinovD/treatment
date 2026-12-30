@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Блоки</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{--y:#ffcb2e;--r:#c9231b;--c:#fff8e6;--ink:#2a1a12;--g:#1c7a45;--m:#6b574a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--c);color:var(--ink);color-scheme:light;font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header{background:var(--y);padding:26px 0 22px}
+h1{font-weight:900;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;color:var(--r)}
+header p{max-width:62ch;margin:0}
+#bar{position:sticky;top:0;z-index:5;background:var(--r);color:#fff}
+#sum{margin:0;padding-top:9px;font-weight:700;font-size:15px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px}
+nav button{flex:none;min-width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:2px solid #ffffff80;background:none;color:#fff;font-weight:700;font-size:15px;padding:0 8px}
+nav button.has{background:var(--y);border-color:var(--y);color:var(--ink)}nav button.ok{background:#fff;border-color:#fff;color:var(--g)}
+article{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px 30px;padding:34px 0;border-bottom:2px solid #ecd9a2}
+article.solo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pic{align-self:start}
+.st{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;border-radius:18px}
+.st figure{margin:0;flex:0 0 100%;scroll-snap-align:start}
+.st img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;background:#ecd9a2}
+figcaption{font-size:14px;color:var(--m);padding:6px 2px 0}
+.nx{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--m)}
+h2{font-weight:900;font-size:27px;line-height:1.12;margin:0 0 4px}
+.d{margin:0 0 10px;color:var(--m);font-size:15px}
+.tx p{margin:0 0 10px;max-width:66ch}.tv{background:var(--y);border-radius:14px;padding:10px 14px}
+ul{list-style:none;padding:0;margin:0 0 10px}li{margin:4px 0}
+.no{color:var(--m);font-size:15px}
+.me{grid-column:1/-1;background:#fff;border-radius:20px;padding:16px;display:grid;gap:10px}
+label{font-weight:700}
+textarea{font:17px/1.45 Rubik,system-ui,sans-serif;width:100%;min-height:84px;resize:vertical;field-sizing:content;border:2px solid #e3d3a4;border-radius:14px;padding:12px;background:#fffdf6;color:var(--ink)}
+button,.f{font:500 16px Rubik,system-ui,sans-serif;min-height:46px;padding:0 16px;border-radius:14px;border:2px solid #d9c48c;background:#fffdf6;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rec{background:var(--r);border-color:var(--r);color:#fff}.rec.on{background:var(--ink);border-color:var(--ink)}
+.okb[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.f{position:relative;overflow:hidden}.f input{position:absolute;inset:0;opacity:0;font-size:16px;cursor:pointer}
+.f:focus-within,:focus-visible{outline:3px solid #1b57c4;outline-offset:2px}
+.s{font-size:15px;color:var(--m);margin:0}.s.bad{color:var(--r);font-weight:500}
+.v{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--c);border-radius:14px;padding:8px 10px}
+.v span{flex:1 1 130px;font-size:15px}.v audio{flex:1 1 230px;height:44px}
+#tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}#tabs button{background:#fff;border-color:var(--ink);min-width:120px}#tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+#lane{padding:18px 0 150px}
+.hint{margin:0 0 10px;max-width:70ch}
+.sc{overflow-x:auto;padding:6px 0 18px;-webkit-overflow-scrolling:touch}
+.gr{display:grid;grid-auto-flow:column;grid-template-rows:auto auto auto;grid-auto-columns:176px;width:max-content;min-width:100%;padding:0 max(16px,calc((100vw - 1240px)/2 + 3vw))}
+.u,.dn,.md{padding:0 8px;display:flex;flex-direction:column;gap:12px;position:relative}
+.u{align-self:end;justify-content:flex-end;min-height:110px;padding-bottom:22px}.dn{align-self:start;min-height:110px;padding-top:22px}
+.u.x::after,.dn.x::after{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:3px dashed #b98a00;z-index:0}
+.md{padding-block:0}.md::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:6px solid var(--r)}
+.k{position:relative;z-index:1;background:#fff;border-radius:6px 6px 22px 6px;box-shadow:0 3px 8px #2a1a1230;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:15px;line-height:1.25}
+.md .k{height:196px;display:flex;flex-direction:column;background:var(--y)}.u .k{background:#ffd9c9}.dn .k{background:#cfe8ff}#out .k{background:#eee3cb;width:160px;flex:none}
+.k img{display:block;width:100%;height:78px;object-fit:cover;border-radius:6px 6px 0 0;pointer-events:none}
+.h{touch-action:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 10px;font-weight:700;font-size:14px;cursor:grab}
+.h i{width:26px;height:14px;border-block:3px solid currentColor;opacity:.55;position:relative}.h i::after{content:'';position:absolute;left:0;right:0;top:2.5px;border-top:3px solid currentColor}
+.k p{margin:0;padding:7px 10px 10px;font-weight:500;overflow-wrap:break-word}.k small{display:block;font-size:13px;font-weight:400;margin-top:2px}
+.k.sel{outline:4px solid #1b57c4}.k.mv{opacity:.3}.gh{position:fixed;z-index:50;pointer-events:none;width:160px;transform:rotate(3deg);box-shadow:0 12px 26px #2a1a1255}
+.pl{position:absolute;z-index:3;background:#1b57c4;border-radius:4px;pointer-events:none}
+#out{display:flex;gap:12px;overflow-x:auto;padding:12px;border:3px dashed #d9c48c;border-radius:18px;min-height:96px;align-items:flex-start}#out:empty::before{content:'Перетащи сюда то, что не входит. Не удалится, просто полежит в запасе.';color:var(--m)}
+#lane h2{margin:16px 0 10px;font-size:22px}
+#add{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0;max-width:760px}#add input{flex:1 1 240px;font:17px Rubik,system-ui,sans-serif;min-height:48px;border:2px solid #d9c48c;border-radius:14px;padding:0 12px;background:#fff;color:var(--ink)}#add label{flex:1 0 100%}
+#tool{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);color:#fff;padding:10px 0 max(12px,env(safe-area-inset-bottom))}#tool b{display:block;margin-bottom:8px}#tool button{flex:0 1 auto;padding:0 13px}
+body.lane #list,body.lane nav{display:none}body:not(.lane) #lane,body:not(.lane) #tool{display:none}body.lane #sum{padding-bottom:9px}
+[hidden]{display:none!important}
+@media(max-width:760px){article,article.solo{grid-template-columns:minmax(0,1fr)}.b>*{flex:1 1 auto}}
+</style></head><body class="lane">
+<header><div class="w"><h1>Сценарий по блокам</h1><p>Под каждой сценой пиши комментарий или оставляй голосовое. Всё сохраняется само. Когда закончишь, напиши в чат «готово», и я соберу финальный сценарий.</p><div id="tabs"><button type="button" data-w="lane" aria-pressed="true">Лента</button><button type="button" data-w="list" aria-pressed="false">Сцены подробно</button></div></div></header>
+<div id="bar"><div class="w"><p id="sum" role="status">Загружаю комментарии…</p><nav id="nav" aria-label="Сцены"></nav></div></div>
+<section id="lane"><div class="w"><p class="hint">Красная линия – порядок в ролике. Тяни стикер за полоску сверху: влево и вправо меняешь порядок, выше или ниже линии получается ветка. Нажми на стикер, чтобы открыть сцену или сдвинуть кнопками.</p></div>
+<div class="sc" id="sc"><div class="gr" id="gr"></div></div>
+<div class="w"><h2>Запас</h2><div id="out"></div><form id="add"><label for="nt">Новый стикер</label><input id="nt" maxlength="90" required placeholder="Что происходит, коротко"><button>Добавить</button><button type="button" id="undo" disabled>Отменить перенос</button></form><p class="s" id="ls" role="status"></p></div></section>
+<div id="tool" hidden><div class="w"><b id="tn"></b><div class="b"><button type="button" data-m="open">Открыть</button><button type="button" data-m="left">Левее</button><button type="button" data-m="right">Правее</button><button type="button" data-m="up">Ветка вверх</button><button type="button" data-m="down">Ветка вниз</button><button type="button" data-m="main">На линию</button><button type="button" data-m="out">В запас</button></div></div></div>
+<main class="w" id="list"></main>
+<script src="net.js?1"></script>
+<script>{
+const boot=()=>{
+const $=i=>document.getElementById(i),q=(e,s)=>e.querySelector(s),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const B=BLOCKS,mm=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
+$('nav').innerHTML=B.map(b=>`<button type="button" data-n="${e(b.id)}" aria-label="${e(b.t)}">${e(b.n)}</button>`).join('');
+const artHtml=b=>`<article id="b-${b.id}" data-id="${b.id}" class="${b.pics?'':'solo'}">
+${b.pics?`<div class="pic"><div class="st" tabindex="0" aria-label="Кадры сцены">${b.pics.map(p=>`<figure><img data-p="${e(p[0])}" alt="${e(p[1])}"><figcaption>${e(p[1])}</figcaption></figure>`).join('')}</div>${b.pics.length>1?`<div class="nx"><button type="button" data-go="-1" aria-label="Предыдущий кадр">Назад</button><button type="button" data-go="1" aria-label="Следующий кадр">Дальше</button><span class="ct">1 из ${b.pics.length}</span></div>`:''}</div>`:''}
+<div class="tx"><h2>${b.n==='＋'?'':e(b.n)+'. '}${e(b.t)}</h2>${b.d?`<p class="d">${e(b.d)}</p>`:''}${b.tv?`<p class="tv"><b>Диктор:</b> «${e(b.tv)}»</p>`:''}${b.x.map(x=>`<p>${e(x)}</p>`).join('')}${b.l?`<ul>${b.l.map(l=>`<li><b>${e(l[0])}:</b> ${e(l[1])}</li>`).join('')}</ul>`:''}${b.no?`<p class="no">${e(b.no)}</p>`:''}</div>
+<div class="me"><label for="t-${b.id}">Твой комментарий</label><textarea id="t-${b.id}" maxlength="20000" placeholder="Что поменять, что добавить"></textarea><div class="vs"></div>
+<div class="b"><button type="button" class="rec">Записать голосовое</button><span class="f">Прикрепить аудио<input type="file" accept="audio/*,.m4a,.mp3,.ogg,.wav" aria-label="Прикрепить аудио, ${e(b.t)}"></span><button type="button" class="okb" aria-pressed="false">Всё нравится</button></div><p class="s" role="status"></p></div></article>`;
+$('list').innerHTML=B.map(artHtml).join('');
+let db=null,ready=false,N={},V={},rec=null,mic=true;
+const U={},pic=n=>U[n]||(U[n]=NET.down(PICS[n],'image/jpeg').then(b=>URL.createObjectURL(b)).catch(x=>{delete U[n];throw x}));
+const io=new IntersectionObserver(a=>{for(const x of a)if(x.isIntersecting){io.unobserve(x.target);pic(x.target.dataset.p).then(u=>x.target.src=u,()=>{})}},{rootMargin:'500px'});
+const eyes=()=>{for(const i of document.querySelectorAll('img[data-p]:not([src])'))io.observe(i)};
+$('nav').addEventListener('click',x=>{const n=x.target.closest('button')?.dataset.n;if(n)art(n).scrollIntoView()});
+const HINT='Микрофон закрыт. Разреши доступ в настройках браузера. Если открыл из приложения, нажми значок Safari и запиши там.';
+const art=i=>$('b-'+i),say=(i,m,bad)=>{const s=q(art(i),'.s');s.textContent=m;s.classList.toggle('bad',!!bad)};
+const paint=()=>{marks();let c=0,ok=0;for(const b of B){const n=N[b.id]||{},v=Object.values(V).filter(x=>x.b===b.id),a=art(b.id),t=q(a,'textarea');
+if(!t.dataset.d&&document.activeElement!==t&&t.value!==(n.t||''))t.value=n.t||'';
+q(a,'.okb').setAttribute('aria-pressed',!!n.ok);const has=!!((n.t||'').trim()||v.length);if(has)c++;else if(n.ok)ok++;
+const l=q(document,`nav button[data-n="${b.id}"]`);l.className=has?'has':n.ok?'ok':'';
+}if(ready)$('sum').textContent=`С комментариями: ${c}. Нравится как есть: ${ok}. Осталось: ${B.length-c-ok}`};
+// one write at a time per block
+const Q={};const put=i=>{const go=async()=>{const n=N[i]||{};await db.doc('notes/'+i).set({t:n.t||'',ok:!!n.ok,at:Date.now()})};return Q[i]=(Q[i]||Promise.resolve()).catch(()=>{}).then(go)};
+const T={};const saveText=async i=>{clearTimeout(T[i]);const t=q(art(i),'textarea');if(!t.dataset.d)return;if(!ready)return say(i,'Ещё не сохранено, страница загружается');
+const s=t.value;N[i]={...N[i],t:s};say(i,'Сохраняю…');try{await put(i);if(t.value===s){delete t.dataset.d;say(i,'Сохранено')}paint()}catch{say(i,'Не сохранилось. Проверь связь, попробую ещё раз',1);T[i]=setTimeout(()=>saveText(i),6000)}};
+const id=x=>x.closest('article').dataset.id;
+$('list').addEventListener('input',x=>{if(!x.target.matches('textarea'))return;const i=id(x.target);x.target.dataset.d=1;clearTimeout(T[i]);T[i]=setTimeout(()=>saveText(i),900)});
+$('list').addEventListener('focusout',x=>{if(x.target.matches('textarea'))saveText(id(x.target))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const t of document.querySelectorAll('textarea[data-d]'))saveText(id(t))});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const tryset=async(p,d)=>{for(let k=0;;k++)try{return await db.doc(p).set(d)}catch(x){if(k>3||x?.code==='quota_exceeded'||x?.code==='invalid_argument')throw x;await wait(800*2**k)}};
+const blobs={};
+const store=async(i,blob,sec,name)=>{const vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);blobs[vid]=blob;
+const row=document.createElement('div');row.className='v';row.id='w-'+vid;const sp=document.createElement('span'),au=document.createElement('audio'),bt=document.createElement('button');
+au.controls=true;au.src=URL.createObjectURL(blob);bt.type='button';bt.textContent='Сохранить ещё раз';bt.hidden=true;row.append(sp,au,bt);q(art(i),'.vs').append(row);
+const go=async()=>{bt.hidden=true;try{if(!ready)throw 0;sp.textContent='Сохраняю…';const k=await NET.up(blob);
+const m={b:i,at:Date.now(),sec:Math.round(sec||0),type:blob.type||'audio/mp4',k,name:name||''};await tryset('voice/'+vid,m);row.remove();V[vid]=m;voices();paint();say(i,'Голосовое сохранено')}
+catch(x){sp.textContent=x?.code==='quota_exceeded'?'Место на странице кончилось':'Не сохранилось, запись пока только здесь';bt.hidden=false}};bt.onclick=go;await go()};
+const voices=()=>{for(const [k,m] of Object.entries(V)){if($('v-'+k)||!art(m.b))continue;const r=document.createElement('div');r.className='v';r.id='v-'+k;const s=document.createElement('span'),d=new Date(m.at);
+s.textContent=`${m.name||'Голосовое'}${m.sec?', '+mm(m.sec):''}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+const p=document.createElement('button');p.type='button';p.textContent='Слушать';const x=document.createElement('button');x.type='button';x.textContent='Удалить';r.append(s,p,x);q(art(m.b),'.vs').append(r);
+p.onclick=async()=>{p.disabled=true;p.textContent='Загружаю…';try{let b=blobs[k];if(!b)b=blobs[k]=await NET.down(m.k,m.type)
+const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(b);p.replaceWith(a);a.play().catch(()=>{})}catch{p.disabled=false;p.textContent='Не загрузилось, ещё раз'}};
+let sure=0;x.onclick=async()=>{if(!sure){sure=1;x.textContent='Точно удалить?';setTimeout(()=>{sure=0;x.textContent='Удалить'},4000);return}x.disabled=true;try{await db.doc('voice/'+k).delete();delete V[k];r.remove();paint();}catch{x.disabled=false;say(m.b,'Не удалилось, попробуй ещё раз',1)}}}
+for(const r of document.querySelectorAll('.v[id^="v-"]'))if(!V[r.id.slice(2)])r.remove()};
+const stop=()=>rec&&rec.r.state!=='inactive'&&rec.r.stop();
+const start=async(i,b)=>{if(rec)return stop();if(!mic||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return say(i,HINT,1);let st;b.disabled=true;
+try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){b.disabled=false;return say(i,x?.name==='NotFoundError'?'Микрофон не найден':HINT,1)}b.disabled=false;if(rec){st.getTracks().forEach(t=>t.stop());return}
+const ty=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t)),r=new MediaRecorder(st,{...(ty?{mimeType:ty}:{}),audioBitsPerSecond:64000}),ch=[],t0=Date.now();
+rec={r,i};b.classList.add('on');const tick=()=>{b.textContent='Остановить, '+mm((Date.now()-t0)/1000)};tick();const tm=setInterval(tick,500);say(i,'Идёт запись');
+r.ondataavailable=x=>x.data.size&&ch.push(x.data);r.onstop=()=>{clearInterval(tm);st.getTracks().forEach(t=>t.stop());b.classList.remove('on');b.textContent='Записать голосовое';rec=null;const bl=new Blob(ch,{type:(r.mimeType||ty||'audio/mp4').split(';')[0]});if(bl.size)store(i,bl,(Date.now()-t0)/1000);else say(i,'Запись пустая, попробуй ещё раз',1)};r.start(1000)};
+$('list').addEventListener('click',async x=>{const b=x.target.closest('button');if(!b?.closest('article'))return;const i=id(b);
+if(b.dataset.go){const s=q(art(i),'.st'),k=Math.round(s.scrollLeft/s.clientWidth)+ +b.dataset.go,c=s.children[Math.max(0,Math.min(s.children.length-1,k))];s.scrollTo({left:c.offsetLeft-s.children[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+else if(b.classList.contains('rec')){if(rec&&rec.i!==i)say(i,'Сначала останови запись в другой сцене',1);else start(i,b)}
+else if(b.classList.contains('okb')){if(!ready)return say(i,'Страница ещё загружается');const was=N[i];N[i]={...was,ok:!was?.ok};paint();try{await put(i);say(i,'Сохранено')}catch{N[i]=was;paint();say(i,'Не сохранилось, нажми ещё раз',1)}}});
+$('list').addEventListener('change',x=>{const f=x.target.files?.[0];if(!f)return;const i=id(x.target);x.target.value='';if(f.size>12e6)return say(i,'Файл больше 12 МБ. Пришли его в чат и напиши номер сцены',1);store(i,f,0,f.name.slice(0,60))});
+for(const s of document.querySelectorAll('.st')){const c=q(s.parentNode,'.ct');if(c)s.addEventListener('scroll',()=>{c.textContent=`${Math.round(s.scrollLeft/s.clientWidth)+1} из ${s.children.length}`},{passive:true})}
+
+// ---- lane: L.m = columns {i:id,u:[ids],d:[ids]}, L.o = spare
+const SEED=LANE,clone=o=>JSON.parse(JSON.stringify(o));let L=clone(SEED),sel=null,hist=[],cards={},laneReady=false,drag=null;
+const by=i=>B.find(b=>b.id===i),secs=b=>+(/(\d+) секунд/.exec(b?.d||'')||[])[1]||0;
+const norm=l=>{const seen=new Set,ok=i=>by(i)&&i!=='all'&&!seen.has(i)&&seen.add(i),r={m:[],o:[]};for(const c of l.m||[]){const u=(c.u||[]).filter(ok),d=(c.d||[]).filter(ok);if(ok(c.i))r.m.push({i:c.i,u,d});else r.o.push(...u,...d)}
+r.o.push(...(l.o||[]).filter(ok));
+for(const c of SEED.m)for(const [k,a] of [['m',[c.i]],['u',c.u||[]],['d',c.d||[]]])for(const i of a)if(!seen.has(i)&&by(i)){seen.add(i);const h=r.m.find(x=>x.i===c.i);if(k!=='m'&&h)h[k].push(i);else r.m.push({i,u:[],d:[]})}
+for(const b of B)if(b.id!=='all'&&!seen.has(b.id)){seen.add(b.id);r.o.push(b.id)}return r};
+const kHtml=i=>{const b=by(i);return `<div class="k" data-k="${e(i)}" tabindex="0" role="button" aria-label="${e(b.t)}"><div class="h"><span>${b.n==='＋'?'идея':e(b.n)}</span><em class="mk" style="font-style:normal"></em><i></i></div>${b.pics?`<img data-p="${e(b.th||b.pics[0][0])}" alt="">`:''}<p>${e(b.t)}${secs(b)?`<small>${secs(b)} секунд</small>`:''}</p></div>`};
+const draw=()=>{const s=$('sc').scrollLeft;$('gr').innerHTML=L.m.map((c,x)=>`<div class="u ${c.u.length?'x':''}" style="grid-area:1/${x+1}">${c.u.map(kHtml).join('')}</div><div class="md" style="grid-area:2/${x+1}">${kHtml(c.i)}</div><div class="dn ${c.d.length?'x':''}" style="grid-area:3/${x+1}">${c.d.map(kHtml).join('')}</div>`).join('');$('out').innerHTML=L.o.map(kHtml).join('');$('sc').scrollLeft=s;
+if(sel){const k=q(document,`.k[data-k="${CSS.escape(sel)}"]`);if(k)k.classList.add('sel');else sel=null}tool();marks();eyes();
+const t=L.m.reduce((a,c)=>a+secs(by(c.i)),0);$('ls').textContent=`На линии ${L.m.length} сцен, это ${mm(t)}. В запасе: ${L.o.length}`;$('undo').disabled=!hist.length};
+const marks=()=>{for(const k of document.querySelectorAll('.k')){const i=k.dataset.k,n=N[i]||{},h=(n.t||'').trim()||Object.values(V).some(v=>v.b===i);q(k,'.mk').textContent=h?'есть коммент':n.ok?'нравится':''}};
+const tool=()=>{$('tool').hidden=!sel;if(!sel)return;$('tn').textContent=by(sel).t;const m=L.m.findIndex(c=>c.i===sel),w=n=>q($('tool'),`[data-m=${n}]`),br=L.m.some(c=>c.u.includes(sel)||c.d.includes(sel));w('left').disabled=m===0||(!br&&m<0);w('right').disabled=m===L.m.length-1||(!br&&m<0);w('main').disabled=m>=0;w('out').disabled=L.o.includes(sel);w('up').disabled=L.m.some(c=>c.u.includes(sel))||L.m.length<2;w('down').disabled=L.m.some(c=>c.d.includes(sel))||L.m.length<2};
+let lq=Promise.resolve(),want=false;const saveL=()=>{if(!laneReady){$('ls').textContent='Порядок ещё загружается, подожди секунду';return}want=true;lq=lq.then(async()=>{if(!want)return;want=false;try{await db.doc('layout/main').set({...clone(L),at:Date.now()})}catch{want=true;$('ls').textContent='Порядок не сохранился. Проверь связь, попробую ещё раз';setTimeout(saveL,6000)}})};
+const take=(l,i)=>{const x=l.m.findIndex(c=>c.i===i);if(x>=0)return l.m.splice(x,1)[0];for(const c of l.m)for(const k of ['u','d']){const y=c[k].indexOf(i);if(y>=0)c[k].splice(y,1)}l.o=l.o.filter(j=>j!==i);return{i,u:[],d:[]}};
+// t: {z:'m',at:index} | {z:'u'|'d',host:id,pos} | {z:'o'}
+const move=(i,t)=>{if(!laneReady)return saveL();const n=clone(L);let at=t.at;if(t.z==='m'){const x=n.m.findIndex(c=>c.i===i);if(x>=0&&x<at)at--}if(t.host===i)return;const c=take(n,i);
+if(t.z==='m')n.m.splice(at,0,c);else if(t.z==='o')n.o.push(c.i,...c.u,...c.d);else{const h=n.m.find(y=>y.i===t.host);if(!h)return;h[t.z].splice(t.pos??h[t.z].length,0,c.i);h.u.push(...c.u);h.d.push(...c.d)}
+if(JSON.stringify(n)===JSON.stringify(L))return;hist.push(L);if(hist.length>40)hist.shift();L=n;draw();saveL()};
+$('undo').onclick=()=>{if(hist.length){L=norm(hist.pop());draw();saveL()}};
+const col=x=>[...document.querySelectorAll('.md')].map((c,i)=>({c,i,r:c.getBoundingClientRect()})).reduce((a,b)=>Math.abs(b.r.left+b.r.width/2-x)<Math.abs(a.r.left+a.r.width/2-x)?b:a);
+const aim=(x,y)=>{const o=$('out').getBoundingClientRect();if(y>o.top-20)return{t:{z:'o'},r:o,out:1};const c=col(x),r=c.r;
+if(y>r.top-14&&y<r.bottom+14){const af=x>r.left+r.width/2;return{t:{z:'m',at:c.i+(af?1:0)},r:{left:(af?r.right:r.left)-4,top:r.top,width:8,height:r.height}}}
+const z=y<=r.top-14?'u':'d',h=L.m[c.i].i,cell=document.querySelectorAll(z==='u'?'.u':'.dn')[c.i],ks=[...cell.children].filter(k=>!k.classList.contains('mv')&&k.dataset.k);let pos=ks.findIndex(k=>{const b=k.getBoundingClientRect();return y<b.top+b.height/2});if(pos<0)pos=ks.length;
+const e2=ks[pos]?.getBoundingClientRect(),la=ks[ks.length-1]?.getBoundingClientRect(),yy=e2?e2.top-8:la?la.bottom+3:z==='u'?r.top-30:r.bottom+24;return{t:{z,host:h,pos},r:{left:r.left+8,top:yy,width:r.width-16,height:7}}};
+const pl=document.createElement('div');pl.className='pl';pl.style.position='fixed';
+const begin=(k,x)=>{const g=k.cloneNode(true);g.className='k gh';g.style.background=getComputedStyle(k).backgroundColor;document.body.append(g,pl);k.classList.add('mv');drag.g=g;drag.on=1;const loop=()=>{if(!drag?.on)return;const s=$('sc').getBoundingClientRect(),v=drag.x<s.left+70?-14:drag.x>s.right-70?14:0;if(v&&drag.y<s.bottom)$('sc').scrollLeft+=v;const wy=drag.y>innerHeight-60?12:drag.y<130?-12:0;if(wy)scrollBy(0,wy);show();requestAnimationFrame(loop)};requestAnimationFrame(loop)};
+const show=()=>{const {g,x,y}=drag;g.style.left=x-80+'px';g.style.top=y-22+'px';const a=drag.a=aim(x,y);Object.assign(pl.style,a.out?{left:a.r.left+'px',top:a.r.top-4+'px',width:a.r.width+'px',height:'6px'}:{left:a.r.left+'px',top:a.r.top+'px',width:a.r.width+'px',height:a.r.height+'px'})};
+const end=ok=>{const d=drag;drag=null;if(!d)return;d.g?.remove();pl.remove();for(const k of document.querySelectorAll('.k.mv'))k.classList.remove('mv');if(d.on&&ok&&d.a){sel=d.i;move(d.i,d.a.t);draw()}else if(pend){draw()}pend=false;if(d.on)drop=Date.now()};let drop=0,pend=false;
+$('lane').addEventListener('pointerdown',x=>{const k=x.target.closest('.k');if(!k||x.button||drag||(x.pointerType!=='mouse'&&!x.target.closest('.h')))return;drag={i:k.dataset.k,id:x.pointerId,x0:x.clientX,y0:x.clientY,x:x.clientX,y:x.clientY,k}});
+addEventListener('pointermove',x=>{if(!drag||x.pointerId!==drag.id)return;drag.x=x.clientX;drag.y=x.clientY;if(!drag.on&&Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>7)begin(drag.k);if(drag.on)x.preventDefault()},{passive:false});
+addEventListener('pointerup',x=>drag&&x.pointerId===drag.id&&end(true));addEventListener('pointercancel',x=>drag&&x.pointerId===drag.id&&end(false));
+addEventListener('keydown',x=>{if(x.key==='Escape'){if(drag)end(false);else{sel=null;draw()}}});
+const pick=k=>{sel=sel===k.dataset.k?null:k.dataset.k;for(const c of document.querySelectorAll('.k'))c.classList.toggle('sel',c.dataset.k===sel);tool()};
+$('lane').addEventListener('click',x=>{const k=x.target.closest('.k');if(k&&Date.now()-drop>250)pick(k)});
+$('lane').addEventListener('keydown',x=>{if((x.key==='Enter'||x.key===' ')&&x.target.matches('.k')){x.preventDefault();pick(x.target)}});
+$('tool').addEventListener('click',x=>{const m=x.target.closest('button')?.dataset.m,i=sel;if(!m||!i)return;if(m==='open'){view('list');art(i)?.scrollIntoView();return}
+const c=L.m.findIndex(z=>z.i===i),h=L.m.findIndex(z=>z.u.includes(i)||z.d.includes(i)),z=h>=0&&L.m[h].u.includes(i)?'u':'d';
+if(m==='out')move(i,{z:'o'});else if(m==='main')move(i,{z:'m',at:h>=0?h+1:L.m.length});
+else if(m==='up'||m==='down'){const o=c>0?c-1:c===0?1:h>=0?h:L.m.length-1;move(i,{z:m==='up'?'u':'d',host:L.m[o].i})}
+else{const v=m==='left'?-1:1;if(c>=0)move(i,{z:'m',at:v<0?c-1:c+2});else if(L.m[h+v])move(i,{z,host:L.m[h+v].i})}
+q(document,'.k.sel')?.scrollIntoView({block:'nearest',inline:'center'})});
+const order=()=>{const f=document.activeElement;for(const i of [...L.m.flatMap(c=>[c.i,...c.u,...c.d]),...L.o,'all']){const a=art(i),n=q(document,`nav button[data-n="${CSS.escape(i)}"]`);if(a)$('list').append(a);if(n)$('nav').append(n)}};
+const view=w=>{document.body.classList.toggle('lane',w==='lane');for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.w===w);if(w==='list')order();else draw()};
+$('tabs').onclick=x=>{const b=x.target.closest('button');if(b)view(b.dataset.w)};
+const addCard=(i,t)=>{if(by(i))return;const b={id:i,n:'＋',t,x:[],d:'Твоя идея'};B.splice(B.length-1,0,b);art('all').insertAdjacentHTML('beforebegin',artHtml(b));q($('nav'),'[data-n="all"]').insertAdjacentHTML('beforebegin',`<button type="button" data-n="${e(i)}">＋</button>`);if(!mic){q(art(i),'.rec').hidden=true;say(i,HINT)}};
+$('add').onsubmit=async x=>{x.preventDefault();const t=$('nt').value.trim(),b=x.submitter;if(!t)return;if(!laneReady)return saveL();if(b)b.disabled=true;const i='c'+Date.now().toString(36);try{await db.doc('cards/'+i).set({t,at:Date.now()});$('nt').value='';addCard(i,t);const x0=$('sc').getBoundingClientRect();hist.push(L);L=clone(L);L.o=L.o.filter(j=>j!==i);const at=sel?L.m.findIndex(c=>c.i===sel||c.u.includes(sel)||c.d.includes(sel))+1:0;L.m.splice(at||L.m.length,0,{i,u:[],d:[]});sel=i;draw();saveL();q(document,'.k.sel')?.scrollIntoView({block:'center',inline:'center'})}catch{$('ls').textContent='Стикер не добавился, попробуй ещё раз'}if(b)b.disabled=false};
+const lane=(bad)=>{let raw=null,c=false,l=false;const go=()=>{if(!c||!l)return;const n=norm(raw||SEED);const same=JSON.stringify(n)===JSON.stringify(L);laneReady=true;if(want||same&&$('gr').children.length)return;L=n;if(drag?.on)pend=true;else draw()};
+db.collection('cards').onSnapshot(s=>{for(const d of s.docs)addCard(d.id,String(d.data().t||'Без названия'));if(!s.metadata?.fromCache)c=true;go()},bad);
+db.collection('layout').onSnapshot(s=>{const d=s.docs.find(z=>z.id==='main');raw=d?d.data():null;if(!s.metadata?.fromCache)l=true;go()},bad)};
+L=norm(SEED);draw();
+(async()=>{const tm=setTimeout(()=>{if(!ready)$('sum').textContent='Комментарии пока не загрузились. Обнови страницу'},15000);
+db=NET.db;
+const bad=()=>{clearTimeout(tm);$('sum').textContent='Нет связи с комментариями. Обнови страницу'};
+db.collection('notes').onSnapshot(s=>{const m={};for(const d of s.docs)m[d.id]=d.data();for(const t of document.querySelectorAll('textarea[data-d]')){const i=id(t);if(N[i])m[i]={...m[i],t:N[i].t}}N=m;if(!s.metadata?.fromCache&&!ready){ready=true;clearTimeout(tm);for(const t of document.querySelectorAll('textarea[data-d]'))saveText(id(t))}paint()},bad);
+db.collection('voice').onSnapshot(s=>{const m={};for(const d of s.docs)m[d.id]=d.data();V=m;voices();paint()},bad);lane(bad)})();
+eyes();
+addEventListener('beforeunload',x=>{if(rec||document.querySelector('textarea[data-d]')||[...document.querySelectorAll('.v[id^="w-"]')].length)x.preventDefault()});
+};
+let BLOCKS,LANE,PICS;const say0=m=>{document.getElementById('sum').textContent=m};
+(async()=>{let k=(location.hash.match(/k=([\w-]{43})/)||[])[1];try{if(k)localStorage['bl-key']=k;else k=localStorage['bl-key']}catch{}
+if(!k)return say0('Открой страницу по полной ссылке, в этой не хватает ключа');
+try{await NET.open(k);const go=async()=>{await NET.pull(true);const c=await NET.get('pack/main');if(!c)throw 0;return JSON.parse(await (await NET.down(c.k,'text/plain')).text())};
+let d;for(let n=0;;n++)try{d=await go();break}catch(x){if(n>2)throw x;await new Promise(r=>setTimeout(r,1500))}
+BLOCKS=d.blocks;LANE=d.lane;PICS=d.pics;boot();NET.live()}catch{say0('Не открылось. Проверь интернет и обнови страницу')}})();
+}</script></body></html>
