@@ -19,9 +19,10 @@ button,.f{font:500 16px Rubik,system-ui,sans-serif;min-height:46px;padding:0 16p
 .f{position:relative;overflow:hidden}.f input{position:absolute;inset:0;opacity:0;font-size:16px;cursor:pointer}.f:focus-within,:focus-visible{outline:3px solid #1b57c4;outline-offset:2px}
 .s{font-size:15px;color:var(--m);margin:0}.s:empty{display:none}.s.bad{color:var(--r);font-weight:500}
 .vs{display:grid;gap:8px}.vs:empty{display:none}.v{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--c);border-radius:14px;padding:8px 10px}.v span{flex:1 1 130px;font-size:15px}.v audio{flex:1 1 230px;height:44px}
+video{display:block;width:100%;max-width:480px;aspect-ratio:16/9;border-radius:14px;background:#000}
 main{padding-bottom:80px}[hidden]{display:none!important}
 </style></head><body>
-<header><div class="w"><h1>Озвучка</h1><p>Все фразы мультика по порядку. Нажми «Записать», скажи фразу, нажми ещё раз. Дублей можно сколько угодно, говорить можно своими словами. Всё сохраняется само.</p><p><a id="back" href="./">К сценарию</a></p></div></header>
+<header><div class="w"><h1>Озвучка</h1><p>Все фразы мультика по порядку. Слева дубль из готового видео: посмотри, как звучит сейчас. Рядом «Записать»: скажи фразу по-своему, нажми ещё раз. Дублей можно сколько угодно, говорить можно своими словами. Всё сохраняется само.</p><p><a id="back" href="./">К сценарию</a></p></div></header>
 <div id="bar"><div class="w"><p id="sum" role="status">Загружаю фразы…</p><nav id="nav" aria-label="Чьи фразы"></nav></div></div>
 <main class="w" id="list"></main>
 <script src="net.js?1"></script>
@@ -33,7 +34,7 @@ const say=(i,m,bad)=>{const s=q(art(i),'.s');s.textContent=m;s.classList.toggle(
 const el=(t,x)=>{const n=document.createElement(t);if(x)n.textContent=x;if(t==='button')n.type='button';return n};
 const paint=()=>{const got=new Set(Object.values(V).map(v=>v.b));let a=0,h=0;for(const l of D.lines){const on=!F||l.v===F;art(l.id).hidden=!on;art(l.id).classList.toggle('has',got.has('f-'+l.id));if(on){a++;if(got.has('f-'+l.id))h++}}
 for(const s of document.querySelectorAll('section'))s.hidden=!s.querySelector('article:not([hidden])');for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.v===F);if(ready)$('sum').textContent=`Записано ${h} из ${a}`};
-const player=(p,get)=>async()=>{p.disabled=true;p.textContent='Загружаю…';try{const a=el('audio');a.controls=true;a.src=URL.createObjectURL(await get());p.replaceWith(a);a.play().catch(()=>{})}catch{p.disabled=false;p.textContent='Не загрузилось, ещё раз'}};
+const player=(p,get,vid)=>async()=>{p.disabled=true;p.textContent='Загружаю…';try{const a=el(vid?'video':'audio');a.controls=true;a.playsInline=true;a.src=URL.createObjectURL(await get());if(vid){p.closest('.b').before(a);p.remove();a.addEventListener('play',()=>{for(const o of document.querySelectorAll('video,audio'))if(o!==a)o.pause()})}else p.replaceWith(a);a.play().catch(()=>{})}catch{p.disabled=false;p.textContent='Не загрузилось, ещё раз'}};
 const voices=()=>{for(const [k,m] of Object.entries(V)){const i=m.b.startsWith('f-')&&m.b.slice(2);if(!i||$('v-'+k)||!art(i))continue;const r=el('div');r.className='v';r.id='v-'+k;const d=new Date(m.at),p=el('button','Слушать'),x=el('button','Удалить');
 r.append(el('span',`${m.name||'Дубль'}${m.sec?', '+mm(m.sec):''}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`),p,x);q(art(i),'.vs').append(r);
 p.onclick=player(p,async()=>blobs[k]||(blobs[k]=await NET.down(m.k,m.type)));
@@ -53,9 +54,9 @@ r.ondataavailable=x=>x.data.size&&ch.push(x.data);r.onstop=()=>{clearInterval(tm
 const boot=()=>{$('nav').innerHTML=[['','Все'],...D.voices].map(([v,t])=>`<button type="button" data-v="${e(v)}">${e(t)}</button>`).join('');
 let h='',sc='';D.lines.forEach((l,x)=>{const key=l.n+l.sc,p=D.lines[x-1];if(key!==sc){h+=(sc?'</section>':'')+`<section><h2>${l.n}. ${e(l.sc)}</h2>`;sc=key}
 const cue=p&&p.n+p.sc===key?`<p class="cue">Перед этим ${e(p.who)}: «${e(p.t)}»</p>`:'';
-h+=`<article id="f-${l.id}" data-id="${l.id}">${cue}<p class="who"><b>${e(l.who)}.</b> ${e(l.how)}</p><p class="t">«${e(l.t)}»</p><div class="vs"></div><div class="b"><button type="button" class="rec">Записать</button><span class="f">Прикрепить аудио<input type="file" accept="audio/*,.m4a,.mp3,.ogg,.wav" aria-label="Прикрепить аудио"></span>${l.k?'<button type="button" class="smp">Послушать пробу</button>':''}</div><p class="s" role="status"></p></article>`});
+h+=`<article id="f-${l.id}" data-id="${l.id}">${cue}<p class="who"><b>${e(l.who)}.</b> ${e(l.how)}</p><p class="t">«${e(l.t)}»</p><div class="vs"></div><div class="b">${l.k?`<button type="button" class="smp">${l.m?(l.m==='q'?'Сцена без слов':'Дубль из видео'):'Послушать пробу'}</button>`:''}<button type="button" class="rec">Записать</button><span class="f">Прикрепить аудио<input type="file" accept="audio/*,.m4a,.mp3,.ogg,.wav" aria-label="Прикрепить аудио"></span></div><p class="s" role="status"></p></article>`});
 $('list').innerHTML=h+'</section>';F=D.first||'';
-for(const b of document.querySelectorAll('.smp')){const l=D.lines.find(z=>z.id===id(b));b.onclick=player(b,()=>NET.down(l.k,'audio/mpeg'))}
+for(const b of document.querySelectorAll('.smp')){const l=D.lines.find(z=>z.id===id(b));b.onclick=player(b,()=>NET.down(l.k,l.m?'video/mp4':'audio/mpeg'),l.m)}
 $('nav').onclick=x=>{const b=x.target.closest('button');if(b){F=b.dataset.v;paint();if(scrollY>$('list').offsetTop)scrollTo(0,$('list').offsetTop-$('bar').offsetHeight)}};
 $('list').addEventListener('click',x=>{const b=x.target.closest('.rec');if(b)start(id(b),b)});
 $('list').addEventListener('change',x=>{const f=x.target.files?.[0];if(!f)return;const i=id(x.target);x.target.value='';if(f.size>12e6)return say(i,'Файл больше 12 МБ, пришли его в чат',1);store(i,f,0,f.name.slice(0,60))});
