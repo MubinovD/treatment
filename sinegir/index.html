@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#e9edf1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Sofia+Sans+Extra+Condensed:wght@700;800&display=swap">
-<link rel="stylesheet" href="style.css?1">
+<link rel="stylesheet" href="style.css?2">
 </head>
 <body>
 <header class="top">
@@ -25,15 +25,17 @@
   <div class="tabs" role="tablist">
     <button role="tab" id="t-table" aria-controls="table">Истории</button>
     <button role="tab" id="t-list" aria-controls="list">Кто есть кто</button>
+    <button role="tab" id="t-best" aria-controls="best">Лучшее</button>
   </div>
-  <button id="add" class="main">Добавить<span class="wide"> людей</span></button>
+  <button id="add" class="main" aria-label="Добавить людей"><span class="wide">Добавить людей</span><span class="nar" aria-hidden="true">+</span></button>
 </nav>
 <main>
   <p id="state" class="state">Открываю список…</p>
   <section id="table" role="tabpanel" aria-labelledby="t-table" hidden></section>
   <section id="list" role="tabpanel" aria-labelledby="t-list" hidden></section>
+  <section id="best" role="tabpanel" aria-labelledby="t-best" hidden></section>
 </main>
 <div id="toast" role="status"></div>
-<script src="app.js?1"></script>
+<script src="app.js?2"></script>
 </body>
 </html>

@@ -7,7 +7,8 @@ const H={apikey:KEY,Authorization:"Bearer "+KEY};
 const KINDS={
   desc:{t:"Как ты его описываешь",b:"Описание",h:"Какой это человек? Чем его ни с кем не спутать, что в нём нравится, что смешит."},
   story:{t:"Истории",b:"История",h:"Что случилось, где, кто ещё был и чем закончилось."},
-  habit:{t:"Фразы и привычки",b:"Фраза или привычка",h:"Что всегда говорит, что носит с собой, что делает каждый день."}};
+  habit:{t:"Фразы и привычки",b:"Фраза или привычка",h:"Что всегда говорит, что носит с собой, что делает каждый день."},
+  idea:{t:"Идеи и приколы",b:"Идея или прикол",h:"Что показать в мультике, как подшутить, в какую сцену поставить."}};
 const $=(s,e=document)=>e.querySelector(s);
 const el=(t,a={},...c)=>{const n=document.createElement(t);for(const k in a){const v=a[k];if(v==null||v===false)continue;k.startsWith("on")?n.addEventListener(k.slice(2),v):k==="class"?n.className=v:n.setAttribute(k,v===true?"":v)}n.append(...c.flat().filter(x=>x!=null&&x!==false));return n};
 const ls={get:k=>{try{return localStorage["sg-"+k]||""}catch{return""}},set:(k,v)=>{try{localStorage["sg-"+k]=v}catch{}}};
@@ -68,6 +69,40 @@ const entries=(p,k)=>alive("e").filter(x=>x.p===p&&x.k===k);
 const me=()=>ls.get("name");
 const trash=(r,what)=>put({...r,del:1}).then(()=>toast(what,"Вернуть",()=>put({...r,del:0}).catch(oops)),oops);
 const oops=()=>toast("Не сохранилось. Проверь интернет и попробуй ещё раз.");
+
+/* ---------- оценки ---------- */
+// Голос — отдельная строка: запись + устройство. Повторное нажатие на свою оценку снимает её.
+const uid=ls.get("uid")||(u=>(ls.set("uid",u),u))(rnd());
+const RATED=["story","habit","idea"];
+let votes=new Map();
+const countVotes=()=>{votes=new Map();for(const r of alive("r")){const o=votes.get(r.e)||{s:0,n:0,me:0};o.s+=r.x;o.n++;if(r.u===uid)o.me=r.x;votes.set(r.e,o)}};
+const vote=id=>votes.get(id)||{s:0,n:0,me:0};
+const score=id=>{const o=vote(id);return o.n?(o.s+3)/(o.n+1):0}; // одна пятёрка не обгоняет пять пятёрок
+const avg=o=>(o.s/o.n).toFixed(1).replace(".0","").replace(".",",");
+const byScore=(a,b)=>score(b.id)-score(a.id)||a.at-b.at;
+function rate(e){const o=vote(e.id);
+  return el("div",{class:"rate",role:"group","aria-label":"Оценка"},[1,2,3,4,5].map(i=>el("button",{type:"button",class:i<=o.me&&"on","data-r":e.id+i,"aria-pressed":String(i===o.me),"aria-label":`Оценить на ${i}`,title:i===o.me?"Снять оценку":`Оценить на ${i}`,
+    onclick:()=>named(async()=>{const id=`sg:r:${e.id.slice(3)}:${uid}`,old=db.get(id),x=i===vote(e.id).me?0:i,rec={id,t:"r",e:e.id,u:uid,x,del:x?0:1,at:Date.now(),by:me()};
+      db.set(id,{...rec,v:old?.v||0});render();[...document.querySelectorAll(`[data-r="${e.id+i}"]`)].find(n=>n.offsetParent)?.focus({preventScroll:true});
+      try{await put(rec)}catch{old?db.set(id,old):db.delete(id);render();oops()}})},i<=o.me?"★":"☆")),
+    el("span",{},o.n?`${avg(o)} (${plural(o.n,"оценка","оценки","оценок")})`:"нет оценок"))}
+
+/* ---------- галочки ---------- */
+// Названия общие для всех. Две первые есть сразу, в базу попадают после переименования или удаления.
+const labels=()=>[...[["corp","Зовём на корпоратив"],["toon","Есть в мультике"]].filter(([i])=>!db.has("sg:c:"+i)).map(([i,n],at)=>({id:"sg:c:"+i,t:"c",n,at})),...alive("c")].sort((a,b)=>a.at-b.at);
+const cf=l=>"c-"+l.id.slice(5);
+const has=(pid,l)=>fact(pid,cf(l))==="1";
+const checks=pid=>el("div",{class:"checks"},labels().map(l=>{const i=el("input",{type:"checkbox","data-c":pid+cf(l),onchange:()=>{const on=i.checked;i.checked=!on;named(async()=>{
+    const id=fid(pid,cf(l)),old=db.get(id),rec={id,t:"f",p:pid,f:cf(l),x:on?"1":"",by:me()};db.set(id,{...rec,v:old?.v||0});render();
+    [...document.querySelectorAll(`[data-c="${pid+cf(l)}"]`)].find(n=>n.offsetParent)?.focus({preventScroll:true});
+    try{await put(rec)}catch{old?db.set(id,old):db.delete(id);render();oops()}})}});i.checked=has(pid,l);return el("label",{},i,l.n)}));
+function editLabels(){named(()=>dlg((done,d)=>{
+  const box=el("div",{style:"display:grid;gap:8px"}),nw=el("input",{maxlength:40,placeholder:"Например, дарим подарок","aria-label":"Новая галочка"});
+  const draw=()=>box.replaceChildren(...labels().map(l=>el("div",{class:"lab"},el("input",{value:l.n,maxlength:40,"aria-label":"Название галочки",onchange:e=>{const v=e.target.value.trim();if(v)put({...l,n:v}).catch(oops);else e.target.value=l.n}}),
+    el("button",{type:"button",class:"quiet danger",onclick:()=>trash(l,"Галочка удалена").then(()=>draw())},"Удалить"))));
+  const add=async()=>{const n=nw.value.trim();if(!n)return true;try{await put({id:"sg:c:"+rnd(),t:"c",n,at:Date.now(),by:me()});nw.value="";draw();return true}catch{oops();return false}};
+  draw();return el("form",{class:"d",onsubmit:e=>{e.preventDefault();add()}},el("h2",{},"Галочки"),el("p",{class:"hint"},"Их можно ставить каждому человеку. Названия видят и меняют все."),box,
+    el("div",{class:"lab"},nw,el("button",{class:"quiet"},"Добавить")),el("div",{class:"foot"},el("button",{type:"button",class:"main",onclick:async()=>{if(await add())done()}},"Готово")))}))}
 
 /* ---------- окна ---------- */
 const host=()=>[...document.querySelectorAll("dialog[open]")].pop()||document.body;
@@ -178,48 +213,62 @@ function player(a){const b=el("button",{type:"button",class:"voice",onclick:asyn
 const col=pid=>{if(pid==="all")return"c5";let i=people().findIndex(p=>p.id===pid);return"c"+Math.max(0,i)%5};
 const ava=(p,n)=>{const f=photosOf(p.id);return[f.length?pic(f[0].s,p.n):n,f.length>1&&el("b",{},f.length)]};
 function cell(pid,k){return el("div",{},el("span",{class:"lbl"},KINDS[k].t),
-  entries(pid,k).map(e=>el("div",{class:"ent"},e.x&&el("button",{title:"Открыть и изменить",onclick:()=>compose(pid,k,e)},el("span",{class:"tx"},e.x)),
-    e.ph?.length?el("div",{class:"pics"},e.ph.map(p=>el("button",{"aria-label":"Открыть фото",onclick:()=>photo(p.l)},pic(p.s)))):null,e.au&&player(e.au),
-    e.x?el("small",{},e.by):el("button",{title:"Открыть и изменить",onclick:()=>compose(pid,k,e)},el("small",{},e.by+", изменить")))),
+  entries(pid,k).map(e=>ent(pid,k,e)),
   el("button",{class:"plus",onclick:()=>compose(pid,k)},"Добавить"))}
+function ent(pid,k,e,out){return el("div",{class:"ent"},e.x&&el("button",{title:"Открыть и изменить",onclick:()=>compose(pid,k,e)},el("span",{class:"tx"},e.x)),
+    e.ph?.length?el("div",{class:"pics"},e.ph.map(p=>el("button",{"aria-label":"Открыть фото",onclick:()=>photo(p.l)},pic(p.s)))):null,e.au&&player(e.au),
+    e.x?el("small",{},e.by):el("button",{title:"Открыть и изменить",onclick:()=>compose(pid,k,e)},el("small",{},e.by+", изменить")),!out&&RATED.includes(k)&&rate(e))}
 function fcell(pid,f,l,ph){const save=e=>{const v=e.target.value.trim();if(v===fact(pid,f))return;named(()=>setFact(pid,f,v).catch(()=>{oops()}))};
   const t=el("textarea",{class:"fact",rows:2,placeholder:ph,"aria-label":l,onchange:save});t.value=fact(pid,f);return el("div",{class:"half"},el("span",{class:"lbl"},l),t)}
 function row(p){
-  const r=p?el("div",{class:"row"},el("div",{class:"person"},el("button",{class:"ava","aria-label":"Фото: "+p.n,onclick:()=>photosOf(p.id).length?card(p.id):addPhotos(p.id)},ava(p,"Добавить фото")),el("button",{class:"tape "+col(p.id),title:"Открыть карточку",onclick:()=>card(p.id)},p.n)),
+  const r=p?el("div",{class:"row"},el("div",{class:"person"},el("button",{class:"ava","aria-label":"Фото: "+p.n,onclick:()=>photosOf(p.id).length?card(p.id):addPhotos(p.id)},ava(p,"Добавить фото")),el("div",{class:"pn"},el("button",{class:"tape "+col(p.id),title:"Открыть карточку",onclick:()=>card(p.id)},p.n),checks(p.id))),
       fcell(p.id,"role","Кто он","Должность, чем занимается"),fcell(p.id,"since","Сколько работает","Например, 3 года"),Object.keys(KINDS).map(k=>cell(p.id,k)))
     :el("div",{class:"row all"},el("div",{class:"person"},el("span",{class:"tape c5"},"Вся команда")),el("div",{class:"note"},"Общие истории, традиции и шутки, которые не про одного человека."),Object.keys(KINDS).map(k=>cell("all",k)));
   if(p){r.addEventListener("dragover",e=>{if([...e.dataTransfer.types].includes("Files"))e.preventDefault()});
     r.addEventListener("drop",e=>{const f=[...e.dataTransfer.files].filter(x=>x.type.startsWith("image/"));if(f.length){e.preventDefault();named(()=>savePhotos(p.id,f))}})}
   return r}
-let ready=false,tab=ls.get("tab")==="list"?"list":"table";const cache=new Map();let gridEl;
+const TABS=["table","list","best"];let ready=false,tab=TABS.includes(ls.get("tab"))?ls.get("tab"):"table";const cache=new Map();let gridEl;
 function render(){
-  if(!ready)return;const ps=people();$("#state").hidden=ps.length>0||tab!=="list";$("#state").textContent="Пока никого нет. Нажми «Добавить людей» и впиши всех, кого помнишь.";
-  for(const t of["table","list"]){$("#"+t).hidden=t!==tab;$("#t-"+t).setAttribute("aria-selected",t===tab)}
+  if(!ready)return;countVotes();const ps=people();$("#state").hidden=ps.length>0||tab!=="list";$("#state").textContent="Пока никого нет. Нажми «Добавить людей» и впиши всех, кого помнишь.";
+  for(const t of TABS){$("#"+t).hidden=t!==tab;$("#t-"+t).setAttribute("aria-selected",t===tab)}
   if(!gridEl){gridEl=el("div",{class:"grid"},el("div",{class:"head"},["Сотрудник","Кто он","Сколько работает",...Object.values(KINDS).map(k=>k.t)].map(x=>el("div",{},x))));$("#table").append(el("div",{class:"wrap"},gridEl))}
   const want=[...ps,null],ids=new Set(want.map(p=>p?p.id:"all"));
   for(const[id,c]of cache)if(!ids.has(id)){c.n.remove();cache.delete(id)}
   let after=gridEl.firstChild;
-  for(const p of want){const id=p?p.id:"all",sig=JSON.stringify([p&&p.n,p&&col(id),p&&fact(id,"role"),p&&fact(id,"since"),photosOf(id).map(x=>x.id),Object.keys(KINDS).map(k=>entries(id,k))]);
+  for(const p of want){const id=p?p.id:"all",sig=JSON.stringify([p&&p.n,p&&col(id),p&&fact(id,"role"),p&&fact(id,"since"),p&&labels().map(l=>[l.id,l.n,has(id,l)]),photosOf(id).map(x=>x.id),Object.keys(KINDS).map(k=>entries(id,k).map(e=>[e,vote(e.id)]))]);
     let c=cache.get(id);
     // Пока человек печатает в строке или слушает запись, строку не трогаем: обновится следующим проходом.
     const hold=c&&(c.n.contains(document.activeElement)&&document.activeElement.matches("textarea")||[...c.n.querySelectorAll("audio")].some(a=>!a.paused));
     if(!c||c.sig!==sig&&!hold){const n=row(p);if(c)c.n.replaceWith(n);c={n,sig};cache.set(id,c)}
     if(after.nextSibling!==c.n)after.after(c.n);after=c.n}
-  const ls2=JSON.stringify(ps.map(p=>[p.id,cache.get(p.id).sig]));
-  if($("#list").dataset.s!==ls2){$("#list").dataset.s=ls2;$("#list").replaceChildren(el("ul",{},ps.map(p=>{const n=Object.keys(KINDS).reduce((s,k)=>s+entries(p.id,k).length,0);
+  best(!order.length);
+  const lb=labels();if(filt&&!lb.some(l=>l.id===filt))filt="";const fl=lb.find(l=>l.id===filt),shown=fl?ps.filter(p=>has(p.id,fl)):ps;
+  const ls2=JSON.stringify([filt,lb.map(l=>[l.id,l.n]),ps.map(p=>[p.id,cache.get(p.id).sig,lb.map(l=>has(p.id,l))])]);
+  if($("#list").dataset.s!==ls2){$("#list").dataset.s=ls2;$("#list").replaceChildren(ps.length?el("div",{class:"filt"},el("button",{class:"quiet","aria-pressed":String(!filt),onclick:()=>{filt="";render()}},`Все: ${ps.length}`),
+      lb.map(l=>el("button",{class:"quiet","aria-pressed":String(filt===l.id),onclick:()=>{filt=filt===l.id?"":l.id;render()}},`${l.n}: ${ps.filter(p=>has(p.id,l)).length}`)),el("button",{class:"quiet",onclick:editLabels},"Настроить галочки")):"",
+    fl&&!shown.length?el("p",{class:"state"},`Галочка «${fl.n}» пока ни у кого не стоит.`):"",el("ul",{},shown.map(p=>{const n=Object.keys(KINDS).reduce((s,k)=>s+entries(p.id,k).length,0);
     return el("li",{},el("button",{onclick:()=>{setTab("table");const r=cache.get(p.id).n;r.scrollIntoView({block:"start"});r.classList.add("flash");setTimeout(()=>r.classList.remove("flash"),1700)}},
       el("div",{class:"ava"},ava(p,"Нет фото")),el("span",{class:"tape "+col(p.id)},p.n),el("p",{},fact(p.id,"role")||"Должность не указана"),
-      el("p",{},[fact(p.id,"since"),n?plural(n,"запись","записи","записей"):"пока без историй"].filter(Boolean).join(", "))))})))}}
-function setTab(t){tab=t;ls.set("tab",t);render()}
+      el("p",{},[fact(p.id,"since"),n?plural(n,"запись","записи","записей"):"пока без историй"].filter(Boolean).join(", "))),checks(p.id))})))}}
+let filt="",order=[],bestSig="";
+// Порядок считаем при открытии вкладки, чтобы запись не прыгала из-под пальца после оценки.
+function best(resort){
+  const names=new Map([...people().map(p=>[p.id,p.n]),["all","Вся команда"]]),all=alive("e").filter(e=>RATED.includes(e.k)&&names.has(e.p)).sort(byScore),m=new Map(all.map(e=>[e.id,e]));
+  order=resort?all.map(e=>e.id):[...order.filter(i=>m.has(i)),...all.map(e=>e.id).filter(i=>!order.includes(i))];
+  const sig=JSON.stringify(order.map(i=>[m.get(i),vote(i),names.get(m.get(i).p),col(m.get(i).p)]));if(sig===bestSig)return;
+  if([...document.querySelectorAll("#best audio")].some(a=>!a.paused))return;bestSig=sig;
+  $("#best").replaceChildren(all.length?el("ol",{class:"best"},order.map((i,n)=>{const e=m.get(i);return el("li",{},el("span",{class:"num"},n+1),el("div",{},el("span",{class:"tape "+col(e.p)},names.get(e.p)),el("small",{class:"kind"},KINDS[e.k].b),ent(e.p,e.k,e,true)),rate(e))}))
+    :el("p",{class:"state"},"Здесь будут истории, привычки и идеи по порядку: сначала с самыми высокими оценками. Пока записей нет."))}
+function setTab(t){tab=t;if(t==="best")best(true);ls.set("tab",t);render()}
 function asText(){const out=["Синегир: кто есть кто",""];
   for(const p of[...people(),{id:"all",n:"Вся команда"}]){out.push(p.n.toUpperCase());
-    if(p.id!=="all"){out.push("Кто: "+(fact(p.id,"role")||"не указано"),"Сколько работает: "+(fact(p.id,"since")||"не указано"),"Фото: "+photosOf(p.id).length)}
-    for(const k in KINDS){const e=entries(p.id,k);if(e.length)out.push(KINDS[k].t+":",...e.map(x=>`- ${x.x||""}${x.au?" [голосовое "+mmss(x.au.s)+"]":""}${x.ph?.length?" [фото: "+x.ph.length+"]":""} (${x.by})`))}
+    if(p.id!=="all"){out.push("Кто: "+(fact(p.id,"role")||"не указано"),"Сколько работает: "+(fact(p.id,"since")||"не указано"),"Фото: "+photosOf(p.id).length,"Галочки: "+(labels().filter(l=>has(p.id,l)).map(l=>l.n).join(", ")||"нет"))}
+    for(const k in KINDS){const e=entries(p.id,k).sort(byScore);if(e.length)out.push(KINDS[k].t+":",...e.map(x=>`- ${x.x||""}${x.au?" [голосовое "+mmss(x.au.s)+"]":""}${x.ph?.length?" [фото: "+x.ph.length+"]":""} (${x.by}${vote(x.id).n?`, оценка ${avg(vote(x.id))} из 5, голосов: ${vote(x.id).n}`:""})`))}
     out.push("")}
   return out.join("\n")}
 
 /* ---------- запуск ---------- */
-$("#t-table").onclick=()=>setTab("table");$("#t-list").onclick=()=>setTab("list");$("#add").onclick=addPeople;$("#who").onclick=()=>askName();
+$("#t-table").onclick=()=>setTab("table");$("#t-best").onclick=()=>setTab("best");$("#t-list").onclick=()=>setTab("list");$("#add").onclick=addPeople;$("#who").onclick=()=>askName();
 $("#copy").onclick=()=>navigator.clipboard.writeText(asText()).then(()=>toast("Скопировано"),()=>toast("Браузер не дал скопировать. Попробуй в Safari или Chrome."));
 (async()=>{
   who();const m=location.hash.match(/k=([\w-]{43})/),k=m?m[1]:ls.get("key");
