@@ -46,7 +46,8 @@ function intro(p,done){
   const skip=el("button",{class:"skip",onclick:()=>box.classList.contains("film")?after():end(false)},say(p,"skip"));
   const set=el("div",{class:"set"}),cv=el("canvas",{"aria-hidden":"true"});
   if(A){set.classList.add("art");set.append(el("img",{src:artUrl(A),alt:"",width:A.w,height:A.h}))}
-  else set.innerHTML=`<div class="tree"><img src="scene/tree.webp" alt="" width="732" height="991"><u></u>${LIGHTS}</div>${HERO?`<img class="me${FIG[p.hero]||""}" src="scene/fig/${p.hero}.webp" alt="">`:""}${SNOW}<p class="from"></p>`;
+  else set.innerHTML=`<div class="tree"><img src="scene/tree.webp" alt="" width="732" height="991"><u></u>${LIGHTS}</div>${HERO?`<span class="me${FIG[p.hero]||""}"><img src="scene/fig/${p.hero}.webp?2" alt=""></span>`:""}${SNOW}<p class="from"></p>`;
+  const me=set&&set.querySelector(".me"),mi=me&&me.firstChild;if(mi)(mi.decode?mi.decode():Promise.resolve()).then(()=>{me.style.aspectRatio=mi.naturalWidth+"/"+mi.naturalHeight;try{figLive(me,p.hero)}catch(e){console.log("fig",e.message)}},()=>{});
   if(!A)set.lastChild.textContent=say(p,"from");
   if(MAIL)M=mail(p,h,text,()=>{for(const n of[logo,one])n&&later(.35,()=>n.classList.add("on"))});
   const box=el("div",{class:"in",role:"dialog","aria-modal":"true","aria-label":"Поздравление"},cv,set,el("div",{class:"say"},...(M?[el("div",{class:"post"},M.seal,M.paper,logo,one)]:[h,text,logo,one])),M&&M.snd,skip);
