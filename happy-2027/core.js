@@ -77,10 +77,12 @@ let ytApi;const ytLoad=()=>ytApi||(ytApi=new Promise((ok,no)=>{if(YTP())return o
 const YTP=()=>window.YT&&window.YT.Player;
 // Без referrerpolicy YouTube отвечает ошибкой 153: на странице стоит no-referrer.
 const ytFrame=id=>el("iframe",{src:`https://www.youtube.com/embed/${id}?`+new URLSearchParams({enablejsapi:1,playsinline:1,rel:0,iv_load_policy:3,hl:"ru",origin:location.origin}),title:"Мультик",allow:"autoplay; encrypted-media; picture-in-picture; fullscreen",allowfullscreen:true,referrerpolicy:"strict-origin-when-cross-origin"});
+// Субтитры при запуске выключены у всех; кнопка CC в плеере остаётся, человек может включить их сам.
+const ccOff=p=>{try{p.setOption("captions","track",{});p.unloadModule("captions")}catch{}};
 // on: ready, state, error. Возвращает проигрыватель или null, если YouTube недоступен.
 // YouTube не открылся, а файла нет: ссылка на сам ролик в той же рамке.
 const ytLost=id=>el("a",{href:`https://youtu.be/${id}`,target:"_blank",rel:"noopener",style:"position:absolute;inset:0;display:grid;place-content:center;padding:20px;color:#fff3dc;font-size:18px;line-height:1.4;text-align:center"},"Мультик здесь не открылся. Посмотреть на YouTube");
-const ytPlayer=(node,on)=>ytLoad().then(()=>node.isConnected?new(YTP())(node,{events:{onReady:on.ready||(()=>{}),onStateChange:e=>on.state&&on.state(e.data),onError:e=>on.error(e.data)}}):null,()=>{on.error(0);return null});
+const ytPlayer=(node,on)=>ytLoad().then(()=>node.isConnected?new(YTP())(node,{events:{onReady:on.ready||(()=>{}),onStateChange:e=>{if(e.data===1&&!on.cc){on.cc=Date.now();[0,400,1200,2500].forEach(t=>setTimeout(ccOff,t,e.target))}on.state&&on.state(e.data)},onApiChange:e=>{if(!on.cc||Date.now()-on.cc<3000)ccOff(e.target)},onError:e=>on.error(e.data)}}):null,()=>{on.error(0);return null});
 // Обращение: поле hi, иначе первое слово имени («Камила продюсер» → «Камила»).
 // Подписана только должность («Гафер») — обращения нет.
 const ROLE=/^(оператор|гафер|грип|грим|механик|кастинг|осветитель|плейб|камермен|продюсер|режисс)/i,first=p=>{const w=(p.name.match(/\p{L}+/u)||[""])[0];return ROLE.test(w)?"":w},hi=p=>p.hi||(p.grp?"":first(p));
