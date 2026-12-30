@@ -22,6 +22,7 @@ const FIGS={
 };
 const FPX=.08,FPY=.06,FR=12,FE=10;
 function figLive(box,name){
+  return; // Дамир 30.12: анимацию убрать, картинки стоят неподвижно
   const img=box.querySelector("img"),C=FIGS[name];if(!C||!img||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   const cv=document.createElement("canvas"),o={alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:"low-power"},g=cv.getContext("webgl2",o);if(!g)return;
   const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);return x},pr=g.createProgram(),A=img.naturalWidth/img.naturalHeight;
