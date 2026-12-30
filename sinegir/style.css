@@ -74,7 +74,8 @@ audio{width:100%;height:40px;margin:4px 0;display:block}
 .best .ent{border:0;margin:0;padding:0}
 .plus{min-height:44px;width:100%;border:1px dashed #9fadb9;border-radius:6px;color:var(--blue);font-weight:500}
 .plus:hover{background:#eef3fd;border-color:var(--blue)}
-.voice{width:100%!important;min-height:44px;color:var(--blue);font-weight:500}
+.vo{display:flex;flex-wrap:wrap;column-gap:14px;align-items:center}.vo audio{flex:1 1 100%}
+.voice{width:auto!important;min-height:44px;color:var(--blue);font-weight:500}
 
 #list ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px 18px}
 #list li>button{width:100%;text-align:left;display:block}

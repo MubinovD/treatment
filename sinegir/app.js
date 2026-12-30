@@ -147,26 +147,35 @@ async function savePhotos(pid,files,then){const a=await upPhotos(files);if(!a.le
 
 /* ---------- запись: текст, диктовка, голосовое ---------- */
 const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const clips=e=>e.aus||(e.au?[e.au]:[]); // au — записи до 30.12, по одной на историю
+async function capture(){
+  const st=await navigator.mediaDevices.getUserMedia({audio:true}),type=["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+  const mr=new MediaRecorder(st,{...(type&&{mimeType:type}),audioBitsPerSecond:96000}),ch=[],t0=Date.now();
+  mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  const ended=new Promise(r=>mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());r({bl:new Blob(ch,{type:mr.mimeType||type}),s:Math.max(1,Math.round((Date.now()-t0)/1000))})});
+  mr.start(1000);return{t0,stop:()=>{if(mr.state!=="inactive")mr.stop();return ended}}}
+// Писать звук одновременно с распознаванием надёжно умеет только Chrome на компьютере: на телефонах микрофон достаётся кому-то одному.
+const BOTH=/Chrome\//.test(navigator.userAgent)&&!/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)&&!!window.MediaRecorder;
 function compose(pid,kind,old){
-  const dk=`draft-${pid}-${kind}`;let pics=old?.ph?[...old.ph]:[],au=old?.au||null,stop=null,busy=false,base="";
+  const dk=`draft-${pid}-${kind}`;let pics=old?.ph?[...old.ph]:[],aus=old?[...clips(old)]:[],stop=null,busy=false,base="",pend=false,dirty=false,form;
   const ta=el("textarea",{"aria-label":"Текст",oninput:()=>{if(!old)ls.set(dk,ta.value)}});ta.value=old?old.x||"":ls.get(dk);
   const mic=el("button",{type:"button",class:"mic",onclick:()=>stop?stop():dictate()},"Надиктовать"),
-    vo=el("button",{type:"button",class:"quiet",onclick:()=>stop?stop():record()},"Голосовое"),
+    vo=el("button",{type:"button",class:"quiet",onclick:()=>stop?stop():record()},"Записать голосовое"),
     ph=el("button",{type:"button",class:"quiet",onclick:()=>pick(async f=>{lock(true);pics.push(...await upPhotos(f));lock(false);att()})},"Фото"),
     save=el("button",{class:"main"},"Сохранить"),note=el("p",{class:"hint",role:"status"}),err=el("p",{class:"err",hidden:true}),box=el("div");
   const lock=b=>{busy=b;save.disabled=b;ph.disabled=b};
   const fail=m=>{err.hidden=!m;err.textContent=m||""};
   const att=()=>box.replaceChildren(...[pics.length&&el("div",{class:"pics"},pics.map((p,i)=>el("button",{type:"button","aria-label":"Убрать фото",title:"Убрать фото",onclick:()=>{pics.splice(i,1);att()}},pic(p.s)))),
-    au&&el("div",{},player(au),el("button",{type:"button",class:"danger",style:"min-height:44px",onclick:()=>{au=null;att()}},"Удалить голосовое"))].filter(Boolean));
-  const idle=()=>{stop=null;mic.className="mic";mic.textContent="Надиктовать";vo.textContent="Голосовое";mic.hidden=vo.hidden=false;ta.readOnly=false};
+    ...aus.map((a,i)=>player(a,voiceName(pid,kind,old?.by||me(),i+1),el("button",{type:"button",class:"danger",style:"min-height:44px",onclick:()=>{aus.splice(i,1);att()}},"Удалить")))].filter(Boolean));
+  const idle=()=>{stop=null;mic.className="mic";mic.textContent="Надиктовать";vo.textContent="Записать голосовое";mic.hidden=vo.hidden=false;ta.readOnly=false};
 
   function dictate(){
     fail();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return fallback();
-    let on=true,ok=false,ses="",r,errs=0;const lang=lg.value,android=/Android/i.test(navigator.userAgent);
+    let on=true,ok=false,ses="",r,errs=0;const cap=BOTH?capture().catch(()=>null):null;const lang=lg.value,android=/Android/i.test(navigator.userAgent);
     base=ta.value.trim();ta.readOnly=true;
     const show=()=>{ta.value=[base,ses.trim()].filter(Boolean).join(" ");ta.scrollTop=ta.scrollHeight;if(!old)ls.set(dk,ta.value)};
-    const end=()=>{on=false;clearTimeout(wd);try{r.stop()}catch{}idle();note.textContent=ta.value?"Проверь текст: имена иногда слышатся неправильно.":""};
-    const toVoice=()=>{on=false;clearTimeout(wd);try{r.abort()}catch{}idle();fallback()};
+    const end=()=>{on=false;clearTimeout(wd);try{r.stop()}catch{}idle();if(cap){lock(true);cap.then(c=>c?c.stop().then(keepClip):lock(false))}note.textContent=ta.value?"Проверь текст: имена иногда слышатся неправильно.":""};
+    const toVoice=()=>{on=false;clearTimeout(wd);try{r.abort()}catch{}idle();cap?.then(c=>c?.stop());fallback()};
     const wd=setTimeout(()=>{if(!ok&&on)toVoice()},6000);
     const go=()=>{r=new SR();r.lang=lang;r.interimResults=true;r.continuous=!android;
       r.onaudiostart=r.onstart=()=>{ok=true};
@@ -177,37 +186,70 @@ function compose(pid,kind,old){
       r.onend=()=>{base=ta.value.trim();ses="";if(on){if(++errs>20)return end();setTimeout(()=>{if(on)try{go()}catch{end()}},120)}};
       r.start()};
     try{go()}catch{return toVoice()}
-    stop=end;mic.className="mic on";mic.textContent="Остановить";vo.hidden=true;note.textContent="Говори, текст появляется сам."}
+    stop=end;mic.className="mic on";mic.textContent="Остановить";vo.hidden=true;note.textContent=BOTH?"Говори, текст появляется сам. Звук тоже сохранится.":"Говори, текст появляется сам. Чтобы остался звук, запиши голосовое."}
   function fallback(){note.textContent="Этот браузер не переводит речь в текст, поэтому записываю голосовое.";record(true)}
   async function record(keep){
     fail();if(!keep)note.textContent="";
     if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return note.textContent="",fail("Здесь микрофон не работает. Открой ссылку в Safari или Chrome.");
-    let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{note.textContent="";return fail("Нет доступа к микрофону. Разреши его в настройках браузера или открой ссылку в Safari или Chrome.")}
-    if(!d.open)return st.getTracks().forEach(t=>t.stop());
-    const type=["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported(t));
-    const mr=new MediaRecorder(st,{...(type&&{mimeType:type}),audioBitsPerSecond:64000}),ch=[],t0=Date.now();
-    const b=vo;mic.hidden=true;b.className="mic on";const tick=()=>b.textContent=`Остановить ${mmss((Date.now()-t0)/1000)}`;tick();const iv=setInterval(tick,500);lock(true);
-    mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
-    mr.onstop=async()=>{clearInterval(iv);st.getTracks().forEach(t=>t.stop());b.className="quiet";idle();note.textContent="Сохраняю запись…";
-      const bl=new Blob(ch,{type:mr.mimeType||type}),s=Math.round((Date.now()-t0)/1000);
-      const send=async()=>{fail();lock(true);try{const k=await upFile(bl);urls.set(k,Promise.resolve(URL.createObjectURL(bl)));au={k,m:(bl.type||"audio/webm").split(";")[0],s};att();note.textContent=""}
-        catch{note.textContent="";fail("Голосовое не загрузилось. ");err.append(el("button",{type:"button",style:"text-decoration:underline;min-height:44px",onclick:send},"Отправить ещё раз"))}lock(false)};
-      send()};
-    mr.start(1000);stop=()=>{stop=null;mr.stop()}}
+    let c;try{c=await capture()}catch{note.textContent="";return fail("Нет доступа к микрофону. Разреши его в настройках браузера или открой ссылку в Safari или Chrome.")}
+    if(!d.open)return c.stop();
+    const b=vo;mic.hidden=true;b.className="mic on";const tick=()=>b.textContent=`Остановить ${mmss((Date.now()-c.t0)/1000)}`;tick();const iv=setInterval(tick,500);lock(true);
+    stop=async()=>{stop=null;clearInterval(iv);b.className="quiet";idle();lock(true);keepClip(await c.stop())}}
+  // Загружаем звук сразу после остановки; «Сохранить», нажатое раньше, сработает само, когда файл дойдёт.
+  async function keepClip({bl,s}){
+    if(!d.open||!bl.size)return lock(false);
+    fail();lock(true);note.textContent="Сохраняю запись…";
+    try{const k=await upFile(bl);urls.set(k,Promise.resolve(URL.createObjectURL(bl)));aus.push({k,m:(bl.type||"audio/webm").split(";")[0],s});dirty=true;att();note.textContent=ta.value?"Звук сохранён. Проверь текст: имена иногда слышатся неправильно.":"Звук сохранён.";lock(false);if(pend){pend=false;form.requestSubmit()}}
+    catch{pend=false;lock(false);note.textContent="";fail("Голосовое не загрузилось. ");err.append(el("button",{type:"button",style:"text-decoration:underline;min-height:44px",onclick:()=>keepClip({bl,s})},"Отправить ещё раз"))}}
   const lg=el("select",{"aria-label":"Язык диктовки",style:"width:auto",onchange:()=>ls.set("lang",lg.value)},[["ru-RU","По-русски"],["uz-UZ","O‘zbekcha"]].map(([v,t])=>el("option",{value:v,selected:(ls.get("lang")||"ru-RU")===v},t)));
   const p=db.get(pid);
-  const d=dlg(done=>el("form",{class:"d",onsubmit:e=>{e.preventDefault();if(busy)return;if(stop)stop();if(busy)return;
-      const x=ta.value.trim();if(!x&&!pics.length&&!au)return fail("Напиши или надиктуй что-нибудь.");
+  const d=dlg(done=>form=el("form",{class:"d",onsubmit:e=>{e.preventDefault();if(stop)stop();if(busy){pend=true;return}
+      const x=ta.value.trim();if(!x&&!pics.length&&!aus.length)return fail("Напиши или надиктуй что-нибудь.");
       named(async()=>{lock(true);fail();
-        const rec=old?{...db.get(old.id)||old,x,ph:pics,au}:{id:nid(),t:"e",p:pid,k:kind,x,ph:pics,au,at:Date.now(),by:me()};
+        const rec=old?{...db.get(old.id)||old,x,ph:pics,aus,au:null}:{id:nid(),t:"e",p:pid,k:kind,x,ph:pics,aus,at:Date.now(),by:me()};
         try{await put(rec);if(!old)ls.set(dk,"");done();toast("Сохранено")}catch{lock(false);fail("Не сохранилось. Текст на месте, попробуй ещё раз.")}})}},
     el("div",{},el("span",{class:"tape "+col(pid)},p?p.n:"Вся команда")),
     el("div",{},el("h2",{},KINDS[kind].b),el("p",{class:"hint",style:"margin-top:6px"},KINDS[kind].h)),
     ta,el("div",{class:"tools"},mic,vo,ph,lg),note,box,err,
     old&&el("p",{class:"hint"},"Записал: "+old.by),
     el("div",{class:"foot"},old&&el("button",{type:"button",class:"quiet danger",onclick:()=>{done();trash(old,"Запись удалена")}},"Удалить"),el("button",{type:"button",class:"quiet",onclick:done},"Закрыть"),save)),()=>{if(stop)stop()});
+  // Случайный Esc или клик мимо окна не должен терять запись.
+  d.addEventListener("cancel",e=>{if(e.target===d&&(stop||busy||dirty)){e.preventDefault();toast("Запись ещё не сохранена. Нажми «Сохранить» или «Закрыть».")}});
   att();if(matchMedia("(hover:hover)").matches)ta.focus()}
-function player(a){const b=el("button",{type:"button",class:"voice",onclick:async e=>{e.stopPropagation();b.textContent="Загружаю…";try{const x=el("audio",{controls:true,src:await fileUrl(a.k,a.m)});b.replaceWith(x);x.play().catch(()=>{})}catch{b.textContent="Не загрузилось, нажми ещё раз"}}},`Слушать голосовое, ${mmss(a.s||0)}`);return b}
+function player(a,name,extra){
+  const b=el("button",{type:"button",class:"voice",onclick:async e=>{e.stopPropagation();b.textContent="Загружаю…";try{const x=el("audio",{controls:true,controlslist:"nodownload",src:await fileUrl(a.k,a.m)});b.replaceWith(x);x.play().catch(()=>{})}catch{b.textContent="Не загрузилось, нажми ещё раз"}}},`Слушать, ${mmss(a.s||0)}`),
+    s=el("button",{type:"button",class:"voice",onclick:async()=>{s.disabled=true;try{await saveFile(await voiceFile(a,name))}catch{toast("Файл не скачался. Проверь интернет и попробуй ещё раз.")}s.disabled=false}},"Скачать");
+  return el("div",{class:"vo"},b,s,extra)}
+
+/* ---------- голосовые файлами ---------- */
+const voiceName=(pid,k,by,n)=>[db.get(pid)?.n||"Вся команда",KINDS[k].b,by,n].join(" - ").replace(/[\\/:*?"<>|\n]+/g," ");
+// m4a отдаём как есть; webm не открывают айфон и Premiere, поэтому переводим в wav.
+async function voiceFile(a,name){
+  const b=await(await fetch(await fileUrl(a.k,a.m))).blob();if(/mp4/.test(a.m))return new File([b],name+".m4a",{type:"audio/mp4"});
+  const c=new OfflineAudioContext(1,1,48000),p=(await c.decodeAudioData(await b.arrayBuffer())).getChannelData(0),v=new DataView(new ArrayBuffer(44+p.length*2)),t=(o,s)=>[...s].forEach((x,i)=>v.setUint8(o+i,x.charCodeAt(0)));
+  t(0,"RIFF");v.setUint32(4,36+p.length*2,true);t(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,48000,true);v.setUint32(28,96000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,"data");v.setUint32(40,p.length*2,true);
+  for(let i=0;i<p.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,p[i]))*32767,true);
+  return new File([v.buffer],name+".wav",{type:"audio/wav"})}
+async function saveFile(f){
+  // На телефоне открываем «Поделиться»: оттуда файл можно сохранить или сразу отправить.
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==="AbortError")return}
+  const u=URL.createObjectURL(f),a=el("a",{href:u,download:f.name});host().append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+const allVoices=()=>[...people().map(p=>p.id),"all"].flatMap(p=>Object.keys(KINDS).flatMap(k=>{let n=0;return entries(p,k).flatMap(e=>clips(e).map(a=>({a,name:voiceName(p,k,e.by,++n)})))}));
+let zipping=false;
+async function zipVoices(){
+  if(zipping)return;zipping=true;const l=allVoices(),fs=[];let bad=0;
+  for(const x of l){$("#voices").textContent=`Собираю: ${fs.length+bad+1} из ${l.length}`;try{fs.push(await voiceFile(x.a,x.name))}catch{bad++}}
+  if(fs.length)await saveFile(new File([await zip(fs)],"Синегир, голосовые.zip",{type:"application/zip"}));
+  zipping=false;render();if(bad)toast(`Не скачались: ${plural(bad,"голосовое","голосовых","голосовых")}. Попробуй ещё раз.`)}
+// Архив без сжатия: звук уже сжат.
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
+async function zip(fs){
+  const out=[],cd=[];let off=0;
+  for(const f of fs){const d=new Uint8Array(await f.arrayBuffer()),n=new TextEncoder().encode(f.name);let c=~0;for(const b of d)c=CRC[(c^b)&255]^c>>>8;c=~c>>>0;
+    const h=(sig,pre,post)=>{const v=new DataView(new ArrayBuffer(pre+26+post));v.setUint32(0,sig,true);if(pre>4)v.setUint16(4,20,true);[[0,20,2],[2,0x800,2],[4,0,2],[6,0,2],[8,33,2],[10,c,4],[14,d.length,4],[18,d.length,4],[22,n.length,2]].forEach(([o,x,s])=>s===2?v.setUint16(pre+o,x,true):v.setUint32(pre+o,x,true));return v};
+    const c1=h(0x02014b50,6,14);c1.setUint32(42,off,true);cd.push(c1.buffer,n);out.push(h(0x04034b50,4,0).buffer,n,d);off+=30+n.length+d.length}
+  const size=cd.reduce((s,x)=>s+(x.byteLength),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+  return new Blob([...out,...cd,e.buffer])}
 
 /* ---------- таблица и список ---------- */
 const col=pid=>{if(pid==="all")return"c5";let i=people().findIndex(p=>p.id===pid);return"c"+Math.max(0,i)%5};
@@ -216,7 +258,7 @@ function cell(pid,k){return el("div",{},el("span",{class:"lbl"},KINDS[k].t),
   entries(pid,k).map(e=>ent(pid,k,e)),
   el("button",{class:"plus",onclick:()=>compose(pid,k)},"Добавить"))}
 function ent(pid,k,e,out){return el("div",{class:"ent"},e.x&&el("button",{title:"Открыть и изменить",onclick:()=>compose(pid,k,e)},el("span",{class:"tx"},e.x)),
-    e.ph?.length?el("div",{class:"pics"},e.ph.map(p=>el("button",{"aria-label":"Открыть фото",onclick:()=>photo(p.l)},pic(p.s)))):null,e.au&&player(e.au),
+    e.ph?.length?el("div",{class:"pics"},e.ph.map(p=>el("button",{"aria-label":"Открыть фото",onclick:()=>photo(p.l)},pic(p.s)))):null,clips(e).map((a,i)=>player(a,voiceName(pid,k,e.by,i+1))),
     e.x?el("small",{},e.by):el("button",{title:"Открыть и изменить",onclick:()=>compose(pid,k,e)},el("small",{},e.by+", изменить")),!out&&RATED.includes(k)&&rate(e))}
 function fcell(pid,f,l,ph){const save=e=>{const v=e.target.value.trim();if(v===fact(pid,f))return;named(()=>setFact(pid,f,v).catch(()=>{oops()}))};
   const t=el("textarea",{class:"fact",rows:2,placeholder:ph,"aria-label":l,onchange:save});t.value=fact(pid,f);return el("div",{class:"half"},el("span",{class:"lbl"},l),t)}
@@ -229,7 +271,7 @@ function row(p){
   return r}
 const TABS=["table","list","best"];let ready=false,tab=TABS.includes(ls.get("tab"))?ls.get("tab"):"table";const cache=new Map();let gridEl;
 function render(){
-  if(!ready)return;countVotes();const ps=people();$("#state").hidden=ps.length>0||tab!=="list";$("#state").textContent="Пока никого нет. Нажми «Добавить людей» и впиши всех, кого помнишь.";
+  if(!ready)return;countVotes();const ps=people(),vn=allVoices().length;$("#voices").hidden=!vn;if(!zipping)$("#voices").textContent=`Скачать голосовые: ${vn}`;$("#state").hidden=ps.length>0||tab!=="list";$("#state").textContent="Пока никого нет. Нажми «Добавить людей» и впиши всех, кого помнишь.";
   for(const t of TABS){$("#"+t).hidden=t!==tab;$("#t-"+t).setAttribute("aria-selected",t===tab)}
   if(!gridEl){gridEl=el("div",{class:"grid"},el("div",{class:"head"},["Сотрудник","Кто он","Сколько работает",...Object.values(KINDS).map(k=>k.t)].map(x=>el("div",{},x))));$("#table").append(el("div",{class:"wrap"},gridEl))}
   const want=[...ps,null],ids=new Set(want.map(p=>p?p.id:"all"));
@@ -263,12 +305,12 @@ function setTab(t){tab=t;if(t==="best")best(true);ls.set("tab",t);render()}
 function asText(){const out=["Синегир: кто есть кто",""];
   for(const p of[...people(),{id:"all",n:"Вся команда"}]){out.push(p.n.toUpperCase());
     if(p.id!=="all"){out.push("Кто: "+(fact(p.id,"role")||"не указано"),"Сколько работает: "+(fact(p.id,"since")||"не указано"),"Фото: "+photosOf(p.id).length,"Галочки: "+(labels().filter(l=>has(p.id,l)).map(l=>l.n).join(", ")||"нет"))}
-    for(const k in KINDS){const e=entries(p.id,k).sort(byScore);if(e.length)out.push(KINDS[k].t+":",...e.map(x=>`- ${x.x||""}${x.au?" [голосовое "+mmss(x.au.s)+"]":""}${x.ph?.length?" [фото: "+x.ph.length+"]":""} (${x.by}${vote(x.id).n?`, оценка ${avg(vote(x.id))} из 5, голосов: ${vote(x.id).n}`:""})`))}
+    for(const k in KINDS){const e=entries(p.id,k).sort(byScore);if(e.length)out.push(KINDS[k].t+":",...e.map(x=>`- ${x.x||""}${clips(x).map(a=>" [голосовое "+mmss(a.s)+"]").join("")}${x.ph?.length?" [фото: "+x.ph.length+"]":""} (${x.by}${vote(x.id).n?`, оценка ${avg(vote(x.id))} из 5, голосов: ${vote(x.id).n}`:""})`))}
     out.push("")}
   return out.join("\n")}
 
 /* ---------- запуск ---------- */
-$("#t-table").onclick=()=>setTab("table");$("#t-best").onclick=()=>setTab("best");$("#t-list").onclick=()=>setTab("list");$("#add").onclick=addPeople;$("#who").onclick=()=>askName();
+$("#t-table").onclick=()=>setTab("table");$("#voices").onclick=zipVoices;$("#t-best").onclick=()=>setTab("best");$("#t-list").onclick=()=>setTab("list");$("#add").onclick=addPeople;$("#who").onclick=()=>askName();
 $("#copy").onclick=()=>navigator.clipboard.writeText(asText()).then(()=>toast("Скопировано"),()=>toast("Браузер не дал скопировать. Попробуй в Safari или Chrome."));
 (async()=>{
   who();const m=location.hash.match(/k=([\w-]{43})/),k=m?m[1]:ls.get("key");
