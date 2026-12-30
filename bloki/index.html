@@ -66,7 +66,7 @@ body.lane #list,body.lane nav{display:none}body:not(.lane) #lane,body:not(.lane)
 [hidden]{display:none!important}
 @media(max-width:760px){article,article.solo{grid-template-columns:minmax(0,1fr)}.b>*{flex:1 1 auto}}
 </style></head><body class="lane">
-<header><div class="w"><h1>Сценарий по блокам</h1><p>Под каждой сценой пиши комментарий или оставляй голосовое. Всё сохраняется само. Когда закончишь, напиши в чат «готово», и я соберу финальный сценарий.</p><div id="tabs"><button type="button" data-w="lane" aria-pressed="true">Лента</button><button type="button" data-w="list" aria-pressed="false">Сцены подробно</button></div></div></header>
+<header><div class="w"><h1>Сценарий по блокам</h1><p>Под каждой сценой пиши комментарий или оставляй голосовое. Всё сохраняется само. Когда закончишь, напиши в чат «готово», и я соберу финальный сценарий.</p><div id="tabs"><button type="button" data-w="lane" aria-pressed="true">Лента</button><button type="button" data-w="list" aria-pressed="false">Сцены подробно</button></div><p style="margin:14px 0 0"><a id="oz" href="ozvuchka.html" style="color:inherit;font-weight:700">Озвучка: записать фразы</a></p></div></header>
 <div id="bar"><div class="w"><p id="sum" role="status">Загружаю комментарии…</p><nav id="nav" aria-label="Сцены"></nav></div></div>
 <section id="lane"><div class="w"><p class="hint">Красная линия – порядок в ролике. Тяни стикер за полоску сверху: влево и вправо меняешь порядок, выше или ниже линии получается ветка. Нажми на стикер, чтобы открыть сцену или сдвинуть кнопками.</p></div>
 <div class="sc" id="sc"><div class="gr" id="gr"></div></div>
@@ -195,6 +195,7 @@ addEventListener('beforeunload',x=>{if(rec||document.querySelector('textarea[dat
 };
 let BLOCKS,LANE,PICS;const say0=m=>{document.getElementById('sum').textContent=m};
 (async()=>{let k=(location.hash.match(/k=([\w-]{43})/)||[])[1];try{if(k)localStorage['bl-key']=k;else k=localStorage['bl-key']}catch{}
+if(k)document.getElementById('oz').href='ozvuchka.html'+location.search+'#k='+k;
 if(!k)return say0('Открой страницу по полной ссылке, в этой не хватает ключа');
 try{await NET.open(k);const go=async()=>{await NET.pull(true);const c=await NET.get('pack/main');if(!c)throw 0;return JSON.parse(await (await NET.down(c.k,'text/plain')).text())};
 let d;for(let n=0;;n++)try{d=await go();break}catch(x){if(n>2)throw x;await new Promise(r=>setTimeout(r,1500))}
