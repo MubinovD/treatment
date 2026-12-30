@@ -2,7 +2,7 @@
 const CFG={
   sb:"https://ntlgjajvqegubmexstpk.supabase.co",
   key:"sb_publishable_HB2UMlmfWLYxq89P7E3bNg_h6P5PRs3", // публичный ключ, не секрет
-  img:"https://ntlgjajvqegubmexstpk.supabase.co/storage/v1/object/public/media/mg-backstage-mlrslekcaz",
+  img:"https://pub-f37b8c446223468abc322ea17ec6765a.r2.dev/sb", // превью; прежние копии остались в Supabase, media/mg-backstage-mlrslekcaz
   people:"mg-backstage-people",cat:"mg-backstage-cat",
   disk:"https://disk.yandex.uz/d/Ov_BQNdhmqHhWg",
   bot:"https://mg-backstage-bot.frosty-lake-5318.workers.dev",
@@ -26,7 +26,17 @@ const fname=i=>i.nm||i.k.slice(3)+".jpg",day=i=>i.k[1];
 const mb=b=>b>1e9?(b/1e9).toFixed(1).replace(".",",")+" ГБ":Math.max(1,Math.round(b/1e6))+" МБ";
 const plural=(n,a,b,c)=>n+" "+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c);
 const photos=n=>plural(n,"фотография","фотографии","фотографий");
-async function rows(q){const r=await fetch(`${CFG.sb}/rest/v1/shots?${q}`,{headers:H,cache:"no-store"});if(!r.ok)throw Error(r.status);return(await r.json()).map(x=>x.data)}
+// Если база не отвечает (лимит Supabase), страница берёт копию строки с R2. Редактор копией не пользуется: он бы сохранил старое.
+async function rows(q){
+  try{const r=await fetch(`${CFG.sb}/rest/v1/shots?${q}`,{headers:H,cache:"no-store",signal:AbortSignal.timeout?AbortSignal.timeout(6000):undefined});if(!r.ok)throw Error(r.status);return(await r.json()).map(x=>x.data)}
+  catch(e){
+    const m=q.match(/^id=eq\.([\w:-]+)/);if(!m||/\/edit\//.test(location.pathname))throw e;
+    for(const u of[CFG.orig,CFG.bot+"/i"])try{const r=await fetch(`${u}/data/${m[1].replace(":","-")}.json`,{cache:"no-store"});if(r.ok){CFG.off=1;return[await r.json()]}if(r.status===404)return[]}catch{}
+    throw e;
+  }
+}
+// Картинка не пришла с R2 напрямую: второй путь через нашего бота.
+addEventListener("error",e=>{const n=e.target;if(n&&n.tagName==="IMG"&&!n.dataset.b&&n.src.startsWith(CFG.orig+"/")){n.dataset.b=1;n.src=CFG.bot+"/i"+n.src.slice(CFG.orig.length)}},true);
 async function origUrl(i,disk){
   if(CFG.orig&&!disk)return`${CFG.orig}/${i.k}-${i.r}.jpg`;
   const r=await fetch("https://cloud-api.yandex.net/v1/disk/public/resources/download?"+new URLSearchParams({public_key:CFG.disk,path:`/Day ${day(i)}/${fname(i)}`}));
