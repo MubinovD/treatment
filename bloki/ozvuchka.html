@@ -7,7 +7,8 @@
 body{margin:0;background:var(--c);color:var(--ink);color-scheme:light;font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 .w{max-width:860px;margin:auto;padding:0 max(16px,3vw)}
 header{background:var(--y);padding:26px 0 22px}h1{font-weight:900;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;color:var(--r)}header p{max-width:62ch;margin:0 0 8px}a{color:inherit;font-weight:500}
-#bar{position:sticky;top:0;z-index:5;background:var(--r);color:#fff}#sum{margin:0;padding-top:9px;font-weight:700;font-size:15px}
+#bar{position:sticky;top:0;z-index:5;background:var(--r);color:#fff}#sum{margin:0;font-weight:700;font-size:15px;flex:1}
+.top{display:flex;gap:12px;align-items:center;padding-top:6px}.tg{flex:none;display:flex;gap:9px;align-items:center;min-height:44px;font-weight:500;font-size:15px;cursor:pointer}.tg input{appearance:none;margin:0;width:46px;height:28px;border-radius:14px;background:#0005;border:2px solid #ffffffb0;position:relative;cursor:pointer}.tg input::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}.tg input:checked{background:var(--g)}.tg input:checked::after{transform:translateX(18px)}
 nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0 10px}nav button{flex:none;background:none;border-color:#ffffff80;color:#fff;min-height:44px}nav button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--r)}
 h2{font-weight:900;font-size:23px;line-height:1.15;margin:34px 0 12px}
 article{background:#fff;border-radius:20px;padding:16px;margin:0 0 12px;display:grid;gap:8px;border-left:8px solid #ecd9a2}article.has{border-color:var(--g)}
@@ -21,14 +22,19 @@ button,.f{font:500 16px Rubik,system-ui,sans-serif;min-height:46px;padding:0 16p
 .vs{display:grid;gap:8px}.vs:empty{display:none}.v{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--c);border-radius:14px;padding:8px 10px}.v span{flex:1 1 130px;font-size:15px}.v audio{flex:1 1 230px;height:44px}
 video{display:block;width:100%;max-width:480px;aspect-ratio:16/9;border-radius:14px;background:#000}
 main{padding-bottom:80px}[hidden]{display:none!important}
+.big{flex:1 1 150px;min-height:56px;font-size:18px}.lis{background:var(--y);border-color:var(--y)}.rec.wait{background:#8a5a00;border-color:#8a5a00}
+.more{display:flex;flex-wrap:wrap;gap:8px}.more .f{min-height:44px;font-size:15px;border-color:transparent;background:none;text-decoration:underline;padding:0 6px;color:var(--m)}
+.no{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:1px 9px;margin-right:8px;font-weight:700;font-size:15px}
+.live{margin:0;font-weight:900;font-size:24px;color:var(--r)}.live:empty{display:none}
+body.nov .vid{display:none}.vid{max-width:480px}
 </style></head><body>
-<header><div class="w"><h1>Озвучка</h1><p>Все фразы мультика по порядку. Слева дубль из готового видео: посмотри, как звучит сейчас. Рядом «Записать»: скажи фразу по-своему, нажми ещё раз. Дублей можно сколько угодно, говорить можно своими словами. Всё сохраняется само.</p><p><a id="back" href="./">К сценарию</a></p></div></header>
-<div id="bar"><div class="w"><p id="sum" role="status">Загружаю фразы…</p><nav id="nav" aria-label="Чьи фразы"></nav></div></div>
+<header><div class="w"><h1 id="ttl">Озвучка</h1><p id="how">Послушай фразу, потом нажми «Записать». Сначала страница назовёт номер, потом пикнет. После сигнала говори. Дублей можно сколько угодно, всё сохраняется само.</p><p id="bk"><a id="back" href="./">К сценарию</a></p></div></header>
+<div id="bar"><div class="w"><div class="top"><p id="sum" role="status">Загружаю фразы…</p><label class="tg">Видео<input type="checkbox" role="switch" id="vt"></label></div><nav id="nav" aria-label="Чьи фразы"></nav></div></div>
 <main class="w" id="list"></main>
 <script src="net.js?1"></script>
 <script>{
 const $=i=>document.getElementById(i),q=(e,s)=>e.querySelector(s),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mm=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
-let D,V={},ready=false,rec=null,F='';const blobs={},db=NET.db,art=i=>$('f-'+i),id=x=>x.closest('article').dataset.id;
+let D,V={},ready=false,rec=null,F='',ME=new URLSearchParams(location.hash.slice(1)).get('r')||'';let AC=null;const nb={};const blobs={},db=NET.db,art=i=>$('f-'+i),id=x=>x.closest('article').dataset.id;
 const HINT='Микрофон закрыт. Разреши доступ в настройках браузера. Если открыл из приложения, нажми значок Safari и запиши там.';
 const say=(i,m,bad)=>{const s=q(art(i),'.s');s.textContent=m;s.classList.toggle('bad',!!bad)};
 const el=(t,x)=>{const n=document.createElement(t);if(x)n.textContent=x;if(t==='button')n.type='button';return n};
@@ -36,27 +42,48 @@ const paint=()=>{const got=new Set(Object.values(V).map(v=>v.b));let a=0,h=0;for
 for(const s of document.querySelectorAll('section'))s.hidden=!s.querySelector('article:not([hidden])');for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.v===F);if(ready)$('sum').textContent=`Записано ${h} из ${a}`};
 const player=(p,get,vid)=>async()=>{p.disabled=true;p.textContent='Загружаю…';try{const a=el(vid?'video':'audio');a.controls=true;a.playsInline=true;a.src=URL.createObjectURL(await get());if(vid){p.closest('.b').before(a);p.remove();a.addEventListener('play',()=>{for(const o of document.querySelectorAll('video,audio'))if(o!==a)o.pause()})}else p.replaceWith(a);a.play().catch(()=>{})}catch{p.disabled=false;p.textContent='Не загрузилось, ещё раз'}};
 const voices=()=>{for(const [k,m] of Object.entries(V)){const i=m.b.startsWith('f-')&&m.b.slice(2);if(!i||$('v-'+k)||!art(i))continue;const r=el('div');r.className='v';r.id='v-'+k;const d=new Date(m.at),p=el('button','Слушать'),x=el('button','Удалить');
-r.append(el('span',`${m.name||'Дубль'}${m.sec?', '+mm(m.sec):''}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`),p,x);q(art(i),'.vs').append(r);
-p.onclick=player(p,async()=>blobs[k]||(blobs[k]=await NET.down(m.k,m.type)));
+r.append(el('span',`${m.name||'Дубль'+(m.tk?' '+m.tk:'')}${m.sec?', '+mm(m.sec):''}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`),p,x);q(art(i),'.vs').append(r);
+p.onclick=player(p,async()=>blobs[k]||(blobs[k]=await NET.down(m.k,m.type)),0);
 let sure=0;x.onclick=async()=>{if(!sure){sure=1;x.textContent='Точно удалить?';setTimeout(()=>{sure=0;x.textContent='Удалить'},4000);return}x.disabled=true;try{await db.doc('voice/'+k).delete();delete V[k];r.remove();paint()}catch{x.disabled=false;say(i,'Не удалилось, попробуй ещё раз',1)}}}
 for(const r of document.querySelectorAll('.v[id^="v-"]'))if(!V[r.id.slice(2)])r.remove()};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const store=async(i,blob,sec,name)=>{const vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);blobs[vid]=blob;const r=el('div'),sp=el('span'),au=el('audio'),bt=el('button','Сохранить ещё раз');r.className='v';r.id='w-'+vid;au.controls=true;au.src=URL.createObjectURL(blob);r.append(sp,au,bt);q(art(i),'.vs').append(r);
+const store=async(i,blob,sec,name,tk,sl)=>{const vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);blobs[vid]=blob;const r=el('div'),sp=el('span'),au=el('audio'),bt=el('button','Сохранить ещё раз');r.className='v';r.id='w-'+vid;au.controls=true;au.src=URL.createObjectURL(blob);r.append(sp,au,bt);q(art(i),'.vs').append(r);
 const go=async()=>{bt.hidden=true;sp.textContent='Сохраняю…';try{let k;for(let n=0;;n++)try{k=await NET.up(blob);break}catch(x){if(n>2)throw x;await wait(800*2**n)}
-const m={b:'f-'+i,at:Date.now(),sec:Math.round(sec||0),type:blob.type||'audio/mp4',k,name:name||''};for(let n=0;;n++)try{await db.doc('voice/'+vid).set(m);break}catch(x){if(n>2)throw x;await wait(800*2**n)}r.remove();V[vid]=m;voices();paint();say(i,'Сохранено')}
+const l=D.lines.find(z=>z.id===i),m={b:'f-'+i,at:Date.now(),sec:Math.round(sec||0),type:blob.type||'audio/mp4',k,name:name||'',no:l.no,...(tk?{tk,sl}:{})};for(let n=0;;n++)try{await db.doc('voice/'+vid).set(m);break}catch(x){if(n>2)throw x;await wait(800*2**n)}r.remove();V[vid]=m;voices();paint();say(i,'Сохранено. Можно ещё дубль или дальше')}
 catch{sp.textContent='Не сохранилось, запись пока только здесь';bt.hidden=false}};bt.onclick=go;await go()};
-const start=async(i,b)=>{if(rec){if(rec.i!==i)return say(i,'Сначала останови запись другой фразы',1);if(rec.r.state!=='inactive')rec.r.stop();return}
-if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return say(i,HINT,1);let st;b.disabled=true;
-try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}catch(x){b.disabled=false;return say(i,x?.name==='NotFoundError'?'Микрофон не найден':HINT,1)}b.disabled=false;if(rec){st.getTracks().forEach(t=>t.stop());return}
-const ty=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t)),r=new MediaRecorder(st,{...(ty?{mimeType:ty}:{}),audioBitsPerSecond:128000}),ch=[],t0=Date.now();
-rec={r,i};b.classList.add('on');const tick=()=>{b.textContent='Остановить, '+mm((Date.now()-t0)/1000)};tick();const tm=setInterval(tick,500);say(i,'Идёт запись');
-r.ondataavailable=x=>x.data.size&&ch.push(x.data);r.onstop=()=>{clearInterval(tm);st.getTracks().forEach(t=>t.stop());b.classList.remove('on');b.textContent='Записать';rec=null;const bl=new Blob(ch,{type:(r.mimeType||ty||'audio/mp4').split(';')[0]});if(bl.size)store(i,bl,(Date.now()-t0)/1000);else say(i,'Запись пустая, попробуй ещё раз',1)};r.start(1000)};
+// номер голосом и бип: звучат в колонку и пишутся в тот же файл, микрофон открывается после бипа
+const num=async k=>nb[k]??=fetch('nomera/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n))).catch(()=>{delete nb[k];return null});
+const nextTk=i=>1+Math.max(0,...Object.values(V).filter(v=>v.b==='f-'+i).map(v=>v.tk||0),art(i)._tk||0);
+const start=async(i,b)=>{if(rec){if(rec.i!==i)return say(i,'Сначала останови запись другой фразы',1);rec.stop();return}
+if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return say(i,HINT,1);
+for(const o of document.querySelectorAll('video,audio'))o.pause();
+AC??=new (window.AudioContext||window.webkitAudioContext)();const resumed=AC.resume();let st;b.disabled=true;const me=rec={i,stop(){}};const live=q(art(i),'.live');
+const off=()=>{rec=null;b.disabled=false;b.classList.remove('on','wait');b.textContent='Записать';live.textContent=''};
+try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}catch(x){off();return say(i,x?.name==='NotFoundError'?'Микрофон не найден':HINT,1)}
+const l=D.lines.find(z=>z.id===i),tk=nextTk(i);let A,B;try{await resumed;if(AC.state!=='running')await AC.resume();[A,B]=await Promise.all([num('f'+l.no),num('d'+Math.min(tk,30))])}catch{}
+art(i)._tk=tk;
+const out=AC.createMediaStreamDestination(),mic=AC.createMediaStreamSource(st),g=AC.createGain();g.gain.value=0;mic.connect(g);g.connect(out);
+const ty=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t)),r=new MediaRecorder(out.stream,{...(ty?{mimeType:ty}:{}),audioBitsPerSecond:128000}),ch=[];
+const nodes=[],put=(n,at,dur)=>{n.connect(AC.destination);n.connect(out);nodes.push(n)};r.start(1000);
+const t0=AC.currentTime+.15;let t=t0;for(const u of [A,B])if(u){const s=AC.createBufferSource();s.buffer=u;put(s);s.start(t);t+=u.duration+.02}
+const o=AC.createOscillator(),og=AC.createGain(),bp=Math.max(t+.08,t0+1.4);o.frequency.value=1000;og.gain.setValueAtTime(0,bp);og.gain.linearRampToValueAtTime(.35,bp+.01);og.gain.setValueAtTime(.35,bp+.38);og.gain.linearRampToValueAtTime(0,bp+.4);o.connect(og);put(og);o.start(bp);o.stop(bp+.42);
+const go=bp+.46;g.gain.setValueAtTime(0,go);g.gain.linearRampToValueAtTime(1,go+.03);const sl=+(go-t0+.15).toFixed(2);
+b.disabled=false;b.classList.add('on','wait');let dead=false;
+const tick=()=>{if(dead)return;const s=AC.currentTime-go;if(s<0){live.textContent=AC.currentTime<bp?`Фраза ${l.no}, дубль ${tk}`:'Сигнал…';b.textContent='Отменить'}else{b.classList.remove('wait');live.textContent='Говори!';b.textContent='Готово, '+mm(s)}};tick();const tm=setInterval(tick,100);say(i,'');
+let drop=false;me.stop=()=>{if(dead)return;dead=true;drop=AC.currentTime<go+.2;clearInterval(tm);setTimeout(()=>{if(r.state!=='inactive')r.stop()},drop?0:250)};
+st.getAudioTracks()[0].onended=()=>me.stop();
+r.ondataavailable=x=>x.data.size&&ch.push(x.data);r.onstop=()=>{dead=true;clearInterval(tm);const sec=AC.currentTime-go;st.getTracks().forEach(t=>t.stop());for(const n of nodes)try{n.stop?.();n.disconnect()}catch{}try{o.stop()}catch{}mic.disconnect();g.disconnect();off();if(drop){art(i)._tk=tk-1;return say(i,'Отменено')}const bl=new Blob(ch,{type:(r.mimeType||ty||'audio/mp4').split(';')[0]});if(bl.size)store(i,bl,sec,'',tk,sl);else say(i,'Запись пустая, попробуй ещё раз',1)}};
 const boot=()=>{$('nav').innerHTML=[['','Все'],...D.voices].map(([v,t])=>`<button type="button" data-v="${e(v)}">${e(t)}</button>`).join('');
 let h='',sc='';D.lines.forEach((l,x)=>{const key=l.n+l.sc,p=D.lines[x-1];if(key!==sc){h+=(sc?'</section>':'')+`<section><h2>${l.n}. ${e(l.sc)}</h2>`;sc=key}
 const cue=p&&p.n+p.sc===key?`<p class="cue">Перед этим ${e(p.who)}: «${e(p.t)}»</p>`:'';
-h+=`<article id="f-${l.id}" data-id="${l.id}">${cue}<p class="who"><b>${e(l.who)}.</b> ${e(l.how)}</p><p class="t">«${e(l.t)}»</p><div class="vs"></div><div class="b">${l.k?`<button type="button" class="smp">${l.m?(l.m==='q'?'Сцена без слов':'Дубль из видео'):'Послушать пробу'}</button>`:''}<button type="button" class="rec">Записать</button><span class="f">Прикрепить аудио<input type="file" accept="audio/*,.m4a,.mp3,.ogg,.wav" aria-label="Прикрепить аудио"></span></div><p class="s" role="status"></p></article>`});
+h+=`<article id="f-${l.id}" data-id="${l.id}">${cue}<p class="who"><span class="no">${l.no}</span><b>${e(l.who)}.</b> ${e(l.how)}</p><p class="t">«${e(l.t)}»</p>${l.k?'<div class="vid"></div>':''}<p class="live" aria-live="assertive"></p><div class="vs"></div><div class="b">${l.a?'<button type="button" class="lis big">Слушать</button>':''}<button type="button" class="rec big">Записать</button></div><p class="s" role="status"></p><div class="more"><span class="f">Прикрепить готовое аудио<input type="file" accept="audio/*,.m4a,.mp3,.ogg,.wav" aria-label="Прикрепить аудио"></span></div></article>`});
 $('list').innerHTML=h+'</section>';F=D.first||'';
-for(const b of document.querySelectorAll('.smp')){const l=D.lines.find(z=>z.id===id(b));b.onclick=player(b,()=>NET.down(l.k,l.m?'video/mp4':'audio/mpeg'),l.m)}
+const vo=D.voices.find(v=>v[0]===ME);if(vo){F=ME;$('ttl').textContent=vo[1]+', озвучь';$('nav').hidden=true;$('bk').hidden=true}else ME='';
+let sa=null;for(const b of document.querySelectorAll('.lis')){const l=D.lines.find(z=>z.id===id(b));b.onclick=async()=>{if(rec)return;if(sa&&sa.b===b){sa.pause();return}sa?.pause();const a=new Audio();a.b=b;sa=a;const done=()=>{b.textContent='Слушать';if(sa===a)sa=null};a.onended=a.onpause=done;b.textContent='Стоп';for(const o of document.querySelectorAll('video,audio'))o.pause();try{l.u??=URL.createObjectURL(await NET.down(l.a,'audio/mpeg'));if(sa!==a)return;a.src=l.u;await a.play()}catch{done();say(l.id,'Не проигралось, нажми ещё раз',1)}}}
+document.addEventListener('play',x=>{if(sa)sa.pause();for(const o of document.querySelectorAll('video,audio'))if(o!==x.target)o.pause()},true);
+// видео: только если включили тумблер, грузится, когда карточка рядом
+const io=new IntersectionObserver(E=>{for(const x of E)if(x.isIntersecting&&!document.body.classList.contains('nov')&&!x.target.firstChild){const l=D.lines.find(z=>z.id===id(x.target)),v=el('video');v.controls=true;v.playsInline=true;v.setAttribute('aria-label','Кадр из мультика');x.target.append(v);NET.down(l.k,'video/mp4').then(b=>v.src=URL.createObjectURL(b)).catch(()=>{v.remove();io.unobserve(x.target);io.observe(x.target)})}},{rootMargin:'300px'});
+const vt=()=>{const on=$('vt').checked;document.body.classList.toggle('nov',!on);for(const d of document.querySelectorAll('.vid')){io.unobserve(d);if(on)io.observe(d);else d.querySelector('video')?.pause()}};$('vt').onchange=vt;vt();
 $('nav').onclick=x=>{const b=x.target.closest('button');if(b){F=b.dataset.v;paint();if(scrollY>$('list').offsetTop)scrollTo(0,$('list').offsetTop-$('bar').offsetHeight)}};
 $('list').addEventListener('click',x=>{const b=x.target.closest('.rec');if(b)start(id(b),b)});
 $('list').addEventListener('change',x=>{const f=x.target.files?.[0];if(!f)return;const i=id(x.target);x.target.value='';if(f.size>12e6)return say(i,'Файл больше 12 МБ, пришли его в чат',1);store(i,f,0,f.name.slice(0,60))});
