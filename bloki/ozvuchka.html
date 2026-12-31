@@ -20,6 +20,8 @@ button,.f{font:500 16px Rubik,system-ui,sans-serif;min-height:46px;padding:0 16p
 .f{position:relative;overflow:hidden}.f input{position:absolute;inset:0;opacity:0;font-size:16px;cursor:pointer}.f:focus-within,:focus-visible{outline:3px solid #1b57c4;outline-offset:2px}
 .s{font-size:15px;color:var(--m);margin:0}.s:empty{display:none}.s.bad{color:var(--r);font-weight:500}
 .vs{display:grid;gap:8px}.vs:empty{display:none}.v{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--c);border-radius:14px;padding:8px 10px}.v span{flex:1 1 130px;font-size:15px}.v audio{flex:1 1 230px;height:44px}
+/* лайк: выбранный дубль */
+.lk{gap:7px;border-color:#d9c48c}.lk svg{width:22px;height:22px;fill:none;stroke:var(--r);stroke-width:2.2;flex:none}.lk[aria-pressed=true]{background:var(--r);border-color:var(--r);color:#fff}.lk[aria-pressed=true] svg{fill:#fff;stroke:#fff}.v.liked{background:#ffe9e2;box-shadow:inset 0 0 0 2px var(--r)}
 video{display:block;width:100%;max-width:480px;aspect-ratio:16/9;border-radius:14px;background:#000}
 main{padding-bottom:80px}[hidden]{display:none!important}
 .big{flex:1 1 150px;min-height:56px;font-size:18px}.lis{background:var(--y);border-color:var(--y)}.rec.wait{background:#8a5a00;border-color:#8a5a00}
@@ -28,7 +30,7 @@ main{padding-bottom:80px}[hidden]{display:none!important}
 .live{margin:0;font-weight:900;font-size:24px;color:var(--r)}.live:empty{display:none}
 body.nov .vid{display:none}.vid{max-width:480px}
 </style></head><body>
-<header><div class="w"><h1 id="ttl">Озвучка</h1><p id="how">Послушай фразу, потом нажми «Записать». Сначала страница назовёт номер, потом пикнет. После сигнала говори. Дублей можно сколько угодно, всё сохраняется само.</p><p id="bk"><a id="back" href="./">К сценарию</a></p></div></header>
+<header><div class="w"><h1 id="ttl">Озвучка</h1><p id="how">Послушай фразу, потом нажми «Записать». Сначала страница назовёт номер, потом пикнет. После сигнала говори. Дублей можно сколько угодно, всё сохраняется само. Лучшему дублю поставь сердечко, он и пойдёт в мультик.</p><p id="bk"><a id="back" href="./">К сценарию</a></p></div></header>
 <div id="bar"><div class="w"><div class="top"><p id="sum" role="status">Загружаю фразы…</p><label class="tg">Видео<input type="checkbox" role="switch" id="vt"></label></div><nav id="nav" aria-label="Чьи фразы"></nav></div></div>
 <main class="w" id="list"></main>
 <script src="net.js?1"></script>
@@ -39,13 +41,17 @@ const HINT='Микрофон закрыт. Разреши доступ в нас
 const say=(i,m,bad)=>{const s=q(art(i),'.s');s.textContent=m;s.classList.toggle('bad',!!bad)};
 const el=(t,x)=>{const n=document.createElement(t);if(x)n.textContent=x;if(t==='button')n.type='button';return n};
 const paint=()=>{const got=new Set(Object.values(V).map(v=>v.b));let a=0,h=0;for(const l of D.lines){const on=!F||l.v===F;art(l.id).hidden=!on;art(l.id).classList.toggle('has',got.has('f-'+l.id));if(on){a++;if(got.has('f-'+l.id))h++}}
-for(const s of document.querySelectorAll('section'))s.hidden=!s.querySelector('article:not([hidden])');for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.v===F);if(ready)$('sum').textContent=`Записано ${h} из ${a}`};
+for(const s of document.querySelectorAll('section'))s.hidden=!s.querySelector('article:not([hidden])');for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.v===F);if(ready){const lk=new Set(Object.values(V).filter(v=>v.lk).map(v=>v.b));let c=0;for(const l of D.lines)if((!F||l.v===F)&&lk.has('f-'+l.id))c++;$('sum').textContent=`Записано ${h} из ${a}${c?', выбрано '+c:''}`}};
 const player=(p,get,vid)=>async()=>{p.disabled=true;p.textContent='Загружаю…';try{const a=el(vid?'video':'audio');a.controls=true;a.playsInline=true;a.src=URL.createObjectURL(await get());if(vid){p.closest('.b').before(a);p.remove();a.addEventListener('play',()=>{for(const o of document.querySelectorAll('video,audio'))if(o!==a)o.pause()})}else p.replaceWith(a);a.play().catch(()=>{})}catch{p.disabled=false;p.textContent='Не загрузилось, ещё раз'}};
-const voices=()=>{for(const [k,m] of Object.entries(V)){const i=m.b.startsWith('f-')&&m.b.slice(2);if(!i||$('v-'+k)||!art(i))continue;const r=el('div');r.className='v';r.id='v-'+k;const d=new Date(m.at),p=el('button','Слушать'),x=el('button','Удалить');
-r.append(el('span',`${m.name||'Дубль'+(m.tk?' '+m.tk:'')}${m.sec?', '+mm(m.sec):''}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`),p,x);q(art(i),'.vs').append(r);
+const voices=()=>{for(const [k,m] of Object.entries(V)){const i=m.b.startsWith('f-')&&m.b.slice(2);if(!i||$('v-'+k)||!art(i))continue;const r=el('div');r.className='v';r.id='v-'+k;const d=new Date(m.at),p=el('button','Слушать'),x=el('button','Удалить'),h=el('button');h.className='lk';h.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3C21 15 12 20.5 12 20.5Z"/></svg><b></b>';h.onclick=()=>like(i,k,h);
+r.append(el('span',`${m.name||'Дубль'+(m.tk?' '+m.tk:'')}${m.sec?', '+mm(m.sec):''}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`),p,h,x);q(art(i),'.vs').append(r);
 p.onclick=player(p,async()=>blobs[k]||(blobs[k]=await NET.down(m.k,m.type)),0);
 let sure=0;x.onclick=async()=>{if(!sure){sure=1;x.textContent='Точно удалить?';setTimeout(()=>{sure=0;x.textContent='Удалить'},4000);return}x.disabled=true;try{await db.doc('voice/'+k).delete();delete V[k];r.remove();paint()}catch{x.disabled=false;say(i,'Не удалилось, попробуй ещё раз',1)}}}
-for(const r of document.querySelectorAll('.v[id^="v-"]'))if(!V[r.id.slice(2)])r.remove()};
+for(const r of document.querySelectorAll('.v[id^="v-"]'))if(!V[r.id.slice(2)])r.remove();hearts()};
+// лайк: у фразы один выбранный дубль, он и пойдёт в монтаж
+const hearts=()=>{for(const r of document.querySelectorAll('.v[id^="v-"]')){const on=!!V[r.id.slice(2)]?.lk,h=q(r,'.lk');r.classList.toggle('liked',on);h.setAttribute('aria-pressed',on);q(h,'b').textContent=on?'Выбран':'Нравится'}};
+const like=async(i,k,h)=>{h.disabled=true;const on=!V[k].lk,put=async(z,lk)=>{const m={...V[z]};if(lk)m.lk=lk;else delete m.lk;for(let n=0;;n++)try{await db.doc('voice/'+z).set(m);break}catch(x){if(n>1)throw x;await wait(700*2**n)}V[z]=m};
+try{await put(k,on?Date.now():0);if(on)for(const [z,m] of Object.entries(V))if(z!==k&&m.b==='f-'+i&&m.lk)await put(z,0);say(i,on?'Этот дубль пойдёт в мультик':'')}catch{say(i,'Лайк не сохранился, нажми ещё раз',1)}h.disabled=false;hearts();paint()};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const store=async(i,blob,sec,name,tk,sl)=>{const vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);blobs[vid]=blob;const r=el('div'),sp=el('span'),au=el('audio'),bt=el('button','Сохранить ещё раз');r.className='v';r.id='w-'+vid;au.controls=true;au.src=URL.createObjectURL(blob);r.append(sp,au,bt);q(art(i),'.vs').append(r);
 const go=async()=>{bt.hidden=true;sp.textContent='Сохраняю…';try{let k;for(let n=0;;n++)try{k=await NET.up(blob);break}catch(x){if(n>2)throw x;await wait(800*2**n)}
