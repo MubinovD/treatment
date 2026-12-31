@@ -50,10 +50,10 @@ async function shrink(f){
     const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();bm=i}finally{setTimeout(()=>URL.revokeObjectURL(u),5000)}}
   const w=bm.naturalWidth||bm.width,h=bm.naturalHeight||bm.height,mk=async(m,q)=>{const s=Math.min(1,m/Math.max(w,h)),c=el("canvas",{width:Math.round(w*s),height:Math.round(h*s)}),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,"image/jpeg",q));if(!b)throw 0;return b};
   return[await mk(560,.82),await mk(2560,.92)]}
-async function upPhotos(files){
+async function upPhotos(files,each){
   const out=[];let fail=0,n=0;
   for(const f of files){toast(`Загружаю фото: ${++n} из ${files.length}`);
-    try{const[a,b]=await shrink(f);const[s,l]=await Promise.all([upFile(a),upFile(b)]);out.push({s,l})}catch{fail++}}
+    try{const[a,b]=await shrink(f);const[s,l]=await Promise.all([upFile(a),upFile(b)]);await each?.({s,l});out.push({s,l})}catch{fail++}}
   if(fail)toast(`Не загрузились: ${plural(fail,"фото","фото","фото")}. Проверь интернет или пришли в JPG.`);
   return out}
 const pick=(fn,multi=true)=>{const i=el("input",{type:"file",accept:"image/*",multiple:multi,hidden:true,onchange:()=>{const f=[...i.files];i.remove();if(f.length)fn(f)}});document.body.append(i);i.click()};
@@ -136,14 +136,16 @@ function card(pid){
       el("div",{class:"gal"},photosOf(pid).map(f=>el("button",{type:"button","aria-label":"Открыть фото",onclick:()=>photo(f.l,[
           el("button",{class:"quiet danger",onclick:e=>{e.target.closest("dialog").close();trash(f,"Фото удалено").then(draw)}},"Удалить фото"),
           el("button",{class:"quiet",onclick:e=>{e.target.closest("dialog").close();setFact(pid,"ava",f.id).then(draw,oops)}},"Сделать главным")])},pic(f.s,p.n))),
-        el("button",{type:"button",class:"plus",onclick:()=>addPhotos(pid,draw)},"Добавить фото")))};
+        el("button",{type:"button",class:"plus",onclick:()=>addPhotos(pid,draw)},"Добавить фото, можно сразу несколько")))};
   dlg((done,d)=>{body=el("div",{style:"display:grid;gap:14px"});draw();
     return el("div",{class:"d"},el("h2",{},"Карточка"),body,el("p",{class:"hint"},"Для мультика лучше несколько фото: лицо крупно и в полный рост."),
       el("div",{class:"foot"},el("button",{class:"quiet danger",onclick:()=>{done();trash(db.get(pid),"Человек убран из списка")}},"Убрать из списка"),el("button",{class:"main",onclick:()=>{document.activeElement?.blur();done()}},"Готово")))})}
 const photo=(k,btns=[])=>dlg(done=>el("div",{},(()=>{const i=pic(k,"Фото");i.className="big";return i})(),el("div",{class:"d"},el("div",{class:"foot"},btns,el("button",{class:"main",onclick:done},"Закрыть")))));
 const addPhotos=(pid,then)=>named(()=>pick(f=>savePhotos(pid,f,then)));
-async function savePhotos(pid,files,then){const a=await upPhotos(files);if(!a.length)return;let at=Date.now();
-  try{await put(...a.map(x=>({id:nid(),t:"ph",p:pid,...x,at:at++,by:me()})));if(a.length===files.length)toast("Фото добавлены");then&&then()}catch{oops()}}
+// Каждое фото сохраняется сразу: если закрыть страницу на середине, загруженные останутся.
+async function savePhotos(pid,files,then){
+  const a=await upPhotos(files,async x=>{await put({id:nid(),t:"ph",p:pid,...x,at:Date.now(),by:me()});then&&then()});
+  if(a.length===files.length)toast(a.length>1?`Добавлено ${plural(a.length,"фото","фото","фото")}`:"Фото добавлено")}
 
 /* ---------- запись: текст, диктовка, голосовое ---------- */
 const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
@@ -263,7 +265,7 @@ function ent(pid,k,e,out){return el("div",{class:"ent"},e.x&&el("button",{title:
 function fcell(pid,f,l,ph){const save=e=>{const v=e.target.value.trim();if(v===fact(pid,f))return;named(()=>setFact(pid,f,v).catch(()=>{oops()}))};
   const t=el("textarea",{class:"fact",rows:2,placeholder:ph,"aria-label":l,onchange:save});t.value=fact(pid,f);return el("div",{class:"half"},el("span",{class:"lbl"},l),t)}
 function row(p){
-  const r=p?el("div",{class:"row"},el("div",{class:"person"},el("button",{class:"ava","aria-label":"Фото: "+p.n,onclick:()=>photosOf(p.id).length?card(p.id):addPhotos(p.id)},ava(p,"Добавить фото")),el("div",{class:"pn"},el("button",{class:"tape "+col(p.id),title:"Открыть карточку",onclick:()=>card(p.id)},p.n),checks(p.id))),
+  const r=p?el("div",{class:"row"},el("div",{class:"person"},el("button",{class:"ava","aria-label":"Фото: "+p.n,onclick:()=>photosOf(p.id).length?card(p.id):addPhotos(p.id)},ava(p,"Добавить фото")),el("div",{class:"pn"},el("button",{class:"tape "+col(p.id),title:"Открыть карточку",onclick:()=>card(p.id)},p.n),photosOf(p.id).length?el("button",{type:"button",class:"plus more",onclick:()=>addPhotos(p.id)},"Ещё фото"):null,checks(p.id))),
       fcell(p.id,"role","Кто он","Должность, чем занимается"),fcell(p.id,"since","Сколько работает","Например, 3 года"),Object.keys(KINDS).map(k=>cell(p.id,k)))
     :el("div",{class:"row all"},el("div",{class:"person"},el("span",{class:"tape c5"},"Вся команда")),el("div",{class:"note"},"Общие истории, традиции и шутки, которые не про одного человека."),Object.keys(KINDS).map(k=>cell("all",k)));
   if(p){r.addEventListener("dragover",e=>{if([...e.dataTransfer.types].includes("Files"))e.preventDefault()});

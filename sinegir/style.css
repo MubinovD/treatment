@@ -73,6 +73,7 @@ audio{width:100%;height:40px;margin:4px 0;display:block}
 .best .tape{font-size:20px;margin-bottom:6px}
 .best .ent{border:0;margin:0;padding:0}
 .plus{min-height:44px;width:100%;border:1px dashed #9fadb9;border-radius:6px;color:var(--blue);font-weight:500}
+.more{margin-top:8px;max-width:190px;padding:0 14px}
 .plus:hover{background:#eef3fd;border-color:var(--blue)}
 .vo{display:flex;flex-wrap:wrap;column-gap:14px;align-items:center}.vo audio{flex:1 1 100%}
 .voice{width:auto!important;min-height:44px;color:var(--blue);font-weight:500}
